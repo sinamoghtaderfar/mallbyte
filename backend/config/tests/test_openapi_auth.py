@@ -54,6 +54,13 @@ class AuthenticationOpenAPIContractTests(SimpleTestCase):
         self.assertEqual(result["properties"]["recovery_codes"]["maxItems"], 10)
         self.assertNotIn("refresh", self.response("/api/auth/mfa/verify/")["properties"])
 
+    def test_account_deletion_requires_a_reason_and_confirmation(self):
+        operation = self.schema["paths"]["/api/auth/admin/users/{user_id}/delete/"]["delete"]
+        self.assertTrue(operation["requestBody"]["required"])
+        schema = self.component(operation["requestBody"]["content"]["application/json"]["schema"])
+        self.assertEqual(set(schema["required"]), {"reason", "confirm_email"})
+        self.assertIn("409", operation["responses"])
+
     def test_refresh_uses_a_cookie_and_does_not_accept_a_json_refresh_token(self):
         operation = self.schema["paths"]["/api/auth/token/refresh/"]["post"]
         self.assertNotIn("requestBody", operation)

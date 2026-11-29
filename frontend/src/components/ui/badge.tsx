@@ -32,7 +32,7 @@ const statusTones: Record<string, Tone> = {
   verified: "success", active: "success", published: "success", success: "success", succeeded: "success", resolved: "success",
   open: "warning", in_progress: "info", waiting_customer: "warning", draft: "neutral", archived: "neutral", closed: "neutral",
   refunded: "neutral", partially_refunded: "warning", refund_pending: "warning", cancelled: "danger", canceled: "danger",
-  rejected: "danger", failed: "danger", expired: "danger", suspended: "danger", inactive: "neutral", low: "warning",
+  rejected: "danger", failed: "danger", expired: "danger", suspended: "danger", deleted: "danger", inactive: "neutral", low: "warning",
   out_of_stock: "danger", critical: "danger", high: "danger", medium: "warning",
 };
 

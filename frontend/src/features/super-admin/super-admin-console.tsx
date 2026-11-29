@@ -23,6 +23,7 @@ import { useAuthStore } from "@/features/auth/auth-store";
 import { AccessDenied } from "@/features/auth/components/access-denied";
 import { apiClient } from "@/lib/api/client";
 
+import { accountStatus, accountType, DeleteAccount, ViewAccount, type ConsoleUser as User } from "./account-dialog";
 import { AuditLogCollection } from "./audit-log-collection";
 import { ProductModerationCollection } from "./product-moderation-collection";
 
@@ -30,10 +31,6 @@ type Paginated<T> = { count: number; results: T[]; next: string | null; previous
 type Overview = {
   users: number; active_users: number; sellers: number; pending_sellers: number; products: number;
   pending_products: number; orders: number; open_tickets: number; roles: number; recent_admin_actions: number;
-};
-type User = {
-  id: number; email: string; full_name: string; phone: string | null; is_active: boolean; is_staff: boolean;
-  mfa_status?: string; is_superuser: boolean; is_seller: boolean; email_verified: boolean; date_joined: string; roles: { id: number; name: string }[];
 };
 type Permission = { id: number; name: string; codename: string; module: string };
 type Role = {
@@ -43,6 +40,7 @@ type Role = {
 type Tab = "overview" | "users" | "roles" | "products" | "audit" | "settings";
 type PendingAction =
   | { kind: "assign"; userId: number; role: Role }
+  | { kind: "view" | "delete"; user: User }
   | { kind: "approve"; user: User }
   | { kind: "status"; user: User }
   | { kind: "remove-role"; user: User; role: { id: number; name: string } };
@@ -75,24 +73,28 @@ const integrations = [
 
 function unwrap<T>(data: T[] | Paginated<T>): T[] { return Array.isArray(data) ? data : data.results; }
 function fmt(value: number) { return new Intl.NumberFormat("en-US").format(value); }
-function accountType(user: User) {
-  return user.is_superuser ? "Superuser" : user.is_staff ? "Staff" : user.is_seller ? "Seller" : "Customer";
-}
 function initials(user: User) {
   const source = user.full_name?.trim() || user.email;
   return source.split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
 }
 
-export function SuperAdminConsole() {
+export function SuperAdminConsole({ usersOnly = false }: { usersOnly?: boolean } = {}) {
+  const actor = useAuthStore(state => state.user);
+  // Never carry a previous operator's rows, dialogs or audit data into a new session.
+  return <Console key={`${actor?.id}:${Boolean(actor?.is_superuser)}:${usersOnly}`} usersOnly={usersOnly} />;
+}
+
+function Console({ usersOnly }: { usersOnly: boolean }) {
   const user = useAuthStore((s) => s.user), authenticated = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.isBootstrapped), loading = useAuthStore((s) => s.isLoading);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(usersOnly ? "users" : "overview");
   const [overview, setOverview] = useState<Overview | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   const [usersLoaded, setUsersLoaded] = useState(false);
   const [userCount, setUserCount] = useState(0);
   const [userPage, setUserPage] = useState(1);
   const [userSearch, setUserSearch] = useState("");
+  const [userStatus, setUserStatus] = useState("all");
   const [userQuery, setUserQuery] = useState("");
   const [roles, setRoles] = useState<Role[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
@@ -104,7 +106,7 @@ export function SuperAdminConsole() {
   const [roleEdit, setRoleEdit] = useState(""), [permissionEdit, setPermissionEdit] = useState("");
   const [permissionEnabled, setPermissionEnabled] = useState(true);
   const [pending, setPending] = useState<PendingAction | null>(null);
-  const allowed = Boolean(user?.is_superuser && authenticated);
+  const allowed = Boolean(authenticated && (user?.is_superuser || (usersOnly && user?.capabilities?.includes("delete_user"))));
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export function SuperAdminConsole() {
         if (active) setOverview(r.data);
       },
       users: async () => {
-        const r = await apiClient.get<Paginated<User>>(`${base}/console/users/`, { params: { page: userPage, search: userQuery } });
+        const r = await apiClient.get<Paginated<User>>(`${base}/console/users/`, { params: { page: userPage, search: userQuery, status: userStatus } });
         if (active) { setUsers(unwrap(r.data)); setUserCount(r.data.count); setUsersLoaded(true); }
       },
       roles: async () => {
@@ -129,7 +131,7 @@ export function SuperAdminConsole() {
     };
     void calls[tab]().catch((e) => { if (active) setError(getApiErrorMessage(e)); }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [bootstrapped, allowed, tab, version, userPage, userQuery]);
+  }, [bootstrapped, allowed, tab, version, userPage, userQuery, userStatus, user?.id]);
 
   async function run(fn: () => Promise<unknown>, success: string) {
     setBusy(true); setError(""); setNotice("");
@@ -151,14 +153,14 @@ export function SuperAdminConsole() {
   if (!allowed) return <AccessDenied title="Super Admin only" description="This console requires a signed-in superuser account. Django API enforces access independently." />;
 
   return <main className="grid gap-6 sm:gap-7">
-    <PageHeader eyebrow="Platform control" title="Super Admin Console"
-      description="Manage identities, access, moderation, audits and platform operations. Every change is enforced and audited by the API."
+    <PageHeader eyebrow="Platform control" title={usersOnly ? "User management" : "Super Admin Console"}
+      description={usersOnly ? "Review accounts and manage authorized closures." : "Manage identities, access, moderation, audits and platform operations. Every change is enforced and audited by the API."}
       actions={<span className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs">
         <ShieldCheck size={15} className="shrink-0 text-success" aria-hidden="true" />
         <span className="truncate">Signed in as {user?.email}</span>
       </span>} />
 
-    <SegmentedNav label="Super admin sections" items={sections} value={tab} onChange={selectTab} />
+    {(!usersOnly || user?.is_superuser) && <SegmentedNav label="Super admin sections" items={sections} value={tab} onChange={selectTab} />}
 
     <div className="grid gap-3 empty:hidden">
       {error && <Notice tone="danger" title="Something went wrong" action={<Button size="small" variant="secondary" onClick={refresh}>Retry</Button>}>{error}</Notice>}
@@ -170,6 +172,9 @@ export function SuperAdminConsole() {
 
     {tab === "users" && <UsersPanel
       users={users} loaded={usersLoaded} count={userCount} page={userPage} busy={busy} currentUserId={user?.id}
+      status={userStatus} onStatus={(value) => { setUserStatus(value); setUserPage(1); }}
+      manageRoles={Boolean(user?.is_superuser)} onView={target => setPending({kind: "view", user: target})}
+      onDelete={target => setPending({kind: "delete", user: target})}
       search={userSearch} onSearchChange={setUserSearch}
       onSearch={(event) => {
         event.preventDefault();
@@ -287,6 +292,10 @@ export function SuperAdminConsole() {
       confirmLabel="Approve verified enrollment" busy={busy} onCancel={() => setPending(null)}
       onConfirm={(reference) => { void run(() => apiClient.post(`${base}/console/users/${pending.user.id}/approve-enrollment/`, { reference: reference.trim(), identity_verified: true }), "Enrollment approved. The user can now set up an authenticator.")
         .then(() => setPending(null)); }} />}
+    {pending?.kind === "view" && <ViewAccount user={pending.user} close={() => setPending(null)} />}
+    {pending?.kind === "delete" && <DeleteAccount user={pending.user} close={() => setPending(null)} deleted={() => {
+      setPending(null); setOverview(null); setUserPage(1); setNotice("Account deleted and sessions revoked."); refresh();
+    }} />}
     {pending?.kind === "status" && <ConfirmDialog
       title={`${pending.user.is_active ? "Suspend" : "Activate"} ${pending.user.email}?`}
       description="This action is recorded in the audit log. Privileged accounts cannot be changed here."
@@ -385,7 +394,9 @@ function WorkspaceLinks() {
   </div>;
 }
 
-function UsersPanel({ users, loaded, count, page, busy, currentUserId, search, onSearchChange, onSearch, onPage, onAssign, onApprove, onManage, onRemoveRole }: {
+function UsersPanel({ status, onStatus, manageRoles, onView, onDelete, users, loaded, count, page, busy, currentUserId, search, onSearchChange, onSearch, onPage, onAssign, onApprove, onManage, onRemoveRole }: {
+  status: string; onStatus: (value: string) => void; manageRoles: boolean;
+  onView: (user: User) => void; onDelete: (user: User) => void;
   users: User[]; loaded: boolean; count: number; page: number; busy: boolean; currentUserId?: number;
   search: string; onSearchChange: (value: string) => void; onSearch: (event: FormEvent<HTMLFormElement>) => void;
   onAssign: (user: User) => void; onApprove: (user: User) => void; onPage: (page: number) => void; onManage: (user: User) => void; onRemoveRole: (user: User, role: { id: number; name: string }) => void;
@@ -399,6 +410,9 @@ function UsersPanel({ users, loaded, count, page, busy, currentUserId, search, o
           <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <Input id="sa-user-search" type="search" className="pl-10" placeholder="Search by email or name" value={search} onChange={(e) => onSearchChange(e.target.value)} />
         </div>
+        <Select aria-label="Account status" value={status} onChange={e => onStatus(e.target.value)} className="sm:w-auto">
+          {["all", "active", "suspended", "deleted"].map(option => <option key={option} value={option}>{option[0].toUpperCase() + option.slice(1)}</option>)}
+        </Select>
         <Button type="submit">Search</Button>
       </form>
     </Card>
@@ -425,29 +439,32 @@ function UsersPanel({ users, loaded, count, page, busy, currentUserId, search, o
                   <Badge tone={item.is_superuser ? "ink" : item.is_staff ? "info" : item.is_seller ? "brand" : "neutral"}>{accountType(item)}</Badge>
                   {item.roles.length > 0 && <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={`Roles for ${item.email}`}>
                     {item.roles.map((r) => <li key={r.id}>
-                      <button type="button" title="Remove this role" disabled={busy || item.is_superuser}
+                      {!manageRoles || item.is_deleted ? <Badge>{r.name}</Badge> : <button type="button" title="Remove this role" disabled={busy || item.is_superuser}
                         aria-label={`Remove role ${r.name} from ${item.email}`}
                         className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2 text-xs text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 disabled:opacity-50"
-                        onClick={() => onRemoveRole(item, r)}>{r.name}<X size={12} aria-hidden="true" /></button>
+                        onClick={() => onRemoveRole(item, r)}>{r.name}<X size={12} aria-hidden="true" /></button>}
                     </li>)}
                   </ul>}
                 </td>
                 <td>
                   <div className="flex flex-col items-start gap-1">
-                    <StatusBadge status={item.is_active ? "active" : "suspended"} label={item.is_active ? "Active" : "Suspended"} />
+                    <StatusBadge status={accountStatus(item).toLowerCase()} label={accountStatus(item)} />
+                    {item.deleted_at && <time className="text-xs text-muted" dateTime={item.deleted_at}>{new Date(item.deleted_at).toLocaleString()}</time>}
                     <span className="text-xs text-muted">{item.email_verified ? "Email verified" : "Email unverified"}</span>
                     <span className="text-xs text-muted">{item.mfa_status}</span>
-                    {item.mfa_status === "Enrollment pending" && item.email_verified && item.id !== currentUserId && item.is_active &&
+                    {manageRoles && item.mfa_status === "Enrollment pending" && item.email_verified && item.id !== currentUserId && item.is_active &&
                       <Button size="small" variant="secondary" onClick={() => onApprove(item)}>Approve enrollment</Button>}
                   </div>
                 </td>
                 <td className="whitespace-nowrap text-muted" data-numeric>{item.date_joined ? new Date(item.date_joined).toLocaleDateString() : "—"}</td>
                 <td className="text-right">
-                  {item.is_active && item.email_verified && !item.is_superuser && <Button size="small" variant="secondary"
+                  <Button size="small" variant="secondary" onClick={() => onView(item)} aria-label={`View user ${item.email}`}>View user</Button>
+                  {item.can_delete && !item.is_deleted && item.id !== currentUserId && <Button size="small" variant="danger" onClick={() => onDelete(item)} aria-label={`Delete user ${item.email}`}>Delete user</Button>}
+                  {manageRoles && !item.is_deleted && item.is_active && item.email_verified && !item.is_superuser && <Button size="small" variant="secondary"
                     onClick={() => onAssign(item)} aria-label={`Assign role to ${item.email}`}>Assign role</Button>}
-                  {locked
+                  {manageRoles && !item.is_deleted && (locked
                     ? <span className="inline-flex items-center gap-1 text-xs text-muted" title="Privileged or own accounts cannot be changed here"><Lock size={13} aria-hidden="true" />Protected</span>
-                    : <Button size="small" variant="secondary" onClick={() => onManage(item)} aria-label={`Manage ${item.email}`}><UserCog size={15} aria-hidden="true" />Manage</Button>}
+                    : <Button size="small" variant="secondary" onClick={() => onManage(item)} aria-label={`${item.is_active ? "Suspend" : "Activate"} user ${item.email}`}><UserCog size={15} aria-hidden="true" />{item.is_active ? "Suspend user" : "Activate user"}</Button>)}
                 </td>
               </tr>;
             })}</tbody>

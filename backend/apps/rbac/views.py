@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as ModelValidationError
 from django.db import transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import serializers, generics, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -212,7 +213,7 @@ class UserRoleViewSet(viewsets.ModelViewSet):
         role = serializer.validated_data.get("role") or serializer.instance.role
         user = serializer.validated_data.get("user") or serializer.instance.user
         role = Role.objects.select_for_update().get(pk=role.pk)
-        user = User.objects.select_for_update(no_key=True).get(pk=user.pk)
+        user = get_object_or_404(User.objects.select_for_update(no_key=True), pk=user.pk)
         if serializer.validated_data.get("is_active", getattr(serializer.instance, "is_active", True)):
             validate_target(user, role)
         assignment = serializer.save(assigned_by=self.request.user)
@@ -226,7 +227,7 @@ class UserRoleViewSet(viewsets.ModelViewSet):
         instance.delete()
 
     def get_queryset(self):
-        queryset = UserRole.objects.select_related(
+        queryset = UserRole.objects.filter(user__is_deleted=False).select_related(
             "user",
             "role",
             "assigned_by",
@@ -256,7 +257,7 @@ class AssignRoleView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
 
         role = Role.objects.select_for_update().get(id=serializer.validated_data["role_id"])
-        user = User.objects.select_for_update(no_key=True).get(id=serializer.validated_data["user_id"])
+        user = get_object_or_404(User.objects.select_for_update(no_key=True), pk=serializer.validated_data["user_id"])
         expires_at = serializer.validated_data.get("expires_at")
 
         validate_target(user, role)

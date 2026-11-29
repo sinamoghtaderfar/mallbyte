@@ -1,6 +1,6 @@
 import {
   Activity, BarChart3, BookOpen, Boxes, CircleDollarSign, ClipboardList, Crown, FileSearch, Gauge, HeartHandshake,
-  LayoutDashboard, LineChart, Package, PackageCheck, PackagePlus, RotateCcw, Settings2, ShieldAlert, Store, Truck, Warehouse, Workflow,
+  LayoutDashboard, LineChart, Package, PackageCheck, PackagePlus, RotateCcw, Settings2, ShieldAlert, Store, Truck, Users, Warehouse, Workflow,
   type LucideIcon,
 } from "lucide-react";
 
@@ -48,6 +48,7 @@ export const ADMIN_NAV: WorkspaceGroup[] = [
     { href: "/admin/content", label: "Content & CMS", icon: BookOpen },
     { href: "/admin/observability", label: "Observability", icon: ShieldAlert, exact: true },
     { href: "/admin/observability/workflows", label: "Ops workflows", icon: Workflow },
+    { href: "/admin/users", label: "User management", icon: Users },
     { href: "/admin/super", label: "Super admin", icon: Crown, superOnly: true },
   ] },
 ];

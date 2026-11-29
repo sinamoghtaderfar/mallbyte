@@ -31,6 +31,7 @@ const descriptions: Record<string, string> = {
   "/admin/content": "Pages, banners, announcements, FAQs and navigation. Requires a content role.",
   "/admin/observability": "System health, API logs, alerts and incidents. Requires an Observability role.",
   "/admin/observability/workflows": "Approved operational workflows and runbooks.",
+  "/admin/users": "View accounts and manage authorized account closures.",
   "/admin/super": "Users, roles, product moderation and audit history. Superusers only.",
 };
 
