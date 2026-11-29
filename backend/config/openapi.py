@@ -201,7 +201,7 @@ class AdminDeletionContract(OpenApiViewExtension):
     def view_replacement(self):
         @extend_schema(responses={
             200: MessageResponse, 400: DeletionValidationResponse,
-            **{code: DetailErrorResponse for code in (401, 403, 404, 409, 429)},
+            **dict.fromkeys((401, 403, 404, 409, 429), DetailErrorResponse),
         })
         class DocumentedDeletion(self.target):
             schema = AccountDeletionSchema()
