@@ -15,10 +15,10 @@ export const dialogPanelClass = "max-h-[92dvh] w-full overflow-y-auto rounded-t-
  */
 export function ConfirmDialog({
   title, description, confirmLabel, cancelLabel = "Cancel", tone = "primary", busy = false,
-  reasonLabel, reasonMinLength = 0, reasonHint, onConfirm, onCancel, children,
+  reasonLabel, reasonMinLength = 0, reasonMaxLength, confirmDisabled = false, reasonHint, onConfirm, onCancel, children,
 }: {
   title: ReactNode; description?: ReactNode; confirmLabel: string; cancelLabel?: string;
-  tone?: "primary" | "danger"; busy?: boolean; reasonLabel?: string; reasonMinLength?: number; reasonHint?: ReactNode;
+  tone?: "primary" | "danger"; busy?: boolean; reasonLabel?: string; reasonMinLength?: number; reasonMaxLength?: number; confirmDisabled?: boolean; reasonHint?: ReactNode;
   onConfirm: (reason: string) => void; onCancel: () => void; children?: ReactNode;
 }) {
   const id = useId();
@@ -26,18 +26,18 @@ export function ConfirmDialog({
   const reasonValid = !reasonLabel || reason.trim().length >= reasonMinLength;
   return <AccessibleDialog labelledBy={`${id}-title`} describedBy={description ? `${id}-desc` : undefined}
     onClose={onCancel} dismissible={!busy} closeOnBackdrop overlayClassName={dialogOverlayClass} className={dialogPanelClass}>
-    <form onSubmit={(event) => { event.preventDefault(); if (reasonValid && !busy) onConfirm(reason.trim()); }}>
+    <form onSubmit={(event) => { event.preventDefault(); if (reasonValid && !confirmDisabled && !busy) onConfirm(reason.trim()); }}>
       <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
       {description && <div id={`${id}-desc`} className="mt-2 text-sm leading-6 text-muted">{description}</div>}
       {children}
       {reasonLabel && <Field className="mt-5" label={reasonLabel} htmlFor={`${id}-reason`} hintId={`${id}-hint`}
         hint={reasonHint ?? (reasonMinLength ? `At least ${reasonMinLength} characters.` : undefined)} required={reasonMinLength > 0}>
-        <Textarea id={`${id}-reason`} data-dialog-initial-focus value={reason} rows={3} aria-describedby={`${id}-hint`}
+        <Textarea id={`${id}-reason`} data-dialog-initial-focus value={reason} rows={3} maxLength={reasonMaxLength} aria-describedby={`${id}-hint`}
           onChange={(event) => setReason(event.target.value)} />
       </Field>}
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={busy}>{cancelLabel}</Button>
-        <Button type="submit" variant={tone === "danger" ? "danger" : "primary"} loading={busy} disabled={!reasonValid}>{confirmLabel}</Button>
+        <Button type="submit" variant={tone === "danger" ? "danger" : "primary"} loading={busy} disabled={!reasonValid || confirmDisabled}>{confirmLabel}</Button>
       </div>
     </form>
   </AccessibleDialog>;

@@ -4,6 +4,7 @@ from importlib import import_module
 from django.conf import settings
 from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
 from drf_spectacular.extensions import OpenApiViewExtension
+from drf_spectacular.openapi import AutoSchema
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, PolymorphicProxySerializer, extend_schema, extend_schema_view
 from rest_framework import serializers
@@ -11,6 +12,7 @@ from rest_framework import serializers
 from apps.accounts.mfa_views import SetupInput, VerifyInput
 from apps.accounts.models import Address
 from apps.accounts.serializers import (
+    AdminDeleteUserSerializer,
     ChangePasswordSerializer,
     DeleteAccountSerializer,
     EmailVerifyConfirmSerializer,
@@ -32,6 +34,13 @@ class MFAGuardedJWTScheme(SimpleJWTScheme):
 
     target_class = "apps.accounts.mfa_authentication.MFAGuardedJWTAuthentication"
     priority = 1
+
+
+class AccountDeletionSchema(AutoSchema):
+    """Declare the required JSON body on this specific DELETE operation."""
+    def _get_request_body(self, direction="request"):
+        component = self.resolve_serializer(AdminDeleteUserSerializer(), direction)
+        return {"required": True, "content": {"application/json": {"schema": component.ref}}}
 
 
 def _document_view(target, *, model=None, **methods):
@@ -178,9 +187,28 @@ _document_view("apps.accounts.views.EmailVerifyRequestView", post=extend_schema(
 _document_view("apps.accounts.views.DeleteAccountView", delete=extend_schema(
     request=DeleteAccountSerializer, responses={200: MessageResponse},
 ))
-_document_view("apps.accounts.views.AdminDeleteUserView", delete=extend_schema(
-    request=None, responses={200: MessageResponse, 400: ErrorResponse, 404: ErrorResponse},
-))
+
+
+class DeletionValidationResponse(serializers.Serializer):
+    detail = serializers.CharField(required=False)
+    reason = serializers.ListField(child=serializers.CharField(), required=False)
+    confirm_email = serializers.ListField(child=serializers.CharField(), required=False)
+
+
+class AdminDeletionContract(OpenApiViewExtension):
+    target_class = "apps.accounts.views.AdminDeleteUserView"
+
+    def view_replacement(self):
+        @extend_schema(responses={
+            200: MessageResponse, 400: DeletionValidationResponse,
+            **dict.fromkeys((401, 403, 404, 409, 429), DetailErrorResponse),
+        })
+        class DocumentedDeletion(self.target):
+            schema = AccountDeletionSchema()
+
+        return DocumentedDeletion
+
+
 _document_view("apps.accounts.views.AdminSellerVerifyView", post=extend_schema(request=None, responses={200: SellerDecisionResponse}))
 _document_view("apps.accounts.views.AdminSellerRejectView", post=extend_schema(request=SellerRejectionInput, responses={200: SellerDecisionResponse}))
 _document_view("apps.accounts.views.AddressViewSet", model=Address, set_default=extend_schema(request=None, responses={200: DefaultAddressResponse}))

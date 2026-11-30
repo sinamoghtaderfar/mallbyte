@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.http import Http404
 from django.utils import timezone
 from rest_framework import generics, permissions, serializers, status, viewsets
@@ -21,6 +21,8 @@ from apps.accounts.cookies import (
 )
 
 from .auth_tokens import identity_token_valid, issue_user_tokens
+from .lifecycle import retire_locked_account, with_seller_history
+from .mfa_authentication import MFAGuardedJWTAuthentication
 from .mfa import approval_required, is_privileged, privileged_token_valid
 from .mfa_models import AdminMFAChallenge
 from .models import OTP, Address, Profile, Seller
@@ -28,6 +30,7 @@ from .otp_delivery import OTPDeliveryError, mask_email, send_otp_email
 from .permissions import CanApproveSeller, CanDeleteUser, CanRejectSeller, IsAdminOrVendorManager
 from .serializers import (
     AddressSerializer,
+    AdminDeleteUserSerializer,
     ChangePasswordSerializer,
     DeleteAccountSerializer,
     EmailVerifyConfirmSerializer,
@@ -627,24 +630,17 @@ class DeleteAccountView(generics.GenericAPIView):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class = DeleteAccountSerializer
 
+    @transaction.atomic
     def delete(self, request):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        user = request.user
-
-        if user.is_superuser:
-            return Response({"detail": "Super Admin accounts require an operator-reviewed decommission."}, status=403)
-        user.is_deleted = True
-        user.deleted_at = timezone.now()
-        user.is_active = False
-        user.save(
-            update_fields=[
-                "is_deleted",
-                "deleted_at",
-                "is_active",
-            ]
-        )
+        user = with_seller_history(User.objects.select_for_update()).get(pk=request.user.pk)
+        if user.seller_history:
+            return Response({"detail": "Seller accounts require reviewed marketplace offboarding."}, status=409)
+        if is_privileged(user):
+            return Response({"detail": "Privileged accounts require independent administrative review."}, status=403)
+        retire_locked_account(user)
 
         return Response(
             {
@@ -657,67 +653,47 @@ class DeleteAccountView(generics.GenericAPIView):
 class AdminDeleteUserView(generics.GenericAPIView):
     """Admin: delete a user account."""
 
+    authentication_classes = [MFAGuardedJWTAuthentication]
     permission_classes = [CanDeleteUser]
+    serializer_class = AdminDeleteUserSerializer
 
     @transaction.atomic
     def delete(self, request, user_id):
+        from apps.rbac.utils import has_permission, log_admin_action
+
+        # The authentication middleware already holds the actor lock. Refuse a
+        # busy target so two administrators cannot deadlock on each other's rows.
         try:
-            user = User.objects.select_for_update().get(id=user_id)
-
-        except User.DoesNotExist:
-            return Response(
-                {
-                    "error": "User not found",
-                },
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        if user.id == request.user.id:
-            return Response(
-                {
-                    "error": "You cannot delete your own account",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if user.is_superuser or (is_privileged(user) and not request.user.is_superuser):
-            return Response(
-                {
-                    "error": "Cannot delete protected accounts",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        user.is_deleted = True
-        user.is_active = False
-        user.deleted_at = timezone.now()
-        user.save(
-            update_fields=[
-                "is_deleted",
-                "is_active",
-                "deleted_at",
-            ]
-        )
-
-        from apps.rbac.utils import log_admin_action
-
-        log_admin_action(
-            admin=request.user,
-            action="delete_user",
-            target_user=user,
-            details={
-                "user_email": user.email,
-                "deleted_by": request.user.email,
-            },
-            request=request,
-        )
-
-        return Response(
-            {
-                "message": f"User {user.email} deleted successfully",
-            },
-            status=status.HTTP_200_OK,
-        )
+            with transaction.atomic():
+                user = User.objects.all_with_deleted().select_for_update(nowait=True).filter(pk=user_id).first()
+        except OperationalError as exc:
+            if getattr(exc.__cause__, "pgcode", None) != "55P03":
+                raise
+            return Response({"detail": "This account is being updated. Refresh and retry."}, status=409)
+        if not has_permission(request.user, "delete_user"):
+            return Response({"detail": "Deletion permission is required."}, status=403)
+        if user is None:
+            return Response({"detail": "User not found."}, status=404)
+        if user.pk == request.user.pk:
+            return Response({"detail": "You cannot delete your own account."}, status=400)
+        if user.is_superuser or (not request.user.is_superuser and is_privileged(user)):
+            return Response({"detail": "Cannot delete protected accounts."}, status=400)
+        if with_seller_history(User.objects.all_with_deleted()).filter(pk=user.pk, seller_history=True).exists():
+            return Response({"detail": "Seller accounts require reviewed marketplace offboarding."}, status=409)
+        if user.is_deleted:
+            return Response({"detail": "This account has already been deleted."}, status=409)
+        data = self.get_serializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if data.validated_data["confirm_email"].casefold() != user.email.casefold():
+            return Response({"confirm_email": ["Enter the target account's email address."]}, status=400)
+        previous = "active" if user.is_active else "suspended"
+        retire_locked_account(user)
+        log_admin_action(request.user, "delete_user", target_user=user, request=request, details={
+            "reason": data.validated_data["reason"], "previous_status": previous, "resulting_status": "deleted",
+            "authorization": "superuser" if request.user.is_superuser else "delete_user",
+            "request_id": getattr(request, "observability_request_id", ""),
+        })
+        return Response({"message": "Account deleted and sessions revoked."})
 
 
 class EmailVerifyRequestView(generics.GenericAPIView):

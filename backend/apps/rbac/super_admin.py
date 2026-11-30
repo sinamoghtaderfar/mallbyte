@@ -2,14 +2,17 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q, Subquery
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.lifecycle import with_seller_history
+from apps.accounts.permissions import CanDeleteUser
 from apps.accounts.mfa import is_privileged, policy_digest
 from apps.accounts.mfa_models import AdminMFAChallenge, AdminMFADevice
 from apps.accounts.models import OTP, Seller
@@ -30,6 +33,23 @@ User = get_user_model()
 class ConsoleUserSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
     mfa_status = serializers.SerializerMethodField()
+
+    can_delete = serializers.SerializerMethodField()
+    deletion_reason = serializers.CharField(read_only=True, allow_null=True)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get("request")
+        if request and not getattr(self.context.get("view"), "swagger_fake_view", False) and not request.user.is_superuser:
+            for private_field in ("phone", "deletion_reason"):
+                fields.pop(private_field)
+        return fields
+
+    def get_can_delete(self, obj) -> bool:
+        actor = self.context["request"].user
+        return not (obj.pk == actor.pk or obj.is_deleted or obj.is_superuser or obj.seller_history) and (
+            actor.is_superuser or not (obj.is_staff or obj.business_privileged or obj.review_privileged)
+        )
 
     def get_mfa_status(self, obj) -> str:
         if getattr(obj, "admin_mfa", None) and obj.admin_mfa.enabled:
@@ -53,7 +73,8 @@ class ConsoleUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("id", "email", "full_name", "phone", "is_active", "is_staff",
-                  "is_superuser", "is_seller", "email_verified", "date_joined", "roles", "mfa_status")
+                  "is_superuser", "is_seller", "email_verified", "date_joined", "roles", "mfa_status",
+                  "is_deleted", "deleted_at", "can_delete", "deletion_reason")
         read_only_fields = fields
 
     def get_roles(self, obj):
@@ -84,18 +105,44 @@ class RecoveryInput(ApprovalInput):
     case_reference = serializers.RegexField(r"^[A-Za-z0-9_-]{4,64}$")
 
 
+@extend_schema_view(list=extend_schema(parameters=[
+    OpenApiParameter("status", str, enum=["active", "suspended", "deleted", "all"],
+                     description="Omit to retain the nondeleted directory. Delegated reads are limited to eligible customers."),
+]))
 class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ConsoleUserSerializer
     permission_classes = [IsSuperAdmin]
 
+    def get_permissions(self):
+        if self.action in ("list", "retrieve"):
+            return [CanDeleteUser()]
+        return super().get_permissions()
+
     def get_queryset(self):
         sessions = AdminMFAChallenge.objects.filter(user=OuterRef("pk"), session_expires_at__gt=timezone.now(),
             issued_auth_version=OuterRef("auth_version"), issued_device_version=OuterRef("admin_mfa__session_version"))
-        queryset = with_privilege_flags(User.objects.select_related("admin_mfa")).prefetch_related("user_roles__role__role_permissions__permission").annotate(
+        users = User.objects.all()
+        account_status = self.request.query_params.get("status")
+        if self.action in ("list", "retrieve"):
+            if account_status in ("all", "deleted"):
+                users = User.objects.all_with_deleted()
+            if account_status == "deleted":
+                users = users.filter(is_deleted=True)
+            elif account_status in ("active", "suspended"):
+                users = users.filter(is_active=account_status == "active")
+            elif account_status not in (None, "", "all"):
+                raise ValidationError({"status": "Choose active, suspended, deleted or all."})
+        queryset = with_privilege_flags(with_seller_history(users.select_related("admin_mfa"))).prefetch_related("user_roles__role__role_permissions__permission").annotate(
             session_policy=Subquery(sessions.order_by("-session_expires_at").values("policy_digest")[:1]),
             pending_enrollment=Exists(AdminMFAChallenge.objects.filter(user=OuterRef("pk"), issued_auth_version=OuterRef("auth_version"), used_at=None,
                                        expires_at__gt=timezone.now(), attempts__lt=5)),
         )
+        if self.request.user.is_superuser:
+            audit = AdminLog.objects.filter(target_user_id=OuterRef("pk"), action="delete_user")
+            queryset = queryset.annotate(deletion_reason=Subquery(audit.order_by("-pk").values("details__reason")[:1]))
+        else:
+            queryset = queryset.filter(is_staff=False, is_superuser=False, business_privileged=False,
+                                       review_privileged=False, seller_history=False).exclude(pk=self.request.user.pk)
         search = self.request.query_params.get("search", "").strip()
         if search:
             queryset = queryset.filter(
@@ -115,7 +162,7 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
         data.is_valid(raise_exception=True)
         if target.pk == request.user.pk:
             return Response({"detail": "A different administrator must approve enrollment."}, status=403)
-        target = User.objects.select_for_update().get(pk=target.pk)
+        target = get_object_or_404(User.objects.select_for_update(), pk=target.pk)
         challenge = AdminMFAChallenge.objects.select_for_update().filter(
             user=target, issued_auth_version=target.auth_version, approval_reference=data.validated_data["reference"], used_at=None,
             expires_at__gt=timezone.now(), policy_digest=policy_digest(target), attempts__lt=5,
@@ -158,8 +205,9 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(status=204)
 
     @action(detail=True, methods=["post"], url_path="set-status")
+    @transaction.atomic
     def set_status(self, request, pk=None):
-        target = self.get_object()
+        target = get_object_or_404(self.get_queryset().select_for_update(of=("self",)), pk=pk)
         payload = UserStatusSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         desired = payload.validated_data["is_active"]
@@ -168,16 +216,15 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
                 {"detail": "Privileged accounts cannot be changed here."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        with transaction.atomic():
-            target.is_active = desired
-            target.save(update_fields=["is_active"])
-            log_admin_action(
-                admin=request.user,
-                action="activate_user" if desired else "suspend_user",
-                target_user=target,
-                details={"reason": payload.validated_data["reason"]},
-                request=request,
-            )
+        target.is_active = desired
+        target.save(update_fields=["is_active"])
+        log_admin_action(
+            admin=request.user,
+            action="activate_user" if desired else "suspend_user",
+            target_user=target,
+            details={"reason": payload.validated_data["reason"]},
+            request=request,
+        )
         return Response(self.get_serializer(target).data)
 
 

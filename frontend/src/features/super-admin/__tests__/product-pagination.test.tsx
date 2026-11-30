@@ -190,7 +190,7 @@ describe("super-admin product collection", () => {
     expect(get).toHaveBeenLastCalledWith(
       "/api/rbac/console/users/",
       expect.objectContaining({
-        params: { page: 2, search: "" },
+        params: { page: 2, search: "", status: "all" },
       }),
     );
     await user.type(
@@ -202,7 +202,7 @@ describe("super-admin product collection", () => {
       expect(get).toHaveBeenLastCalledWith(
         "/api/rbac/console/users/",
         expect.objectContaining({
-          params: { page: 1, search: "user21" },
+          params: { page: 1, search: "user21", status: "all" },
         }),
       ),
     );

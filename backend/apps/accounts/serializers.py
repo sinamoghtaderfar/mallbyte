@@ -390,6 +390,11 @@ class ChangePasswordSerializer(serializers.Serializer):
         validate_password(attrs["new_password"], user=self.context["request"].user)
         return attrs
     
+class AdminDeleteUserSerializer(serializers.Serializer):
+    reason = serializers.CharField(min_length=5, max_length=500, trim_whitespace=True)
+    confirm_email = serializers.EmailField(max_length=254)
+
+
 class DeleteAccountSerializer(serializers.Serializer):
     """Serializer for deleting account"""
     confirm = serializers.BooleanField(required = True)

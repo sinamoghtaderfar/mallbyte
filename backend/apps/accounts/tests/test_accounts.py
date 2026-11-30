@@ -764,6 +764,7 @@ class AccountDeleteAPITestCase(AccountsTestMixin, APITestCase):
 
         response = self.client.delete(
             f"/api/auth/admin/users/{target.id}/delete/",
+            {"reason": "Verified closure request", "confirm_email": target.email}, format="json",
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
