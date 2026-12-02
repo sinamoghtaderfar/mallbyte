@@ -82,6 +82,8 @@ docker compose down
 
 Ordinary `down` retains named volumes for the database, Redis and uploaded media. Existing backend-only developer tools, Mailpit, staging manifests and recovery procedures are available in `backend/`. The host-side observability tool accepts `--environment monorepo` for the root development stack. [Controlled worker restarts](backend/docs/observability/RUNBOOK_CELERY_RESTART.md)
 
+For closing a store, settling obligations and preserving the customer account, see the [seller offboarding runbook](docs/seller-offboarding.md).
+
 For a reproducible marketplace with independent sellers, orders, inventory and settlement history, see the [development seeder and isolated test runbook](docs/marketplace-demo.md).
 
 ## Test and verify
