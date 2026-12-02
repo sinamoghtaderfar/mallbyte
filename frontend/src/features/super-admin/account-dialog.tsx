@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { useAuthStore } from "@/features/auth/auth-store";
+import { mayOpenWorkspace } from "@/features/auth/roles";
 import { useId, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
@@ -13,7 +16,7 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 export type ConsoleUser = {
   id: number; email: string; full_name: string; is_active: boolean; is_staff: boolean; is_superuser: boolean;
   is_seller: boolean; email_verified: boolean; date_joined: string; roles: { id: number; name: string }[];
-  mfa_status?: string; is_deleted: boolean; deleted_at: string | null; can_delete: boolean; deletion_reason?: string | null;
+  mfa_status?: string; is_deleted: boolean; deleted_at: string | null; seller_history?: boolean; can_delete: boolean; deletion_reason?: string | null;
 };
 
 export function accountType(user: ConsoleUser) {
@@ -41,9 +44,12 @@ function AccountDetails({ user }: { user: ConsoleUser }) {
 
 export function ViewAccount({ user, close }: { user: ConsoleUser; close: () => void }) {
   const heading = useId();
+  const actor = useAuthStore(s => s.user);
   return <AccessibleDialog labelledBy={heading} onClose={close} dismissible closeOnBackdrop overlayClassName={dialogOverlayClass} className={dialogPanelClass}>
     <h2 id={heading} className="text-lg font-semibold">User details</h2>
     <AccountDetails user={user} />
+    {user.seller_history && <p className="mb-4 text-sm">Commercial history requires a seller offboarding review. Account deletion is unavailable.{" "}
+      {mayOpenWorkspace(actor, "/admin/sellers/offboarding") && <Link href="/admin/sellers/offboarding" className="underline">Open seller offboarding</Link>}</p>}
     <Button variant="secondary" onClick={close}>Close</Button>
   </AccessibleDialog>;
 }

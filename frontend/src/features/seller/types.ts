@@ -1,6 +1,6 @@
 import type { AuthUser } from "@/features/auth/types";
 
-export type SellerStatus = "pending" | "approved" | "rejected" | "suspended";
+export type SellerStatus = "pending" | "approved" | "rejected" | "suspended" | "offboarded";
 
 export type Seller = {
   id: number;

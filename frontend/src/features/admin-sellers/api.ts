@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/api/client";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
 
 export type AdminSellerStatus =
-  "pending" | "approved" | "rejected" | "suspended";
+  "pending" | "approved" | "rejected" | "suspended" | "offboarded";
 
 export type AdminSellerUser = {
   id: number;

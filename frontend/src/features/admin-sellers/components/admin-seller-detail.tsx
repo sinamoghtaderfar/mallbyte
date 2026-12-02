@@ -17,6 +17,7 @@ const statusLabels: Record<string, string> = {
   approved: "Approved",
   rejected: "Rejected",
   suspended: "Suspended",
+  offboarded: "Offboarded",
 };
 
 function formatMoney(value: string) {

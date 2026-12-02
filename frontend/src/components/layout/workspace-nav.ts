@@ -9,6 +9,7 @@ export type WorkspaceGroup = { label: string; links: WorkspaceLink[] };
 
 export const SELLER_NAV: WorkspaceGroup[] = [
   { label: "Store", links: [
+    { href: "/seller/offboarding", label: "Account status", icon: ClipboardList },
     { href: "/seller/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/seller/analytics", label: "Analytics", icon: BarChart3 },
     { href: "/seller/finance", label: "Finance", icon: CircleDollarSign },
@@ -34,6 +35,7 @@ export const ADMIN_NAV: WorkspaceGroup[] = [
     { href: "/admin/shipments", label: "Shipments", icon: Truck },
     { href: "/admin/inventory", label: "Inventory", icon: Boxes },
     { href: "/warehouse/transfers", label: "Stock transfers", icon: Warehouse },
+    { href: "/admin/sellers/offboarding", label: "Seller offboarding", icon: ClipboardList },
     { href: "/admin/sellers", label: "Sellers", icon: HeartHandshake },
     { href: "/admin/categories", label: "Product categories", icon: Package },
     { href: "/support", label: "Support", icon: HeartHandshake },
