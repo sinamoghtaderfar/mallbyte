@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils.text import slugify
 
@@ -207,7 +207,14 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
+        from apps.accounts.commercial_access import require_commercial_access
+
+        fields = kwargs.get("update_fields")
+        commercial_write = fields is None or {"seller", "seller_id", "is_active", "status"}.intersection(fields)
+        if commercial_write and (self._state.adding or self.is_active or self.status in (self.StatusChoices.PENDING, self.StatusChoices.APPROVED)):
+            require_commercial_access(self.seller_id)
         if not self.slug:
             base_slug = slugify(self.name)
             slug = base_slug

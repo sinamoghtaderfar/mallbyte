@@ -17,6 +17,7 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounts.commercial_access import require_commercial_access
 from apps.common.exports import safe_spreadsheet_value
 from apps.content.models import Banner
 from apps.products.services import create_product_notification, requeue_product_for_review
@@ -209,7 +210,9 @@ class ProductViewSet(viewsets.ModelViewSet):
     ordering_fields = ["price", "created_at", "views_count"]
     ordering = ["-created_at"]
 
+    @transaction.atomic
     def perform_destroy(self, instance):
+        require_commercial_access(instance.seller_id)
         remove_catalog_record(instance)
 
     def get_serializer_class(self):
@@ -232,7 +235,9 @@ class ProductViewSet(viewsets.ModelViewSet):
         queryset = super().get_queryset()
         user = self.request.user
         action = getattr(self, "action", None)
-        if action in ("approve", "reject", "feature"):
+        if action in ("approve", "reject", "feature") and "pk" in self.kwargs:
+            owner = get_object_or_404(queryset.only("seller_id"), pk=self.kwargs["pk"])
+            require_commercial_access(owner.seller_id)
             queryset = queryset.select_for_update(of=("self",))
         publicly_visible = Q(
             status=Product.StatusChoices.APPROVED,
@@ -420,8 +425,9 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"])
     def my_products(self, request):
-        if not hasattr(request.user, "seller"):
-            return Response({"error": "You are not a seller"}, status=403)
+        seller = getattr(request.user, "seller", None)
+        if seller is None or seller.exit_cases.filter(stage="completed").exists():
+            return Response({"error": "Seller workspace access is unavailable."}, status=403)
 
         products = catalog_queryset(Product.objects.filter(seller=request.user))
         page = self.paginate_queryset(products)
@@ -453,12 +459,14 @@ class SellerProductComponentMixin:
                 raise ValueError
         except (TypeError, ValueError) as exc:
             raise ValidationError({"product": "A valid product ID is required."}) from exc
+        require_commercial_access(self.request.user.pk)
         product = get_object_or_404(Product.objects.select_for_update(), pk=product_id, seller=self.request.user)
         serializer.save(product=product)
         requeue_product_for_review(product)
 
     @catalog_write
     def perform_update(self, serializer):
+        require_commercial_access(self.request.user.pk)
         product = get_object_or_404(Product.objects.select_for_update(), pk=serializer.instance.product_id, seller=self.request.user)
         serializer.instance = get_object_or_404(self.get_queryset(), pk=serializer.instance.pk)
         serializer.save()
@@ -466,6 +474,7 @@ class SellerProductComponentMixin:
 
     @catalog_write
     def perform_destroy(self, instance):
+        require_commercial_access(self.request.user.pk)
         product = get_object_or_404(Product.objects.select_for_update(), pk=instance.product_id, seller=self.request.user)
         instance = get_object_or_404(self.get_queryset(), pk=instance.pk)
         instance.delete()

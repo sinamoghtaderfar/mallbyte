@@ -346,3 +346,9 @@ OBSERVABILITY_OPS_ALLOWED_TARGETS = [
     x.strip() for x in os.getenv("OBSERVABILITY_OPS_ALLOWED_TARGETS", "celery_worker,celery_beat").split(",")
     if x.strip() in ("celery_worker", "celery_beat", "redis")
 ]
+
+# A deployment must establish a customer protection period before closing stores
+# with delivered sales. An unset period keeps those cases pending.
+SELLER_OFFBOARDING_RETURN_HOLD_DAYS = int(os.getenv("SELLER_OFFBOARDING_RETURN_HOLD_DAYS", "0"))
+if SELLER_OFFBOARDING_RETURN_HOLD_DAYS < 0:
+    raise ValueError("SELLER_OFFBOARDING_RETURN_HOLD_DAYS must be nonnegative")

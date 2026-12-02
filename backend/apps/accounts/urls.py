@@ -31,7 +31,13 @@ router = DefaultRouter()
 router.register("addresses", AddressViewSet, basename="address")
 
 
+from .offboarding_views import ExitDetail, ExitList, OwnExitDetail, OwnExitList
+
 urlpatterns = [
+    path("admin/seller-exits/", ExitList.as_view()),
+    path("admin/seller-exits/<int:pk>/", ExitDetail.as_view()),
+    path("seller/exits/", OwnExitList.as_view()),
+    path("seller/exits/<int:pk>/", OwnExitDetail.as_view()),
     path("logout/", LogoutView.as_view(), name="logout"),
 
     # OTP endpoints

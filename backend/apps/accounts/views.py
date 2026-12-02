@@ -331,6 +331,12 @@ class SellerStoreView(generics.RetrieveUpdateAPIView):
     serializer_class = SellerUpdateSerializer
     parser_classes = [MultiPartParser, FormParser]
 
+    @transaction.atomic
+    def perform_update(self, serializer):
+        from .commercial_access import require_commercial_access
+        require_commercial_access(self.request.user.pk)
+        serializer.save()
+
     def get_object(self):
         return self.request.user.seller
 
@@ -417,7 +423,7 @@ class AdminSellerVerifyView(generics.GenericAPIView):
             )
 
         try:
-            seller.approve(request.user)
+            seller.approve(request.user, request=request)
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.messages) from exc
         seller.refresh_from_db()
@@ -469,7 +475,7 @@ class AdminSellerRejectView(generics.GenericAPIView):
         reason_serializer = SellerRejectionSerializer(data=request.data)
         reason_serializer.is_valid(raise_exception=True)
         try:
-            seller.reject(admin_user=request.user, reason=reason_serializer.validated_data["reason"])
+            seller.reject(admin_user=request.user, reason=reason_serializer.validated_data["reason"], request=request)
         except DjangoValidationError as exc:
             raise serializers.ValidationError(exc.messages) from exc
         seller.refresh_from_db()
