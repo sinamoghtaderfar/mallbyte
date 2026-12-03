@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { useEffect, useState, type FormEvent } from "react";
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,7 @@ export function CategoryEditor({ initial, onClose, onSave }: {
         }} />
       </label>
       {currentImage && <div className="flex items-center gap-3">
-        <img src={currentImage} alt="Category preview" className="aspect-[5/4] w-24 rounded-lg object-cover" />
+        <ResponsiveImage variants={upload ? undefined : initial?.image_variants} sizes="96px" src={currentImage} alt="Category preview" className="aspect-[5/4] w-24 rounded-lg object-cover" />
         <Button size="small" variant="secondary" onClick={() => { setRemove(true); setUpload(undefined); }}>Remove image</Button>
       </div>}
       {error && <Notice tone="danger">{error}</Notice>}

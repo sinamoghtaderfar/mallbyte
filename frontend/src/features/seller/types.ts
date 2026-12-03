@@ -1,3 +1,4 @@
+import type { ImageVariant } from "@/lib/media/responsive-image";
 import type { AuthUser } from "@/features/auth/types";
 
 export type SellerStatus = "pending" | "approved" | "rejected" | "suspended" | "offboarded";
@@ -8,7 +9,9 @@ export type Seller = {
   store_name: string;
   store_slug: string;
   logo: string | null;
+  logo_variants?: ImageVariant[];
   banner: string | null;
+  banner_variants?: ImageVariant[];
   description: string;
   status: SellerStatus;
   verified_at: string | null;
@@ -53,7 +56,9 @@ export type SellerStoreBankInfo = {
 
 export type SellerStore = {
   logo: string | null;
+  logo_variants?: ImageVariant[];
   banner: string | null;
+  banner_variants?: ImageVariant[];
   description: string;
   business_phone: string;
   business_email: string;

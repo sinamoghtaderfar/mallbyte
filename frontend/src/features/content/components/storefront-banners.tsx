@@ -1,5 +1,6 @@
 "use client";
 
+import { variantSources } from "@/lib/media/responsive-image";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -29,11 +30,18 @@ export function BannerPicture({ banner, eager = false }: { banner: ContentBanner
   const desktop = mediaImage(banner.image);
   const mobile = mediaImage(banner.mobile_image);
   const [imageState, setImageState] = useState<"responsive" | "desktop" | "failed">("responsive");
+  const mobileVariants = variantSources(banner.mobile_image_variants);
+  const desktopVariants = variantSources(banner.image_variants);
+  const [original, setOriginal] = useState(false);
+  const sizes = banner.placement === "global" || banner.placement === "checkout" ? "144px" : eager ? "100vw" : "(max-width: 639px) 100vw, 50vw";
   if (!desktop || imageState === "failed") return null;
   return <picture className="block size-full">
-    {mobile && imageState === "responsive" && <source media="(max-width: 639px)" srcSet={mobile} />}
-    <img src={desktop} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
-      className="size-full object-contain" onError={() => setImageState(mobile && imageState === "responsive" ? "desktop" : "failed")} />
+    {mobile && imageState === "responsive" && <source media="(max-width: 639px)" sizes={sizes} srcSet={(!original && mobileVariants) || mobile} />}
+    <img sizes={sizes} srcSet={original ? undefined : desktopVariants} src={desktop} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined}
+      className="size-full object-contain" onError={() => {
+        if (!original && (mobileVariants || desktopVariants)) setOriginal(true);
+        else setImageState(mobile && imageState === "responsive" ? "desktop" : "failed");
+      }} />
   </picture>;
 }
 

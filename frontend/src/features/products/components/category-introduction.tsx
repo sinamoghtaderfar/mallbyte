@@ -7,20 +7,21 @@ import type { ProductCategory } from "../types";
 import { navigateCatalog } from "../url-state";
 import { CategoryArtwork } from "./category-artwork";
 
-export function CategoryIntroduction({ target }: { target?: string }) {
-  const [category, setCategory] = useState<ProductCategory>();
+export function CategoryIntroduction({ target, initial }: { target?: string; initial?: ProductCategory }) {
+  const [fetched, setCategory] = useState<ProductCategory>();
+  const category = initial && String(initial.id) === target ? initial : fetched;
   useEffect(() => {
-    if (!target || !/^[1-9]\d*$/.test(target)) return;
+    if ((initial && String(initial.id) === target) || !target || !/^[1-9]\d*$/.test(target)) return;
     let current = true;
     void apiClient.get<ProductCategory>(`/api/products/categories/${target}/`)
       .then(({ data }) => { if (current) setCategory(data); })
       .catch(() => { if (current) setCategory(undefined); });
     return () => { current = false; };
-  }, [target]);
+  }, [target, initial]);
   if (!category || String(category.id) !== target) return null;
   return <section aria-label="Selected category" className="mb-6 flex items-center gap-4 rounded-2xl border border-line p-3">
     <div className="relative isolate aspect-[5/4] w-20 shrink-0 overflow-hidden rounded-xl sm:w-28">
-      <CategoryArtwork image={category.image} />
+      <CategoryArtwork image={category.image} variants={category.image_variants} />
     </div>
     <div className="min-w-0">
       <h2 className="mb-display break-words text-2xl">{category.name}</h2>

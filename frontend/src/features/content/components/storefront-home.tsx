@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck, Store } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -60,7 +61,7 @@ function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; lo
           {spotlight.slice(0, 2).map((product) => {
             const img = getImageUrl(product.main_image);
             return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-white/90 p-2.5 pr-4 shadow-lg backdrop-blur-md transition hover:bg-white">
-              <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-sunken">{img && <img src={img} alt="" className="size-full object-cover" />}</span>
+              <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-sunken">{img && <ResponsiveImage variants={product.main_image_variants} sizes="56px" src={img} alt="" className="size-full object-cover" />}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-ink">{product.name}</span><span data-numeric className="text-sm text-muted">{Number(product.final_price || product.price).toLocaleString("en-US")}</span></span>
               <ArrowUpRight size={16} className="shrink-0 text-slate-500 transition group-hover:text-ink" aria-hidden="true" />
             </Link>;
@@ -156,7 +157,7 @@ export function StorefrontHome() {
           : categories.slice(0, 9).map((category, index, shown) => {
             const feature = index === 0 && (shown.length === 5 || shown.length === 9);
             return <Link key={category.id} href={`/products?category=${category.id}`} className={`group relative isolate flex aspect-[5/4] flex-col justify-end overflow-hidden rounded-2xl bg-sunken p-4 sm:p-5 ${feature ? "md:col-span-2 md:row-span-2 md:aspect-auto" : ""}`}>
-              <CategoryArtwork image={category.image} />
+              <CategoryArtwork image={category.image} variants={category.image_variants} />
               <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/45 via-black/5 to-transparent" aria-hidden="true" />
               <span className="flex items-end justify-between gap-2 text-white">
                 <span className={`font-medium leading-tight tracking-tight ${feature ? "mb-display text-[2rem] sm:text-[2.5rem]" : "text-[0.9375rem] sm:text-base"}`}>{category.name}</span>
