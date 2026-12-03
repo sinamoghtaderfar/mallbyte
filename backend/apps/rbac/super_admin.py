@@ -34,6 +34,7 @@ class ConsoleUserSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
     mfa_status = serializers.SerializerMethodField()
 
+    seller_history = serializers.BooleanField(read_only=True)
     can_delete = serializers.SerializerMethodField()
     deletion_reason = serializers.CharField(read_only=True, allow_null=True)
 
@@ -74,7 +75,7 @@ class ConsoleUserSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id", "email", "full_name", "phone", "is_active", "is_staff",
                   "is_superuser", "is_seller", "email_verified", "date_joined", "roles", "mfa_status",
-                  "is_deleted", "deleted_at", "can_delete", "deletion_reason")
+                  "is_deleted", "deleted_at", "can_delete", "deletion_reason", "seller_history")
         read_only_fields = fields
 
     def get_roles(self, obj):

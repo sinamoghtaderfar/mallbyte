@@ -225,7 +225,9 @@ class Stock(models.Model):
         if quantity <= 0:
             raise ValidationError("Reserve quantity must be greater than zero.")
 
+        from apps.accounts.commercial_access import require_commercial_access
         with transaction.atomic():
+            require_commercial_access(self.product.seller_id)
             stock = Stock.objects.select_for_update().get(pk=self.pk)
 
             if stock.available_quantity < quantity:

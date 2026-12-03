@@ -215,6 +215,11 @@ class UpdateCartItemSerializer(serializers.Serializer):
         cart_item = self.context.get("cart_item")
         quantity = attrs["quantity"]
 
+        if cart_item and quantity > cart_item.quantity and (
+            not cart_item.product.is_active or cart_item.product.status != Product.StatusChoices.APPROVED
+        ):
+            raise serializers.ValidationError({"product": "This product is no longer available. Remove it from your cart."})
+
         if cart_item and cart_item.product.available_stock < quantity:
             raise serializers.ValidationError(
                 {"quantity": "Not enough available stock."}
@@ -723,16 +728,16 @@ class CheckoutSerializer(serializers.Serializer):
             items = list(cart.items.select_for_update().order_by("product_id", "pk"))
             if not items:
                 raise serializers.ValidationError("Cart is empty.")
+            from apps.accounts.models import User
+            sellers = {
+                seller.pk: seller for seller in User.objects.select_for_update(no_key=True).filter(
+                    pk__in=Product.objects.filter(pk__in=[item.product_id for item in items]).values("seller_id")
+                ).order_by("pk")
+            }
             products = {
                 product.pk: product
                 for product in Product.objects.select_for_update(no_key=True).filter(
                     pk__in=[item.product_id for item in items]
-                ).order_by("pk")
-            }
-            from apps.accounts.models import User
-            sellers = {
-                seller.pk: seller for seller in User.objects.select_for_update(no_key=True).filter(
-                    pk__in={product.seller_id for product in products.values()}
                 ).order_by("pk")
             }
             profiles = {
@@ -741,6 +746,9 @@ class CheckoutSerializer(serializers.Serializer):
                     user_id__in=sellers
                 ).order_by("user_id")
             }
+            from apps.accounts.offboarding_models import SellerExitCase
+            if SellerExitCase.objects.filter(seller__user_id__in=sellers, stage__in=["restricted", "completed"]).exists():
+                raise serializers.ValidationError({"product": "A store is closed to new sales. Remove its items and retry checkout."})
             for item in items:
                 product = products.get(item.product_id)
                 seller = sellers.get(product.seller_id) if product else None

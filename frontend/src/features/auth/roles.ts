@@ -41,6 +41,7 @@ const workspacePermissions: Record<string, string[]> = {
   "/admin/analytics": ["view_platform_analytics"],
   "/admin/finance": ["view_platform_analytics"],
   "/admin/monitoring": ["view_platform_analytics"],
+  "/admin/sellers/offboarding": ["manage_seller_exit", "clear_seller_finances", "manage_orders", "view_all_support_tickets"],
 };
 
 export function mayOpenWorkspace(user: AuthUser | null, href: string) {

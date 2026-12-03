@@ -345,6 +345,8 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
     
     @catalog_write
     def update(self, instance, validated_data):
+        from apps.accounts.commercial_access import require_commercial_access
+        require_commercial_access(instance.seller_id)
         # Re-read under the same lock used by approve/reject before changing data.
         instance = Product.objects.select_for_update().get(pk=instance.pk)
         images_data = validated_data.pop('images', None)

@@ -109,5 +109,5 @@ class IsCustomer(permissions.BasePermission):
         return (
             not request.user.is_superuser
             and not request.user.is_staff
-            and not hasattr(request.user, "seller")
+            and (not hasattr(request.user, "seller") or request.user.seller.exit_cases.filter(stage="completed").exists())
         )

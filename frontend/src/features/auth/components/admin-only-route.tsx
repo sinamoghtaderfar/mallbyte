@@ -36,7 +36,7 @@ export function AdminOnlyRoute({ children }: AdminOnlyRouteProps) {
     );
   }
 
-  if (!mayOpenWorkspace(user, pathname?.split("/").slice(0, 3).join("/") ?? "/admin")) {
+  if (!mayOpenWorkspace(user, pathname === "/admin/sellers/offboarding" ? pathname : pathname?.split("/").slice(0, 3).join("/") ?? "/admin")) {
     return (
       <AccessDenied description="Your account needs permission for this workspace." />
     );

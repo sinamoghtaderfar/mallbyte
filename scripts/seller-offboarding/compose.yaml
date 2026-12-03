@@ -1,0 +1,66 @@
+# Opt-in verification only. Use -p mallbyte-offboarding-check and this file explicitly.
+name: mallbyte-offboarding-check
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: offboard_fixture
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "offboard_fixture"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.22.3@sha256:f7f7c31de4de59540ad6515a0ca057a77525bca2069b6e747d873ca66c10fe08
+  web:
+    build: ../../backend
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    entrypoint: [sh, -ec]
+    command: ["python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000 --noreload"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.base
+      SECRET_KEY: ${OFFBOARD_TEST_SECRET:?Set a disposable test signing key}
+      DEBUG: "True"
+      DB_HOST: db
+      DB_NAME: offboard_fixture
+      DB_USER: postgres
+      EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: "1025"
+      EMAIL_USE_TLS: "False"
+      EMAIL_USE_SSL: "False"
+      CACHE_BACKEND: locmem
+      SELLER_OFFBOARDING_RETURN_HOLD_DAYS: "30"
+      SETTLEMENTS_DEMO_ENABLED: "True"
+      SETTLEMENTS_LEDGER_ENABLED: "True"
+      ALLOWED_HOSTS: 127.0.0.1,localhost,web,testserver
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:51902
+    ports: ["127.0.0.1:43902:8000"]
+    volumes: [media:/app/media]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 50
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile.production
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:43902
+    environment:
+      INTERNAL_API_BASE_URL: http://web:8000
+    ports: ["127.0.0.1:51902:3000"]
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  database:
+  media:

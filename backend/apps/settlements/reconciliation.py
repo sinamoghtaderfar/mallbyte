@@ -60,7 +60,7 @@ def _sample(queryset, limit):
     }
 
 
-def reconciliation_report(*, sample_limit=20):
+def reconciliation_report(*, sample_limit=20, seller_id=None):
     """
     All-time snapshot consistency report.
 
@@ -217,6 +217,27 @@ def reconciliation_report(*, sample_limit=20):
         confirmed_financial_refunds__isnull=True,
     )
 
+    if seller_id is not None:
+        items = OrderItem.objects.filter(Q(financial_allocation__seller_id=seller_id) |
+                                         Q(financial_allocation=None, product__seller_id=seller_id))
+        orders = items.values("order_id")
+        missing_snapshots = missing_snapshots.filter(product__seller_id=seller_id)
+        bad_order_totals = bad_order_totals.filter(pk__in=orders)
+        missing_sales = missing_sales.filter(seller_id=seller_id)
+        duplicate_sales = duplicate_sales.filter(allocation__seller_id=seller_id)
+        bad_sale_entries = bad_sale_entries.filter(Q(seller_id=seller_id) | Q(allocation__seller_id=seller_id))
+        seller_returns = ReturnRequest.objects.filter(
+            Q(items__order_item__in=items) | Q(items=None, order_id__in=orders)
+        )
+        bad_refunds = bad_refunds.filter(
+            Q(items__allocation__seller_id=seller_id) | Q(return_request__in=seller_returns)
+        ).distinct()
+        missing_refund_debits = missing_refund_debits.filter(allocation__seller_id=seller_id)
+        missing_payout_debits = missing_payout_debits.filter(seller_id=seller_id)
+        captured_amount_mismatches = captured_amount_mismatches.filter(order_id__in=orders)
+        unverified_legacy_refunds = unverified_legacy_refunds.filter(order_id__in=orders)
+        unverified_returns = unverified_returns.filter(pk__in=seller_returns.values("pk"))
+
     def group_sample(queryset):
         return {
             "count": queryset.count(),
@@ -285,6 +306,9 @@ def reconciliation_report(*, sample_limit=20):
         .order_by("seller_id", "currency")
     )
 
+    if seller_id is not None:
+        balances = balances.filter(seller_id=seller_id)
+
     findings["negative_seller_balance"] = {
         "count": balances.count(),
         "samples": [
@@ -301,7 +325,7 @@ def reconciliation_report(*, sample_limit=20):
 
     return {
         "version": 1,
-        "scope": "platform",
+        "scope": "platform" if seller_id is None else "seller",
         "generated_at": timezone.now().isoformat(),
         "status": ("warnings" if total else "no_detected_mismatches"),
         "total_findings": total,

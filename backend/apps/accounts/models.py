@@ -427,6 +427,7 @@ class Seller(models.Model):
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
         SUSPENDED = "suspended", "Temporarily Suspended"
+        OFFBOARDED = "offboarded", "Offboarded"
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="seller", verbose_name="User")
 
@@ -499,7 +500,7 @@ class Seller(models.Model):
             self.store_slug = slug
         super().save(*args, **kwargs)
 
-    def _decide_application(self, admin_user, *, approve, reason=""):
+    def _decide_application(self, admin_user, *, approve, reason="", request=None):
         from apps.rbac.models import Role
         from apps.rbac.utils import assign_role, has_permission, remove_role
 
@@ -514,6 +515,20 @@ class Seller(models.Model):
             # concurrent foreign-key references without weakening row exclusion.
             user = User.objects.all_with_deleted().select_for_update(no_key=True).get(pk=self.user_id)
             seller = type(self).objects.select_for_update(no_key=True).get(pk=self.pk)
+            current_exit = seller.exit_cases.select_for_update().filter(stage__in=["requested", "restricted", "completed"]).first()
+            if current_exit:
+                from .offboarding import record
+                from .offboarding_readiness import assess
+                last_event = current_exit.events.order_by("-pk").first()
+                if (current_exit.stage != "completed" or not last_event or last_event.action != "reapply"
+                        or last_event.actor_id != user.pk or not admin_user.is_superuser or admin_user.pk == user.pk):
+                    raise PermissionDenied("A fresh application and independent Super Admin review are required.")
+                if not approve and len(reason.strip()) > 500:
+                    raise ValidationError("Summarize the readmission decision in 500 characters or fewer.")
+                if approve:
+                    operational, financial, _ = assess(seller)
+                    if any(operational.values()) or any(financial.values()):
+                        raise ValidationError("Resolve outstanding obligations before readmission.")
             if seller.status != self.StatusChoices.PENDING:
                 raise ValidationError("Only pending seller applications can be decided.")
             if approve and (not user.is_active or user.is_deleted):
@@ -523,7 +538,13 @@ class Seller(models.Model):
             except Role.DoesNotExist as exc:
                 raise ValidationError("Vendor role is not configured; no seller state was changed.") from exc
 
+            if current_exit and approve:
+                from apps.rbac.privileges import role_requires_mfa
+                if role_requires_mfa(vendor_role):
+                    raise ValidationError("The vendor role must contain only seller self-service permissions.")
             seller.status = self.StatusChoices.APPROVED if approve else self.StatusChoices.REJECTED
+            if current_exit and not approve:
+                seller.status = self.StatusChoices.OFFBOARDED
             seller.verified_by = admin_user
             seller.verified_at = timezone.now()
             seller.rejection_reason = "" if approve else reason.strip()
@@ -532,17 +553,23 @@ class Seller(models.Model):
             user.save(update_fields=["is_seller"])
             if approve:
                 assign_role(user, vendor_role, admin_user)
-            else:
+            elif not current_exit:
                 remove_role(user, vendor_role)
+            if current_exit:
+                if approve:
+                    current_exit.stage = "readmitted"
+                    current_exit.save(update_fields=["stage", "updated_at"])
+                record(current_exit, admin_user, "readmit" if approve else "decline", "completed",
+                       "Independent seller application review approved." if approve else reason, request)
             self.refresh_from_db()
 
-    def approve(self, admin_user):
+    def approve(self, admin_user, *, request=None):
         """Atomically approve a pending application and grant its vendor role."""
-        return self._decide_application(admin_user, approve=True)
+        return self._decide_application(admin_user, approve=True, request=request)
 
-    def reject(self, admin_user, reason):
+    def reject(self, admin_user, reason, *, request=None):
         """Atomically reject a pending application and revoke its vendor role."""
-        return self._decide_application(admin_user, approve=False, reason=reason)
+        return self._decide_application(admin_user, approve=False, reason=reason, request=request)
 
     @property
     def is_verified(self):
@@ -551,3 +578,5 @@ class Seller(models.Model):
 
 # Django discovers the MFA models through this module.
 from .mfa_models import AdminMFAChallenge, AdminMFADevice  # noqa: E402,F401
+
+from .offboarding_models import SellerExitCase, SellerExitEvent  # noqa: E402,F401

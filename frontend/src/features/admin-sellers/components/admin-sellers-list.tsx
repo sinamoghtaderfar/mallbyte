@@ -24,6 +24,7 @@ const statusLabels: Record<AdminSellerStatus, string> = {
   approved: "Approved",
   rejected: "Rejected",
   suspended: "Suspended",
+  offboarded: "Offboarded",
 };
 
 function formatMoney(value: string) {

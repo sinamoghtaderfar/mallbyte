@@ -27,6 +27,11 @@ const actions = {
     href: "/seller/dashboard",
     description: "Manage your store, products, and orders.",
   },
+  offboarded: {
+    label: "View closure history",
+    href: "/seller/offboarding",
+    description: "Your store has closed. Your case history is available here.",
+  },
   suspended: {
     label: "View Seller Status",
     href: "/seller/status",
