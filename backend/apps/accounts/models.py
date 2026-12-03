@@ -1,6 +1,8 @@
 import secrets
 from datetime import timedelta
 
+from apps.mediaopt.fields import MediaManifestField
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -421,6 +423,7 @@ class OTP(models.Model):
 
 class Seller(models.Model):
     """Seller information for multi-vendor marketplace"""
+    media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
 
     class StatusChoices(models.TextChoices):
         PENDING = "pending", "Pending"

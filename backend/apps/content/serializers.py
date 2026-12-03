@@ -19,6 +19,7 @@ from apps.content.validators import (
     validate_publication_window,
 )
 from apps.content.visibility import can_view_unpublished, visible_nav_items
+from apps.mediaopt.serializers import PublicImageSerializer, VariantField
 
 
 class PublicationSerializerMixin:
@@ -58,12 +59,15 @@ class ContentPageSerializer(PublicationSerializerMixin, serializers.ModelSeriali
         return validate_plain_text(value)
 
 
-class BannerSerializer(PublicationSerializerMixin, serializers.ModelSerializer):
+class BannerSerializer(PublicationSerializerMixin, PublicImageSerializer):
     is_visible = serializers.SerializerMethodField()
+
+    image_variants = VariantField("image")
+    mobile_image_variants = VariantField("mobile_image")
 
     class Meta:
         model = Banner
-        fields = [
+        fields = ['image_variants', 'mobile_image_variants',
             "id", "title", "subtitle", "image", "mobile_image", "placement",
             "cta_text", "link_url", "background_color", "text_color", "order", "category", "product",
             "is_clickable", "status", "published_at", "starts_at", "ends_at",

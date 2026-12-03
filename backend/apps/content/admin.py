@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import models
 
 from apps.content.models import (
     Announcement,
@@ -9,6 +10,7 @@ from apps.content.models import (
     NavigationItem,
     NavigationMenu,
 )
+from apps.mediaopt.policy import PublicImageFormField
 
 
 @admin.register(ContentPage)
@@ -110,6 +112,7 @@ class ContentPageAdmin(admin.ModelAdmin):
 
 @admin.register(Banner)
 class BannerAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.ImageField: {"form_class": PublicImageFormField}}
     list_display = (
         "id",
         "title",
