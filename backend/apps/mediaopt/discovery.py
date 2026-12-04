@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from .models import DiscoveryState, ImageJob
 from .policy import PROFILES, VERSION, eligible
-from .services import register
+from .services import get_or_create_job
 
 ACTIVE = ("pending", "processing", "retry")
 
@@ -89,8 +89,8 @@ def discover():
         last = ids[-1]
         for obj in missing_sources(key).filter(pk__in=ids):
             if eligible(key, getattr(obj, field).name):
-                job = register(obj, field)
-                if job:
+                _, created = get_or_create_job(obj, field)
+                if created:
                     registered += 1
                 if registered == budget:
                     last = obj.pk

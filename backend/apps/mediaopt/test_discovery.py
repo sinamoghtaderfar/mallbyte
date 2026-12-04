@@ -100,6 +100,25 @@ class DiscoveryTests(TransactionTestCase):
             optimize_image(str(job.pk), background=True)
             process.assert_called_once_with(str(job.pk))
 
+    def test_cold_beat_waits_for_media_schema(self):
+        with patch("apps.mediaopt.runtime.verify_media_schema", side_effect=CommandError("schema unavailable")):
+            with self.assertRaisesMessage(CommandError, "schema unavailable"):
+                reconcile_schedules()
+        self.assertFalse(PeriodicTask.objects.exists())
+
+    def test_manual_candidate_already_admitted_by_another_client(self):
+        discover()
+        registered = Category.objects.filter(pk__in=ImageJob.objects.values("object_id"))
+        output = StringIO()
+        with (
+            patch("apps.mediaopt.management.commands.optimize_existing_media.missing_sources", return_value=registered),
+            patch("apps.mediaopt.tasks.optimize_image.apply_async") as publish,
+        ):
+            call_command("optimize_existing_media", "--media-type", "products.category.image", stdout=output)
+        self.assertIn("Selected 0", output.getvalue())
+        publish.assert_not_called()
+        self.assertEqual(ImageJob.objects.count(), 2)
+
     def test_schedule_upgrade_disable_and_conflict(self):
         reconcile_schedules()
         original = list(PeriodicTask.objects.order_by("pk").values())

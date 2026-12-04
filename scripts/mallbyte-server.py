@@ -422,7 +422,7 @@ def main(argv=None):
         else:
             assert_project(compose, args.project, config)
             print(f"Plan verified for {args.project} ({args.environment}). Docker, Compose, configuration and loopback ports are valid.")
-            print("Readiness order: dependencies, migrations, scheduler setup, Django, worker, Beat, frontend, fresh snapshot.")
+            print("Readiness order: dependencies, migrations, scheduler setup, Django, worker, Beat, media readiness, frontend, fresh snapshot.")
             if args.action == "stop":
                 print("Plan: stop containers and retain volumes. Disable the boot unit separately for maintenance across reboots.")
     except (Failure, OSError, UnicodeError) as exc:

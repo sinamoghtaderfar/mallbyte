@@ -40,6 +40,9 @@ def schedules():
 def reconcile_schedules():
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(746925135)")
+    if settings.MEDIA_OPTIMIZATION_ENABLED:
+        # The Engine can restore Beat independently of the host boot unit.
+        verify_media_schema()
     for name, task, enabled, seconds in schedules():
         if (
             PeriodicTask.objects.filter(name=name).exclude(task=task).exists()

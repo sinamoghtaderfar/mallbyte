@@ -10,7 +10,7 @@ from django.db.models import Count, Exists, OuterRef
 from apps.mediaopt.discovery import admission_lock, capacity, missing_sources
 from apps.mediaopt.models import ImageJob
 from apps.mediaopt.policy import PROFILES, VERSION, eligible
-from apps.mediaopt.services import clean, register
+from apps.mediaopt.services import clean, get_or_create_job
 from apps.mediaopt.tasks import optimize_image
 
 
@@ -94,9 +94,10 @@ class Command(BaseCommand):
                                 if capacity() == 0:
                                     self.stdout.write(f"Backlog limit reached. Selected {count} image registrations")
                                     return
-                            job = register(obj, field)
-                            if job.state == "pending":
-                                self.dispatch(job)
+                            job, created = get_or_create_job(obj, field)
+                            if not created:
+                                continue
+                            self.dispatch(job)
                     count += 1
                     if count >= opts["limit"]:
                         break

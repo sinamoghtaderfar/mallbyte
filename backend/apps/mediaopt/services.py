@@ -15,14 +15,19 @@ from .models import ImageJob
 from .policy import MAX_BYTES, PROFILES, VERSION, eligible, encode
 
 
-def register(obj, field):
+def get_or_create_job(obj, field):
     owner = obj._meta.label_lower
     name = getattr(obj, field).name
     if not eligible((owner, field), name):
-        return None
+        return None, False
     return ImageJob.objects.get_or_create(
         owner=owner, object_id=obj.pk, field=field, source=name, version=VERSION
-    )[0]
+    )
+
+
+def register(obj, field):
+    job, _ = get_or_create_job(obj, field)
+    return job
 
 
 def prefix(job):
