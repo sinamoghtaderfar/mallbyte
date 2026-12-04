@@ -15,7 +15,8 @@ flowchart TD
     Init --> Web["Healthy Django API"]
     Web --> Worker["Celery Worker and real queue task"]
     Worker --> Beat["Singleton Celery Beat with PostgreSQL lock"]
-    Beat --> Front["Next.js and private API gateway where configured"]
+    Beat --> Media["Media policy, storage, schedules and worker readiness"]
+    Media --> Front["Next.js and private API gateway where configured"]
     Front --> Snapshot["Fresh scheduled health snapshot"]
     Docker --> Restart["Engine restarts exited long-running containers"]
     Unit -. "A busy deployment lock causes the user timer to defer" .-> Timer["Separate host-only executor timer"]
@@ -101,6 +102,19 @@ python3 -B scripts/mallbyte-server.py stop --environment development --apply
 
 Resume by enabling the units again and using `python3 -B scripts/mallbyte-server.py boot --environment development`. The system service is oneshot and has no stop hook. Stopping the unit alone leaves Docker services running. Use `uninstall --environment development --apply` to remove matching managed units. Uninstall retains containers, persistent volumes, Docker enablement and the user's linger preference. A failed boot remains visible as a failed systemd unit for investigation rather than repeatedly applying migrations.
 
+### Media initialization on a fresh install or upgrade
+
+On a fresh development checkout run the existing initializer and deployment:
+
+```bash
+python3 -B scripts/init-dev-env.py
+python3 -B scripts/mallbyte-server.py deploy --environment development
+```
+
+The initializer creates a private environment once. Existing files are preserved byte-for-byte. Fresh development enables upload optimization and bounded backfill; absent flags on upgrade keep their previous disabled defaults. Existing service overrides still apply. Staging and production require explicit activation in the corresponding operator-managed environment. Review free storage and backups before enabling an existing library.
+
+The normal migration step installs the media registry/checkpoint and reconciles the managed Beat schedules. After web, Worker and singleton Beat start, the media probe validates schema, storage, policy and actual worker task delivery before frontend startup. It does not wait for historical images. The same probe runs during boot. If the running containers have different settings, use the normal approved deploy to apply them. Host unit installation and worker concurrency require no changes for this feature. [Limits, rollback and restore](media-optimization.md#rollout-operation-and-rollback)
+
 ## 3. Verification and troubleshooting
 
 Use the corresponding project and manifest flags for remote service logs. For the default development project, run the following from the same checkout.
@@ -113,6 +127,7 @@ systemctl --user list-timers --all 'mallbyte-observability-ops*'
 docker compose -p mallbyte-dev ps
 docker compose -p mallbyte-dev exec -T web python manage.py verify_platform_runtime dependencies
 docker compose -p mallbyte-dev exec -T web python manage.py verify_platform_runtime worker
+docker compose -p mallbyte-dev exec -T web python manage.py verify_platform_runtime media
 docker compose -p mallbyte-dev exec -T web python manage.py verify_platform_runtime snapshot \
   --since "$(date -u -d '10 minutes ago' --iso-8601=seconds)"
 python3 -B backend/deploy/observability_ops/host_runner.py \
