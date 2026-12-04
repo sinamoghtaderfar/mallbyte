@@ -21,6 +21,8 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/deploy/observability_ops"))
+sys.path.insert(0, str(ROOT / "backend/config"))
+from media_settings import media_settings  # noqa: E402
 from install_timer import timer_conflicts  # noqa: E402
 from managed_compose import DOCKER, managed_compose  # noqa: E402
 
@@ -133,6 +135,20 @@ def validate_config(config, environment):
     web_env = services["web"].get("environment", {})
     for name in role_names:
         app = services[name].get("environment", {})
+        try:
+            media = media_settings(app)
+        except ValueError as exc:
+            raise Failure(f"Invalid media configuration for {name}: {exc}") from None
+        if name != "migrate" and media != media_settings(web_env):
+            raise Failure(f"Media settings in {name} differ from web. Align the application services.")
+        if name == WORKER and media["MEDIA_OPTIMIZATION_ENABLED"]:
+            def public_mount(role):
+                return next((m for m in services[role].get("volumes", []) if m["target"] == "/app/media"), {})
+            web_mount = public_mount("web")
+            worker_mount = public_mount(WORKER)
+            if (worker_mount.get("source") != web_mount.get("source") or
+                    worker_mount.get("type") != web_mount.get("type") or worker_mount.get("read_only")):
+                raise Failure("Media processing requires a shared writable public volume on web and worker.")
         secret = app.get("SECRET_KEY") or ""
         database_password = app.get("DB_PASSWORD") or ""
         if not secret or not database_password:
@@ -267,6 +283,7 @@ def rollout(args, compose, config):
     up = ["up", "-d", "--no-deps", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "170"]
     with deployment_lock(args.project):
         assert_project(compose, args.project, config)
+        media_policy = media_settings(config["services"]["web"]["environment"])
         if not boot:
             if local:
                 run("Retrieve development database and cache images", "pull", "db", "redis", seconds=600)
@@ -280,7 +297,11 @@ def rollout(args, compose, config):
             run("Pause the scheduler during the migration", "stop", BEAT)
         if local:
             run("Start PostgreSQL and Redis", *up, "--no-recreate", "db", "redis")
-            run("Apply migrations and initialize observability", "run", "--rm", "--no-deps", "--pull", "never", "migrate", seconds=600)
+            # A legacy development override may configure the long-running roles
+            # only. Initialize schedules from their validated effective policy.
+            media_args = [arg for key, value in media_policy.items()
+                          for arg in ("-e", f"{key}={value}")]
+            run("Apply migrations and initialize observability", "run", "--rm", "--no-deps", "--pull", "never", *media_args, "migrate", seconds=600)
         else:
             remote = [*compose, "run", "--rm", "--no-deps", "--pull", "never", "web"]
             wait_for([*remote, "python", "manage.py", "verify_platform_runtime", "dependencies"],
@@ -295,6 +316,7 @@ def rollout(args, compose, config):
         wait_for([*verify, "worker"], "Celery Worker task delivery", seconds=60)
         since = dt.datetime.now().astimezone().isoformat()
         run("Start singleton Celery Beat", *up, BEAT)
+        wait_for([*verify, "media", "--expected-media-policy", json.dumps(media_policy)], "Media pipeline configuration and readiness", seconds=60)
         run("Start storefront", *up, *(("frontend",) if local else ("gateway", "frontend")))
         if args.snapshot_timeout:
             wait_for([*verify, "snapshot", "--since", since], "Fresh scheduled health snapshot",

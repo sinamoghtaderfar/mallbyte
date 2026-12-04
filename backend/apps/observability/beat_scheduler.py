@@ -2,6 +2,8 @@
 from django.db import connection
 from django_celery_beat.schedulers import DatabaseScheduler
 
+from apps.mediaopt.runtime import reconcile_schedules
+
 LOCK_KEY = 746925132
 
 
@@ -17,6 +19,7 @@ class SingletonDatabaseScheduler(DatabaseScheduler):
                 cursor.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_KEY])
                 if not cursor.fetchone()[0]:
                     raise RuntimeError("Another Celery Beat holds the database dispatcher lock.")
+            reconcile_schedules()
             super().setup_schedule()
         except BaseException:
             self._lock_session.close()

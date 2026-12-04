@@ -1,6 +1,9 @@
 """Offline tests for host tooling. Subprocesses and system unit paths are mocked."""
 import importlib.util
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +39,35 @@ class BootstrapTests(unittest.TestCase):
         self.assertNotIn(str(override), prod)
         self.assertIn(str(root / "backend/.env.production"), prod)
         self.assertIn(str(root / "deploy/compose.remote.yaml"), prod)
+
+    def test_new_and_existing_development_environment(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            (path / "scripts").mkdir()
+            script = path / "scripts/init-dev-env.py"
+            shutil.copyfile(server.ROOT / "scripts/init-dev-env.py", script)
+            shutil.copyfile(server.ROOT / ".env.example", path / ".env.example")
+            subprocess.run([sys.executable, "-B", script], check=True, capture_output=True)
+            env = path / ".env"
+            config = dict(line.split("=", 1) for line in env.read_text().splitlines() if "=" in line and not line.startswith("#"))
+            policy = server.media_settings(config)
+            self.assertTrue(policy["MEDIA_OPTIMIZATION_ENABLED"] and policy["MEDIA_AUTO_BACKFILL_ENABLED"])
+            self.assertEqual(list(policy.values())[2:], [20, 60, 50])
+            self.assertEqual(env.stat().st_mode & 0o777, 0o600)
+            original = b"# existing local configuration\nMEDIA_OPTIMIZATION_ENABLED=false\n"
+            env.write_bytes(original)
+            subprocess.run([sys.executable, "-B", script], check=True, capture_output=True)
+            self.assertEqual(env.read_bytes(), original)
+            self.assertFalse(server.media_settings({})["MEDIA_OPTIMIZATION_ENABLED"])
+
+    def test_invalid_media_settings_are_rejected_without_echoing_input(self):
+        for key, value in (("MEDIA_OPTIMIZATION_ENABLED", "invalid-sensitive"),
+                           ("MEDIA_BACKFILL_BATCH_SIZE", "0"),
+                           ("MEDIA_BACKFILL_INTERVAL_SECONDS", "9"),
+                           ("MEDIA_BACKFILL_MAX_PENDING_JOBS", "501")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key) as error:
+                server.media_settings({key: value})
+            self.assertNotIn(value, str(error.exception).split(" must")[0])
 
     def test_check_host_rejects_unsupported_platform(self):
         with patch.object(server.sys, "platform", "darwin"), self.assertRaisesRegex(server.Failure, "Linux"):
@@ -92,7 +124,7 @@ class BootstrapTests(unittest.TestCase):
               patch.object(server, "assert_project"),
               patch.object(server, "execute", return_value=result()) as execute,
               patch.object(server, "wait_for") as wait):
-            server.rollout(opts, ["compose"], {})
+            server.rollout(opts, ["compose"], {"services": {"web": {"environment": {}}}})
         commands = [args[0] for args, _ in execute.call_args_list]
         self.assertEqual([cmd[1] for cmd in commands], ["up", "run", "up", "up", "up", "up"])
         self.assertEqual([cmd[-1] for cmd in commands], ["redis", "migrate", "web", "celery_worker", "celery_beat", "frontend"])
@@ -101,7 +133,7 @@ class BootstrapTests(unittest.TestCase):
             if cmd[1] == "up":
                 self.assertIn("--no-recreate", cmd)
         self.assertEqual([args[1] for args, _ in wait.call_args_list],
-                         ["Celery Worker task delivery", "Fresh scheduled health snapshot"])
+                         ["Celery Worker task delivery", "Media pipeline configuration and readiness", "Fresh scheduled health snapshot"])
 
     def test_failed_migration_never_advances_to_workloads(self):
         opts = server.arguments(["boot", "--environment", "development"])
@@ -109,7 +141,7 @@ class BootstrapTests(unittest.TestCase):
               patch.object(server, "assert_project"),
               patch.object(server, "execute", side_effect=[result(), server.Failure("Migration")]) as execute,
               self.assertRaisesRegex(server.Failure, "Migration")):
-            server.rollout(opts, ["compose"], {})
+            server.rollout(opts, ["compose"], {"services": {"web": {"environment": {}}}})
         self.assertEqual(execute.call_count, 2)
 
     def test_project_storage_cannot_be_replaced(self):
@@ -131,6 +163,9 @@ class BootstrapTests(unittest.TestCase):
         server.validate_config(config, "development")
         with patch.dict(config["services"]["migrate"]["environment"], {"DB_HOST": "foreign-db"}):
             with self.assertRaisesRegex(server.Failure, "differ from web"):
+                server.validate_config(config, "development")
+        with patch.dict(config["services"]["celery_worker"]["environment"], {"MEDIA_OPTIMIZATION_ENABLED": "true"}):
+            with self.assertRaisesRegex(server.Failure, "Media settings"):
                 server.validate_config(config, "development")
         for name, field, value, reason in (
             ("migrate", "restart", "always", "restart policy"),

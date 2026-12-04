@@ -3,6 +3,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
+from apps.mediaopt.runtime import reconcile_schedules
+
 
 class Command(BaseCommand):
     help = "Apply migrations and observability defaults under a PostgreSQL deployment lock."
@@ -23,6 +25,7 @@ class Command(BaseCommand):
                 call_command("check", deploy=True, fail_level="ERROR")
             call_command("migrate", interactive=False)
             call_command("setup_observability_scheduler")
+            reconcile_schedules()
             if options["remote"]:
                 call_command("collectstatic", interactive=False)
         finally:
