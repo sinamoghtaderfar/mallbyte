@@ -32,3 +32,13 @@ class ImageJob(models.Model):
                 name="unique_public_image_job",
             )
         ]
+
+
+class DiscoveryState(models.Model):
+    """Single resumable scan and admission lock for historical work."""
+    cursors = models.JSONField(default=dict)
+    next_profile = models.PositiveSmallIntegerField(default=0)
+    rescan_after = models.DateTimeField(null=True)
+    last_success = models.DateTimeField(null=True)
+    last_registered = models.PositiveSmallIntegerField(default=0)
+    backlog_paused = models.BooleanField(default=False)

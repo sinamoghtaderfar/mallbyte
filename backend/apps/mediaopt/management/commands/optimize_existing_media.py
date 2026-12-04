@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef
 
+from apps.mediaopt.discovery import admission_lock, capacity, missing_sources
 from apps.mediaopt.models import ImageJob
 from apps.mediaopt.policy import PROFILES, VERSION, eligible
 from apps.mediaopt.services import clean, register
@@ -82,20 +83,17 @@ class Command(BaseCommand):
                                 continue
                     count += 1
             else:
-                registered = group.filter(
-                    object_id=OuterRef("pk"), source=OuterRef(field), version=VERSION
-                )
-                rows = (
-                    sources.exclude(**{field: ""})
-                    .filter(~Exists(registered))
-                    .only("pk", field)
-                    .order_by("pk")
-                )
+                rows = missing_sources(key)
                 for obj in rows.iterator(chunk_size=opts["batch_size"]):
                     if not eligible(key, getattr(obj, field).name):
                         continue
                     if not dry:
                         with transaction.atomic():
+                            if settings.MEDIA_AUTO_BACKFILL_ENABLED:
+                                admission_lock()
+                                if capacity() == 0:
+                                    self.stdout.write(f"Backlog limit reached. Selected {count} image registrations")
+                                    return
                             job = register(obj, field)
                             if job.state == "pending":
                                 self.dispatch(job)
