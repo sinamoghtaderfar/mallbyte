@@ -2,11 +2,13 @@
 import math
 from datetime import timedelta
 
-from django.db.models import Avg, Count
+from django.conf import settings
+from django.db.models import Avg, Count, Sum
 from django.db.models.functions import TruncHour, TruncMinute
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.mediaopt.models import ImageJob
 from apps.observability.models import ErrorLog, ObservabilityAlert, RequestLog
 
 WINDOWS = {"1h": timedelta(hours=1), "6h": timedelta(hours=6),
@@ -33,6 +35,10 @@ def build_metrics(window="24h"):
         .order_by("bucket")
     )
     return {
+        **({"public_image_processing": list(ImageJob.objects.values("state").annotate(
+            count=Count("pk"), attempts=Sum("attempts"), source_bytes=Sum("source_bytes"),
+            average_duration_ms=Avg("duration_ms"),
+        ).order_by("state"))} if settings.MEDIA_OPTIMIZATION_ENABLED else {}),
         "window": "last_24_hours" if window == "24h" else window,  # legacy response
         "window_key": window,
         "requests_count": total,

@@ -1,3 +1,5 @@
+from apps.mediaopt.fields import MediaManifestField
+
 from django.contrib.auth import get_user_model
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
@@ -9,6 +11,7 @@ User = get_user_model()
 
 class Category(models.Model):
     """Product categories (hierarchical)"""
+    media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
     name = models.CharField(max_length=100, verbose_name="Category Name")
     slug = models.SlugField(unique=True, verbose_name="Slug")
     parent = models.ForeignKey(
@@ -42,6 +45,7 @@ class Category(models.Model):
 
 class Brand(models.Model):
     """Product brands"""
+    media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(unique=True)
     logo = models.ImageField(upload_to='brands/', null=True, blank=True)
@@ -276,6 +280,7 @@ class Product(models.Model):
 
 class ProductImage(models.Model):
     """Product images gallery"""
+    media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
     product = models.ForeignKey(
         Product, 
         on_delete=models.CASCADE, 

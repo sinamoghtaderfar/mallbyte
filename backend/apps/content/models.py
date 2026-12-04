@@ -3,6 +3,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.mediaopt.fields import MediaManifestField
+
 
 def generate_unique_slug(instance, value, slug_field="slug"):
     base_slug = slugify(value) or "content"
@@ -160,6 +162,7 @@ class ContentPage(TimeStampedModel, PublishableModel, SEOModel):
 
 
 class Banner(TimeStampedModel, PublishableModel):
+    media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
     class PlacementChoices(models.TextChoices):
         HOME_HERO = "home_hero", "Home Hero"
         HOME_TOP = "home_top", "Home Top"

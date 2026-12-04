@@ -1,12 +1,14 @@
 "use client";
 
+import { ResponsiveImage } from "@/lib/media/responsive-image";
+import { getImageUrl } from "@/lib/media/image-url";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getSellerStore, updateSellerStore } from "../api";
-import type { SellerStorePayload } from "../types";
+import type { SellerStore, SellerStorePayload } from "../types";
 
 const initialForm: SellerStorePayload = {
   description: "",
@@ -20,6 +22,7 @@ const initialForm: SellerStorePayload = {
 };
 
 export function SellerStoreSettings() {
+  const [art, setArt] = useState<Pick<SellerStore, "logo" | "banner" | "logo_variants" | "banner_variants">>();
   const [form, setForm] = useState<SellerStorePayload>(initialForm);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,6 +41,7 @@ export function SellerStoreSettings() {
         const bankInfo = data.bank_info ?? {};
 
         if (isMounted) {
+          setArt(data);
           setForm({
             description: data.description ?? "",
             business_phone: data.business_phone ?? "",
@@ -287,7 +291,8 @@ export function SellerStoreSettings() {
 
         <div className="mt-5 space-y-4 text-sm leading-6 text-slate-600">
           <p>Only approved sellers can access this page.</p>
-          <p>Logo and banner upload can be added in a later step.</p>
+          {art?.logo && <ResponsiveImage src={getImageUrl(art.logo) ?? undefined} variants={art.logo_variants} sizes="80px" alt="Store logo" className="size-20 object-contain" />}
+          {art?.banner && <ResponsiveImage src={getImageUrl(art.banner) ?? undefined} variants={art.banner_variants} sizes="320px" alt="Store banner" className="aspect-[3/1] w-full object-contain" />}
           <p>For now, this page edits core store information.</p>
         </div>
       </aside>

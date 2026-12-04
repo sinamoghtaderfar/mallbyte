@@ -3,6 +3,8 @@ from functools import wraps
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
+from apps.mediaopt.serializers import PublicImageSerializer, VariantField
+
 from apps.content.validators import validate_image_upload
 
 from .models import (
@@ -17,7 +19,10 @@ from .models import (
     Tag,
     Wishlist,
 )
-from .querysets import product_image_url
+from drf_spectacular.utils import extend_schema_field
+from apps.mediaopt.serializers import VariantSerializer
+from apps.mediaopt.services import variants
+from .querysets import main_product_image, product_image_url
 
 
 def catalog_write(func):
@@ -40,7 +45,7 @@ def validate_compare_price(attrs, instance):
     return attrs
 
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(PublicImageSerializer):
     """Serializer for Category model"""
     
     # Match the model default for both JSON and HTML-style multipart input.
@@ -48,9 +53,11 @@ class CategorySerializer(serializers.ModelSerializer):
     children = serializers.SerializerMethodField()
     parent_name = serializers.ReadOnlyField(source='parent.name')
     
+    image_variants = VariantField("image")
+
     class Meta:
         model = Category
-        fields = ['id', 'name', 'slug', 'parent', 'parent_name', 'children',
+        fields = ['image_variants', 'id', 'name', 'slug', 'parent', 'parent_name', 'children',
                   'description', 'image', 'is_active', 'order', 'created_at']
         read_only_fields = ['id', 'slug', 'created_at']
     
@@ -79,21 +86,25 @@ class CategorySerializer(serializers.ModelSerializer):
             cursor = cursor.parent
         return parent
 
-class BrandSerializer(serializers.ModelSerializer):
+class BrandSerializer(PublicImageSerializer):
     """Serializer for Brand model"""
     
+    logo_variants = VariantField("logo")
+
     class Meta:
         model = Brand
-        fields = ['id', 'name', 'slug', 'logo', 'description', 'website', 
+        fields = ['logo_variants', 'id', 'name', 'slug', 'logo', 'description', 'website',
                   'is_active', 'created_at']
         read_only_fields = ['id', 'slug', 'created_at']
 
-class ProductImageSerializer(serializers.ModelSerializer):
+class ProductImageSerializer(PublicImageSerializer):
     """Serializer for ProductImage model"""
     
+    image_variants = VariantField("image")
+
     class Meta:
         model = ProductImage  
-        fields = ['id', 'image', 'alt_text', 'is_main', 'order', 'created_at']
+        fields = ['image_variants', 'id', 'image', 'alt_text', 'is_main', 'order', 'created_at']
         read_only_fields = ['id', 'created_at']
 
     def validate_image(self, image):
@@ -129,6 +140,7 @@ class TagSerializer(serializers.ModelSerializer):
 class ProductListSerializer(serializers.ModelSerializer):
     """Optimized public catalog representation using optional queryset aggregates."""
 
+    main_image_variants = serializers.SerializerMethodField()
     main_image = serializers.SerializerMethodField()
     brand_name = serializers.ReadOnlyField(source="brand.name")
     category_name = serializers.ReadOnlyField(source="category.name")
@@ -141,7 +153,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            "id", "name", "slug", "main_image", "price", "compare_price",
+            "id", "name", "slug", "main_image", "main_image_variants", "price", "compare_price",
             "final_price", "brand_name", "category_name",
             "stock", "available_stock", "reserved_stock",
             "is_featured", "views_count", "created_at",
@@ -166,6 +178,10 @@ class ProductListSerializer(serializers.ModelSerializer):
             "preorder": "Pre-order",
         }
         return [labels_map.get(label, label) for label in (obj.labels or [])]
+
+    @extend_schema_field(VariantSerializer(many=True))
+    def get_main_image_variants(self, obj):
+        return variants(main_product_image(obj), "image")
 
     def get_main_image(self, obj):
         return product_image_url(obj)
@@ -401,7 +417,7 @@ class WishlistSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at']
     
     def get_product_image(self, obj):
-        return product_image_url(obj.product)
+        return product_image_url(obj.product, 320)
     
 class RecentlyViewedSerializer(serializers.ModelSerializer):
     product_name = serializers.ReadOnlyField(source="product.name")
@@ -414,4 +430,4 @@ class RecentlyViewedSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'viewed_at']
         
     def get_product_image(self, obj):
-        return product_image_url(obj.product)
+        return product_image_url(obj.product, 320)

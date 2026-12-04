@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
 
@@ -34,7 +35,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       <Link href={`/products/${product.id}`} className="block rounded-2xl focus-visible:outline-offset-4">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sunken ring-1 ring-inset ring-black/[0.04]">
           {imageUrl ? (
-            <img
+            <ResponsiveImage variants={product.main_image_variants} sizes="(max-width: 639px) 48vw, (max-width: 1023px) 32vw, 300px"
               src={imageUrl}
               alt=""
               width={600}

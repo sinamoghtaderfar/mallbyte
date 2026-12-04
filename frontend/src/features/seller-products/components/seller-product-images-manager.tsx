@@ -1,5 +1,6 @@
 "use client";
 
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { getImageUrl } from "@/lib/media/image-url";
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
@@ -143,7 +144,7 @@ export function SellerProductImagesManager({
       <form onSubmit={handleUpload} className="mt-5 grid gap-4 rounded-xl border border-dashed border-line-strong bg-sunken/40 p-4 sm:grid-cols-2">
         <div className="grid gap-1.5 sm:col-span-2">
           <label htmlFor={`image-file-${productId}`} className="text-sm font-medium text-foreground">Image file</label>
-          <input id={`image-file-${productId}`} type="file" accept="image/*" onChange={handleFileChange}
+          <input id={`image-file-${productId}`} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange}
             className="block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-white" />
           {selectedFile && <p className="text-xs text-foreground">Selected: <span className="font-medium">{selectedFile.name}</span></p>}
         </div>
@@ -185,10 +186,9 @@ export function SellerProductImagesManager({
               const imageUrl = getImageUrl(image.image);
               return (
                 <li key={image.id} className={`overflow-hidden rounded-xl border bg-surface ${image.is_main ? "border-ink ring-1 ring-ink" : "border-line"}`}>
-                  <div className="relative flex aspect-[4/3] items-center justify-center bg-sunken bg-cover bg-center"
-                    style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined}
-                    role={imageUrl ? "img" : undefined} aria-label={imageUrl ? image.alt_text || "Product image" : undefined}>
-                    {!imageUrl ? <span className="text-sm text-muted">No image</span> : null}
+                  <div className="relative flex aspect-[4/3] items-center justify-center bg-sunken">
+                    {imageUrl ? <ResponsiveImage src={imageUrl} variants={image.image_variants} sizes="(max-width: 639px) 90vw, 320px" loading="lazy"
+                      alt={image.alt_text || "Product image"} className="size-full object-cover" /> : <span className="text-sm text-muted">No image</span>}
                     {image.is_main ? <span className="absolute top-2.5 left-2.5"><Badge tone="ink"><Star size={11} aria-hidden="true" />Main</Badge></span> : null}
                   </div>
                   <div className="flex items-start justify-between gap-3 p-3.5">

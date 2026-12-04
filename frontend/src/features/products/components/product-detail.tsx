@@ -1,8 +1,10 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { ImageOff, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck } from "lucide-react";
 
+import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 import { buttonStyles } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/ui/page-header";
 import { Price, Rating } from "@/components/ui/price";
@@ -46,6 +48,7 @@ export function ProductDetail() {
   const [product, setProduct] = useState<ProductDetailType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [enlarged, setEnlarged] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
@@ -63,6 +66,7 @@ export function ProductDetail() {
         if (isMounted) {
           setProduct(data);
           setActiveImage(0);
+          setEnlarged(false);
         }
       } catch (loadError) {
         if (isMounted) {
@@ -167,7 +171,7 @@ export function ProductDetail() {
                       aria-label={`Show image ${index + 1} of ${images.length}`}
                       className={`aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-sunken ring-offset-2 ring-offset-background transition ${selected ? "ring-2 ring-ink" : "opacity-75 ring-1 ring-line hover:opacity-100"}`}
                     >
-                      {thumbnailUrl ? <img src={thumbnailUrl} alt="" className="size-full object-cover" /> : null}
+                      {thumbnailUrl ? <ResponsiveImage variants={image.image_variants} sizes="80px" loading="lazy" src={thumbnailUrl} alt="" className="size-full object-cover" /> : null}
                     </button>
                   );
                 })}
@@ -175,12 +179,25 @@ export function ProductDetail() {
             ) : null}
             <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-3xl bg-sunken">
               {imageUrl ? (
-                <img src={imageUrl} alt={current?.alt_text || product.name} fetchPriority="high" className="size-full object-cover" />
+                <button type="button" className="block size-full cursor-zoom-in" onClick={() => setEnlarged(true)}
+                  aria-label={`Open full-size image of ${product.name}`}>
+                  <ResponsiveImage variants={current?.image_variants} sizes="(max-width: 1023px) 90vw, 600px"
+                    src={imageUrl} alt={current?.alt_text || product.name} fetchPriority="high" className="size-full object-cover" />
+                </button>
               ) : (
                 <span className="flex size-full flex-col items-center justify-center gap-2 text-sm font-medium text-slate-500">
                   <ImageOff size={28} strokeWidth={1.4} aria-hidden="true" />No image
                 </span>
               )}
+              {enlarged && imageUrl && <AccessibleDialog labelledBy="gallery-heading" closeOnBackdrop onClose={() => setEnlarged(false)}
+                overlayClassName="fixed inset-0 z-[60] grid place-items-center bg-ink/70 p-3" className="max-w-full rounded-xl bg-surface p-3">
+                <div className="flex items-center justify-between gap-4 pb-2">
+                  <h2 id="gallery-heading" className="font-medium">{product.name}</h2>
+                  <button type="button" className={buttonStyles({ variant: "secondary", size: "small" })} onClick={() => setEnlarged(false)}>Close</button>
+                </div>
+                <ResponsiveImage src={imageUrl} variants={current?.image_variants} sizes="100vw"
+                  alt={current?.alt_text || product.name} className="max-h-[80dvh] max-w-full object-contain" />
+              </AccessibleDialog>}
               {product.is_featured || labels.length ? (
                 <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
                   {product.is_featured ? (

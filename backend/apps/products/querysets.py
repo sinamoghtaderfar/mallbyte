@@ -1,6 +1,7 @@
 from django.db.models import F, IntegerField, Prefetch, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
+from apps.mediaopt.services import preferred
 from apps.products.models import ProductImage
 
 
@@ -15,19 +16,26 @@ def product_images_prefetch(prefix="", *, include_fallbacks=False):
     return Prefetch(prefix + "images", queryset=images, to_attr="_display_images")
 
 
-def product_image_url(product):
+def main_product_image(product):
     if hasattr(product, "_display_images"):
         image = next(iter(product._display_images), None)
     else:
         image = ordered_product_images(product.images.all()).first()
-    return image.image.url if image else None
+    return image
+
+
+def product_image_url(product, width=None):
+    image = main_product_image(product)
+    if image is None:
+        return None
+    return preferred(image, "image", width) if width else image.image.url
 
 
 def product_image_urls(product):
     images = getattr(product, "_display_images", None)
     if images is None:
         images = ordered_product_images(product.images.all())
-    return list(dict.fromkeys(image.image.url for image in images))
+    return list(dict.fromkeys(url for image in images for url in (preferred(image, "image", 160), image.image.url)))
 
 
 def catalog_queryset(queryset):

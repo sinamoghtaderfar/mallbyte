@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { EyeOff, X } from "lucide-react";
 
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
@@ -26,7 +27,7 @@ export function CmsPreview({ resource, row, onClose }: { resource: CmsResource; 
     <article className="px-5 py-6 sm:px-9 sm:py-8">
       <StatusBadge status={status} label={`Status: ${status}`} />
       <h2 id="cms-preview-heading" className="mb-display mt-4 text-[2.25rem] text-foreground sm:text-[2.75rem] [overflow-wrap:anywhere]">{recordLabel(resource, row)}</h2>
-      {image && <img src={image} alt={String(row.title ?? "Banner preview")} className="mt-6 max-h-80 w-full rounded-2xl object-cover" />}
+      {image && <ResponsiveImage src={image} variants={Array.isArray(row.image_variants) ? row.image_variants : undefined} sizes="(max-width: 767px) 90vw, 720px" alt={String(row.title ?? "Banner preview")} className="mt-6 max-h-80 w-full rounded-2xl object-cover" />}
       {text && <div className="mt-6 max-w-[65ch] text-[0.9375rem] leading-7 whitespace-pre-wrap break-words text-slate-700">{text}</div>}
       <DetailList className="mt-8 border-t border-line pt-6"
         items={CMS_RESOURCES[resource].columns.filter((key) => key !== "title").map((key) => ({ label: key.replaceAll("_", " "), value: summarizeText(row[key], 80) }))} />

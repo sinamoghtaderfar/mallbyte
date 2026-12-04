@@ -1,3 +1,4 @@
+import type { ImageVariant } from "@/lib/media/responsive-image";
 export type CmsStatus = "draft" | "published" | "archived";
 export type CmsPermission = "view_content_drafts" | "manage_content" | "publish_content";
 export type CmsResource = "pages" | "banners" | "faq-categories" | "faqs" | "announcements" | "navigation" | "navigation-items";
@@ -10,7 +11,10 @@ export type ContentPage = CmsRecord & Publishable & {
   meta_title: string; meta_description: string; meta_keywords: string;
 };
 export type ContentBanner = CmsRecord & Publishable & {
-  title: string; subtitle: string; image: string; mobile_image: string | null;
+  title: string; subtitle: string; image: string;
+  image_variants?: ImageVariant[];
+  mobile_image: string | null;
+  mobile_image_variants?: ImageVariant[];
   placement: "home_hero" | "home_top" | "home_middle" | "category_top" | "product_detail" | "checkout" | "global";
   cta_text: string; link_url: string; background_color: string; text_color: string;
   is_clickable: boolean; order: number; category?: number | null; product?: number | null;

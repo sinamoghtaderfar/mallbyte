@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { ProductListItem } from "@/features/products/types";
 import { getApiErrorMessage } from "@/lib/api/errors";
+import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { getImageUrl } from "@/lib/media/image-url";
 import type { PaginatedResponse } from "@/types/api";
 
@@ -173,7 +174,7 @@ export function SellerProductsList() {
                       <div className="flex items-center gap-3">
                         <span className="size-11 shrink-0 overflow-hidden rounded-lg bg-sunken ring-1 ring-inset ring-black/[0.05]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          {img ? <img src={img} alt="" loading="lazy" className="size-full object-cover" /> : null}
+                          {img ? <ResponsiveImage variants={product.main_image_variants} sizes="64px" src={img} alt="" loading="lazy" className="size-full object-cover" /> : null}
                         </span>
                         <div className="min-w-0">
                           <Link

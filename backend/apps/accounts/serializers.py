@@ -3,6 +3,8 @@ import re
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+
+from apps.mediaopt.serializers import PublicImageSerializer, VariantField
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -307,14 +309,17 @@ class SellerApplicationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("This store name is already taken")
         return value
 
-class SellerSerializer(serializers.ModelSerializer):
+class SellerSerializer(PublicImageSerializer):
     """Serializer for seller details"""
 
     user = UserSerializer(read_only=True)
     
+    logo_variants = VariantField("logo")
+    banner_variants = VariantField("banner")
+
     class Meta:
         model= Seller
-        fields = [
+        fields = ['logo_variants', 'banner_variants',
             'id', 'user', 'store_name', 'store_slug', 'logo', 'banner',
             'description', 'status', 'verified_at', 'business_phone',
             'business_email', 'website', 'commission_rate', 'total_sales',
@@ -326,12 +331,15 @@ class SellerSerializer(serializers.ModelSerializer):
             'applied_at', 'created_at'
         ]
         
-class SellerUpdateSerializer(serializers.ModelSerializer):
+class SellerUpdateSerializer(PublicImageSerializer):
     """Serializer for sellers to update their info"""
     
+    logo_variants = VariantField("logo")
+    banner_variants = VariantField("banner")
+
     class Meta:
         model = Seller
-        fields = [
+        fields = ['logo_variants', 'banner_variants',
             'logo', 'banner', 'description', 'business_phone',
             'business_email', 'website', 'bank_info'
         ]

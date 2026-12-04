@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.rbac",
     "apps.products",
+    "apps.mediaopt",
     "apps.inventory",
     "apps.orders",
     "apps.payments",
@@ -352,3 +353,7 @@ OBSERVABILITY_OPS_ALLOWED_TARGETS = [
 SELLER_OFFBOARDING_RETURN_HOLD_DAYS = int(os.getenv("SELLER_OFFBOARDING_RETURN_HOLD_DAYS", "0"))
 if SELLER_OFFBOARDING_RETURN_HOLD_DAYS < 0:
     raise ValueError("SELLER_OFFBOARDING_RETURN_HOLD_DAYS must be nonnegative")
+
+MEDIA_OPTIMIZATION_ENABLED = env_bool("MEDIA_OPTIMIZATION_ENABLED", False)
+if MEDIA_OPTIMIZATION_ENABLED:
+    CELERY_BEAT_SCHEDULE["drain-public-images"] = {"task": "apps.mediaopt.tasks.drain_pending_images", "schedule": 60.0}

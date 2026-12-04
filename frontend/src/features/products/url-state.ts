@@ -72,7 +72,3 @@ export function subscribeCatalogUrl(listener: () => void) {
 export function getCatalogUrlSnapshot() {
   return window.location.search;
 }
-
-export function getServerCatalogUrlSnapshot() {
-  return "";
-}

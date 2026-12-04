@@ -11,11 +11,12 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getProductFilters, getProducts } from "../api";
 import type { ProductListItem, ProductQueryParams } from "../types";
-import { BannerSlot } from "@/features/content/components/storefront-banners";
+import type { CatalogHeader } from "../catalog-header";
+import { BannerGroup, BannerSlot } from "@/features/content/components/storefront-banners";
 import { CategoryIntroduction } from "./category-introduction";
 import { ProductCard, ProductCardSkeleton } from "./product-card";
 import { ProductReferenceFields } from "./product-reference-fields";
-import { getCatalogUrlSnapshot, getServerCatalogUrlSnapshot, navigateCatalog, parseCatalogUrlState, subscribeCatalogUrl } from "../url-state";
+import { getCatalogUrlSnapshot, navigateCatalog, parseCatalogUrlState, subscribeCatalogUrl } from "../url-state";
 
 type FilterFormState = {
   search: string;
@@ -96,11 +97,14 @@ function toFilterForm(params: ProductQueryParams): FilterFormState {
   };
 }
 
-export function ProductList() {
+export function ProductList({ initialSearch = "", header: initialHeader }: { initialSearch?: string; header?: CatalogHeader } = {}) {
   const [products, setProducts] = useState<ProductListItem[]>([]);
-  const urlSearch = useSyncExternalStore(subscribeCatalogUrl, getCatalogUrlSnapshot, getServerCatalogUrlSnapshot);
+  const urlSearch = useSyncExternalStore(subscribeCatalogUrl, getCatalogUrlSnapshot, () => initialSearch);
   const urlState = useMemo(() => parseCatalogUrlState(urlSearch), [urlSearch]);
   const { filters: appliedFilters, page, pageSize } = urlState;
+  const [header, setHeader] = useState(initialHeader);
+  // Returning with Back must recheck CMS publication for that category.
+  if (header && header.target !== appliedFilters.category) setHeader(undefined);
   const [editedFilters, setEditedFilters] = useState<FilterFormState | null>(null);
   const draftFilters = editedFilters ?? toFilterForm(appliedFilters);
   const [resultCount, setResultCount] = useState<number | null>(null);
@@ -227,9 +231,9 @@ export function ProductList() {
           <SlidersHorizontal size={16} aria-hidden="true" />{filtersOpen ? "Hide filters" : "Filters"}
           {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-white">{Object.keys(appliedFilters).length}</span> : null}
         </Button>
-        {resultCount !== null ? (
-          <p className="order-last w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
-            {resultCount} product{resultCount === 1 ? "" : "s"} found
+        {(resultCount !== null || appliedFilters.category) ? (
+          <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
+            {resultCount !== null && `${resultCount} product${resultCount === 1 ? "" : "s"} found`}
           </p>
         ) : null}
         <div className="ml-auto flex items-center gap-3">
@@ -258,8 +262,10 @@ export function ProductList() {
         </div>
       ) : null}
 
-      <CategoryIntroduction target={appliedFilters.category} />
-      <BannerSlot placement="category_top" target={appliedFilters.category} className="mb-6" />
+      <CategoryIntroduction target={appliedFilters.category} initial={header?.category} />
+      {header && header.target === appliedFilters.category && header.categoryBanners
+        ? <BannerGroup placement="category_top" banners={header.categoryBanners} className="mb-6" />
+        : <BannerSlot placement="category_top" target={appliedFilters.category} className="mb-6" />}
       <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-12">
         <aside id="catalog-filter-panel" className={`${filtersOpen ? "block" : "hidden"} lg:block`}>
           <form id="catalog-filters" onSubmit={handleFilterSubmit} className="space-y-6 rounded-2xl border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-36 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">

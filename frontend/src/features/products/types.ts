@@ -1,8 +1,10 @@
+import type { ImageVariant } from "@/lib/media/responsive-image";
 export type ProductListItem = {
   id: number;
   name: string;
   slug: string;
   main_image: string | null;
+  main_image_variants?: ImageVariant[];
   price: string;
   compare_price: string | null;
   final_price: string;
@@ -22,6 +24,7 @@ export type ProductListItem = {
 export type ProductImage = {
   id: number;
   image: string;
+  image_variants?: ImageVariant[];
   alt_text: string;
   is_main: boolean;
   order: number;
@@ -105,6 +108,7 @@ export type ProductCategory = {
   parent_name: string | null;
   description: string;
   image: string | null;
+  image_variants?: ImageVariant[];
   is_active: boolean;
   order: number;
   created_at: string;
@@ -115,6 +119,7 @@ export type ProductBrand = {
   name: string;
   slug: string;
   logo: string | null;
+  logo_variants?: ImageVariant[];
   description: string;
   website: string;
   is_active: boolean;

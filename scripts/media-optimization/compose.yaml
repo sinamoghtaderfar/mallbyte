@@ -1,0 +1,79 @@
+# Opt-in verification only. Use -p mallbyte-media-bench and this file explicitly.
+name: mallbyte-media-bench
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: media_bench
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "media_bench"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.22.3@sha256:f7f7c31de4de59540ad6515a0ca057a77525bca2069b6e747d873ca66c10fe08
+  redis:
+    image: redis:7-alpine
+  web:
+    build: ../../backend
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    entrypoint: [sh, -ec]
+    command: ["python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000 --noreload"]
+    environment: &backend_environment
+      DJANGO_SETTINGS_MODULE: config.settings.base
+      SECRET_KEY: ${MEDIA_BENCH_SECRET:?Set a disposable verification key}
+      DEBUG: "True"
+      DB_HOST: db
+      DB_NAME: media_bench
+      DB_USER: postgres
+      EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: "1025"
+      EMAIL_USE_TLS: "False"
+      EMAIL_USE_SSL: "False"
+      CACHE_BACKEND: locmem
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      MEDIA_OPTIMIZATION_ENABLED: "True"
+      ALLOWED_HOSTS: 127.0.0.1,localhost,web,testserver
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:51933
+    ports: ["127.0.0.1:43933:8000"]
+    volumes: [media:/app/media]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8000),2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 50
+  worker:
+    build: ../../backend
+    depends_on:
+      web:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    entrypoint: [celery, -A, config]
+    command: [worker, --concurrency=1, --prefetch-multiplier=1, --loglevel=WARNING]
+    environment: *backend_environment
+    volumes: [media:/app/media]
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile.production
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:43933
+    environment:
+      INTERNAL_API_BASE_URL: http://web:8000
+    ports: ["127.0.0.1:51933:3000"]
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  database:
+  media:
