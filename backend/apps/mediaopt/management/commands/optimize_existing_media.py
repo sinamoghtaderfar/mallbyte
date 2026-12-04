@@ -7,9 +7,10 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef
 
+from apps.mediaopt.discovery import admission_lock, capacity, missing_sources
 from apps.mediaopt.models import ImageJob
 from apps.mediaopt.policy import PROFILES, VERSION, eligible
-from apps.mediaopt.services import clean, register
+from apps.mediaopt.services import clean, get_or_create_job
 from apps.mediaopt.tasks import optimize_image
 
 
@@ -82,23 +83,21 @@ class Command(BaseCommand):
                                 continue
                     count += 1
             else:
-                registered = group.filter(
-                    object_id=OuterRef("pk"), source=OuterRef(field), version=VERSION
-                )
-                rows = (
-                    sources.exclude(**{field: ""})
-                    .filter(~Exists(registered))
-                    .only("pk", field)
-                    .order_by("pk")
-                )
+                rows = missing_sources(key)
                 for obj in rows.iterator(chunk_size=opts["batch_size"]):
                     if not eligible(key, getattr(obj, field).name):
                         continue
                     if not dry:
                         with transaction.atomic():
-                            job = register(obj, field)
-                            if job.state == "pending":
-                                self.dispatch(job)
+                            if settings.MEDIA_AUTO_BACKFILL_ENABLED:
+                                admission_lock()
+                                if capacity() == 0:
+                                    self.stdout.write(f"Backlog limit reached. Selected {count} image registrations")
+                                    return
+                            job, created = get_or_create_job(obj, field)
+                            if not created:
+                                continue
+                            self.dispatch(job)
                     count += 1
                     if count >= opts["limit"]:
                         break

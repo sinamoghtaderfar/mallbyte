@@ -26,7 +26,7 @@ import { CHART_COLORS, chartTick, chartTooltipStyle, ToggleGroup } from "@/featu
 import { apiError, observabilityAPI } from "../api";
 import type {
   AlertRow, AuditRow, ErrorRow, HealthHistory, HealthSnapshot, ListPage,
-  Metrics, RequestRow, TaskRow, WindowKey,
+  MediaPipeline, Metrics, RequestRow, TaskRow, WindowKey,
 } from "../types";
 import { useObservabilityAccess } from "./access";
 
@@ -76,6 +76,30 @@ function OpsRow({icon:Icon,label,value}:{icon:typeof Activity;label:string;value
     <span className="flex items-center gap-2.5 text-sm text-muted"><Icon size={16} aria-hidden="true"/>{label}</span>
     <span className="text-lg font-semibold tracking-tight text-foreground" data-numeric>{value}</span>
   </div>;
+}
+
+function MediaStatus({ pipeline }: { pipeline: MediaPipeline }) {
+  const values = pipeline.enabled ? [
+    ["Historical discovery", pipeline.auto_backfill_enabled ? (pipeline.backlog_paused ? "Paused at limit" : "Enabled") : "Disabled"],
+    ["Outstanding / limit", `${formatCount(pipeline.outstanding)} / ${formatCount(pipeline.max_pending)}`],
+    ["Worker snapshot", pipeline.worker],
+    ["Pending", formatCount(pipeline.counts.pending)],
+    ["Processing", formatCount(pipeline.counts.processing)],
+    ["Awaiting retry", formatCount(pipeline.counts.retry)],
+    ["Completed", formatCount(pipeline.counts.completed)],
+    ["Failed", formatCount(pipeline.counts.failed)],
+    ["Last discovery", pipeline.last_discovery ? dateLabel(pipeline.last_discovery) : "Never"],
+    ["Registered in last scan", formatCount(pipeline.last_registered)],
+  ] : [];
+  return <Card>
+    <CardHeader title="Public image optimization" action={<Badge value={pipeline.status}/>}/>
+    {pipeline.enabled && <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {values.map(([label, value]) => <div key={label}>
+        <dt className="text-sm text-muted">{label}</dt>
+        <dd className="font-medium text-foreground">{value}</dd>
+      </div>)}
+    </dl>}
+  </Card>;
 }
 
 export function ObservabilityDashboard() {
@@ -233,6 +257,7 @@ export function ObservabilityDashboard() {
           <div className="mt-5">{health?<><ul className="grid gap-2"><ServicePill label="PostgreSQL" status={health.database_status} latency={health.database_latency_ms}/><ServicePill label="Redis" status={health.redis_status} latency={health.redis_latency_ms}/><ServicePill label="Celery Worker" status={health.celery_status}/><ServicePill label="Celery Beat" status={health.celery_beat_status}/></ul><p className="mt-4 border-t border-line pt-3 text-xs text-muted">Host: <span className="font-mono">{health.hostname||"—"}</span> · {dateLabel(health.created_at)}</p></>:<Empty message="No health snapshot is available yet."/>}</div>
         </Card>
       </div>
+      {metrics?.media_pipeline && <MediaStatus pipeline={metrics.media_pipeline}/>}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card><CardHeader title="Host utilization" description="CPU, memory and disk from recent scheduled snapshots"/>
           <div className="mt-5">{resourceTrend.length?<div className="h-64 min-w-0" role="img" aria-label="Host CPU memory and disk utilization"><ResponsiveContainer width="100%" height="100%" minHeight={220}><AreaChart data={resourceTrend} margin={{top:8,right:8,left:0,bottom:0}}><CartesianGrid strokeDasharray="3 4" vertical={false} stroke={CHART_COLORS.grid}/><XAxis dataKey="time" tick={chartTick} tickLine={false} axisLine={{stroke:CHART_COLORS.grid}}/><YAxis domain={[0,100]} unit="%" tick={chartTick} tickLine={false} axisLine={false} width={44}/><Tooltip contentStyle={chartTooltipStyle}/><Legend iconType="plainline" wrapperStyle={{fontSize:12}}/><Area name="CPU" type="monotone" dataKey="cpu" stroke={CHART_COLORS.ember} fill={CHART_COLORS.emberSoft} fillOpacity={0.3} isAnimationActive={false}/><Area name="RAM" type="monotone" dataKey="memory" stroke={CHART_COLORS.ink} strokeDasharray="5 4" fill="transparent" isAnimationActive={false}/><Area name="Disk" type="monotone" dataKey="disk" stroke={CHART_COLORS.neutral} strokeDasharray="2 3" fill="transparent" isAnimationActive={false}/></AreaChart></ResponsiveContainer></div>:<Empty message="No snapshot history available."/>}</div>

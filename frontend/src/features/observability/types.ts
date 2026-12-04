@@ -20,7 +20,22 @@ export type HealthSnapshot = {
 };
 export type HealthHistory = Pick<HealthSnapshot,"id"|"created_at"|"status"|"cpu_percent"|"memory_percent"|"disk_percent">;
 export type RequestTrend = { bucket: string; requests: number; average_ms: number | string | null };
+export type MediaPipeline =
+  | { enabled: false; status: "disabled"; auto_backfill_enabled: false }
+  | {
+      enabled: true;
+      status: "healthy" | "pending" | "degraded";
+      auto_backfill_enabled: boolean;
+      backlog_paused: boolean;
+      outstanding: number;
+      max_pending: number;
+      counts: Record<"pending" | "processing" | "retry" | "completed" | "failed" | "obsolete", number>;
+      last_discovery: string | null;
+      last_registered: number;
+      worker: string;
+    };
 export type Metrics = {
+  media_pipeline?: MediaPipeline;
   window_key: WindowKey;
   requests_count: number;
   error_logs_count: number;

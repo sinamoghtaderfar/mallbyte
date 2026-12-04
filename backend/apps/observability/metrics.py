@@ -3,16 +3,35 @@ import math
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Avg, Count, Sum
 from django.db.models.functions import TruncHour, TruncMinute
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.mediaopt.models import ImageJob
+from apps.mediaopt.runtime import observed_worker, policy, status
 from apps.observability.models import ErrorLog, ObservabilityAlert, RequestLog
 
 WINDOWS = {"1h": timedelta(hours=1), "6h": timedelta(hours=6),
            "24h": timedelta(hours=24), "7d": timedelta(days=7)}
+
+
+def media_metrics():
+    if not settings.MEDIA_OPTIMIZATION_ENABLED:
+        return {"media_pipeline": status()}
+
+    def collect():
+        return {
+            "media_pipeline": {**status(), "worker": observed_worker()},
+            "public_image_processing": list(ImageJob.objects.values("state").annotate(
+                count=Count("pk"), attempts=Sum("attempts"), source_bytes=Sum("source_bytes"),
+                average_duration_ms=Avg("duration_ms"),
+            ).order_by("state")),
+        }
+
+    key = "observability:media:v1:" + "-".join(map(str, policy().values()))
+    return cache.get_or_set(key, collect, 30)
 
 
 def build_metrics(window="24h"):
@@ -35,10 +54,7 @@ def build_metrics(window="24h"):
         .order_by("bucket")
     )
     return {
-        **({"public_image_processing": list(ImageJob.objects.values("state").annotate(
-            count=Count("pk"), attempts=Sum("attempts"), source_bytes=Sum("source_bytes"),
-            average_duration_ms=Avg("duration_ms"),
-        ).order_by("state"))} if settings.MEDIA_OPTIMIZATION_ENABLED else {}),
+        **media_metrics(),
         "window": "last_24_hours" if window == "24h" else window,  # legacy response
         "window_key": window,
         "requests_count": total,

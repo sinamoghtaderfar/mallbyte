@@ -16,6 +16,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from config.media_settings import media_settings
 from config.openapi_settings import ENUM_NAME_OVERRIDES
 
 from .cache import build_cache_settings
@@ -354,6 +355,5 @@ SELLER_OFFBOARDING_RETURN_HOLD_DAYS = int(os.getenv("SELLER_OFFBOARDING_RETURN_H
 if SELLER_OFFBOARDING_RETURN_HOLD_DAYS < 0:
     raise ValueError("SELLER_OFFBOARDING_RETURN_HOLD_DAYS must be nonnegative")
 
-MEDIA_OPTIMIZATION_ENABLED = env_bool("MEDIA_OPTIMIZATION_ENABLED", False)
-if MEDIA_OPTIMIZATION_ENABLED:
-    CELERY_BEAT_SCHEDULE["drain-public-images"] = {"task": "apps.mediaopt.tasks.drain_pending_images", "schedule": 60.0}
+# Read the same bounded settings as the host's rendered-Compose preflight.
+globals().update(media_settings(os.environ))

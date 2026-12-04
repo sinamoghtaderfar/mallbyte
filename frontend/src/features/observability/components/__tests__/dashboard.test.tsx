@@ -73,6 +73,17 @@ describe("Observability monitoring dashboard",()=>{
     expect(screen.getByText("1,234")).toBeInTheDocument();
     expect(screen.getByText("No health snapshot is available yet.")).toBeInTheDocument();
   });
+  it("shows a capped image queue and its worker snapshot from the existing metrics response", async () => {
+    mockAPI.metrics.mockResolvedValue({...metricsFixture, media_pipeline: {
+      enabled: true, status: "pending", auto_backfill_enabled: true, backlog_paused: true,
+      outstanding: 3, max_pending: 3, worker: "healthy", last_discovery: null, last_registered: 0,
+      counts: {pending: 2, processing: 1, retry: 0, completed: 8, failed: 0, obsolete: 0},
+    }});
+    render(<ObservabilityDashboard/>);
+    expect(await screen.findByText("Paused at limit")).toBeInTheDocument();
+    expect(screen.getByText("3 / 3")).toBeInTheDocument();
+    expect(screen.getByText("Worker snapshot")).toBeInTheDocument();
+  });
   it("detects stale snapshots visibly",async()=>{
     mockAPI.health.mockResolvedValue({...healthFixture,is_stale:true});
     render(<ObservabilityDashboard/>);
