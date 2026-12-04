@@ -56,7 +56,6 @@ Run the following inside the chosen Django container. Each invocation has a limi
 
 ```bash
 python manage.py migrate --plan
-python manage.py migrate
 python manage.py optimize_existing_media --status
 python manage.py optimize_existing_media --dry-run --limit 20
 python manage.py optimize_existing_media --media-type products.productimage.image --limit 20 --batch-size 10
@@ -101,5 +100,7 @@ node scripts/media-optimization/verify.cjs
 The browser verifier uses a delivered email OTP for the synthetic seller and a separate synthetic administrator with TOTP. It exercises seller image management, moderation, bytes and checksums, image replacement, denied operations, gallery selection, cart, seller artwork and all CMS placements. Screenshots go to a temporary directory unless `MEDIA_SCREENSHOTS` names an existing output directory.
 
 ## Measurements
+
+The [deployment rehearsal](verification/media-initialization/README.md) records bounded admissions, worker interruption, rollback, restore and host resource usage.
 
 See the [benchmark report and screenshots](media-optimization/README.md) for before-and-after samples, layout-shift attribution, storage cost and worker measurements.
