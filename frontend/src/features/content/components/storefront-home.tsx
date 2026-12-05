@@ -189,12 +189,12 @@ export function StorefrontHome() {
     </section>}
 
     <section className="mb-container mt-24">
-      <div className="relative isolate overflow-hidden rounded-[1.75rem] scheme-light bg-ink px-6 py-14 text-white sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
+      <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-editorial-ink px-6 py-14 text-white sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
         <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-brand/30 blur-3xl" />
         <div className="max-w-xl">
-          <p className="mb-eyebrow text-slate-400">Sell on MallByte</p>
-          <h2 className="mb-display mt-4 text-[2.5rem] sm:text-[3.25rem]">Open your store to <span className="italic text-ember-300">considered</span> shoppers.</h2>
-          <p className="mt-4 text-[0.9375rem] leading-7 text-slate-300">Apply as a seller, list your products and manage orders, returns and payouts from one workspace.</p>
+          <p className="mb-eyebrow text-editorial-muted">Sell on MallByte</p>
+          <h2 className="mb-display mt-4 text-[2.5rem] sm:text-[3.25rem]">Open your store to <span className="italic text-editorial-accent">considered</span> shoppers.</h2>
+          <p className="mt-4 text-[0.9375rem] leading-7 text-editorial-detail">Apply as a seller, list your products and manage orders, returns and payouts from one workspace.</p>
         </div>
         <div className="mt-8 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
           <Link href="/seller/apply" className={buttonStyles({ variant: "inverse", size: "large", className: "rounded-full" })}><Store size={18} aria-hidden="true" />Become a seller</Link>

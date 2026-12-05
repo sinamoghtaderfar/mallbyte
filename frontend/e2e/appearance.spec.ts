@@ -54,6 +54,12 @@ test("rendered text, control boundaries, and focus meet the palette contrast tar
   await page.goto("/auth");
   for (const mode of ["light", "dark"]) {
     await page.getByRole("combobox", { name: "Appearance" }).selectOption(mode);
+    // Computed colors on actual panels catch inherited, pre-resolved CSS variables
+    // that a token-only contrast check on the document cannot exercise.
+    const panel = page.getByRole("complementary");
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS("background-color", "rgb(18, 18, 17)");
+    await expect(panel).toHaveCSS("color", "rgb(255, 255, 255)");
     const results = await page.evaluate(() => {
       const probe = document.body.appendChild(document.createElement("span"));
       const ctx = document.createElement("canvas").getContext("2d")!;

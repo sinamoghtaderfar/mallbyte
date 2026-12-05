@@ -58,6 +58,12 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 @theme {
+  /* Fixed ink panels and inverse controls keep the editorial palette in both schemes. */
+  --color-editorial-ink: #121211;
+  --color-editorial-detail: #cfcbc2;
+  --color-editorial-muted: #aaa59b;
+  --color-editorial-accent: #fda47a;
+
   /* Neutral ink scale — warm, paper-like greys. Remaps slate/gray/zinc/stone/neutral. */
   --color-slate-50: light-dark(#f8f7f4, #25221f);
   --color-slate-100: light-dark(#f1efea, #302b26);

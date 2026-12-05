@@ -10,7 +10,7 @@ const variants: Record<Variant, string> = {
   secondary: "border-line-strong/80 bg-surface text-foreground shadow-xs hover:border-slate-400 hover:bg-slate-50",
   quiet: "border-transparent text-slate-600 hover:bg-slate-100 hover:text-foreground",
   danger: "border-transparent bg-danger text-on-brand hover:brightness-90",
-  inverse: "scheme-light border-transparent bg-white text-ink hover:bg-slate-100",
+  inverse: "border-transparent bg-white text-editorial-ink hover:bg-[#f1efea]",
 };
 const sizes: Record<Size, string> = {
   default: "min-h-11 px-4.5 py-2.5",

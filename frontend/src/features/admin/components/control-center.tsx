@@ -69,11 +69,11 @@ export function ControlCenter() {
 
   return (
     <div className="space-y-10">
-      <header className="relative isolate overflow-hidden rounded-2xl scheme-light bg-ink px-6 py-8 text-white sm:px-8 sm:py-10">
+      <header className="relative isolate overflow-hidden rounded-2xl bg-editorial-ink px-6 py-8 text-white sm:px-8 sm:py-10">
         <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-brand/25 blur-3xl" />
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ember-300">MallByte / Workspace</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent">MallByte / Workspace</p>
         <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[2rem]">Admin control center</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">One workspace for marketplace operations, content management and financial oversight. Every section enforces its own permissions.</p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-editorial-detail">One workspace for marketplace operations, content management and financial oversight. Every section enforces its own permissions.</p>
       </header>
 
       {(showAnalytics || showSellers || showReturns) && <section aria-label="Live snapshot" className="grid gap-4 sm:grid-cols-3">
