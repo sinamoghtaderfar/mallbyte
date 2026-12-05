@@ -15,9 +15,9 @@ type ProductCardProps = {
 };
 
 function stockLabel(available: number) {
-  if (available <= 0) return { text: "Sold out", tone: "text-rose-700" };
-  if (available <= 5) return { text: `Only ${available} left`, tone: "text-amber-800" };
-  return { text: "In stock", tone: "text-emerald-700" };
+  if (available <= 0) return { text: "Sold out", tone: "text-danger" };
+  if (available <= 5) return { text: `Only ${available} left`, tone: "text-warning" };
+  return { text: "In stock", tone: "text-success" };
 }
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
@@ -52,24 +52,24 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           )}
           <div className="absolute inset-x-3 top-3 flex flex-wrap items-start gap-1.5">
             {off > 0 ? (
-              <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">−{off}%</span>
+              <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-on-brand">−{off}%</span>
             ) : null}
             {product.is_featured ? (
-              <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-white">
+              <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-on-action">
                 Featured
               </span>
             ) : null}
             {shownLabels.map((label) => (
               <span
                 key={label}
-                className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-xs backdrop-blur"
+                className="rounded-full bg-raised/95 px-2.5 py-1 text-xs font-medium text-slate-800 shadow-xs backdrop-blur"
               >
                 {label}
               </span>
             ))}
           </div>
           {product.available_stock <= 0 ? (
-            <span className="absolute inset-x-3 bottom-3 rounded-xl bg-white/90 py-2 text-center text-xs font-semibold text-slate-800 backdrop-blur">Currently unavailable</span>
+            <span className="absolute inset-x-3 bottom-3 rounded-xl bg-raised/95 py-2 text-center text-xs font-semibold text-slate-800 backdrop-blur">Currently unavailable</span>
           ) : null}
         </div>
 

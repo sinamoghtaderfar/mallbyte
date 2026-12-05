@@ -18,7 +18,7 @@ export function CmsPreview({ resource, row, onClose }: { resource: CmsResource; 
   const text = typeof row.content === "string" ? row.content : typeof row.message === "string" ? row.message : typeof row.answer === "string" ? row.answer : typeof row.subtitle === "string" ? row.subtitle : typeof row.description === "string" ? row.description : "";
   const status = String(row.status ?? (row.is_active ? "active" : "inactive"));
   return <AccessibleDialog onClose={onClose} labelledBy="cms-preview-heading" closeOnBackdrop
-    overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-ink/55 backdrop-blur-[2px] sm:items-center sm:p-6"
+    overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-backdrop/55 backdrop-blur-[2px] sm:items-center sm:p-6"
     className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-line bg-surface shadow-2xl outline-none sm:rounded-3xl">
     <div className="flex items-center justify-between gap-3 border-b border-line bg-sunken/70 px-5 py-3 sm:px-7">
       <p className="flex items-center gap-2 text-xs font-medium text-muted"><EyeOff size={14} aria-hidden="true" />Private preview · {CMS_RESOURCES[resource].singular} · not a public page</p>

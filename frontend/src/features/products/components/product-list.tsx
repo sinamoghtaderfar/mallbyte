@@ -229,7 +229,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button variant="secondary" className="rounded-full lg:hidden" aria-expanded={filtersOpen} aria-controls="catalog-filter-panel" onClick={() => setFiltersOpen((v) => !v)}>
           <SlidersHorizontal size={16} aria-hidden="true" />{filtersOpen ? "Hide filters" : "Filters"}
-          {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-white">{Object.keys(appliedFilters).length}</span> : null}
+          {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-on-action">{Object.keys(appliedFilters).length}</span> : null}
         </Button>
         {(resultCount !== null || appliedFilters.category) ? (
           <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">

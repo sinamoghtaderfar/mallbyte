@@ -159,9 +159,9 @@ export function AdminFinanceDashboard() {
                   const samples = finding.sample_ids ?? finding.sample_allocation_ids ?? [];
                   const flagged = finding.count > 0;
                   return (
-                    <li key={name} className={`rounded-xl border p-4 ${flagged ? "border-amber-200 bg-amber-50/60" : "border-line bg-surface"}`}>
+                    <li key={name} className={`rounded-xl border p-4 ${flagged ? "border-warning-line bg-warning-soft/60" : "border-line bg-surface"}`}>
                       <p className="text-xs font-medium capitalize leading-5 text-muted">{displayFindingName(name)}</p>
-                      <p data-numeric className={`mt-2 flex items-center gap-2 text-2xl font-semibold tracking-tight ${flagged ? "text-amber-900" : "text-foreground"}`}>
+                      <p data-numeric className={`mt-2 flex items-center gap-2 text-2xl font-semibold tracking-tight ${flagged ? "text-warning" : "text-foreground"}`}>
                         {flagged ? <AlertTriangle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} className="text-success" aria-hidden="true" />}
                         {finding.count}
                       </p>

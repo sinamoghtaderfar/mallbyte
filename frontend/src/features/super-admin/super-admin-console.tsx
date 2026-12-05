@@ -441,7 +441,7 @@ function UsersPanel({ status, onStatus, manageRoles, onView, onDelete, users, lo
                     {item.roles.map((r) => <li key={r.id}>
                       {!manageRoles || item.is_deleted ? <Badge>{r.name}</Badge> : <button type="button" title="Remove this role" disabled={busy || item.is_superuser}
                         aria-label={`Remove role ${r.name} from ${item.email}`}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2 text-xs text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 disabled:opacity-50"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-surface px-2 text-xs text-slate-700 hover:border-danger-line hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                         onClick={() => onRemoveRole(item, r)}>{r.name}<X size={12} aria-hidden="true" /></button>}
                     </li>)}
                   </ul>}

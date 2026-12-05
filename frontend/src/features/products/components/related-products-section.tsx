@@ -72,7 +72,7 @@ export function RelatedProductsSection({
       ) : null}
 
       {!isLoading && error ? (
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="mt-6 rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
           {error}
         </div>
       ) : null}

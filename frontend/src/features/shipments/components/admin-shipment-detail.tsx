@@ -233,7 +233,7 @@ export function AdminShipmentDetail() {
                 {canMarkShipped ? <Button disabled={isWorking} onClick={() => void runAction("shipped")}><Truck size={16} aria-hidden="true" />Mark shipped</Button> : null}
                 {canMarkDelivered ? <Button disabled={isWorking} onClick={() => void runAction("delivered")}><CircleCheck size={16} aria-hidden="true" />Mark delivered</Button> : null}
                 {canCancel ? (
-                  <Button variant="secondary" disabled={isWorking} onClick={() => setConfirmCancel(true)} className="text-rose-700 hover:border-rose-300 hover:bg-rose-50">
+                  <Button variant="secondary" disabled={isWorking} onClick={() => setConfirmCancel(true)} className="text-danger hover:border-danger-line hover:bg-danger-soft">
                     Cancel shipment
                   </Button>
                 ) : null}

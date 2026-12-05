@@ -103,7 +103,7 @@ export function StockTransferModal({
       onClose={onClose}
       dismissible={!isSubmitting}
       labelledBy="create-transfer-title"
-      overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-ink/45 backdrop-blur-[2px] sm:items-center sm:p-6"
+      overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-backdrop/45 backdrop-blur-[2px] sm:items-center sm:p-6"
       className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 shadow-2xl outline-none sm:rounded-3xl sm:p-6"
     >
         <div className="flex items-start justify-between gap-4">
@@ -135,7 +135,7 @@ export function StockTransferModal({
         </div>
 
         {error ? (
-          <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+          <div className="mt-5 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
             {error}
           </div>
         ) : null}

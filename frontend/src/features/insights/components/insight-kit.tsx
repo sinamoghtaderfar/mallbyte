@@ -17,25 +17,24 @@ import { Skeleton } from "@/components/ui/states";
 
 import type { Period } from "../types";
 
-/**
- * Chart palette drawn from the Ink & Ember tokens in globals.css. SVG attributes
- * need literal colours, so the token values are mirrored here; keep in sync.
- */
+// CSS paint values update existing SVGs without remounting charts.
 export const CHART_COLORS = {
-  ember: "#c93d0b",
-  emberSoft: "#fec9aa",
-  ink: "#121211",
-  neutral: "#8b877e",
-  grid: "#e4e1da",
-  axis: "#6b675f",
-  success: "#12704a",
-  danger: "#b42335",
+  ember: "var(--brand)",
+  emberSoft: "var(--brand-soft)",
+  ink: "var(--ink)",
+  neutral: "var(--chart-neutral)",
+  grid: "var(--chart-grid)",
+  axis: "var(--muted)",
+  success: "var(--success)",
+  danger: "var(--danger)",
 } as const;
 
 export const chartTooltipStyle = {
   borderRadius: 12,
   border: `1px solid ${CHART_COLORS.grid}`,
-  boxShadow: "0 8px 24px rgb(18 18 17 / 0.08)",
+  boxShadow: "0 8px 24px var(--elevation)",
+  backgroundColor: "var(--tooltip)",
+  color: "var(--foreground)",
   fontSize: 12,
   padding: "8px 12px",
 } as const;

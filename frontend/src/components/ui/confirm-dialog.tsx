@@ -6,7 +6,7 @@ import { AccessibleDialog } from "./accessible-dialog";
 import { Button } from "./button";
 import { Field, Textarea } from "./input";
 
-export const dialogOverlayClass = "fixed inset-0 z-[80] flex items-end justify-center bg-ink/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6";
+export const dialogOverlayClass = "fixed inset-0 z-[80] flex items-end justify-center bg-backdrop/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6";
 export const dialogPanelClass = "max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 shadow-2xl outline-none sm:max-w-lg sm:rounded-3xl sm:p-6";
 
 /**

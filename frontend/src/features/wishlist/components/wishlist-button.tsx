@@ -153,7 +153,7 @@ function WishlistMembershipButton({ productId }: WishlistButtonProps) {
         </p>
       ) : null}
       {error && loadedContext === context ? (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       ) : null}

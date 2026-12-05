@@ -145,7 +145,7 @@ export function OtpLoginForm() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8">
-        <div className="mb-6 flex size-12 items-center justify-center rounded-xl bg-ink text-white" aria-hidden="true">
+        <div className="mb-6 flex size-12 items-center justify-center rounded-xl bg-ink text-on-action" aria-hidden="true">
           {isEmailStep ? <Mail size={24} /> : isFactorStep ? <KeyRound size={24} /> : <ShieldCheck size={24} />}
         </div>
         <h1 className="mb-display text-[2.5rem] text-ink">
@@ -168,8 +168,8 @@ export function OtpLoginForm() {
         </p>
       </div>
 
-      {serverMessage && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">{serverMessage}</p>}
-      {serverError && <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">{serverError}</p>}
+      {serverMessage && <p role="status" className="mb-4 rounded-xl border border-success-line bg-success-soft p-3 text-sm text-success">{serverMessage}</p>}
+      {serverError && <p role="alert" className="mb-4 rounded-xl border border-danger-line bg-danger-soft p-3 text-sm text-danger">{serverError}</p>}
 
       {step === "email" && (
         <form onSubmit={handleEmail} className="space-y-4">
@@ -200,7 +200,7 @@ export function OtpLoginForm() {
       )}
 
       {step === "setup-code" && (
-        <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+        <div className="mb-5 rounded-xl border border-warning-line bg-warning-soft p-4 text-sm">
           {qr && <Image unoptimized width={224} height={224} src={`data:image/png;base64,${qr}`} alt="Scan with your authenticator app" className="mx-auto max-w-full" />}
           <p className="font-medium">Authenticator setup key</p>
           <code className="mt-2 block break-all select-all font-mono text-base">{secret}</code>
@@ -221,7 +221,7 @@ export function OtpLoginForm() {
 
       {step === "save-codes" && (
         <div className="space-y-4">
-          <p className="text-sm font-medium text-red-700">These codes are shown only once. Store them in a password manager.</p>
+          <p className="text-sm font-medium text-danger">These codes are shown only once. Store them in a password manager.</p>
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-4 font-mono text-sm">{recoveryCodes.map(code => <code key={code}>{code}</code>)}</div>
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(recoveryCodes.join("\n")); }} className="w-full mb-btn mb-btn-secondary rounded-full">Copy recovery codes</button>
           <button type="button" onClick={() => {

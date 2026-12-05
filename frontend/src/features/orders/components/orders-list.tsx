@@ -203,15 +203,15 @@ function OrdersListContent() {
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load orders
         </h1>
-        <p className="mt-2 text-sm text-red-700">{error}</p>
+        <p className="mt-2 text-sm text-danger">{error}</p>
         <button
           type="button"
           onClick={() => setRetry((value) => value + 1)}
-          className="mt-4 rounded-xl border px-4 py-2 text-red-800"
+          className="mt-4 rounded-xl border px-4 py-2 text-danger"
         >
           Retry
         </button>
@@ -219,7 +219,7 @@ function OrdersListContent() {
           <button
             type="button"
             onClick={() => setPage((value) => value - 1)}
-            className="ml-3 rounded-xl border px-4 py-2 text-red-800"
+            className="ml-3 rounded-xl border px-4 py-2 text-danger"
           >
             Previous page
           </button>
@@ -260,7 +260,7 @@ function OrdersListContent() {
           </p>
         </div>
         {hasActiveFilters ? (
-          <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">
+          <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-on-action">
             Filters active
           </span>
         ) : null}

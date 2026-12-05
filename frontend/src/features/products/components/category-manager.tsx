@@ -89,7 +89,7 @@ export function CategoryEditor({ initial, onClose, onSave }: {
     } finally { setBusy(false); }
   }
   return <AccessibleDialog onClose={onClose} dismissible={!busy} labelledBy="category-editor-heading"
-    overlayClassName="fixed inset-0 z-[60] grid place-items-center overflow-auto bg-ink/45 p-4" className="w-full max-w-xl rounded-2xl bg-surface p-5">
+    overlayClassName="fixed inset-0 z-[60] grid place-items-center overflow-auto bg-backdrop/45 p-4" className="w-full max-w-xl rounded-2xl bg-surface p-5">
     <h2 id="category-editor-heading" className="mb-display text-2xl">{initial ? "Edit category" : "Add category"}</h2>
     <form onSubmit={(e) => void save(e)} className="mt-4 grid gap-3">
       <label className="grid gap-1">Name<Input required name="name" maxLength={100} defaultValue={initial?.name} /></label>

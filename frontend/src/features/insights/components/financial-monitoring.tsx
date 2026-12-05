@@ -165,7 +165,7 @@ export function FinancialMonitoring() {
         refresh={<RefreshButton onClick={refresh} busy={loading && Boolean(history)} disabled={loading || running} />} />
       <FinancialNav />
       {error && <Notice tone="danger" title="Audit history unavailable" action={<Button size="small" variant="secondary" onClick={refresh}>Try again</Button>}>{error}</Notice>}
-      {actionMessage && <p role="status" aria-live="polite" className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-6 text-sky-950"><Clock3 size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{actionMessage}</p>}
+      {actionMessage && <p role="status" aria-live="polite" className="flex items-start gap-2.5 rounded-xl border border-info-line bg-info-soft px-4 py-3 text-sm leading-6 text-info"><Clock3 size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{actionMessage}</p>}
       {loading && !history && <DashboardSkeleton label="Loading audit history…" />}
       {loading && history && <p role="status" className="sr-only">Loading audit history…</p>}
       {history && (
@@ -207,17 +207,17 @@ export function FinancialMonitoring() {
                 {alerts?.results.length ? (
                   <ul className="grid gap-2.5">
                     {alerts.results.map((alert) => (
-                      <li key={alert.code} className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+                      <li key={alert.code} className="rounded-xl border border-warning-line bg-warning-soft/70 p-3.5">
                         <div className="flex items-start justify-between gap-3">
-                          <span className="text-sm font-medium capitalize text-amber-950 [overflow-wrap:anywhere]">{alert.code.replaceAll("_", " ")}</span>
+                          <span className="text-sm font-medium capitalize text-warning [overflow-wrap:anywhere]">{alert.code.replaceAll("_", " ")}</span>
                           <Badge tone="warning"><span data-numeric>{alert.findings_count}</span><span className="sr-only"> findings</span></Badge>
                         </div>
-                        <p className="mt-1.5 text-xs text-amber-900">Last seen: {readableDate(alert.last_seen_at)}</p>
+                        <p className="mt-1.5 text-xs text-warning">Last seen: {readableDate(alert.last_seen_at)}</p>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <div className="flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+                  <div className="flex gap-3 rounded-xl border border-success-line bg-success-soft p-4 text-success">
                     <CheckCircle2 size={20} className="shrink-0" aria-hidden="true" />
                     <div><p className="text-sm font-semibold">No open findings</p><p className="mt-0.5 text-xs">This does not verify external settlement.</p></div>
                   </div>

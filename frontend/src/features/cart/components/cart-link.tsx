@@ -45,7 +45,7 @@ export function CartLink() {
       <ShoppingBag size={20} strokeWidth={1.7} aria-hidden="true" />
       <span className="sr-only xl:not-sr-only">Cart</span>
       {totalItems > 0 ? (
-        <span className="absolute right-0.5 top-0.5 flex min-w-[1.15rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.15rem] text-white ring-2 ring-background xl:static xl:ring-0">
+        <span className="absolute right-0.5 top-0.5 flex min-w-[1.15rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.15rem] text-on-brand ring-2 ring-background xl:static xl:ring-0">
           {totalItems}
         </span>
       ) : null}

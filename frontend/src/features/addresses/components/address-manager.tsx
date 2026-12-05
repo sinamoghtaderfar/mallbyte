@@ -144,7 +144,7 @@ export function AddressManager() {
     <div className="grid gap-8 lg:grid-cols-[420px_1fr]">
       <form
         onSubmit={handleSubmit}
-        className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm"
       >
         <h1 className="text-2xl font-semibold text-slate-950">Add address</h1>
 
@@ -153,7 +153,7 @@ export function AddressManager() {
         </p>
 
         {error ? (
-          <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-5 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </div>
         ) : null}
@@ -161,7 +161,7 @@ export function AddressManager() {
         <div className="mt-6 grid gap-4">
           <label>
             <span className="text-sm font-medium text-slate-700">
-              Title <span className="text-red-500">*</span>
+              Title <span className="text-danger">*</span>
             </span>
             <input
               name="title"
@@ -176,7 +176,7 @@ export function AddressManager() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Province <span className="text-red-500">*</span>
+                Province <span className="text-danger">*</span>
               </span>
               <input
                 name="province"
@@ -193,7 +193,7 @@ export function AddressManager() {
 
             <label>
               <span className="text-sm font-medium text-slate-700">
-                City <span className="text-red-500">*</span>
+                City <span className="text-danger">*</span>
               </span>
               <input
                 name="city"
@@ -211,7 +211,7 @@ export function AddressManager() {
 
           <label>
             <span className="text-sm font-medium text-slate-700">
-              Street <span className="text-red-500">*</span>
+              Street <span className="text-danger">*</span>
             </span>
             <input
               name="street"
@@ -235,7 +235,7 @@ export function AddressManager() {
 
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Building / Plate number <span className="text-red-500">*</span>
+                Building / Plate number <span className="text-danger">*</span>
               </span>
               <input
                 name="building_number"
@@ -271,7 +271,7 @@ export function AddressManager() {
 
           <label>
             <span className="text-sm font-medium text-slate-700">
-              Postal code <span className="text-red-500">*</span>
+              Postal code <span className="text-danger">*</span>
             </span>
             <input
               name="postal_code"
@@ -288,7 +288,7 @@ export function AddressManager() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Receiver name <span className="text-red-500">*</span>
+                Receiver name <span className="text-danger">*</span>
               </span>
               <input
                 name="receiver_name"
@@ -301,7 +301,7 @@ export function AddressManager() {
 
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Receiver phone <span className="text-red-500">*</span>
+                Receiver phone <span className="text-danger">*</span>
               </span>
               <input
                 name="receiver_phone"
@@ -337,7 +337,7 @@ export function AddressManager() {
         </button>
       </form>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-2xl font-semibold text-slate-950">Addresses</h2>
 
         <p className="mt-2 text-sm text-slate-500">
@@ -347,7 +347,7 @@ export function AddressManager() {
           {pagination.count} saved addresses
         </p>
         {loadError ? (
-          <div role="alert" className="mt-4 text-sm text-red-700">
+          <div role="alert" className="mt-4 text-sm text-danger">
             <p>{loadError}</p>
             <button
               type="button"
@@ -389,7 +389,7 @@ export function AddressManager() {
                         </h3>
 
                         {address.is_default ? (
-                          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white">
+                          <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-on-action">
                             Default
                           </span>
                         ) : null}
@@ -431,7 +431,7 @@ export function AddressManager() {
                         type="button"
                         onClick={() => handleDelete(address.id)}
                         disabled={activeAddressId !== null || isSubmitting}
-                        className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Delete
                       </button>

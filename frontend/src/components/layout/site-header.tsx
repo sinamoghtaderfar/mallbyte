@@ -1,5 +1,6 @@
 "use client";
 
+import { AppearanceSelector } from "@/features/appearance/appearance-selector";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -30,10 +31,10 @@ function linkClass(active: boolean) {
   return `relative inline-flex min-h-11 min-w-0 max-w-full items-center rounded-lg px-3 py-2 text-sm font-medium [overflow-wrap:anywhere] transition-colors ${active ? "text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-ink" : "text-slate-600 hover:text-ink"}`;
 }
 function mobileLinkClass(active: boolean) {
-  return `flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-medium [overflow-wrap:anywhere] transition-colors ${active ? "bg-ink text-white" : "text-slate-700 hover:bg-slate-100"}`;
+  return `flex min-h-12 min-w-0 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-medium [overflow-wrap:anywhere] transition-colors ${active ? "bg-ink text-on-action" : "text-slate-700 hover:bg-slate-100"}`;
 }
 function workspaceClass(active: boolean) {
-  return `inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors ${active ? "border-ink bg-ink text-white" : "border-line-strong/80 bg-surface text-slate-700 hover:border-slate-400 hover:text-ink"}`;
+  return `inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors ${active ? "border-ink bg-ink text-on-action" : "border-control-line bg-surface text-slate-700 hover:border-slate-400 hover:text-ink"}`;
 }
 type Access = { userId: number; finance: boolean; cms: boolean };
 export function SiteHeader() {
@@ -108,8 +109,8 @@ export function SiteHeader() {
       <form action="/products" method="get" role="search" aria-label="Marketplace search" className="group relative order-3 col-span-2 lg:order-2 lg:col-span-1 lg:mx-auto lg:w-full lg:max-w-2xl">
         <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-ink" aria-hidden="true" />
         <input type="search" name="search" aria-label="Search marketplace" placeholder="Search products, brands and makers"
-          className="h-12 w-full min-w-0 rounded-full border border-line-strong/70 bg-surface pl-11 pr-14 text-base text-foreground shadow-xs placeholder:text-slate-500 transition-[border-color,box-shadow] hover:border-slate-400 focus:border-ink focus:shadow-[0_0_0_4px_rgb(18_18_17/0.06)] focus:outline-none sm:text-sm" />
-        <button type="submit" aria-label="Search" className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink-hover"><Search size={17} aria-hidden="true" /></button>
+          className="h-12 w-full min-w-0 rounded-full border border-control-line bg-surface pl-11 pr-14 text-base text-foreground shadow-xs placeholder:text-slate-500 transition-[border-color,box-shadow] hover:border-slate-400 focus:border-ink focus:shadow-[0_0_0_4px_rgb(18_18_17/0.06)] focus:outline-none sm:text-sm" />
+        <button type="submit" aria-label="Search" className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-on-action transition-colors hover:bg-ink-hover"><Search size={17} aria-hidden="true" /></button>
       </form>
       <div className="order-2 flex items-center justify-end gap-0.5 lg:order-3">
         <Link href="/wishlist" aria-label="Wishlist" className={buttonStyles({ variant: "quiet", size: "icon", className: "hidden rounded-full md:inline-flex" })}><Heart size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
@@ -129,6 +130,7 @@ export function SiteHeader() {
       <nav aria-label="Main navigation" className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-1 gap-y-1 px-5 pb-1 lg:px-6">
         {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(isActive(item.href))}>{item.label}</Link>)}
         <CmsNavLinks />
+        <AppearanceSelector className="ms-auto" />
         {workspaceLinks.length > 0 && <span className="ml-auto flex flex-wrap items-center gap-1.5 py-1">
           {workspaceLinks.map((item) => { const Icon = workspaceIcons[item.href]; return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={workspaceClass(isActive(item.href))}>{Icon && <Icon size={14} aria-hidden="true" />}{item.label}</Link>; })}
         </span>}
@@ -141,12 +143,13 @@ export function SiteHeader() {
         {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{item.label}</Link>)}
         <Link href="/wishlist" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/wishlist"))}>Wishlist</Link>
         <Link href="/addresses" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/addresses"))}>Addresses</Link>
+        <AppearanceSelector className="my-2 self-start" />
         <CmsNavLinks mobile onNavigate={() => setMobileOpen(false)} />
         {workspaceLinks.length > 0 && <>
           <p className="mb-eyebrow mt-4 px-3 pb-1">Workspaces</p>
           {workspaceLinks.map((item) => { const Icon = workspaceIcons[item.href]; return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{Icon && <Icon size={17} aria-hidden="true" />}{item.label}</Link>; })}
         </>}
-        {authenticated && <Button variant="quiet" loading={loggingOut} onClick={() => void handleLogout()} className="mt-3 min-h-12 justify-start rounded-xl border-line text-danger hover:bg-rose-50 hover:text-danger"><LogOut size={17} aria-hidden="true" />{loggingOut ? "Signing out…" : "Sign out"}</Button>}
+        {authenticated && <Button variant="quiet" loading={loggingOut} onClick={() => void handleLogout()} className="mt-3 min-h-12 justify-start rounded-xl border-line text-danger hover:bg-danger-soft hover:text-danger"><LogOut size={17} aria-hidden="true" />{loggingOut ? "Signing out…" : "Sign out"}</Button>}
       </div>
     </nav>}
   </header>;

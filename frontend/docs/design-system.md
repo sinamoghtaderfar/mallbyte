@@ -2,23 +2,32 @@
 
 MallByte reads as an editorial marketplace: warm paper surfaces, near-black ink for structure and primary actions, and a single ember accent for brand moments, discounts and the active indicator. Product imagery carries colour; the interface stays quiet around it. Published CMS content remains authoritative; presentation must not invent currencies, delivery promises, testimonials, or operational capabilities.
 
+## Appearance
+
+Choose **Light**, **Dark** or **System** from Appearance in the desktop header, the mobile menu or the sign-in page. The shared header also serves customer accounts, seller workspaces, administration and the Super Admin Console. System is the default and follows the operating system while the page is open.
+
+The root layout loads `public/appearance-v1.js` from the same origin before the body is parsed. This small, synchronous script reads `mallbyte.appearance` from local storage, sets `data-appearance` to the selection and `data-theme` to the resolved light or dark palette, and maintains the browser's theme-color metadata. It works before the React bundle loads. Keep this asset in the standalone image when packaging the frontend. The standard Dockerfile already copies public assets. A future incompatible bootstrap can use a new versioned filename.
+
+The selection is local to the browser profile and origin, survives login and logout, and synchronizes through browser storage events. Clearing site storage restores System. Blocked storage lets the current document retain its selection until reload. Without JavaScript, the CSS follows the browser's preferred color scheme. The React selector subscribes to preference changes with `useSyncExternalStore`. The rest of the page responds through CSS. Static routes retain their existing render and cache behavior. Normal deployment installs the feature without migrations, environment flags, changes to CSP or manual configuration.
+
 ## Tokens
 
-`src/app/globals.css` is the single token source.
+`src/app/globals.css` defines both palettes using CSS `light-dark()` and `color-scheme`. Tailwind 4 exposes semantic utilities through `@theme inline`. Prefer semantic pairs for new controls and surfaces.
 
-| Token | Value | Purpose |
-| --- | --- | --- |
-| `background` | `#f7f5f0` | Warm page canvas |
-| `surface` / `sunken` | `#ffffff` / `#f1efea` | Cards and panels / image wells, quiet groups |
-| `foreground` / `muted` | `#1c1b19` / `#6b675f` | Body text / supporting text (5.3:1 on white) |
-| `line` / `line-strong` | `#e4e1da` / `#cfcbc2` | Dividers / control borders |
-| `ink` / `ink-hover` | `#121211` / `#2a2926` | Primary buttons, active navigation, dark panels |
-| `brand` / `brand-hover` / `brand-soft` | `#c93d0b` / `#a8340d` / `#fff4ed` | Ember accent (5.05:1 with white text) |
-| `danger`, `success`, `warning` | — | Semantic states; always paired with text/icons |
+| Purpose | Utility or token | Light | Dark |
+| --- | --- | --- | --- |
+| Canvas and primary text | `bg-background text-foreground` | #f7f5f0 / #1c1b19 | #141312 / #f5f1eb |
+| Card, elevated panel, image well | `bg-surface`, `bg-raised`, `bg-sunken` | #ffffff / #ffffff / #f1efea | #1d1b19 / #282420 / #23201d |
+| Supporting and muted text | `text-secondary`, `text-muted` | #504c45 / #6b675f | #d1c9bf / #b8b0a6 |
+| Primary action | `bg-ink text-on-action` | #121211 / #ffffff | #f5f1eb / #201913 |
+| Brand action | `bg-brand text-on-brand` | #c93d0b / #ffffff | #f58a5b / #231811 |
+| Input boundary and focus | `border-control-line`, `outline-focus` | #837e75 / #a8340d | #898073 / #ffa877 |
 
-The neutral `slate-*` (and `gray-*`, `zinc-*`) scales are remapped to the warm ink scale and `cyan-*`/`teal-*` to the ember scale, so legacy utility classes inherit the identity. `ember-*` is available as a first-class scale. `slate-400` (`#8b877e`) is for icons and decorative strokes only; text starts at `slate-500`.
+Use the status foreground with its matching soft background and a visible status label. Use the shared input, button, badge, table and skeleton recipes for validation, active, selected, loading and disabled states. Decorative dividers can use the quieter line tokens. Give focus indicators and essential control boundaries at least 3:1 contrast, large text at least 3:1 and normal text at least 4.5:1 on its actual surface.
 
-Radii: controls 12px (`rounded-xl`), cards 14px (`rounded-2xl`), large media 18–28px. Shadows are layered and low-contrast (`shadow-xs` … `shadow-2xl`); prefer a border plus `shadow-sm`.
+Legacy neutral and ember utilities have coordinated ramps for each palette. For a permanent ink panel or inverse brand mark, use the fixed `editorial-ink`, `editorial-detail`, `editorial-muted` and `editorial-accent` colors. In the production CSS, an inherited token can already be resolved at the document root before a nested color scheme applies. Keep product photography, image variants and responsive source selection intact. Check authored CMS colors against the panel behind the text. Recharts labels, axes, series, grid and tooltips use CSS variables from the same palette. Keep labels and accessible data tables when adding series.
+
+Use logical start/end alignment for new controls, keep selector geometry stable, and test keyboard focus, native controls, reduced motion and narrow layouts in both palettes. The design uses the existing 12px control radius, 14px card radius and low-contrast layered shadows.
 
 ## Typography
 
@@ -73,8 +82,10 @@ The deep workspace screens (super admin, CMS, support, notifications, seller pro
 - Mobile header menu is an inline disclosure (Escape closes and restores focus). Catalog filters collapse behind a disclosure below `lg`; sorting applies immediately; applied filters appear as removable chips.
 - Motion is limited to short transitions and image hover scale; `prefers-reduced-motion` disables them.
 - Loading, empty and error states are distinct: skeletons with `role="status"`, empty states with a next action, errors with recovery actions.
-- `color-scheme: light` in both OS preferences so native controls stay readable.
+- Native selects, dates and scrollbars follow the resolved document color scheme.
 
 ## Verification
+
+See the [appearance verification report](../../docs/appearance/README.md) for reproduction commands, measured results, screenshots and browser coverage.
 
 Deep-screen evidence from the Playwright suite (mocked API data, 390/834/1440px) lives in `docs/ui-evidence/phase4/`; `e2e/deep-screens.spec.ts` also asserts that those pages never scroll horizontally. Before/after evidence for this redesign lives in `docs/ui-evidence/redesign/` (captured against a local `mallbyte-api` on SQLite with seeded demo data and procedurally generated product illustrations — not production content). Validate unit tests, TypeScript, lint, Playwright (mocked API) and a production build before merging.

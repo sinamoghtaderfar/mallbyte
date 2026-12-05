@@ -1,5 +1,6 @@
 "use client";
 
+import { bannerInk } from "../banner-colors";
 import { variantSources } from "@/lib/media/responsive-image";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export function BannerGroup({ placement, banners, className = "" }: {
       const href = banner.is_clickable ? safeBannerLink(banner.link_url) : null;
       return <article key={banner.id}
         className={`grid min-w-0 overflow-hidden rounded-2xl border border-line ${compact ? "grid-cols-[6rem_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[9rem_minmax(0,1fr)]" : ""}`}
-        style={{ backgroundColor: colorIfHex(banner.background_color, "#f4f0e9"), color: colorIfHex(banner.text_color, "#172031") }}>
+        style={{ backgroundColor: colorIfHex(banner.background_color, "var(--hero-panel)"), color: bannerInk(banner.text_color, banner.background_color) }}>
         <div className={`min-w-0 overflow-hidden rounded-xl ${compact ? "aspect-[2/1]" : "aspect-[5/4] sm:aspect-[16/7]"}`}>
           <BannerPicture key={`${banner.image}|${banner.mobile_image}`} banner={banner} />
         </div>

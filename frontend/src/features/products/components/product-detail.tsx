@@ -104,11 +104,11 @@ export function ProductDetail() {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-rose-200 bg-rose-50 p-5 sm:p-8 text-center sm:p-10">
-        <h1 className="text-xl font-semibold text-rose-900">
+      <div className="mx-auto max-w-xl rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 text-center sm:p-10">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load product
         </h1>
-        <p role="alert" className="mt-2 text-sm text-rose-800">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
 
         <Link href="/products" className={buttonStyles({ className: "mt-6" })}>
           Back to products
@@ -190,7 +190,7 @@ export function ProductDetail() {
                 </span>
               )}
               {enlarged && imageUrl && <AccessibleDialog labelledBy="gallery-heading" closeOnBackdrop onClose={() => setEnlarged(false)}
-                overlayClassName="fixed inset-0 z-[60] grid place-items-center bg-ink/70 p-3" className="max-w-full rounded-xl bg-surface p-3">
+                overlayClassName="fixed inset-0 z-[60] grid place-items-center bg-backdrop/70 p-3" className="max-w-full rounded-xl bg-surface p-3">
                 <div className="flex items-center justify-between gap-4 pb-2">
                   <h2 id="gallery-heading" className="font-medium">{product.name}</h2>
                   <button type="button" className={buttonStyles({ variant: "secondary", size: "small" })} onClick={() => setEnlarged(false)}>Close</button>
@@ -201,12 +201,12 @@ export function ProductDetail() {
               {product.is_featured || labels.length ? (
                 <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
                   {product.is_featured ? (
-                    <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">
+                    <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-on-action">
                       Featured
                     </span>
                   ) : null}
                   {labels.slice(0, 3).map((label) => (
-                    <span key={label} className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-800 backdrop-blur">
+                    <span key={label} className="rounded-full bg-raised/95 px-3 py-1 text-xs font-medium text-slate-800 backdrop-blur">
                       {label}
                     </span>
                   ))}
@@ -233,7 +233,7 @@ export function ProductDetail() {
 
           <div className="mt-7 border-t border-line pt-7">
             <Price value={product.final_price || product.price} compare={product.compare_price} size="xl" />
-            <p className={`mt-3 inline-flex items-center gap-2 text-sm font-medium ${product.is_in_stock ? (lowStock ? "text-amber-800" : "text-emerald-700") : "text-rose-700"}`}>
+            <p className={`mt-3 inline-flex items-center gap-2 text-sm font-medium ${product.is_in_stock ? (lowStock ? "text-warning" : "text-success") : "text-danger"}`}>
               <span className={`size-2 rounded-full ${product.is_in_stock ? (lowStock ? "bg-amber-500" : "bg-emerald-500") : "bg-rose-500"}`} aria-hidden="true" />
               {product.is_in_stock
                 ? `${product.available_stock} available`

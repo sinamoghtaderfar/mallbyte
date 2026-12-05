@@ -131,7 +131,7 @@ export function SellerStoreSettings() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <p className="text-sm text-slate-500">Loading store settings...</p>
       </div>
     );
@@ -139,12 +139,12 @@ export function SellerStoreSettings() {
 
   if (error && !form.business_email) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Store settings are not available
         </h1>
 
-        <p className="mt-2 text-sm text-red-700">{error}</p>
+        <p className="mt-2 text-sm text-danger">{error}</p>
 
         <Link
           href="/seller/status"
@@ -160,7 +160,7 @@ export function SellerStoreSettings() {
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm"
+        className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm"
       >
         <div>
           <p className="mb-eyebrow">
@@ -177,13 +177,13 @@ export function SellerStoreSettings() {
         </div>
 
         {error ? (
-          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-6 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </div>
         ) : null}
 
         {successMessage ? (
-          <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div className="mt-6 rounded-2xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
             {successMessage}
           </div>
         ) : null}
@@ -286,7 +286,7 @@ export function SellerStoreSettings() {
         </div>
       </form>
 
-      <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">Seller note</h2>
 
         <div className="mt-5 space-y-4 text-sm leading-6 text-slate-600">

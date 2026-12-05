@@ -4,6 +4,8 @@ MallByte's Next.js web client serves the customer storefront, seller studio and 
 
 ![Storefront home at 1440px](docs/ui-evidence/redesign/after-guest-home-1440.jpg)
 
+Choose Light, Dark or System from **Appearance** in the header or mobile menu. The sign-in screen also offers this control. See the [design system](docs/design-system.md) and [browser verification](../docs/appearance/README.md).
+
 ## Contents
 
 - [Overview](#overview)

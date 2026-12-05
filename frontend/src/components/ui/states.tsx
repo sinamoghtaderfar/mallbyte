@@ -18,10 +18,10 @@ export function EmptyState({ icon, title, description, action, className = "" }:
 
 type NoticeTone = "info" | "success" | "warning" | "danger";
 const noticeStyles: Record<NoticeTone, { box: string; icon: typeof Info }> = {
-  info: { box: "border-sky-200 bg-sky-50 text-sky-950", icon: Info },
-  success: { box: "border-emerald-200 bg-emerald-50 text-emerald-950", icon: CheckCircle2 },
-  warning: { box: "border-amber-200 bg-amber-50 text-amber-950", icon: AlertTriangle },
-  danger: { box: "border-rose-200 bg-rose-50 text-rose-950", icon: OctagonAlert },
+  info: { box: "border-info-line bg-info-soft text-info", icon: Info },
+  success: { box: "border-success-line bg-success-soft text-success", icon: CheckCircle2 },
+  warning: { box: "border-warning-line bg-warning-soft text-warning", icon: AlertTriangle },
+  danger: { box: "border-danger-line bg-danger-soft text-danger", icon: OctagonAlert },
 };
 
 /** Inline message. Errors announce as alerts; other tones as polite status updates. */

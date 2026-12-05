@@ -38,7 +38,7 @@ export function SellerOnlyRoute({ children }: SellerOnlyRouteProps) {
   if (!isSellerUser(user)) {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4 py-10">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 text-center shadow-sm">
+        <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 text-center shadow-sm">
           <p className="mb-eyebrow">
             Seller account required
           </p>

@@ -29,7 +29,7 @@ export function WorkspaceShell({ title, subtitle, groups, children, label }: {
               const current = active === href;
               return <li key={href} className="shrink-0">
                 <Link href={href} aria-current={current ? "page" : undefined}
-                  className={`group relative flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 text-sm transition-colors lg:min-h-8.5 lg:rounded-lg lg:px-2.5 ${current ? "bg-ink font-medium text-white lg:bg-slate-100 lg:text-ink" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}`}>
+                  className={`group relative flex min-h-10 items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 text-sm transition-colors lg:min-h-8.5 lg:rounded-lg lg:px-2.5 ${current ? "bg-ink font-medium text-on-action lg:bg-slate-100 lg:text-ink" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}`}>
                   {current && <span className="absolute -left-3 top-1.5 hidden h-6 w-1 rounded-r-full bg-brand lg:block" aria-hidden="true" />}
                   <Icon size={16} strokeWidth={1.8} className={`shrink-0 ${current ? "" : "text-slate-500 group-hover:text-ink"}`} aria-hidden="true" />
                   {text}
