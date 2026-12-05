@@ -349,11 +349,11 @@ export function CheckoutForm() {
 
   if (error && !cart) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center">
-        <h1 className="text-xl font-semibold text-rose-900">
+      <div className="mx-auto max-w-lg rounded-3xl border border-danger-line bg-danger-soft p-8 text-center">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load checkout
         </h1>
-        <p role="alert" className="mt-2 text-sm text-rose-800">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
       </div>
     );
   }
@@ -378,7 +378,7 @@ export function CheckoutForm() {
 
   const label = "text-sm font-medium text-slate-800";
   const section = "rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6";
-  const step = (n: number) => <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white" aria-hidden="true">{n}</span>;
+  const step = (n: number) => <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-on-action" aria-hidden="true">{n}</span>;
   const blocked = isSubmitting || pendingMutations > 0 || needsReload;
   return (
     <form onSubmit={handleSubmit}>
@@ -400,13 +400,13 @@ export function CheckoutForm() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
         <div className="min-w-0 space-y-6">
           {error ? (
-            <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+            <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           ) : null}
 
           {pendingMutations > 0 || needsReload ? (
-            <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <p role="alert" className="rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
               {needsReload
                 ? "Cart changes could not be synchronized. Return to the cart and reload before placing an order."
                 : "Waiting for cart changes to finish before placing an order."}
@@ -489,7 +489,7 @@ export function CheckoutForm() {
               ) : null}
 
               {addressesError ? (
-                <div role="alert" className="mt-3 text-sm text-amber-900">
+                <div role="alert" className="mt-3 text-sm text-warning">
                   <p>
                     Saved addresses could not be loaded. Enter an address manually
                     or retry.
@@ -642,7 +642,7 @@ export function CheckoutForm() {
               ) : null}
 
               {discountResult ? (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
                   <div>
                     <p className="font-medium">{discountResult.title} applied</p>
                     <p className="mt-0.5">
@@ -710,10 +710,10 @@ export function CheckoutForm() {
 
             {discountResult ? (
               <div className="flex items-center justify-between">
-                <dt className="text-emerald-800">
+                <dt className="text-success">
                   Discount ({discountResult.code})
                 </dt>
-                <dd data-numeric className="font-medium text-emerald-800">
+                <dd data-numeric className="font-medium text-success">
                   -{formatPrice(discountResult.discount_amount)}
                 </dd>
               </div>

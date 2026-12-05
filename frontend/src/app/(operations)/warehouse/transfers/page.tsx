@@ -165,7 +165,7 @@ export default function WarehouseTransfersPage() {
           {error ? (
             <p
               role="alert"
-              className="mx-auto max-w-3xl px-4 pt-8 text-sm text-red-700"
+              className="mx-auto max-w-3xl px-4 pt-8 text-sm text-danger"
             >
               {error}
             </p>

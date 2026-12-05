@@ -35,7 +35,7 @@ export function AuthStatusCard() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <p className="text-sm text-slate-500">Checking your session...</p>
       </div>
     );
@@ -43,7 +43,7 @@ export function AuthStatusCard() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">
           You are not signed in
         </h2>
@@ -63,9 +63,9 @@ export function AuthStatusCard() {
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
       <div>
-        <p className="text-sm font-medium text-emerald-600">Signed in</p>
+        <p className="text-sm font-medium text-success">Signed in</p>
 
         <h2 className="mt-2 text-xl font-semibold text-slate-950">
           {user.full_name || "MallByte User"}
@@ -81,7 +81,7 @@ export function AuthStatusCard() {
       </div>
 
       {error ? (
-        <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mt-4 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : null}

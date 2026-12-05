@@ -21,18 +21,18 @@ function formatDate(value: string | null | undefined) {
 
 function getStatusClass(status: string) {
   if (status === "delivered") {
-    return "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200";
+    return "bg-success-soft text-success ring-1 ring-inset ring-success-line";
   }
 
   if (["shipped", "in_transit", "out_for_delivery"].includes(status)) {
-    return "bg-sky-50 text-sky-900 ring-1 ring-inset ring-sky-200";
+    return "bg-info-soft text-info ring-1 ring-inset ring-info-line";
   }
 
   if (["failed", "returned", "cancelled"].includes(status)) {
-    return "bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-200";
+    return "bg-danger-soft text-danger ring-1 ring-inset ring-danger-line";
   }
 
-  return "bg-yellow-100 text-yellow-700";
+  return "bg-warning-soft text-warning";
 }
 
 export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
@@ -84,8 +84,8 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
 
   if (error) {
     return (
-      <section className="mt-8 rounded-3xl border border-red-200 bg-red-50 p-5">
-        <h2 className="text-lg font-semibold text-red-800">
+      <section className="mt-8 rounded-3xl border border-danger-line bg-danger-soft p-5">
+        <h2 className="text-lg font-semibold text-danger">
           Shipment tracking
         </h2>
 

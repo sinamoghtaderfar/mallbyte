@@ -1,5 +1,6 @@
 "use client";
 
+import { AppearanceSelector } from "@/features/appearance/appearance-selector";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole, PackageCheck, Store } from "lucide-react";
 
@@ -9,8 +10,8 @@ import { OtpLoginForm } from "@/features/auth/components/otp-login-form";
 
 export default function AuthPage() {
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside className="relative isolate hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
+    <div className="grid min-h-screen grid-cols-1 bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <aside className="relative isolate hidden overflow-hidden scheme-light bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden="true" className="absolute -left-24 top-1/3 -z-10 size-[28rem] rounded-full bg-brand/30 blur-[120px]" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
         <Brand inverse />
@@ -25,10 +26,11 @@ export default function AuthPage() {
         </div>
         <p className="text-xs text-slate-500">© {new Date().getFullYear()} MallByte</p>
       </aside>
-      <main className="flex flex-col px-5 py-6 sm:px-10 lg:px-16">
-        <div className="flex items-center justify-between">
+      <main className="flex min-w-0 flex-col px-5 py-6 sm:px-10 lg:px-16">
+        <div className="flex flex-wrap items-center justify-between">
           <span className="lg:hidden"><Brand /></span>
-          <Link href="/" className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:text-ink"><ArrowLeft size={15} aria-hidden="true" />Back to store</Link>
+          <AppearanceSelector compact className="ms-auto" />
+          <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:text-ink"><ArrowLeft size={15} aria-hidden="true" />Back to store</Link>
         </div>
         <div className="flex flex-1 items-center justify-center py-12">
           <GuestOnlyRoute>

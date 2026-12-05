@@ -102,14 +102,14 @@ function badgeClass(value: string) {
   const base = "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium leading-5 ring-1 ring-inset";
 
   const classes: Record<string, string> = {
-    open: "bg-sky-50 text-sky-900 ring-sky-200",
-    pending: "bg-amber-50 text-amber-900 ring-amber-200",
-    resolved: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+    open: "bg-info-soft text-info ring-info-line",
+    pending: "bg-warning-soft text-warning ring-warning-line",
+    resolved: "bg-success-soft text-success ring-success-line",
     closed: "bg-slate-100 text-slate-700 ring-slate-200",
     low: "bg-slate-100 text-slate-700 ring-slate-200",
     normal: "bg-surface text-slate-700 ring-line-strong",
     high: "bg-ember-50 text-ember-800 ring-ember-200",
-    urgent: "bg-rose-50 text-rose-800 ring-rose-200",
+    urgent: "bg-danger-soft text-danger ring-danger-line",
   };
 
   return `${base} ${classes[value] ?? "bg-slate-100 text-slate-700 ring-slate-200"}`;
@@ -514,7 +514,7 @@ function TagManager({
               onClick={() =>
                 void removeTag(tag)
               }
-              className="text-xs font-medium text-red-600 hover:text-red-800"
+              className="text-xs font-medium text-danger hover:text-danger"
             >
               Delete
             </button>
@@ -988,7 +988,7 @@ function TicketDetail({
                         ),
                     )
                   }
-                  className="mb-btn mb-btn-sm border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                  className="mb-btn mb-btn-sm border-success-line bg-success-soft text-success hover:bg-success-soft"
                 >
                   Resolve
                 </button>
@@ -1035,7 +1035,7 @@ function TicketDetail({
                         ),
                     )
                   }
-                  className="mb-btn mb-btn-sm border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100"
+                  className="mb-btn mb-btn-sm border-info-line bg-info-soft text-info hover:bg-info-soft"
                 >
                   Reopen
                 </button>
@@ -1071,7 +1071,7 @@ function TicketDetail({
                       ),
                   )
                 }
-                className="inline-flex min-h-8 items-center rounded-full border border-line px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800"
+                className="inline-flex min-h-8 items-center rounded-full border border-line px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-danger-line hover:bg-danger-soft hover:text-danger"
               >
                 {tag.name} ×
               </button>
@@ -1093,7 +1093,7 @@ function TicketDetail({
                 className={[
                   "w-full max-w-[44rem] rounded-2xl border p-4 sm:w-[88%]",
                   message.is_internal_note
-                    ? "border-amber-200 bg-amber-50"
+                    ? "border-warning-line bg-warning-soft"
                     : message.sender === currentUserId
                       ? "rounded-br-md border-ink/10 bg-slate-100"
                       : "rounded-bl-md border-line bg-surface shadow-xs",
@@ -1101,7 +1101,7 @@ function TicketDetail({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-[0.6875rem] font-semibold text-white">
+                    <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-[0.6875rem] font-semibold text-on-action">
                       {(message.sender_display || "U").trim().charAt(0).toUpperCase()}
                     </span>
                     <span className="text-sm font-medium text-foreground">
@@ -1111,7 +1111,7 @@ function TicketDetail({
                     </span>
 
                     {message.is_internal_note ? (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                      <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
                         Internal note
                       </span>
                     ) : null}
@@ -1146,7 +1146,7 @@ function TicketDetail({
         ) ? (
           <form
             onSubmit={submitReply}
-            className={`mt-6 rounded-2xl border p-3 transition-colors focus-within:border-ink ${internalNote ? "border-amber-300 bg-amber-50/60" : "border-line-strong/80 bg-surface"}`}
+            className={`mt-6 rounded-2xl border p-3 transition-colors focus-within:border-ink ${internalNote ? "border-warning-line bg-warning-soft/60" : "border-line-strong/80 bg-surface"}`}
           >
             {capabilities.canAddInternalNote ? (
               <label className="mb-2 flex min-h-9 items-center gap-2 px-1 text-sm text-slate-700">
@@ -1780,7 +1780,7 @@ export function SupportCenter({
       {error ? (
         <p
           role="alert"
-          className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950"
+          className="mt-5 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger"
         >
           {error}
         </p>

@@ -87,12 +87,12 @@ export function SellerDashboardCard() {
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 sm:p-8">
-        <h1 className="text-xl font-semibold text-rose-900">
+      <div className="rounded-2xl border border-danger-line bg-danger-soft p-6 sm:p-8">
+        <h1 className="text-xl font-semibold text-danger">
           Seller dashboard is not available
         </h1>
 
-        <p role="alert" className="mt-2 text-sm text-rose-800">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -183,7 +183,7 @@ export function SellerDashboardCard() {
             {actions.map(({ href, label, text, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="group flex h-full items-start gap-3.5 rounded-xl border border-line p-4 transition hover:border-line-strong hover:bg-slate-50">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-white" aria-hidden="true"><Icon size={17} strokeWidth={1.8} /></span>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-on-action" aria-hidden="true"><Icon size={17} strokeWidth={1.8} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-slate-950">{label}</span>
                     <span className="mt-0.5 block text-xs leading-5 text-muted">{text}</span>

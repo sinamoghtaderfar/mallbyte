@@ -69,7 +69,7 @@ export function ControlCenter() {
 
   return (
     <div className="space-y-10">
-      <header className="relative isolate overflow-hidden rounded-2xl bg-ink px-6 py-8 text-white sm:px-8 sm:py-10">
+      <header className="relative isolate overflow-hidden rounded-2xl scheme-light bg-ink px-6 py-8 text-white sm:px-8 sm:py-10">
         <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-brand/25 blur-3xl" />
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ember-300">MallByte / Workspace</p>
         <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[2rem]">Admin control center</h1>
@@ -89,7 +89,7 @@ export function ControlCenter() {
             {group.links.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="group flex h-full items-start gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition hover:border-line-strong hover:shadow-md">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-white" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-on-action" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-slate-950">{label}</span>
                     <span className="mt-0.5 block text-xs leading-5 text-muted">{descriptions[href]}</span>

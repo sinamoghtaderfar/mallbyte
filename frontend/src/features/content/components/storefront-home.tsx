@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { bannerInk } from "../banner-colors";
 import { ResponsiveImage } from "@/lib/media/responsive-image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck, Store } from "lucide-react";
@@ -23,7 +24,7 @@ function AnnouncementStrip({ notices }: { notices: ContentAnnouncement[] }) {
   return <section aria-label="Announcements" className="border-b border-line">
     {notices.map((notice) => {
       const href = safeContentUrl(notice.link_url);
-      const tone = notice.level === "danger" ? "bg-rose-50 text-rose-900" : notice.level === "warning" ? "bg-amber-50 text-amber-950" : notice.level === "success" ? "bg-emerald-50 text-emerald-950" : "bg-ink text-white";
+      const tone = notice.level === "danger" ? "bg-danger-soft text-danger" : notice.level === "warning" ? "bg-warning-soft text-warning" : notice.level === "success" ? "bg-success-soft text-success" : "bg-ink text-on-action";
       return <div key={notice.id} className={`px-4 py-2.5 text-center text-[0.8125rem] leading-5 ${tone}`}>
         <strong className="font-semibold">{notice.title}</strong><span className="mx-2 opacity-40" aria-hidden="true">·</span><span className="opacity-90">{notice.message}</span>
         {href && <Link href={href} className="ml-3 inline-flex items-center gap-1 font-medium underline underline-offset-4">{notice.link_text || "Learn more"}<ArrowRight size={13} aria-hidden="true" /></Link>}
@@ -36,11 +37,11 @@ function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; lo
   const title = banner?.title ?? "Discover better, from independent sellers.";
   const subtitle = banner?.subtitle ?? "Shop thoughtful picks from marketplace stores. Simple browsing, secure checkout and a better buying experience.";
   const href = banner ? (banner.is_clickable ? safeBannerLink(banner.link_url) : null) : "/products";
-  const panel = colorIfHex(banner?.background_color, "#e9e4da");
+  const panel = colorIfHex(banner?.background_color, "var(--hero-panel)");
   const [first, ...rest] = title.split(" ");
   return <section className="mb-container pt-8 sm:pt-12 lg:pt-14" data-placement="home_hero">
     <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-14">
-      <div className="flex min-w-0 flex-col justify-center break-words py-4 lg:py-10" style={{ color: colorIfHex(banner?.text_color, "#172031") }}>
+      <div className="flex min-w-0 flex-col justify-center break-words py-4 lg:py-10" style={{ color: bannerInk(banner?.text_color, undefined, true) }}>
         <p className="mb-eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />Welcome to MallByte</p>
         {loading && !banner
           ? <div aria-hidden="true" className="mt-6 space-y-3"><div className="mb-skeleton h-16 w-11/12" /><div className="mb-skeleton h-16 w-3/4" /></div>
@@ -56,11 +57,11 @@ function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; lo
       </div>
       <div className="relative isolate min-h-[22rem] overflow-hidden rounded-[1.75rem] sm:min-h-[30rem]" style={{ backgroundColor: panel }}>
         {banner ? <div className="absolute inset-0 -z-10"><BannerPicture key={banner.id} banner={banner} eager /></div>
-          : !loading && <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_30%_20%,#fff_0,transparent_55%)]" />}
+          : !loading && <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_30%_20%,var(--surface)_0,transparent_55%)]" />}
         {spotlight.length > 0 && <div className="absolute inset-x-4 bottom-4 hidden gap-2 sm:grid sm:left-auto sm:right-5 sm:bottom-5 sm:w-80">
           {spotlight.slice(0, 2).map((product) => {
             const img = getImageUrl(product.main_image);
-            return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-white/90 p-2.5 pr-4 shadow-lg backdrop-blur-md transition hover:bg-white">
+            return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-raised/95 p-2.5 pr-4 shadow-lg backdrop-blur-md transition hover:bg-raised">
               <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-sunken">{img && <ResponsiveImage variants={product.main_image_variants} sizes="56px" src={img} alt="" className="size-full object-cover" />}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-ink">{product.name}</span><span data-numeric className="text-sm text-muted">{Number(product.final_price || product.price).toLocaleString("en-US")}</span></span>
               <ArrowUpRight size={16} className="shrink-0 text-slate-500 transition group-hover:text-ink" aria-hidden="true" />
@@ -158,10 +159,10 @@ export function StorefrontHome() {
             const feature = index === 0 && (shown.length === 5 || shown.length === 9);
             return <Link key={category.id} href={`/products?category=${category.id}`} className={`group relative isolate flex aspect-[5/4] flex-col justify-end overflow-hidden rounded-2xl bg-sunken p-4 sm:p-5 ${feature ? "md:col-span-2 md:row-span-2 md:aspect-auto" : ""}`}>
               <CategoryArtwork image={category.image} variants={category.image_variants} />
-              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/45 via-black/5 to-transparent" aria-hidden="true" />
+              <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-transparent" aria-hidden="true" />
               <span className="flex items-end justify-between gap-2 text-white">
                 <span className={`font-medium leading-tight tracking-tight ${feature ? "mb-display text-[2rem] sm:text-[2.5rem]" : "text-[0.9375rem] sm:text-base"}`}>{category.name}</span>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur transition group-hover:bg-white group-hover:text-ink" aria-hidden="true"><ArrowUpRight size={15} /></span>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur transition group-hover:bg-surface group-hover:text-ink" aria-hidden="true"><ArrowUpRight size={15} /></span>
               </span>
             </Link>;
           })}
@@ -188,7 +189,7 @@ export function StorefrontHome() {
     </section>}
 
     <section className="mb-container mt-24">
-      <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-ink px-6 py-14 text-white sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
+      <div className="relative isolate overflow-hidden rounded-[1.75rem] scheme-light bg-ink px-6 py-14 text-white sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
         <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-brand/30 blur-3xl" />
         <div className="max-w-xl">
           <p className="mb-eyebrow text-slate-400">Sell on MallByte</p>

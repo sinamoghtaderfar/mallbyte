@@ -25,7 +25,7 @@ export function AccountNavigation() {
       {links.map(([href, label, Icon]) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-          className={`group inline-flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 text-sm transition-colors lg:min-h-10 lg:rounded-lg lg:px-3 ${active ? "bg-ink font-medium text-white" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}`}>
+          className={`group inline-flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 text-sm transition-colors lg:min-h-10 lg:rounded-lg lg:px-3 ${active ? "bg-ink font-medium text-on-action" : "text-slate-600 hover:bg-slate-100 hover:text-ink"}`}>
           <Icon size={16} strokeWidth={1.8} className={active ? "" : "text-slate-500 group-hover:text-ink"} aria-hidden="true" />{label}</Link>;
       })}
     </nav>

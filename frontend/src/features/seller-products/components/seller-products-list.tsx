@@ -100,8 +100,8 @@ export function SellerProductsList() {
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load seller products
         </h1>
         <p className="mt-2 text-sm text-danger">{error}</p>

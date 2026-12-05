@@ -5,12 +5,12 @@ type Variant = "primary" | "accent" | "secondary" | "quiet" | "danger" | "invers
 type Size = "default" | "small" | "large" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "border-transparent bg-ink text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-ink-hover active:bg-black",
-  accent: "border-transparent bg-brand text-white hover:bg-brand-hover",
+  primary: "border-transparent bg-ink text-on-action shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] hover:bg-ink-hover active:bg-ink-hover",
+  accent: "border-transparent bg-brand text-on-brand hover:bg-brand-hover",
   secondary: "border-line-strong/80 bg-surface text-foreground shadow-xs hover:border-slate-400 hover:bg-slate-50",
   quiet: "border-transparent text-slate-600 hover:bg-slate-100 hover:text-foreground",
-  danger: "border-transparent bg-danger text-white hover:bg-rose-800",
-  inverse: "border-transparent bg-white text-ink hover:bg-slate-100",
+  danger: "border-transparent bg-danger text-on-brand hover:brightness-90",
+  inverse: "scheme-light border-transparent bg-white text-ink hover:bg-slate-100",
 };
 const sizes: Record<Size, string> = {
   default: "min-h-11 px-4.5 py-2.5",

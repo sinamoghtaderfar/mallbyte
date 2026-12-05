@@ -36,7 +36,7 @@ export function CmsWorkspace() {
     <section aria-label="Your content permissions" className="flex flex-wrap items-center gap-2 text-sm">
       <span className="mr-1 text-muted">Your role:</span>
       {capabilities.map((item) => <span key={item.label}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${item.granted ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-line bg-surface text-slate-600"}`}>
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${item.granted ? "border-success-line bg-success-soft text-success" : "border-line bg-surface text-slate-600"}`}>
         {item.granted ? <Check size={13} aria-hidden="true" /> : <Lock size={12} aria-hidden="true" />}
         {item.label}<span className="sr-only">{item.granted ? ": allowed" : ": not allowed"}</span>
       </span>)}

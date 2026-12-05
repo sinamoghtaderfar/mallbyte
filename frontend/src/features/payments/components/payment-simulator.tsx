@@ -42,14 +42,14 @@ function formatDate(value: string | null | undefined) {
 
 function getBadgeClass(status: string) {
   if (status.includes("success") || status.includes("paid")) {
-    return "bg-green-100 text-green-700";
+    return "bg-success-soft text-success";
   }
 
   if (status.includes("fail") || status.includes("cancel")) {
-    return "bg-red-100 text-red-700";
+    return "bg-danger-soft text-danger";
   }
 
-  return "bg-yellow-100 text-yellow-700";
+  return "bg-warning-soft text-warning";
 }
 
 export function PaymentSimulator() {
@@ -208,7 +208,7 @@ export function PaymentSimulator() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <p className="text-sm text-slate-500">Loading payment...</p>
       </div>
     );
@@ -216,18 +216,18 @@ export function PaymentSimulator() {
 
   if (loadError) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load payment page
         </h1>
-        <p className="mt-2 text-sm text-red-700">{loadError}</p>
+        <p className="mt-2 text-sm text-danger">{loadError}</p>
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
           Order not found
         </h1>
@@ -250,7 +250,7 @@ export function PaymentSimulator() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <div>
           <p className="mb-eyebrow">
             Mock payment
@@ -267,34 +267,34 @@ export function PaymentSimulator() {
         </div>
 
         {actionError ? (
-          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-6 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {actionError}
           </div>
         ) : null}
 
         {actionMessage ? (
-          <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div className="mt-6 rounded-2xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
             {actionMessage}
           </div>
         ) : null}
 
         {isOrderPaid ? (
-          <div className="mt-8 rounded-3xl border border-green-200 bg-green-50 p-5">
-            <h2 className="text-lg font-semibold text-green-800">
+          <div className="mt-8 rounded-3xl border border-success-line bg-success-soft p-5">
+            <h2 className="text-lg font-semibold text-success">
               This order is already paid
             </h2>
-            <p className="mt-2 text-sm text-green-700">
+            <p className="mt-2 text-sm text-success">
               You can go back to the order page and continue tracking it.
             </p>
           </div>
         ) : null}
 
         {isOrderCancelled ? (
-          <div className="mt-8 rounded-3xl border border-red-200 bg-red-50 p-5">
-            <h2 className="text-lg font-semibold text-red-800">
+          <div className="mt-8 rounded-3xl border border-danger-line bg-danger-soft p-5">
+            <h2 className="text-lg font-semibold text-danger">
               This order is cancelled
             </h2>
-            <p className="mt-2 text-sm text-red-700">
+            <p className="mt-2 text-sm text-danger">
               Cancelled orders cannot be paid.
             </p>
           </div>
@@ -341,7 +341,7 @@ export function PaymentSimulator() {
               ) : null}
 
               {payment.failure_reason ? (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-danger">
                   Failure reason: {payment.failure_reason}
                 </p>
               ) : null}
@@ -375,7 +375,7 @@ export function PaymentSimulator() {
                   type="button"
                   onClick={() => void handleMarkFailed()}
                   disabled={isProcessing}
-                  className="mb-btn mb-btn-secondary text-rose-700 hover:bg-rose-50"
+                  className="mb-btn mb-btn-secondary text-danger hover:bg-danger-soft"
                 >
                   Mark as failed
                 </button>
@@ -443,7 +443,7 @@ export function PaymentSimulator() {
         </div>
       </section>
 
-      <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">
           Payment summary
         </h2>

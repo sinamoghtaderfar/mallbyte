@@ -600,7 +600,7 @@ export function NotificationCenter() {
             disabled={
               isBulkActionRunning || isMarkingAllRead || isItemActionRunning || isLoading
             }
-            className="mb-btn mb-btn-secondary text-rose-700 hover:bg-rose-50 mb-btn-sm"
+            className="mb-btn mb-btn-secondary text-danger hover:bg-danger-soft mb-btn-sm"
           >
             Clear all
           </button>
@@ -608,7 +608,7 @@ export function NotificationCenter() {
       </div>
 
       {selectedCount > 0 ? (
-        <div className="sticky top-20 z-10 mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-ink bg-ink p-2.5 pl-4 text-white shadow-lg">
+        <div className="sticky top-20 z-10 mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-ink bg-ink p-2.5 pl-4 text-on-action shadow-lg">
           <span className="mr-2 text-sm font-semibold" aria-live="polite">
             {selectedCount} selected
           </span>
@@ -621,7 +621,7 @@ export function NotificationCenter() {
             disabled={
               isBulkActionRunning || isMarkingAllRead || isItemActionRunning || isLoading
             }
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-on-action/10 px-3 text-xs font-semibold text-on-action transition hover:bg-on-action/20 disabled:opacity-50"
           >
             <MailOpen className="h-4 w-4" aria-hidden="true" />
             Mark read
@@ -635,7 +635,7 @@ export function NotificationCenter() {
             disabled={
               isBulkActionRunning || isMarkingAllRead || isItemActionRunning || isLoading
             }
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-on-action/10 px-3 text-xs font-semibold text-on-action transition hover:bg-on-action/20 disabled:opacity-50"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
             Mark unread
@@ -647,7 +647,7 @@ export function NotificationCenter() {
             disabled={
               isBulkActionRunning || isMarkingAllRead || isItemActionRunning || isLoading
             }
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-surface px-3 text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Delete
@@ -656,7 +656,7 @@ export function NotificationCenter() {
       ) : null}
 
       {!isLoading && error ? (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
           <button
             type="button"
@@ -775,7 +775,7 @@ export function NotificationCenter() {
                       "high" ||
                     notification.priority ===
                       "urgent" ? (
-                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium capitalize text-rose-800 ring-1 ring-inset ring-rose-200">
+                      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-medium capitalize text-danger ring-1 ring-inset ring-danger-line">
                         {
                           notification.priority
                         }

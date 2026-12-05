@@ -205,12 +205,12 @@ export function NotificationPreferencesCard() {
 
   if (loadError) {
     return (
-      <section className="rounded-2xl border border-rose-200 bg-rose-50 p-5 sm:p-6">
-        <h2 className="font-semibold text-rose-950">
+      <section className="rounded-2xl border border-danger-line bg-danger-soft p-5 sm:p-6">
+        <h2 className="font-semibold text-danger">
           Could not load notification preferences
         </h2>
 
-        <p className="mt-2 text-sm text-rose-900">
+        <p className="mt-2 text-sm text-danger">
           {loadError}
         </p>
       </section>
@@ -282,7 +282,7 @@ export function NotificationPreferencesCard() {
                 >
                   <span
                     className={[
-                      "absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition",
+                      "absolute top-1 h-5 w-5 rounded-full bg-surface shadow-sm transition",
                       enabled ? "left-6" : "left-1",
                     ].join(" ")}
                   />
@@ -338,13 +338,13 @@ export function NotificationPreferencesCard() {
       </div>
 
       {saveError ? (
-        <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+        <div className="mt-6 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
           {saveError}
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+        <div className="mt-6 rounded-2xl border border-success-line bg-success-soft p-4 text-sm text-success">
           {successMessage}
         </div>
       ) : null}

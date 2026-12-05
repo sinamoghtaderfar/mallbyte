@@ -41,7 +41,7 @@ export function CmsFooter() {
       </div>
     </footer>;
   }
-  return <footer className="mt-auto bg-ink text-slate-300">
+  return <footer className="scheme-light mt-auto bg-ink text-slate-300">
     <div className="mx-auto max-w-[88rem] px-4 pb-10 pt-16 sm:px-6 lg:px-8">
       <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
         <div className="max-w-sm">
