@@ -186,7 +186,7 @@ export function WorkflowWorkbench() {
             </div>}
             {access.requestAI && <div className="space-y-3 border-t border-line pt-5"><div className="flex items-center gap-2"><Bot size={18} className="text-brand" aria-hidden="true"/><h3 className="text-sm font-semibold text-foreground">AI-assisted diagnosis</h3></div>
               <p className="text-xs leading-5 text-muted">AI provides unverified hypotheses, not a confirmed root cause. Only explicit, privacy-reviewed evidence is sent to the external provider. Runs asynchronously in Celery.</p>
-              {!selected.source_error && !includeDescription && <p role="note" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">This incident has no linked Error Log. To request AI analysis, first verify the incident title and description contain no secrets or personal data, then explicitly enable sending the description below. Without real evidence, the server rejects the request rather than guessing.</p>}
+              {!selected.source_error && !includeDescription && <p role="note" className="rounded-xl border border-warning-line bg-warning-soft p-3 text-xs leading-5 text-warning">This incident has no linked Error Log. To request AI analysis, first verify the incident title and description contain no secrets or personal data, then explicitly enable sending the description below. Without real evidence, the server rejects the request rather than guessing.</p>}
               <label className="flex items-start gap-2.5 rounded-xl border border-line p-3 text-xs leading-5 text-slate-700"><input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={aiConsent} onChange={(e) => setAIConsent(e.target.checked)}/>
                 I consent to sending sanitized technical incident metadata to the external AI provider for this request.</label>
               <label className="flex items-start gap-2.5 rounded-xl border border-line p-3 text-xs leading-5 text-slate-700"><input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={includeDescription} onChange={(e) => setIncludeDescription(e.target.checked)}/>
@@ -216,7 +216,7 @@ export function WorkflowWorkbench() {
             <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium capitalize text-foreground">{op.target.replaceAll("_", " ")}</span>{chip(op.status)}</div>
             <p className="mt-2 text-sm whitespace-pre-wrap text-slate-700">{op.reason}</p>
             <p className="mt-2 text-xs text-muted">Requester: {op.requested_by ?? "—"} · Approver: {op.approved_by ?? "—"} · Expires: {date(op.expires_at)}</p>
-            {op.status === "pending" && access.approveOps && op.requested_by === currentUserId && <p className="mt-2 text-xs text-amber-800">A separate administrator must approve this request.</p>}
+            {op.status === "pending" && access.approveOps && op.requested_by === currentUserId && <p className="mt-2 text-xs text-warning">A separate administrator must approve this request.</p>}
             {op.result_message && <p className="mt-2 text-sm text-slate-700"><CheckCircle2 className="mr-1 inline" size={14}/>{op.result_message}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {op.status === "pending" && access.approveOps && op.requested_by !== currentUserId && <>

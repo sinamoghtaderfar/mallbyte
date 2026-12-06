@@ -114,7 +114,7 @@ export function SellerAnalytics() {
                   {bestProducts.map((product, index) => (
                     <li key={product.product_id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span data-numeric className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${index === 0 ? "bg-ink text-white" : "bg-slate-100 text-slate-600"}`}>{index + 1}</span>
+                        <span data-numeric className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${index === 0 ? "bg-ink text-on-action" : "bg-slate-100 text-slate-600"}`}>{index + 1}</span>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-foreground">{product.name}</p>
                           <p className="truncate text-xs text-muted"><span className="font-mono">{product.sku}</span> · {product.units_sold} units</p>

@@ -24,7 +24,7 @@ export function SegmentedNav<T extends string>({ label, items, value, onChange, 
         const content = <>
           {Icon && <Icon size={16} aria-hidden="true" className={active ? "text-brand" : "text-slate-500"} />}
           {text}
-          {count !== undefined && count !== null && <span data-numeric className={`rounded-full px-1.5 text-xs ${active ? "bg-slate-100 text-slate-700" : "bg-white/80 text-slate-600"}`}>{count}</span>}
+          {count !== undefined && count !== null && <span data-numeric className={`rounded-full px-1.5 text-xs ${active ? "bg-slate-100 text-slate-700" : "bg-surface/80 text-slate-600"}`}>{count}</span>}
         </>;
         const classes = `${itemBase} ${active ? itemActive : itemIdle}`;
         return href

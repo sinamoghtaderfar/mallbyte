@@ -111,18 +111,23 @@ test("dark OS preference and reduced motion retain readable controls and visible
   });
   expect(focus.width).toBeGreaterThanOrEqual(2);
   expect(focus.style).not.toBe("none");
-  const appearance = await page.getByRole("searchbox", { name: "Search marketplace" }).evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      scheme: getComputedStyle(document.documentElement).colorScheme,
-      foreground: style.color,
-      background: style.backgroundColor,
-      transitionSeconds: Number.parseFloat(style.transitionDuration),
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    };
-  });
-  expect(appearance.scheme).toBe("light");
-  expect(appearance.foreground).not.toBe(appearance.background);
-  expect(appearance.reducedMotion).toBe(true);
-  expect(appearance.transitionSeconds).toBeLessThanOrEqual(0.001);
+  const selector = page.getByRole("combobox", { name: "Appearance" });
+  await expect(selector).toHaveValue("system");
+  for (const resolved of ["dark", "light"] as const) {
+    if (resolved === "light") await selector.selectOption("light");
+    const appearance = await page.getByRole("searchbox", { name: "Search marketplace" }).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        foreground: style.color,
+        background: style.backgroundColor,
+        transitionSeconds: Number.parseFloat(style.transitionDuration),
+        reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    });
+    expect(appearance.scheme).toBe(resolved);
+    expect(appearance.foreground).not.toBe(appearance.background);
+    expect(appearance.reducedMotion).toBe(true);
+    expect(appearance.transitionSeconds).toBeLessThanOrEqual(0.001);
+  }
 });

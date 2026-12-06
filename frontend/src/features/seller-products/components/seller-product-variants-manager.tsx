@@ -282,7 +282,7 @@ export function SellerProductVariantsManager({
                       <div className="flex justify-end gap-1.5">
                         <Button size="small" variant="secondary" onClick={() => handleEditVariant(variant)}>Edit</Button>
                         <Button size="small" variant="quiet" onClick={() => void handleDeleteVariant(variant.id)} loading={deletingVariantId === variant.id}
-                          className="text-rose-700 hover:bg-rose-50 hover:text-rose-800">
+                          className="text-danger hover:bg-danger-soft hover:text-danger">
                           {deletingVariantId === variant.id ? "Deleting..." : "Delete"}
                         </Button>
                       </div>

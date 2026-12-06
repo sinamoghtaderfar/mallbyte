@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -31,17 +31,19 @@ export const metadata: Metadata = {
   description: "Shop considered goods from independent sellers with secure checkout, order tracking and easy returns.",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#f7f5f0",
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        {/* Read local preference before content paints, including on static routes. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/appearance-v1.js" />
+      </head>
       <body>
         <AuthProvider>{children}</AuthProvider>
       </body>

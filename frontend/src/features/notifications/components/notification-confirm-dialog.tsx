@@ -34,7 +34,7 @@ export function NotificationConfirmDialog({
       closeOnBackdrop
       labelledBy="notification-confirm-title"
       describedBy="notification-confirm-description"
-      overlayClassName="fixed inset-0 z-[100] flex items-end justify-center bg-ink/45 backdrop-blur-[2px] sm:items-center sm:p-6"
+      overlayClassName="fixed inset-0 z-[100] flex items-end justify-center bg-backdrop/45 backdrop-blur-[2px] sm:items-center sm:p-6"
       className="w-full max-w-md rounded-t-3xl border border-line bg-surface p-5 shadow-2xl outline-none sm:rounded-3xl sm:p-6"
     >
       <h2
@@ -66,9 +66,9 @@ export function NotificationConfirmDialog({
           onClick={onConfirm}
           disabled={isBusy}
           className={[
-            "rounded-2xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50",
+            "rounded-2xl px-4 py-2 text-sm font-semibold text-on-action disabled:opacity-50",
             danger
-              ? "bg-danger hover:bg-rose-800"
+              ? "bg-danger hover:brightness-90"
               : "bg-ink hover:bg-ink-hover",
           ].join(" ")}
         >

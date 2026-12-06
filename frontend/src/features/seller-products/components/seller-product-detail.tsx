@@ -138,7 +138,7 @@ export function SellerProductDetail() {
         actions={<>
           <Link href={`/seller/products/${product.id}/edit`} className={buttonStyles()}><Pencil size={15} aria-hidden="true" />Edit product</Link>
           <Button variant="secondary" onClick={handleDeleteProduct} loading={isDeleting}
-            className="text-rose-700 hover:border-rose-300 hover:bg-rose-50">
+            className="text-danger hover:border-danger-line hover:bg-danger-soft">
             {!isDeleting && <Trash2 size={15} aria-hidden="true" />}{isDeleting ? "Deleting..." : "Delete product"}
           </Button>
         </>} />

@@ -38,11 +38,11 @@ function formatDate(value: string | null) {
 }
 
 const statusClasses: Record<StockTransferListItem["status"], string> = {
-  pending: "bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-200",
-  approved: "bg-ink text-white ring-1 ring-inset ring-ink",
-  in_transit: "bg-sky-50 text-sky-900 ring-1 ring-inset ring-sky-200",
-  completed: "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200",
-  cancelled: "bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-200",
+  pending: "bg-warning-soft text-warning ring-1 ring-inset ring-warning-line",
+  approved: "bg-ink text-on-action ring-1 ring-inset ring-ink",
+  in_transit: "bg-info-soft text-info ring-1 ring-inset ring-info-line",
+  completed: "bg-success-soft text-success ring-1 ring-inset ring-success-line",
+  cancelled: "bg-danger-soft text-danger ring-1 ring-inset ring-danger-line",
 };
 
 /**
@@ -354,7 +354,7 @@ function StockTransfersPanelContent({
         {error ? (
           <div
             role="alert"
-            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
+            className="mt-5 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger"
           >
             {error}
           </div>
@@ -363,7 +363,7 @@ function StockTransfersPanelContent({
         {message ? (
           <div
             role="status"
-            className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+            className="mt-5 rounded-xl border border-success-line bg-success-soft p-4 text-sm text-success"
           >
             {message}
           </div>
@@ -374,7 +374,7 @@ function StockTransfersPanelContent({
         warehouseIds.length === 0 &&
         !isLoading &&
         !error ? (
-          <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <p className="mt-5 rounded-xl border border-warning-line bg-warning-soft p-4 text-sm text-warning">
             No active warehouse assignment found. Ask an administrator to assign
             your warehouse.
           </p>
@@ -581,7 +581,7 @@ function StockTransfersPanelContent({
                               aria-label={`Cancel transfer ${transfer.id}`}
                               disabled={isBusy}
                               onClick={() => void handleCancel(transfer)}
-                              className="mb-btn mb-btn-secondary text-rose-700 hover:bg-rose-50 mb-btn-sm"
+                              className="mb-btn mb-btn-secondary text-danger hover:bg-danger-soft mb-btn-sm"
                             >
                               Cancel
                             </button>
@@ -650,8 +650,8 @@ function StockTransfersPanelContent({
           onClose={() => { setShippingTransfer(null); setTrackingNumber(""); }}
           dismissible={actionId !== shippingTransfer.id}
           labelledBy="ship-transfer-title"
-          overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-ink/45 backdrop-blur-[2px] sm:items-center sm:p-6"
-          className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl"
+          overlayClassName="fixed inset-0 z-[60] flex items-end justify-center bg-backdrop/45 backdrop-blur-[2px] sm:items-center sm:p-6"
+          className="w-full max-w-lg rounded-3xl bg-surface p-6 shadow-xl"
         >
             <h2
               id="ship-transfer-title"
@@ -666,7 +666,7 @@ function StockTransfersPanelContent({
               {shippingTransfer.to_warehouse_name}
             </p>
 
-            <p className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-800">
+            <p className="mt-3 rounded-2xl bg-warning-soft p-3 text-sm text-warning">
               Shipping deducts {shippingTransfer.quantity} units from the source
               warehouse immediately.
             </p>

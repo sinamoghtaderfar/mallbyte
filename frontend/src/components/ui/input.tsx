@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-export const controlStyles = "min-h-11 w-full min-w-0 rounded-xl border border-line-strong/80 bg-surface px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-slate-500 transition-[border-color,box-shadow] duration-150 hover:border-slate-400 focus:border-ink focus:shadow-[0_0_0_4px_rgb(18_18_17/0.06)] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 sm:text-sm aria-invalid:border-danger aria-invalid:shadow-[0_0_0_4px_rgb(180_35_53/0.08)]";
+export const controlStyles = "min-h-11 w-full min-w-0 rounded-xl border border-control-line bg-surface px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-slate-500 transition-[border-color,box-shadow] duration-150 hover:border-slate-400 focus:border-ink focus:shadow-[0_0_0_4px_rgb(18_18_17/0.06)] focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 sm:text-sm aria-invalid:border-danger aria-invalid:shadow-[0_0_0_4px_rgb(180_35_53/0.08)]";
 
 export function Input({ className = "", ...props }: ComponentProps<"input">) {
   return <input {...props} className={`${controlStyles} ${className}`} />;

@@ -11,7 +11,7 @@ export function SessionRecoveryNotice() {
   return (
     <div
       role="alert"
-      className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+      className="border-b border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning"
     >
       {issue === "expired" ? (
         <>

@@ -228,7 +228,7 @@ export function AdminShipmentsList() {
           </div>
         ) : eligibleError ? (
           <div className="border-t border-line p-5">
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               <p>{eligibleError}</p>
               <Button size="small" variant="secondary" onClick={() => refreshEligible(eligibleQuery.page)}>Retry eligible orders</Button>
             </div>

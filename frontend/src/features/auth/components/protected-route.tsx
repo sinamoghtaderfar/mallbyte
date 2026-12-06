@@ -27,7 +27,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (shouldWait) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <p className="text-sm text-slate-500">Checking your session...</p>
       </div>
     );
@@ -35,7 +35,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (shouldRedirect) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <p className="text-sm text-slate-500">Redirecting to sign in...</p>
       </div>
     );

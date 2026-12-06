@@ -66,18 +66,18 @@ function formatDate(value: string) {
 
 function getStatusBadgeClass(status: string) {
   if (status === "approved") {
-    return "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200";
+    return "bg-success-soft text-success ring-1 ring-inset ring-success-line";
   }
 
   if (status === "rejected") {
-    return "bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-200";
+    return "bg-danger-soft text-danger ring-1 ring-inset ring-danger-line";
   }
 
   if (status === "hidden") {
     return "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200";
   }
 
-  return "bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-200";
+  return "bg-warning-soft text-warning ring-1 ring-inset ring-warning-line";
 }
 
 function updateReviewInList(
@@ -378,7 +378,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
         ) : null}
 
         {!isLoading && error ? (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+          <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
             <button
               type="button"
@@ -480,7 +480,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {review.is_verified_purchase ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success-line">
                             <BadgeCheck size={13} aria-hidden="true" />Verified purchase
                           </span>
                         ) : null}
@@ -507,7 +507,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                     </p>
 
                     {review.rejected_reason ? (
-                      <p className="mt-3 text-sm text-rose-700">
+                      <p className="mt-3 text-sm text-danger">
                         Rejection reason: {review.rejected_reason}
                       </p>
                     ) : null}

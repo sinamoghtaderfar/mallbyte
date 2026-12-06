@@ -82,7 +82,7 @@ export function SellerApplicationForm() {
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm"
+        className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm"
       >
         <div>
           <p className="mb-eyebrow">
@@ -100,7 +100,7 @@ export function SellerApplicationForm() {
         </div>
 
         {error ? (
-          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-6 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </div>
         ) : null}
@@ -223,7 +223,7 @@ export function SellerApplicationForm() {
         </div>
       </form>
 
-      <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">
           What happens next?
         </h2>

@@ -99,7 +99,7 @@ export function WishlistList() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <p className="text-sm text-slate-500">Loading wishlist...</p>
       </div>
     );
@@ -107,11 +107,11 @@ export function WishlistList() {
 
   if (error && !items.length) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load wishlist
         </h1>
-        <p className="mt-2 text-sm text-red-700">{error}</p>
+        <p className="mt-2 text-sm text-danger">{error}</p>
         <button
           type="button"
           onClick={() => setReload((value) => value + 1)}
@@ -124,7 +124,7 @@ export function WishlistList() {
   }
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+    <section className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
       <div>
         <p className="mb-eyebrow">
           Wishlist
@@ -140,7 +140,7 @@ export function WishlistList() {
       </div>
 
       {error ? (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mt-6 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : null}
@@ -209,7 +209,7 @@ export function WishlistList() {
                   type="button"
                   onClick={() => void handleRemoveItem(item.id)}
                   disabled={removingItemId !== null}
-                  className="mt-3 w-full mb-btn mb-btn-secondary mb-btn-sm rounded-full hover:text-rose-700"
+                  className="mt-3 w-full mb-btn mb-btn-secondary mb-btn-sm rounded-full hover:text-danger"
                 >
                   {removingItemId === item.id ? "Removing..." : "Remove"}
                 </button>

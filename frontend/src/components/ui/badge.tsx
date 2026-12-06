@@ -5,15 +5,15 @@ export type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "inf
 const tones: Record<Tone, string> = {
   neutral: "bg-slate-100 text-slate-700 ring-slate-200",
   brand: "bg-ember-50 text-ember-800 ring-ember-200",
-  success: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  warning: "bg-amber-50 text-amber-900 ring-amber-200",
-  danger: "bg-rose-50 text-rose-800 ring-rose-200",
-  info: "bg-sky-50 text-sky-900 ring-sky-200",
-  ink: "bg-ink text-white ring-ink",
+  success: "bg-success-soft text-success ring-success-line",
+  warning: "bg-warning-soft text-warning ring-warning-line",
+  danger: "bg-danger-soft text-danger ring-danger-line",
+  info: "bg-info-soft text-info ring-info-line",
+  ink: "bg-ink text-on-action ring-ink",
 };
 const dots: Record<Tone, string> = {
   neutral: "bg-slate-400", brand: "bg-ember-500", success: "bg-emerald-500", warning: "bg-amber-500",
-  danger: "bg-rose-500", info: "bg-sky-500", ink: "bg-white",
+  danger: "bg-rose-500", info: "bg-sky-500", ink: "bg-on-action",
 };
 
 export function Badge({ tone = "neutral", dot = false, children, className = "" }: {

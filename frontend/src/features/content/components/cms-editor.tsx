@@ -145,7 +145,7 @@ export function CmsEditor({ resource, definition, initial, onClose, onSaved, can
 
   return (
     <AccessibleDialog onClose={onClose} dismissible={!busy} labelledBy="cms-editor-title" describedBy="cms-editor-desc"
-      overlayClassName="fixed inset-0 z-[60] flex justify-end bg-ink/45 backdrop-blur-[2px]"
+      overlayClassName="fixed inset-0 z-[60] flex justify-end bg-backdrop/45 backdrop-blur-[2px]"
       className="flex h-full w-full max-w-2xl flex-col bg-background shadow-2xl outline-none">
       <div className="flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4 sm:px-7">
         <div className="min-w-0">
@@ -215,7 +215,7 @@ export function CmsEditor({ resource, definition, initial, onClose, onSaved, can
           const f = e.target.files?.[0];
           if (f && f.size > 8 * 1024 * 1024) { setError("Images must be at most 8 MB."); e.target.value = ""; return; }
           setUploads((old) => ({ ...old, [field.name]: f }));
-        }} className="block w-full rounded-xl border border-dashed border-line-strong bg-sunken/60 px-3 py-3 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:border-slate-400" />
+        }} className="block w-full rounded-xl border border-dashed border-line-strong bg-sunken/60 px-3 py-3 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-on-action hover:border-slate-400" />
         {chosen && <p className="text-xs text-foreground">Selected: <span className="font-medium">{chosen.name}</span></p>}
         {initial && typeof initial[field.name] === "string" && <p className="truncate text-xs text-muted">Current file: {String(initial[field.name])}</p>}
       </div>;

@@ -129,7 +129,7 @@ export function ProductReferenceFields({
   return (
     <>
       {error ? (
-        <div role="alert" className="text-sm text-red-700">
+        <div role="alert" className="text-sm text-danger">
           <p>{error}</p>
           <button
             type="button"

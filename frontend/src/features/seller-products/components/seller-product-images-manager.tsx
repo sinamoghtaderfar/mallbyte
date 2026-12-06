@@ -145,7 +145,7 @@ export function SellerProductImagesManager({
         <div className="grid gap-1.5 sm:col-span-2">
           <label htmlFor={`image-file-${productId}`} className="text-sm font-medium text-foreground">Image file</label>
           <input id={`image-file-${productId}`} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange}
-            className="block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-white" />
+            className="block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-on-action" />
           {selectedFile && <p className="text-xs text-foreground">Selected: <span className="font-medium">{selectedFile.name}</span></p>}
         </div>
         <div className="grid gap-1.5">
@@ -197,7 +197,7 @@ export function SellerProductImagesManager({
                       <p className="mt-0.5 text-xs text-muted" data-numeric>Order: {image.order}</p>
                     </div>
                     <Button size="small" variant="quiet" onClick={() => void handleDeleteImage(image.id)} loading={deletingImageId === image.id}
-                      className="shrink-0 text-rose-700 hover:bg-rose-50 hover:text-rose-800">
+                      className="shrink-0 text-danger hover:bg-danger-soft hover:text-danger">
                       {deletingImageId !== image.id && <Trash2 size={15} aria-hidden="true" />}{deletingImageId === image.id ? "Deleting..." : "Delete"}
                     </Button>
                   </div>

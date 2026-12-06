@@ -141,11 +141,11 @@ export function CartPanel() {
 
   if (error && !cart) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center">
-        <h1 className="text-xl font-semibold text-rose-900">
+      <div className="mx-auto max-w-lg rounded-3xl border border-danger-line bg-danger-soft p-8 text-center">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load cart
         </h1>
-        <p role="alert" className="mt-2 text-sm text-rose-800">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
         <button
           type="button"
           onClick={() => void handleReload()}
@@ -203,12 +203,12 @@ export function CartPanel() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
         <section aria-label="Cart items" className="min-w-0">
           {error ? (
-            <div aria-live="polite" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+            <div aria-live="polite" className="mb-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           ) : null}
           {needsReload ? (
-            <div role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <div role="alert" className="mb-4 rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
               Cart changes could not be synchronized. Reload before checkout.
               <button
                 type="button"
@@ -239,7 +239,7 @@ export function CartPanel() {
                   <p data-numeric className="mt-2 text-sm text-slate-700">
                     {formatPrice(item.unit_price)} each
                   </p>
-                  {item.available_stock <= 5 ? <p className="mt-1 text-xs font-medium text-amber-800">Only {item.available_stock} available</p> : null}
+                  {item.available_stock <= 5 ? <p className="mt-1 text-xs font-medium text-warning">Only {item.available_stock} available</p> : null}
                 </div>
 
                 <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end">
@@ -287,7 +287,7 @@ export function CartPanel() {
                       type="button"
                       disabled={pendingMutations > 0 || activeItemId === item.id}
                       onClick={() => handleRemoveItem(item.id)}
-                      className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-slate-600 underline-offset-4 transition hover:text-rose-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-slate-600 underline-offset-4 transition hover:text-danger hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Remove
                     </button>

@@ -43,47 +43,47 @@ const statusConfig: Record<
   submitted: {
     label: "Return submitted",
     description: "MallByte support has received the return request.",
-    className: "bg-blue-50 text-blue-700",
+    className: "bg-info-soft text-info",
   },
   under_review: {
     label: "Return under review",
     description: "MallByte support is reviewing the return request.",
-    className: "bg-blue-50 text-blue-700",
+    className: "bg-info-soft text-info",
   },
   approved: {
     label: "Return approved",
     description: "The return was approved. The item can be sent back.",
-    className: "bg-green-50 text-green-700",
+    className: "bg-success-soft text-success",
   },
   waiting_for_item: {
     label: "Waiting for returned item",
     description: "MallByte is waiting to receive the returned item.",
-    className: "bg-amber-50 text-amber-700",
+    className: "bg-warning-soft text-warning",
   },
   item_received: {
     label: "Item received",
     description: "The returned item has been received.",
-    className: "bg-green-50 text-green-700",
+    className: "bg-success-soft text-success",
   },
   inspecting: {
     label: "Return inspection",
     description: "The returned item is being inspected.",
-    className: "bg-amber-50 text-amber-700",
+    className: "bg-warning-soft text-warning",
   },
   refund_pending: {
     label: "Refund pending",
     description: "The refund is being prepared.",
-    className: "bg-amber-50 text-amber-700",
+    className: "bg-warning-soft text-warning",
   },
   refunded: {
     label: "Refunded",
     description: "The refund has been completed.",
-    className: "bg-green-50 text-green-700",
+    className: "bg-success-soft text-success",
   },
   rejected: {
     label: "Return rejected",
     description: "The return request was rejected.",
-    className: "bg-red-50 text-danger",
+    className: "bg-danger-soft text-danger",
   },
   cancelled: {
     label: "Return cancelled",

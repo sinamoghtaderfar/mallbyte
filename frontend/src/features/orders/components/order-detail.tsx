@@ -152,7 +152,7 @@ function OrderDetailContent() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <p className="text-sm text-slate-500">Loading order...</p>
       </div>
     );
@@ -160,18 +160,18 @@ function OrderDetailContent() {
 
   if (loadError) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load order
         </h1>
-        <p className="mt-2 text-sm text-red-700">{loadError}</p>
+        <p className="mt-2 text-sm text-danger">{loadError}</p>
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
           Order not found
         </h1>
@@ -202,13 +202,13 @@ function OrderDetailContent() {
         </div>
 
         {actionError ? (
-          <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-6 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {actionError}
           </div>
         ) : null}
 
         {actionMessage ? (
-          <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div className="mt-6 rounded-2xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
             {actionMessage}
           </div>
         ) : null}
@@ -219,7 +219,7 @@ function OrderDetailContent() {
           </h2>
 
           {order.status === "cancelled" ? (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="mt-5 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               This order has been cancelled.
             </div>
           ) : (
@@ -232,7 +232,7 @@ function OrderDetailContent() {
                 return (
                   <li key={step.value} className="relative flex flex-col items-center text-center" aria-current={completed && !lineDone ? "step" : undefined}>
                     {next ? <span aria-hidden="true" className={`absolute left-1/2 top-3 h-0.5 w-full ${lineDone ? "bg-ink" : "bg-slate-200"}`} /> : null}
-                    <span aria-hidden="true" className={`relative z-10 flex size-6 items-center justify-center rounded-full ring-4 ring-surface ${completed ? "bg-ink text-white" : "border-2 border-slate-300 bg-surface"}`}>
+                    <span aria-hidden="true" className={`relative z-10 flex size-6 items-center justify-center rounded-full ring-4 ring-surface ${completed ? "bg-ink text-on-action" : "border-2 border-slate-300 bg-surface"}`}>
                       {completed ? <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="m2.5 6.2 2.3 2.3 4.7-5" /></svg> : null}
                     </span>
                     <p className={`mt-2.5 text-xs font-medium sm:text-sm ${completed ? "text-slate-950" : "text-slate-500"}`}>{step.label}<span className="sr-only">{completed ? " (completed)" : " (pending)"}</span></p>

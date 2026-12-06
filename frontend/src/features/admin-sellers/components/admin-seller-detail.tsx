@@ -161,7 +161,7 @@ export function AdminSellerDetail() {
           ← Back to sellers
         </Link>
 
-        <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+        <div className="mt-6 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
           {error}
         </div>
       </main>
@@ -202,13 +202,13 @@ export function AdminSellerDetail() {
       </div>
 
       {error ? (
-        <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+        <div className="mt-6 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
           {error}
         </div>
       ) : null}
 
       {actionMessage ? (
-        <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+        <div className="mt-6 rounded-xl border border-success-line bg-success-soft p-4 text-sm text-success">
           {actionMessage}
         </div>
       ) : null}
@@ -271,7 +271,7 @@ export function AdminSellerDetail() {
           </dl>
 
           {seller.rejection_reason ? (
-            <div className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+            <div className="mt-6 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
               <p className="font-medium">Rejection reason</p>
               <p className="mt-1">{seller.rejection_reason}</p>
             </div>
@@ -315,7 +315,7 @@ export function AdminSellerDetail() {
                 type="button"
                 onClick={handleReject}
                 disabled={isWorking}
-                className="mt-3 flex w-full mb-btn mb-btn-secondary text-rose-700 hover:bg-rose-50"
+                className="mt-3 flex w-full mb-btn mb-btn-secondary text-danger hover:bg-danger-soft"
               >
                 Reject seller
               </button>

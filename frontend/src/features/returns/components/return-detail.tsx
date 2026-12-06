@@ -139,7 +139,7 @@ export function ReturnDetail() {
         crumbs={[{ href: "/returns", label: "Returns" }, { label: "Return details" }]}
         actions={canCancel ? (
           <Button variant="secondary" onClick={() => setConfirmCancel(true)} loading={isCancelling}
-            className="text-rose-700 hover:border-rose-300 hover:bg-rose-50">
+            className="text-danger hover:border-danger-line hover:bg-danger-soft">
             {isCancelling ? "Cancelling..." : "Cancel return"}
           </Button>
         ) : null} />

@@ -44,10 +44,13 @@ test("failed server logout remains signed out after reload instead of restoring 
       fulfillJson(route, { detail: "Server unavailable" }, 503),
   });
   await page.goto("/auth");
+  const appearance = page.getByRole("combobox", { name: "Appearance" });
+  await appearance.selectOption("dark");
   await page.getByLabel("Email address").fill(customer.email);
   await page.getByRole("button", { name: "Send code" }).click();
   await page.getByLabel("Email verification code").fill("123456");
   await page.getByRole("button", { name: "Verify email" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/auth$/);
   await expect(
@@ -62,6 +65,7 @@ test("failed server logout remains signed out after reload instead of restoring 
     page.getByRole("button", { name: "Retry server sign-out" }),
   ).toBeVisible();
   expect(refreshCalls).toBe(beforeReload);
+  await expect(appearance).toHaveValue("dark");
   await expect(
     page.getByRole("button", { name: "Sign out", exact: true }),
   ).toHaveCount(0);

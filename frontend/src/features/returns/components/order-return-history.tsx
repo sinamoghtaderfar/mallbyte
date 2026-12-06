@@ -73,7 +73,7 @@ function HistoryProvider({ children }: { children: ReactNode }) {
   }, [publish]);
   return <Context.Provider value={{ ...history, ensureLoaded }}>
     {children}
-    {history.attempted && (!history.complete || history.loading || history.error) && <aside aria-label="Order return history" className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+    {history.attempted && (!history.complete || history.loading || history.error) && <aside aria-label="Order return history" className="mt-4 rounded-2xl border border-slate-200 bg-surface p-4 text-sm text-slate-600">
       {history.loading ? <p role="status">Checking return history…</p> : history.error ? <p role="alert">Return history could not be checked: {history.error}</p> : !history.complete ? <p>Return statuses reflect {history.returns.length} of {history.count} checked requests. More return history has not been checked.</p> : null}
       {!history.complete && <button type="button" disabled={history.loading} onClick={loadPage} className="mt-2 rounded-xl border border-slate-300 px-3 py-2 disabled:opacity-50">{history.error ? "Retry return history" : "Check more return history"}</button>}
     </aside>}

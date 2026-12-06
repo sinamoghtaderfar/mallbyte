@@ -269,7 +269,7 @@ export function AdminReturnDetail() {
                 {canReview ? (
                   <>
                     <Button disabled={isWorking} onClick={() => setPendingAction("approve")}><Check size={16} aria-hidden="true" />Approve return</Button>
-                    <Button variant="secondary" disabled={isWorking} onClick={() => setPendingAction("reject")} className="text-rose-700 hover:border-rose-300 hover:bg-rose-50"><X size={16} aria-hidden="true" />Reject return</Button>
+                    <Button variant="secondary" disabled={isWorking} onClick={() => setPendingAction("reject")} className="text-danger hover:border-danger-line hover:bg-danger-soft"><X size={16} aria-hidden="true" />Reject return</Button>
                   </>
                 ) : null}
                 {canMarkReceived ? <Button disabled={isWorking} onClick={() => setPendingAction("received")}><PackageCheck size={16} aria-hidden="true" />Mark item received</Button> : null}

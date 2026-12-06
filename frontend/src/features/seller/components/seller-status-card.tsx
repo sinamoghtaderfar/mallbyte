@@ -11,18 +11,18 @@ import type { Seller } from "../types";
 
 function getStatusClass(status: Seller["status"]) {
   if (status === "approved") {
-    return "bg-green-100 text-green-700";
+    return "bg-success-soft text-success";
   }
 
   if (status === "rejected") {
-    return "bg-red-100 text-red-700";
+    return "bg-danger-soft text-danger";
   }
 
   if (status === "suspended") {
-    return "bg-orange-100 text-orange-700";
+    return "bg-warning-soft text-warning";
   }
 
-  return "bg-yellow-100 text-yellow-700";
+  return "bg-warning-soft text-warning";
 }
 
 function formatDate(value: string | null | undefined) {
@@ -83,7 +83,7 @@ export function SellerStatusCard() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <p className="text-sm text-slate-500">Loading seller status...</p>
       </div>
     );
@@ -91,7 +91,7 @@ export function SellerStatusCard() {
 
   if (hasNoApplication) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-2xl font-semibold text-slate-950">
           No seller application yet
         </h1>
@@ -113,18 +113,18 @@ export function SellerStatusCard() {
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-red-800">
+      <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
+        <h1 className="text-xl font-semibold text-danger">
           Could not load seller status
         </h1>
-        <p className="mt-2 text-sm text-red-700">{error}</p>
+        <p className="mt-2 text-sm text-danger">{error}</p>
       </div>
     );
   }
 
   if (!seller) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
           Seller profile not found
         </h1>
@@ -134,7 +134,7 @@ export function SellerStatusCard() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="mb-eyebrow">
@@ -217,7 +217,7 @@ export function SellerStatusCard() {
         </div>
       </section>
 
-      <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">Status meaning</h2>
 
         <div className="mt-5 space-y-4 text-sm leading-6 text-slate-600">
