@@ -2,7 +2,7 @@
 
 import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { getImageUrl } from "@/lib/media/image-url";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";

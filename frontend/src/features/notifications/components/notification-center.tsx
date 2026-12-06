@@ -8,7 +8,7 @@ import {
   MailOpen,
   Trash2,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -582,7 +582,7 @@ export function NotificationCenter() {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-2 pr-1">
+        <div className="flex flex-wrap gap-2 pe-1">
           <button
             type="button"
             onClick={handleClearRead}
@@ -608,8 +608,8 @@ export function NotificationCenter() {
       </div>
 
       {selectedCount > 0 ? (
-        <div className="sticky top-20 z-10 mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-ink bg-ink p-2.5 pl-4 text-on-action shadow-lg">
-          <span className="mr-2 text-sm font-semibold" aria-live="polite">
+        <div className="sticky top-20 z-10 mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-ink bg-ink p-2.5 ps-4 text-on-action shadow-lg">
+          <span className="me-2 text-sm font-semibold" aria-live="polite">
             {selectedCount} selected
           </span>
 
@@ -717,7 +717,7 @@ export function NotificationCenter() {
                   "group relative grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-b border-line px-4 py-4 last:border-b-0 sm:flex sm:gap-4 sm:px-5",
                   notification.is_read
                     ? "bg-surface"
-                    : "bg-ember-50/40 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand",
+                    : "bg-ember-50/40 before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-brand",
                 ].join(" ")}
               >
                 <input
@@ -744,7 +744,7 @@ export function NotificationCenter() {
                   ].join(" ")}
                 >
                   <Bell className="h-4 w-4" />
-                  {!notification.is_read ? <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-brand ring-2 ring-surface" /> : null}
+                  {!notification.is_read ? <span className="absolute -top-0.5 -end-0.5 size-2.5 rounded-full bg-brand ring-2 ring-surface" /> : null}
                 </span>
 
                 <button
@@ -755,7 +755,7 @@ export function NotificationCenter() {
                     )
                   }
                   disabled={isItemActionRunning || isBulkActionRunning || isMarkingAllRead}
-                  className="min-w-0 flex-1 text-left"
+                  className="min-w-0 flex-1 text-start"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className={notification.is_read ? "font-medium text-slate-800" : "font-semibold text-foreground"}>
@@ -796,7 +796,7 @@ export function NotificationCenter() {
                   </p>
                 </button>
 
-                <div className="col-start-3 -ml-3 shrink-0 sm:ml-0">
+                <div className="col-start-3 -ms-3 shrink-0 sm:ms-0">
                   <button
                     type="button"
                     onClick={() =>

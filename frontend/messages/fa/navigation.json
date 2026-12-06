@@ -1,0 +1,135 @@
+{
+  "skipToContent": "رفتن به محتوای اصلی",
+  "brandHome": "صفحه اصلی MallByte",
+  "breadcrumb": "مسیر صفحه",
+  "header": {
+    "searchLandmark": "جست‌وجو در فروشگاه",
+    "searchLabel": "جست‌وجو در بازارچه",
+    "searchPlaceholder": "جست‌وجوی کالا، برند و سازنده",
+    "searchSubmit": "جست‌وجو",
+    "wishlist": "علاقه‌مندی‌ها",
+    "account": "حساب کاربری",
+    "signIn": "ورود",
+    "signOut": "خروج",
+    "signingOut": "در حال خروج…",
+    "openMenu": "باز کردن منو",
+    "closeMenu": "بستن منو",
+    "mainNavigation": "ناوبری اصلی",
+    "mobileNavigation": "ناوبری موبایل",
+    "shop": "فروشگاه",
+    "workspaces": "میزهای کار",
+    "addresses": "نشانی‌ها",
+    "preferences": "ترجیحات"
+  },
+  "links": {
+    "home": "خانه",
+    "products": "کالاها",
+    "orders": "سفارش‌ها",
+    "support": "پشتیبانی",
+    "faq": "پرسش‌های متداول",
+    "profile": "پروفایل"
+  },
+  "workspaceLinks": {
+    "seller": "فروشنده",
+    "admin": "مدیریت",
+    "finance": "مالی",
+    "cms": "مدیریت محتوا"
+  },
+  "account": {
+    "heading": "حساب شما",
+    "landmark": "ناوبری حساب کاربری",
+    "links": {
+      "overview": "نمای کلی",
+      "orders": "سفارش‌ها",
+      "wishlist": "علاقه‌مندی‌ها",
+      "addresses": "نشانی‌ها",
+      "returns": "مرجوعی‌ها",
+      "notifications": "اعلان‌ها",
+      "support": "پشتیبانی",
+      "recentlyViewed": "بازدیدهای اخیر"
+    }
+  },
+  "workspace": {
+    "sellerLandmark": "میز کار فروشنده",
+    "sellerSubtitle": "استودیوی فروشنده",
+    "sellerTitleFallback": "فروشگاه شما",
+    "adminLandmark": "میز کار مدیریت",
+    "superAdmin": "مدیر ارشد",
+    "platformAdmin": "مدیر پلتفرم",
+    "adminTitle": "عملیات MallByte",
+    "viewStorefront": "مشاهده فروشگاه",
+    "groups": {
+      "store": "فروشگاه",
+      "catalog": "کاتالوگ",
+      "fulfilment": "پردازش سفارش",
+      "settings": "تنظیمات",
+      "operations": "عملیات",
+      "finance": "مالی",
+      "platform": "پلتفرم"
+    },
+    "links": {
+      "accountStatus": "وضعیت حساب",
+      "overview": "نمای کلی",
+      "analytics": "تحلیل‌ها",
+      "finance": "مالی",
+      "products": "کالاها",
+      "addProduct": "افزودن کالا",
+      "orders": "سفارش‌ها",
+      "returns": "مرجوعی‌ها",
+      "storeSettings": "تنظیمات فروشگاه",
+      "controlCenter": "مرکز کنترل",
+      "shipments": "مرسوله‌ها",
+      "inventory": "موجودی انبار",
+      "stockTransfers": "انتقال موجودی",
+      "sellerOffboarding": "خروج فروشندگان",
+      "sellers": "فروشندگان",
+      "productCategories": "دسته‌بندی کالاها",
+      "support": "پشتیبانی",
+      "financialOverview": "نمای کلی مالی",
+      "cashFlowAnalytics": "تحلیل جریان نقدی",
+      "reconciliation": "تطبیق حساب‌ها",
+      "auditMonitoring": "پایش ممیزی",
+      "content": "محتوا و CMS",
+      "observability": "مشاهده‌پذیری",
+      "opsWorkflows": "گردش‌کارهای عملیاتی",
+      "userManagement": "مدیریت کاربران",
+      "superAdmin": "مدیر ارشد"
+    }
+  },
+  "footer": {
+    "tagline": "سازندگان مستقل.",
+    "taglineAccent": "یک بازارچه سنجیده.",
+    "summary": "پرداخت امن، پیگیری شفاف سفارش و روند مرجوعی روشن برای هر خرید.",
+    "rights": "© {year} MallByte. تمامی حقوق محفوظ است.",
+    "workspaceCopyright": "© {year} MallByte · {workspace}",
+    "sellerStudio": "استودیوی فروشنده",
+    "operationsWorkspace": "میز کار عملیات",
+    "landmark": "پیوندهای پانویس",
+    "columns": {
+      "shop": "خرید",
+      "help": "راهنما",
+      "sell": "فروش"
+    },
+    "links": {
+      "allProducts": "همه کالاها",
+      "newArrivals": "تازه‌ها",
+      "onSale": "تخفیف‌دار",
+      "wishlist": "علاقه‌مندی‌ها",
+      "helpCentre": "مرکز راهنما",
+      "contactSupport": "تماس با پشتیبانی",
+      "orders": "سفارش‌ها",
+      "returns": "مرجوعی‌ها",
+      "becomeSeller": "فروشنده شوید",
+      "applicationStatus": "وضعیت درخواست",
+      "sellerDashboard": "داشبورد فروشنده"
+    },
+    "fallback": {
+      "products": "کالاها",
+      "faq": "پرسش‌های متداول",
+      "support": "پشتیبانی"
+    }
+  },
+  "language": {
+    "label": "زبان"
+  }
+}

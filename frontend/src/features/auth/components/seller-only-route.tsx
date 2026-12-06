@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 import { useAuthStore } from "@/features/auth/auth-store";
 import { isSellerUser } from "@/features/auth/roles";

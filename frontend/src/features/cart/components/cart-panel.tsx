@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 
 import { ArrowRight, LockKeyhole, RotateCcw, ShoppingBag, Trash2, Truck } from "lucide-react";
@@ -214,7 +214,7 @@ export function CartPanel() {
                 type="button"
                 onClick={() => void handleReload()}
                 disabled={pendingMutations > 0}
-                className="ml-2 font-medium underline"
+                className="ms-2 font-medium underline"
               >
                 Reload cart
               </button>

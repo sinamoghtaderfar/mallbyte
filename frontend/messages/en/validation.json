@@ -1,0 +1,14 @@
+{
+  "required": "This field is required.",
+  "email": "Enter a valid email address.",
+  "minLength": "Enter at least {count, plural, one {# character} other {# characters}}.",
+  "maxLength": "Use at most {count, plural, one {# character} other {# characters}}.",
+  "number": "Enter a valid number.",
+  "integer": "Enter a whole number.",
+  "positive": "Enter a number greater than zero.",
+  "min": "Enter a value of at least {min}.",
+  "max": "Enter a value of at most {max}.",
+  "phone": "Enter a valid phone number.",
+  "url": "Enter a valid URL.",
+  "code": "Enter the {count, plural, one {#-digit} other {#-digit}} code."
+}

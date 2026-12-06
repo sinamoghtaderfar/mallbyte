@@ -1,0 +1,135 @@
+{
+  "skipToContent": "Zum Inhalt springen",
+  "brandHome": "MallByte Startseite",
+  "breadcrumb": "Brotkrümelnavigation",
+  "header": {
+    "searchLandmark": "Marktplatzsuche",
+    "searchLabel": "Marktplatz durchsuchen",
+    "searchPlaceholder": "Produkte, Marken und Hersteller suchen",
+    "searchSubmit": "Suchen",
+    "wishlist": "Wunschliste",
+    "account": "Konto",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "signingOut": "Abmeldung läuft…",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "mainNavigation": "Hauptnavigation",
+    "mobileNavigation": "Mobile Navigation",
+    "shop": "Shop",
+    "workspaces": "Arbeitsbereiche",
+    "addresses": "Adressen",
+    "preferences": "Einstellungen"
+  },
+  "links": {
+    "home": "Startseite",
+    "products": "Produkte",
+    "orders": "Bestellungen",
+    "support": "Support",
+    "faq": "FAQ",
+    "profile": "Profil"
+  },
+  "workspaceLinks": {
+    "seller": "Verkäufer",
+    "admin": "Verwaltung",
+    "finance": "Finanzen",
+    "cms": "CMS"
+  },
+  "account": {
+    "heading": "Ihr Konto",
+    "landmark": "Kontonavigation",
+    "links": {
+      "overview": "Übersicht",
+      "orders": "Bestellungen",
+      "wishlist": "Wunschliste",
+      "addresses": "Adressen",
+      "returns": "Rücksendungen",
+      "notifications": "Benachrichtigungen",
+      "support": "Support",
+      "recentlyViewed": "Zuletzt angesehen"
+    }
+  },
+  "workspace": {
+    "sellerLandmark": "Verkäuferbereich",
+    "sellerSubtitle": "Verkäuferstudio",
+    "sellerTitleFallback": "Ihr Shop",
+    "adminLandmark": "Verwaltungsbereich",
+    "superAdmin": "Superadmin",
+    "platformAdmin": "Plattform-Admin",
+    "adminTitle": "MallByte Betrieb",
+    "viewStorefront": "Shop ansehen",
+    "groups": {
+      "store": "Shop",
+      "catalog": "Katalog",
+      "fulfilment": "Auftragsabwicklung",
+      "settings": "Einstellungen",
+      "operations": "Betrieb",
+      "finance": "Finanzen",
+      "platform": "Plattform"
+    },
+    "links": {
+      "accountStatus": "Kontostatus",
+      "overview": "Übersicht",
+      "analytics": "Analysen",
+      "finance": "Finanzen",
+      "products": "Produkte",
+      "addProduct": "Produkt hinzufügen",
+      "orders": "Bestellungen",
+      "returns": "Rücksendungen",
+      "storeSettings": "Shop-Einstellungen",
+      "controlCenter": "Kontrollzentrum",
+      "shipments": "Sendungen",
+      "inventory": "Lagerbestand",
+      "stockTransfers": "Bestandsumlagerungen",
+      "sellerOffboarding": "Verkäufer-Offboarding",
+      "sellers": "Verkäufer",
+      "productCategories": "Produktkategorien",
+      "support": "Support",
+      "financialOverview": "Finanzübersicht",
+      "cashFlowAnalytics": "Cashflow-Analysen",
+      "reconciliation": "Abstimmung",
+      "auditMonitoring": "Prüfprotokoll-Überwachung",
+      "content": "Inhalte & CMS",
+      "observability": "Observability",
+      "opsWorkflows": "Betriebs-Workflows",
+      "userManagement": "Benutzerverwaltung",
+      "superAdmin": "Superadmin"
+    }
+  },
+  "footer": {
+    "tagline": "Unabhängige Hersteller.",
+    "taglineAccent": "Ein durchdachter Marktplatz.",
+    "summary": "Sicherer Bezahlvorgang, transparente Sendungsverfolgung und ein klarer Rückgabeprozess für jeden Einkauf.",
+    "rights": "© {year} MallByte. Alle Rechte vorbehalten.",
+    "workspaceCopyright": "© {year} MallByte · {workspace}",
+    "sellerStudio": "Verkäuferstudio",
+    "operationsWorkspace": "Betriebsbereich",
+    "landmark": "Fußzeilenlinks",
+    "columns": {
+      "shop": "Einkaufen",
+      "help": "Hilfe",
+      "sell": "Verkaufen"
+    },
+    "links": {
+      "allProducts": "Alle Produkte",
+      "newArrivals": "Neuheiten",
+      "onSale": "Im Angebot",
+      "wishlist": "Wunschliste",
+      "helpCentre": "Hilfecenter",
+      "contactSupport": "Support kontaktieren",
+      "orders": "Bestellungen",
+      "returns": "Rücksendungen",
+      "becomeSeller": "Verkäufer werden",
+      "applicationStatus": "Bewerbungsstatus",
+      "sellerDashboard": "Verkäufer-Dashboard"
+    },
+    "fallback": {
+      "products": "Produkte",
+      "faq": "FAQ",
+      "support": "Support"
+    }
+  },
+  "language": {
+    "label": "Sprache"
+  }
+}

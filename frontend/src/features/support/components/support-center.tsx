@@ -1048,7 +1048,7 @@ function TicketDetail({
       {capabilities.canManageTags &&
       ticket.tags_detail.length ? (
         <div className="flex flex-wrap gap-2 border-b border-line px-6 py-4">
-          <span className="mr-1 mb-eyebrow">
+          <span className="me-1 mb-eyebrow">
             Remove tag
           </span>
 
@@ -1095,8 +1095,8 @@ function TicketDetail({
                   message.is_internal_note
                     ? "border-warning-line bg-warning-soft"
                     : message.sender === currentUserId
-                      ? "rounded-br-md border-ink/10 bg-slate-100"
-                      : "rounded-bl-md border-line bg-surface shadow-xs",
+                      ? "rounded-ee-md border-ink/10 bg-slate-100"
+                      : "rounded-es-md border-line bg-surface shadow-xs",
                 ].join(" ")}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1107,7 +1107,7 @@ function TicketDetail({
                     <span className="text-sm font-medium text-foreground">
                       {message.sender_display ||
                         `User #${message.sender}`}
-                      {message.sender === currentUserId ? <span className="ml-1 font-normal text-muted">(you)</span> : null}
+                      {message.sender === currentUserId ? <span className="ms-1 font-normal text-muted">(you)</span> : null}
                     </span>
 
                     {message.is_internal_note ? (
@@ -2088,10 +2088,10 @@ export function SupportCenter({
                   }
                   aria-current={selectedTicketId === ticket.id ? "true" : undefined}
                   className={[
-                    "relative w-full px-5 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:z-10",
+                    "relative w-full px-5 py-4 text-start transition-colors hover:bg-slate-50 focus-visible:z-10",
                     selectedTicketId ===
                     ticket.id
-                      ? "bg-ember-50/60 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand"
+                      ? "bg-ember-50/60 before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-brand"
                       : "",
                   ].join(" ")}
                 >
@@ -2143,7 +2143,7 @@ export function SupportCenter({
                       </span>
                     ) : null}
 
-                    <span className="ml-auto text-xs text-muted">
+                    <span className="ms-auto text-xs text-muted">
                       {formatDate(
                         ticket.updated_at,
                       )}

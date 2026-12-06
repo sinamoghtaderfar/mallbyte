@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";

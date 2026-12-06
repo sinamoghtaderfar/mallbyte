@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import type { ProductListItem } from "@/features/products/types";
@@ -160,7 +160,7 @@ export function SellerProductsList() {
             <thead>
               <tr>
                 <th scope="col">Product</th>
-                <th scope="col" className="!text-right">Price</th>
+                <th scope="col" className="!text-end">Price</th>
                 <th scope="col">Stock</th>
               </tr>
             </thead>
@@ -190,7 +190,7 @@ export function SellerProductsList() {
                         </div>
                       </div>
                     </td>
-                    <td className="text-right font-medium text-slate-900">
+                    <td className="text-end font-medium text-slate-900">
                       {formatPrice(product.final_price)}
                     </td>
                     <td>

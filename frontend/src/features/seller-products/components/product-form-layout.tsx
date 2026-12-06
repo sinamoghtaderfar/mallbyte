@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ChangeEvent, ReactNode } from "react";
 import { Check, Circle } from "lucide-react";
 

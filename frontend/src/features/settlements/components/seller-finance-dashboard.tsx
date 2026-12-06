@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Clock3, Download, Undo2, Wallet } from "lucide-react";
 
 import { Badge, StatusBadge } from "@/components/ui/badge";
@@ -173,12 +173,12 @@ export function SellerFinanceDashboard() {
             {statement.recent_entries.length === 0 ? <p className="border-t border-line px-5 py-6 text-sm text-muted sm:px-6">No activity yet.</p> : (
               <div className="overflow-x-auto border-t border-line">
                 <table className="mb-table min-w-[30rem]">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col" className="text-right">Amount</th></tr></thead>
+                  <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col" className="text-end">Amount</th></tr></thead>
                   <tbody>{statement.recent_entries.map((entry, index) => (
                     <tr key={`${entry.occurred_at}-${entry.kind}-${index}`}>
                       <td className="whitespace-nowrap text-muted">{displayDate(entry.occurred_at)}</td>
                       <td><StatusBadge status={entry.kind} /></td>
-                      <td className="text-right font-semibold text-foreground">{displayMoney(entry.amount, entry.currency)}</td>
+                      <td className="text-end font-semibold text-foreground">{displayMoney(entry.amount, entry.currency)}</td>
                     </tr>
                   ))}</tbody>
                 </table>

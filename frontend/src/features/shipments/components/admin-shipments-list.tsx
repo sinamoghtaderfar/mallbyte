@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -241,7 +241,7 @@ export function AdminShipmentsList() {
         ) : (
           <div className="overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[58rem]">
-              <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col" className="text-right">Total</th><th scope="col">Destination</th><th scope="col">Paid</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+              <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col" className="text-end">Total</th><th scope="col">Destination</th><th scope="col">Paid</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
               <tbody>
                 {eligibleOrders.map((order) => {
                   const isCreating = creatingOrderId === order.id;
@@ -271,13 +271,13 @@ export function AdminShipmentsList() {
                         <p className="font-medium text-slate-800">{order.user_full_name || order.receiver_name}</p>
                         <p className="mt-0.5 text-xs text-muted">{order.user_email}</p>
                       </td>
-                      <td className="text-right">
+                      <td className="text-end">
                         <p className="font-medium text-foreground">{formatMoney(order.total_amount)}</p>
                         <p className="mt-0.5 text-xs text-muted">Shipping {formatMoney(order.shipping_cost)}</p>
                       </td>
                       <td className="text-slate-700">{order.city}, {order.province}</td>
                       <td className="whitespace-nowrap text-muted">{formatDate(order.paid_at)}</td>
-                      <td className="text-right">
+                      <td className="text-end">
                         <Button size="small" disabled={creatingOrderId !== null || !sellerChosen} loading={isCreating}
                           onClick={() => void handleCreateShipment(order)}>
                           {isCreating ? "Creating..." : `Create ${getShipmentCarrierLabel(carrier)}`}
@@ -335,7 +335,7 @@ export function AdminShipmentsList() {
                       <p className="mt-0.5 text-xs text-muted" data-numeric>{formatMoney(shipment.shipping_cost)}</p>
                     </td>
                     <td className="whitespace-nowrap text-muted">{formatDate(shipment.created_at)}</td>
-                    <td className="text-right">
+                    <td className="text-end">
                       <Link href={`/admin/shipments/${shipment.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>Manage</Link>
                     </td>
                   </tr>

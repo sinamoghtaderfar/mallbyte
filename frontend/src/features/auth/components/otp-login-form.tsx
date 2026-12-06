@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { Mail, ShieldCheck, KeyRound } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { requestOtp, verifyOtp, setupAdminMfa, finishAdminMfa } from "../api";

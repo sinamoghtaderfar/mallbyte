@@ -215,7 +215,7 @@ export function CmsEditor({ resource, definition, initial, onClose, onSaved, can
           const f = e.target.files?.[0];
           if (f && f.size > 8 * 1024 * 1024) { setError("Images must be at most 8 MB."); e.target.value = ""; return; }
           setUploads((old) => ({ ...old, [field.name]: f }));
-        }} className="block w-full rounded-xl border border-dashed border-line-strong bg-sunken/60 px-3 py-3 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-on-action hover:border-slate-400" />
+        }} className="block w-full rounded-xl border border-dashed border-line-strong bg-sunken/60 px-3 py-3 text-sm text-muted file:me-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-on-action hover:border-slate-400" />
         {chosen && <p className="text-xs text-foreground">Selected: <span className="font-medium">{chosen.name}</span></p>}
         {initial && typeof initial[field.name] === "string" && <p className="truncate text-xs text-muted">Current file: {String(initial[field.name])}</p>}
       </div>;
@@ -229,7 +229,7 @@ export function CmsEditor({ resource, definition, initial, onClose, onSaved, can
       control = <Input id={id} type={field.type === "datetime" ? "datetime-local" : field.type === "number" ? "number" : "text"} inputMode={field.type === "number" ? "numeric" : undefined} required={field.required} aria-describedby={described} min={field.type === "number" ? 0 : undefined} value={String(value ?? "")} onChange={(e) => setValue(field.name, field.type === "number" ? Number(e.target.value) : e.target.value)} />;
     }
     return <div key={field.name} className={`grid content-start gap-1.5 ${wide ? "sm:col-span-full" : ""}`}>
-      <label htmlFor={id} className="text-sm font-medium text-foreground">{field.label}{field.required && <span className="ml-0.5 text-danger" aria-hidden="true">*</span>}</label>
+      <label htmlFor={id} className="text-sm font-medium text-foreground">{field.label}{field.required && <span className="ms-0.5 text-danger" aria-hidden="true">*</span>}</label>
       {control}
       {hint}
     </div>;

@@ -5,6 +5,7 @@ import axios, {
 } from "axios";
 
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
+import { apiLocale } from "@/lib/api/localization";
 import { getPublicApiBaseUrl } from "@/lib/api/origin";
 import {
   getAccessToken,
@@ -30,6 +31,17 @@ const options = {
 export const apiClient = axios.create(options);
 // Refresh and logout must never recursively refresh or acquire a stale bearer.
 export const sessionClient = axios.create(options);
+
+/*
+ * The API localizes messages from Accept-Language. Send the route locale explicitly so the
+ * browser's own language list never overrides the language the visitor chose.
+ */
+function withLanguage<T extends InternalAxiosRequestConfig>(request: T) {
+  request.headers["Accept-Language"] = apiLocale();
+  return request;
+}
+apiClient.interceptors.request.use(withLanguage, undefined, { synchronous: true });
+sessionClient.interceptors.request.use(withLanguage, undefined, { synchronous: true });
 let refreshing: {
   generation: number;
   promise: Promise<{ access: string }>;

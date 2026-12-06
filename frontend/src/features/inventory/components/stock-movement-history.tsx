@@ -100,8 +100,8 @@ export function StockMovementHistory({
                 <th scope="col">Product</th>
                 <th scope="col">Warehouse</th>
                 <th scope="col">Type</th>
-                <th scope="col" className="text-right">Change</th>
-                <th scope="col" className="text-right">Stock</th>
+                <th scope="col" className="text-end">Change</th>
+                <th scope="col" className="text-end">Stock</th>
                 <th scope="col">Reason / Reference</th>
                 <th scope="col">Created</th>
               </tr>
@@ -122,10 +122,10 @@ export function StockMovementHistory({
                       {movement.movement_type_display || getStockMovementLabel(movement.movement_type)}
                     </span>
                   </td>
-                  <td className="text-right">
+                  <td className="text-end">
                     <p className={movement.quantity > 0 ? "font-semibold text-success" : "font-semibold text-danger"}>{formatChange(movement.quantity)}</p>
                   </td>
-                  <td className="text-right whitespace-nowrap">
+                  <td className="text-end whitespace-nowrap">
                     <p className="font-medium text-slate-800">{movement.before_quantity}{" → "}{movement.after_quantity}</p>
                   </td>
                   <td className="max-w-xs">

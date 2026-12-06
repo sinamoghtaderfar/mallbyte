@@ -158,7 +158,7 @@ export function WorkflowWorkbench() {
             <h2 className="mb-4 text-base font-semibold tracking-tight text-foreground">Recent incidents</h2>
             {incidents.length === 0 ? <EmptyState className="py-10" title="No incidents yet" description="Incidents created here or from error tracking appear in this list." /> :
               <div className="space-y-2">{incidents.map((x) => <button key={x.id} onClick={() => setSelectedId(x.id)}
-                aria-pressed={x.id === selectedId} className={`w-full rounded-xl border p-3.5 text-left transition-colors ${x.id === selectedId ? "border-ember-300 bg-ember-50/70 ring-1 ring-ember-200" : "border-line hover:border-line-strong hover:bg-slate-50"}`}>
+                aria-pressed={x.id === selectedId} className={`w-full rounded-xl border p-3.5 text-start transition-colors ${x.id === selectedId ? "border-ember-300 bg-ember-50/70 ring-1 ring-ember-200" : "border-line hover:border-line-strong hover:bg-slate-50"}`}>
                 <div className="flex items-center justify-between gap-2"><span className="truncate text-sm font-medium text-foreground">{x.title || `Incident ${x.id.slice(0,8)}`}</span>{chip(x.severity)}</div>
                 <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted"><span className="capitalize">{x.status}</span><span>{date(x.created_at)}</span></div>
               </button>)}</div>}
@@ -181,7 +181,7 @@ export function WorkflowWorkbench() {
             </select><textarea className={field} rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} minLength={effectiveNext === "resolved" ? 10 : undefined} placeholder="Reason or resolution note (10+ chars for Resolve)"/>
               <button className={secondary} type="submit" disabled={working}>Save status</button></form>}
             {access.manageIncidents && <div className="border-t border-line pt-5"><h3 className="mb-3 text-sm font-semibold text-foreground">Timeline</h3>
-              {events.length === 0 ? <p className="text-sm text-muted">No events recorded yet.</p> : <ol className="max-h-56 space-y-3 overflow-auto border-l border-line pl-4">{events.map((x) => <li key={x.id} className="relative text-sm"><span aria-hidden="true" className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-slate-300 ring-4 ring-surface"/><p className="text-slate-700"><span className="font-medium capitalize text-foreground">{x.event_type.replaceAll("_", " ")}</span>{x.note ? ` · ${x.note}` : ""}</p><p className="mt-0.5 text-xs text-muted">{date(x.created_at)}</p></li>)}</ol>}
+              {events.length === 0 ? <p className="text-sm text-muted">No events recorded yet.</p> : <ol className="max-h-56 space-y-3 overflow-auto border-s border-line ps-4">{events.map((x) => <li key={x.id} className="relative text-sm"><span aria-hidden="true" className="absolute top-1.5 -start-[1.3rem] size-2 rounded-full bg-slate-300 ring-4 ring-surface"/><p className="text-slate-700"><span className="font-medium capitalize text-foreground">{x.event_type.replaceAll("_", " ")}</span>{x.note ? ` · ${x.note}` : ""}</p><p className="mt-0.5 text-xs text-muted">{date(x.created_at)}</p></li>)}</ol>}
               <button className={`${secondary} mt-3`} disabled={working || note.trim().length < 2} onClick={() => void run(() => workflowAPI.comment(selected.id, note), "Comment saved.")}>Add note as comment</button>
             </div>}
             {access.requestAI && <div className="space-y-3 border-t border-line pt-5"><div className="flex items-center gap-2"><Bot size={18} className="text-brand" aria-hidden="true"/><h3 className="text-sm font-semibold text-foreground">AI-assisted diagnosis</h3></div>
@@ -217,7 +217,7 @@ export function WorkflowWorkbench() {
             <p className="mt-2 text-sm whitespace-pre-wrap text-slate-700">{op.reason}</p>
             <p className="mt-2 text-xs text-muted">Requester: {op.requested_by ?? "—"} · Approver: {op.approved_by ?? "—"} · Expires: {date(op.expires_at)}</p>
             {op.status === "pending" && access.approveOps && op.requested_by === currentUserId && <p className="mt-2 text-xs text-warning">A separate administrator must approve this request.</p>}
-            {op.result_message && <p className="mt-2 text-sm text-slate-700"><CheckCircle2 className="mr-1 inline" size={14}/>{op.result_message}</p>}
+            {op.result_message && <p className="mt-2 text-sm text-slate-700"><CheckCircle2 className="me-1 inline" size={14}/>{op.result_message}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {op.status === "pending" && access.approveOps && op.requested_by !== currentUserId && <>
                 <button disabled={working} className={secondary} onClick={() => void run(() => workflowAPI.operationAction(op.id,"approve"), "Operation approved. The host timer will execute it if installed and enabled.")}>Approve</button>

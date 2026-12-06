@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
@@ -227,9 +227,9 @@ function AdminInventoryContent({
             <CardHeader title="Stock" description="Current product inventory across active warehouses." />
             <div role="search" aria-label="Filter stock" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem_auto]">
               <div className="relative">
-                <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <Search size={17} className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <Input type="search" aria-label="Search stock" value={search} onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search product, SKU, or warehouse..." className="pl-10" />
+                  placeholder="Search product, SKU, or warehouse..." className="ps-10" />
               </div>
               <Select aria-label="Warehouse" value={warehouseFilter} onChange={(event) => setWarehouseFilter(event.target.value)}>
                 <option value="all">All warehouses</option>
@@ -259,10 +259,10 @@ function AdminInventoryContent({
                   <tr>
                     <th scope="col">Product</th>
                     <th scope="col">Warehouse</th>
-                    <th scope="col" className="text-right">Total</th>
-                    <th scope="col" className="text-right">Reserved</th>
-                    <th scope="col" className="text-right">Available</th>
-                    <th scope="col" className="text-right">Threshold</th>
+                    <th scope="col" className="text-end">Total</th>
+                    <th scope="col" className="text-end">Reserved</th>
+                    <th scope="col" className="text-end">Available</th>
+                    <th scope="col" className="text-end">Threshold</th>
                     <th scope="col">Status</th>
                     <th scope="col"><span className="sr-only">Actions</span></th>
                   </tr>
@@ -281,19 +281,19 @@ function AdminInventoryContent({
                           <p className="font-medium text-slate-800">{stock.warehouse_name}</p>
                           <p className="mt-0.5 font-mono text-xs text-muted">{stock.warehouse_code}</p>
                         </td>
-                        <td className="text-right text-slate-800">{stock.quantity}</td>
-                        <td className="text-right text-muted">{stock.reserved_quantity}</td>
-                        <td className="text-right">
+                        <td className="text-end text-slate-800">{stock.quantity}</td>
+                        <td className="text-end text-muted">{stock.reserved_quantity}</td>
+                        <td className="text-end">
                           <span className="font-semibold text-foreground">{stock.available_quantity}</span>
-                          <span className="mt-1.5 ml-auto block h-1 w-16 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                          <span className="mt-1.5 ms-auto block h-1 w-16 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                             <span className={`block h-full rounded-full ${stock.is_low_stock ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${ratio}%` }} />
                           </span>
                         </td>
-                        <td className="text-right text-muted">{stock.low_stock_threshold}</td>
+                        <td className="text-end text-muted">{stock.low_stock_threshold}</td>
                         <td>
                           {stock.is_low_stock ? <Badge tone="warning" dot>Low stock</Badge> : <Badge tone="success" dot>Healthy</Badge>}
                         </td>
-                        <td className="text-right">
+                        <td className="text-end">
                           {canManageInventory ? (
                             <Button size="small" variant="secondary"
                               onClick={() => { setMessage(""); setSelectedStock(stock); }}>

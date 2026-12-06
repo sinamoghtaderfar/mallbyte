@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ClipboardList } from "lucide-react";
@@ -137,8 +137,8 @@ export function SellerOrdersList() {
                 <th scope="col">Order</th>
                 <th scope="col">Fulfillment</th>
                 <th scope="col">Payment</th>
-                <th scope="col" className="text-right">Seller total</th>
-                <th scope="col" className="text-right"><span className="sr-only">Action</span></th>
+                <th scope="col" className="text-end">Seller total</th>
+                <th scope="col" className="text-end"><span className="sr-only">Action</span></th>
               </tr>
             </thead>
             <tbody>
@@ -150,8 +150,8 @@ export function SellerOrdersList() {
                   </td>
                   <td><StatusBadge status={order.seller_status} label={order.seller_status_display} /></td>
                   <td><StatusBadge status={order.payment_status} label={order.payment_status_display} /></td>
-                  <td className="text-right font-semibold text-foreground">{formatMoney(order.seller_total_amount)}</td>
-                  <td className="text-right">
+                  <td className="text-end font-semibold text-foreground">{formatMoney(order.seller_total_amount)}</td>
+                  <td className="text-end">
                     <Link href={`/seller/orders/${order.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>
                       View details
                     </Link>

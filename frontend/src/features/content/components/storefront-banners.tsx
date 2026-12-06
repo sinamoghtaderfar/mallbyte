@@ -3,7 +3,7 @@
 import { bannerInk } from "../banner-colors";
 import { variantSources } from "@/lib/media/responsive-image";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { getImageUrl } from "@/lib/media/image-url";

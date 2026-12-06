@@ -168,7 +168,7 @@ export function ProductReferenceFields({
                   }));
                   onChange(event);
                 }}
-                className={`mt-1.5 ${controlStyles} mb-select pr-10 disabled:opacity-60`}
+                className={`mt-1.5 ${controlStyles} mb-select pe-10 disabled:opacity-60`}
               >
                 <option value="">{field.blank}</option>
                 {field.value &&

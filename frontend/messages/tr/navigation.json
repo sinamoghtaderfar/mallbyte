@@ -1,0 +1,135 @@
+{
+  "skipToContent": "İçeriğe geç",
+  "brandHome": "MallByte ana sayfa",
+  "breadcrumb": "Sayfa yolu",
+  "header": {
+    "searchLandmark": "Pazaryeri araması",
+    "searchLabel": "Pazaryerinde ara",
+    "searchPlaceholder": "Ürün, marka ve üretici ara",
+    "searchSubmit": "Ara",
+    "wishlist": "İstek listesi",
+    "account": "Hesap",
+    "signIn": "Giriş yap",
+    "signOut": "Çıkış yap",
+    "signingOut": "Çıkış yapılıyor…",
+    "openMenu": "Menüyü aç",
+    "closeMenu": "Menüyü kapat",
+    "mainNavigation": "Ana gezinme",
+    "mobileNavigation": "Mobil gezinme",
+    "shop": "Alışveriş",
+    "workspaces": "Çalışma alanları",
+    "addresses": "Adresler",
+    "preferences": "Tercihler"
+  },
+  "links": {
+    "home": "Ana sayfa",
+    "products": "Ürünler",
+    "orders": "Siparişler",
+    "support": "Destek",
+    "faq": "SSS",
+    "profile": "Profil"
+  },
+  "workspaceLinks": {
+    "seller": "Satıcı",
+    "admin": "Yönetim",
+    "finance": "Finans",
+    "cms": "İYS"
+  },
+  "account": {
+    "heading": "Hesabınız",
+    "landmark": "Hesap gezinmesi",
+    "links": {
+      "overview": "Genel bakış",
+      "orders": "Siparişler",
+      "wishlist": "İstek listesi",
+      "addresses": "Adresler",
+      "returns": "İadeler",
+      "notifications": "Bildirimler",
+      "support": "Destek",
+      "recentlyViewed": "Son görüntülenenler"
+    }
+  },
+  "workspace": {
+    "sellerLandmark": "Satıcı çalışma alanı",
+    "sellerSubtitle": "Satıcı stüdyosu",
+    "sellerTitleFallback": "Mağazanız",
+    "adminLandmark": "Yönetim çalışma alanı",
+    "superAdmin": "Süper yönetici",
+    "platformAdmin": "Platform yöneticisi",
+    "adminTitle": "MallByte operasyonları",
+    "viewStorefront": "Mağazayı görüntüle",
+    "groups": {
+      "store": "Mağaza",
+      "catalog": "Katalog",
+      "fulfilment": "Sipariş karşılama",
+      "settings": "Ayarlar",
+      "operations": "Operasyonlar",
+      "finance": "Finans",
+      "platform": "Platform"
+    },
+    "links": {
+      "accountStatus": "Hesap durumu",
+      "overview": "Genel bakış",
+      "analytics": "Analizler",
+      "finance": "Finans",
+      "products": "Ürünler",
+      "addProduct": "Ürün ekle",
+      "orders": "Siparişler",
+      "returns": "İadeler",
+      "storeSettings": "Mağaza ayarları",
+      "controlCenter": "Kontrol merkezi",
+      "shipments": "Gönderiler",
+      "inventory": "Envanter",
+      "stockTransfers": "Stok transferleri",
+      "sellerOffboarding": "Satıcı ayrılış işlemleri",
+      "sellers": "Satıcılar",
+      "productCategories": "Ürün kategorileri",
+      "support": "Destek",
+      "financialOverview": "Finansal genel bakış",
+      "cashFlowAnalytics": "Nakit akışı analizleri",
+      "reconciliation": "Mutabakat",
+      "auditMonitoring": "Denetim izleme",
+      "content": "İçerik ve İYS",
+      "observability": "Gözlemlenebilirlik",
+      "opsWorkflows": "Operasyon iş akışları",
+      "userManagement": "Kullanıcı yönetimi",
+      "superAdmin": "Süper yönetici"
+    }
+  },
+  "footer": {
+    "tagline": "Bağımsız üreticiler.",
+    "taglineAccent": "Özenle seçilmiş tek pazaryeri.",
+    "summary": "Her alışverişte güvenli ödeme, şeffaf sipariş takibi ve net bir iade süreci.",
+    "rights": "© {year} MallByte. Tüm hakları saklıdır.",
+    "workspaceCopyright": "© {year} MallByte · {workspace}",
+    "sellerStudio": "Satıcı stüdyosu",
+    "operationsWorkspace": "Operasyon çalışma alanı",
+    "landmark": "Alt bilgi bağlantıları",
+    "columns": {
+      "shop": "Alışveriş",
+      "help": "Yardım",
+      "sell": "Satış yap"
+    },
+    "links": {
+      "allProducts": "Tüm ürünler",
+      "newArrivals": "Yeni gelenler",
+      "onSale": "İndirimdekiler",
+      "wishlist": "İstek listesi",
+      "helpCentre": "Yardım merkezi",
+      "contactSupport": "Destekle iletişime geç",
+      "orders": "Siparişler",
+      "returns": "İadeler",
+      "becomeSeller": "Satıcı olun",
+      "applicationStatus": "Başvuru durumu",
+      "sellerDashboard": "Satıcı paneli"
+    },
+    "fallback": {
+      "products": "Ürünler",
+      "faq": "SSS",
+      "support": "Destek"
+    }
+  },
+  "language": {
+    "label": "Dil"
+  }
+}

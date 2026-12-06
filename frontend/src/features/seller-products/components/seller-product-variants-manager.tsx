@@ -265,7 +265,7 @@ export function SellerProductVariantsManager({
           <div className="overflow-x-auto rounded-xl border border-line">
             <table className="mb-table min-w-[36rem]">
               <caption className="sr-only">Product variants</caption>
-              <thead><tr><th scope="col">Variant</th><th scope="col" className="text-right">Price</th><th scope="col" className="text-right">Stock</th><th scope="col" className="text-right">Actions</th></tr></thead>
+              <thead><tr><th scope="col">Variant</th><th scope="col" className="text-end">Price</th><th scope="col" className="text-end">Stock</th><th scope="col" className="text-end">Actions</th></tr></thead>
               <tbody>
                 {variants.map((variant) => (
                   <tr key={variant.id} className={editingVariantId === variant.id ? "[&>td]:!bg-ember-50/60" : ""}>
@@ -276,8 +276,8 @@ export function SellerProductVariantsManager({
                       </div>
                       <p className="mt-0.5 font-mono text-xs text-muted">SKU: {variant.sku}</p>
                     </td>
-                    <td className="text-right font-medium text-foreground">{formatPrice(variant.final_price || variant.price)}</td>
-                    <td className={`text-right ${variant.stock <= 0 ? "font-medium text-danger" : "text-slate-700"}`}>{variant.stock}{variant.stock <= 0 && <span className="sr-only"> (out of stock)</span>}</td>
+                    <td className="text-end font-medium text-foreground">{formatPrice(variant.final_price || variant.price)}</td>
+                    <td className={`text-end ${variant.stock <= 0 ? "font-medium text-danger" : "text-slate-700"}`}>{variant.stock}{variant.stock <= 0 && <span className="sr-only"> (out of stock)</span>}</td>
                     <td>
                       <div className="flex justify-end gap-1.5">
                         <Button size="small" variant="secondary" onClick={() => handleEditVariant(variant)}>Edit</Button>

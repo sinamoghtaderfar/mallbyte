@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { apiClient } from "@/lib/api/client";
 import type { ProductCategory } from "../types";
 import { navigateCatalog } from "../url-state";

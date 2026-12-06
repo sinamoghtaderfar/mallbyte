@@ -236,7 +236,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
             {resultCount !== null && `${resultCount} product${resultCount === 1 ? "" : "s"} found`}
           </p>
         ) : null}
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ms-auto flex items-center gap-3">
           <label htmlFor="catalog-sort" className="sr-only sm:not-sr-only sm:whitespace-nowrap sm:text-sm sm:text-muted">Sort by</label>
           <Select id="catalog-sort" name="ordering" form="catalog-filters" value={draftFilters.ordering} onChange={handleSortChange} className="w-44 rounded-full bg-surface sm:w-52">
             {orderingOptions.map((option) => (
@@ -252,7 +252,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
           <span>Filters are active:</span>
           {(Object.entries(appliedFilters) as [keyof ProductQueryParams, string][]).map(([key, value]) => (
-            <span key={key} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line-strong/80 bg-surface py-0.5 pl-3 pr-1 text-[0.8125rem] font-medium text-slate-800">
+            <span key={key} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line-strong/80 bg-surface py-0.5 ps-3 pe-1 text-[0.8125rem] font-medium text-slate-800">
               {describeFilter(key, value)}
               <button type="button" onClick={() => removeFilter(key)} aria-label={`Remove ${describeFilter(key, value)} filter`} className="flex size-6 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink">
                 <X size={13} aria-hidden="true" />

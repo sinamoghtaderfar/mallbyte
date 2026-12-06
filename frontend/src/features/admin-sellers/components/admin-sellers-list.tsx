@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -162,7 +162,7 @@ export function AdminSellersList() {
         ) : (
           <div className="overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[46rem]">
-              <thead><tr><th scope="col">Store</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col" className="text-right">Sales</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+              <thead><tr><th scope="col">Store</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col" className="text-end">Sales</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
               <tbody>
                 {sellers.map((seller) => (
                   <tr key={seller.id}>
@@ -172,9 +172,9 @@ export function AdminSellersList() {
                     </td>
                     <td className="text-slate-700">{getSellerOwnerLabel(seller)}</td>
                     <td><StatusBadge status={seller.status} label={statusLabels[seller.status] ?? seller.status} /></td>
-                    <td className="text-right font-medium text-foreground">{formatMoney(seller.total_sales)}</td>
+                    <td className="text-end font-medium text-foreground">{formatMoney(seller.total_sales)}</td>
                     <td className="whitespace-nowrap text-muted">{formatDate(seller.created_at)}</td>
-                    <td className="text-right">
+                    <td className="text-end">
                       <Link href={`/admin/sellers/${seller.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>Review</Link>
                     </td>
                   </tr>

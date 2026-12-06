@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { bannerInk } from "../banner-colors";
 import { ResponsiveImage } from "@/lib/media/responsive-image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight, ArrowUpRight, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck, Store } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
@@ -27,7 +27,7 @@ function AnnouncementStrip({ notices }: { notices: ContentAnnouncement[] }) {
       const tone = notice.level === "danger" ? "bg-danger-soft text-danger" : notice.level === "warning" ? "bg-warning-soft text-warning" : notice.level === "success" ? "bg-success-soft text-success" : "bg-ink text-on-action";
       return <div key={notice.id} className={`px-4 py-2.5 text-center text-[0.8125rem] leading-5 ${tone}`}>
         <strong className="font-semibold">{notice.title}</strong><span className="mx-2 opacity-40" aria-hidden="true">·</span><span className="opacity-90">{notice.message}</span>
-        {href && <Link href={href} className="ml-3 inline-flex items-center gap-1 font-medium underline underline-offset-4">{notice.link_text || "Learn more"}<ArrowRight size={13} aria-hidden="true" /></Link>}
+        {href && <Link href={href} className="ms-3 inline-flex items-center gap-1 font-medium underline underline-offset-4">{notice.link_text || "Learn more"}<ArrowRight size={13} aria-hidden="true" /></Link>}
       </div>;
     })}
   </section>;
@@ -48,7 +48,7 @@ function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; lo
           : <h1 className="mb-display mt-6 text-[3.25rem] sm:text-[4.5rem] xl:text-[5.5rem]">{first} <span className="italic">{rest.join(" ")}</span></h1>}
         <p className="mt-6 max-w-lg text-[1.0625rem] leading-8">{subtitle}</p>
         <div className="mt-9 flex flex-wrap items-center gap-3">
-          {href && <Link href={href} target={external(href) ? "_blank" : undefined} rel={external(href) ? "noopener noreferrer" : undefined} className={buttonStyles({ size: "large", className: "rounded-full pl-7 pr-6" })}>{banner?.cta_text || "Explore products"}<ArrowRight size={18} aria-hidden="true" /></Link>}
+          {href && <Link href={href} target={external(href) ? "_blank" : undefined} rel={external(href) ? "noopener noreferrer" : undefined} className={buttonStyles({ size: "large", className: "rounded-full ps-7 pe-6" })}>{banner?.cta_text || "Explore products"}<ArrowRight size={18} aria-hidden="true" /></Link>}
           <Link href="#categories" className={buttonStyles({ variant: "secondary", size: "large", className: "rounded-full" })}>Shop by category</Link>
         </div>
         <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6 text-sm">
@@ -58,10 +58,10 @@ function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; lo
       <div className="relative isolate min-h-[22rem] overflow-hidden rounded-[1.75rem] sm:min-h-[30rem]" style={{ backgroundColor: panel }}>
         {banner ? <div className="absolute inset-0 -z-10"><BannerPicture key={banner.id} banner={banner} eager /></div>
           : !loading && <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_30%_20%,var(--surface)_0,transparent_55%)]" />}
-        {spotlight.length > 0 && <div className="absolute inset-x-4 bottom-4 hidden gap-2 sm:grid sm:left-auto sm:right-5 sm:bottom-5 sm:w-80">
+        {spotlight.length > 0 && <div className="absolute inset-x-4 bottom-4 hidden gap-2 sm:grid sm:start-auto sm:end-5 sm:bottom-5 sm:w-80">
           {spotlight.slice(0, 2).map((product) => {
             const img = getImageUrl(product.main_image);
-            return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-raised/95 p-2.5 pr-4 shadow-lg backdrop-blur-md transition hover:bg-raised">
+            return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-raised/95 p-2.5 pe-4 shadow-lg backdrop-blur-md transition hover:bg-raised">
               <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-sunken">{img && <ResponsiveImage variants={product.main_image_variants} sizes="56px" src={img} alt="" className="size-full object-cover" />}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-ink">{product.name}</span><span data-numeric className="text-sm text-muted">{Number(product.final_price || product.price).toLocaleString("en-US")}</span></span>
               <ArrowUpRight size={16} className="shrink-0 text-slate-500 transition group-hover:text-ink" aria-hidden="true" />
@@ -81,7 +81,7 @@ function SectionHeading({ eyebrow, title, action, id }: { eyebrow?: string; titl
 }
 
 function ViewAll({ href, children }: { href: string; children: ReactNode }) {
-  return <Link href={href} className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">{children}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></Link>;
+  return <Link href={href} className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">{children}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></Link>;
 }
 
 function ProductRail({ products, loading, failed, count = 4 }: { products: ProductListItem[]; loading: boolean; failed: boolean; count?: number }) {
@@ -190,7 +190,7 @@ export function StorefrontHome() {
 
     <section className="mb-container mt-24">
       <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-editorial-ink px-6 py-14 text-white sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
-        <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-brand/30 blur-3xl" />
+        <div aria-hidden="true" className="absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-brand/30 blur-3xl" />
         <div className="max-w-xl">
           <p className="mb-eyebrow text-editorial-muted">Sell on MallByte</p>
           <h2 className="mb-display mt-4 text-[2.5rem] sm:text-[3.25rem]">Open your store to <span className="italic text-editorial-accent">considered</span> shoppers.</h2>
@@ -212,7 +212,7 @@ export function StorefrontHome() {
         <SectionHeading eyebrow="Help" title={<>Good to <span className="italic">know</span></>} action={<ViewAll href="/faq">All FAQs</ViewAll>} />
         <div className="divide-y divide-line border-y border-line">{faqs.slice(0, 5).map((f) => <details key={f.id} className="group py-1">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">{f.question}<span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-slate-500 transition group-open:rotate-45" aria-hidden="true">+</span></summary>
-          <p className="pb-5 pr-10 text-sm leading-7 whitespace-pre-line text-slate-600">{f.answer}</p>
+          <p className="pb-5 pe-10 text-sm leading-7 whitespace-pre-line text-slate-600">{f.answer}</p>
         </details>)}</div>
       </div>}
     </section>}

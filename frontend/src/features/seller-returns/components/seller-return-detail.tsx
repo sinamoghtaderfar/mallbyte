@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -204,7 +204,7 @@ export function SellerReturnDetail() {
                     { label: "Approved refund", value: <span data-numeric>{formatMoney(item.approved_refund_amount)}</span> },
                   ]} />
                   {item.customer_note ? (
-                    <blockquote className="mt-4 rounded-lg border-l-2 border-line-strong bg-sunken/60 px-4 py-3 text-sm text-slate-700">
+                    <blockquote className="mt-4 rounded-lg border-s-2 border-line-strong bg-sunken/60 px-4 py-3 text-sm text-slate-700">
                       <p className="text-xs font-medium text-muted">Customer note</p>
                       <p className="mt-1">{item.customer_note}</p>
                     </blockquote>
@@ -245,7 +245,7 @@ export function SellerReturnDetail() {
               ] as const).map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-4">
                   <dt className="text-muted">{label}</dt>
-                  <dd className="text-right font-medium text-foreground" data-numeric>{value}</dd>
+                  <dd className="text-end font-medium text-foreground" data-numeric>{value}</dd>
                 </div>
               ))}
             </dl>

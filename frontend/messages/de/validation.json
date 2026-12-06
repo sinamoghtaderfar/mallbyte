@@ -1,0 +1,14 @@
+{
+  "required": "Dieses Feld ist erforderlich.",
+  "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+  "minLength": "Geben Sie mindestens {count, plural, one {# Zeichen} other {# Zeichen}} ein.",
+  "maxLength": "Verwenden Sie höchstens {count, plural, one {# Zeichen} other {# Zeichen}}.",
+  "number": "Geben Sie eine gültige Zahl ein.",
+  "integer": "Geben Sie eine ganze Zahl ein.",
+  "positive": "Geben Sie eine Zahl größer als null ein.",
+  "min": "Geben Sie einen Wert von mindestens {min} ein.",
+  "max": "Geben Sie einen Wert von höchstens {max} ein.",
+  "phone": "Geben Sie eine gültige Telefonnummer ein.",
+  "url": "Geben Sie eine gültige URL ein.",
+  "code": "Geben Sie den {count, plural, one {#-stelligen} other {#-stelligen}} Code ein."
+}

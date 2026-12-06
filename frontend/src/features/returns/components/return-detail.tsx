@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -147,7 +147,7 @@ export function ReturnDetail() {
       <div className="flex flex-wrap gap-2">
         <StatusBadge status={returnRequest.status} label={formatStatus(returnRequest.status)} />
         <Link href={`/orders/${returnRequest.order}`} className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium leading-5 text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-200">
-          Order: <span className="ml-1 font-mono">{returnRequest.order_number}</span>
+          Order: <span className="ms-1 font-mono">{returnRequest.order_number}</span>
         </Link>
       </div>
 

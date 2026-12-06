@@ -15,7 +15,7 @@ import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { BannerSlot } from "@/features/content/components/storefront-banners";
 import { ProductReviewsSection } from "@/features/reviews/components/product-reviews-section";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -199,7 +199,7 @@ export function ProductDetail() {
                   alt={current?.alt_text || product.name} className="max-h-[80dvh] max-w-full object-contain" />
               </AccessibleDialog>}
               {product.is_featured || labels.length ? (
-                <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
+                <div className="absolute start-4 top-4 flex flex-wrap gap-1.5">
                   {product.is_featured ? (
                     <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-on-action">
                       Featured
@@ -288,7 +288,7 @@ export function ProductDetail() {
             ].map(([term, detail]) => (
               <div key={term} className="flex items-center justify-between gap-4 py-3">
                 <dt className="text-muted">{term}</dt>
-                <dd className="min-w-0 text-right font-medium text-slate-900 [overflow-wrap:anywhere]">{detail}</dd>
+                <dd className="min-w-0 text-end font-medium text-slate-900 [overflow-wrap:anywhere]">{detail}</dd>
               </div>
             ))}
           </dl>

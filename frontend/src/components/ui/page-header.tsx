@@ -1,11 +1,13 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 export type Crumb = { href?: string; label: string };
 
 export function Breadcrumbs({ items, className = "" }: { items: Crumb[]; className?: string }) {
-  return <nav aria-label="Breadcrumb" className={className}>
+  const t = useTranslations("navigation");
+  return <nav aria-label={t("breadcrumb")} className={className}>
     <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
       {items.map((item, index) => <li key={`${item.label}-${index}`} className="flex min-w-0 items-center gap-1">
         {index > 0 && <ChevronRight size={14} className="shrink-0 text-slate-400" aria-hidden="true" />}

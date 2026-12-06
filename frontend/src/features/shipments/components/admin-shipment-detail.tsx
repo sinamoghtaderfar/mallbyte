@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -251,7 +251,7 @@ export function AdminShipmentDetail() {
               <div className="flex items-center justify-between gap-4"><dt className="text-muted">Shipping cost</dt><dd className="font-medium text-foreground" data-numeric>{formatMoney(shipment.shipping_cost)}</dd></div>
               <div className="flex items-start justify-between gap-4">
                 <dt className="text-muted">Tracking</dt>
-                <dd className="text-right">
+                <dd className="text-end">
                   <p className="font-mono font-medium text-foreground">{shipment.tracking_number || "—"}</p>
                   {shipment.tracking_url ? (
                     <a href={shipment.tracking_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline">
@@ -260,9 +260,9 @@ export function AdminShipmentDetail() {
                   ) : null}
                 </dd>
               </div>
-              <div className="flex items-center justify-between gap-4"><dt className="text-muted">Shipped at</dt><dd className="text-right font-medium text-foreground">{formatDateTime(shipment.shipped_at)}</dd></div>
-              <div className="flex items-center justify-between gap-4"><dt className="text-muted">Delivered at</dt><dd className="text-right font-medium text-foreground">{formatDateTime(shipment.delivered_at)}</dd></div>
-              <div className="flex items-center justify-between gap-4"><dt className="text-muted">Cancelled at</dt><dd className="text-right font-medium text-foreground">{formatDateTime(shipment.cancelled_at)}</dd></div>
+              <div className="flex items-center justify-between gap-4"><dt className="text-muted">Shipped at</dt><dd className="text-end font-medium text-foreground">{formatDateTime(shipment.shipped_at)}</dd></div>
+              <div className="flex items-center justify-between gap-4"><dt className="text-muted">Delivered at</dt><dd className="text-end font-medium text-foreground">{formatDateTime(shipment.delivered_at)}</dd></div>
+              <div className="flex items-center justify-between gap-4"><dt className="text-muted">Cancelled at</dt><dd className="text-end font-medium text-foreground">{formatDateTime(shipment.cancelled_at)}</dd></div>
             </dl>
           </Card>
         </aside>

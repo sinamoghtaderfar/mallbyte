@@ -1,7 +1,7 @@
 "use client";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   AlertTriangle, ArrowRight, BarChart3, BookOpen, Boxes, ClipboardList, CreditCard, HeartHandshake, History,
@@ -367,7 +367,7 @@ function OverviewPanel({ overview, failed, onReview }: { overview: Overview | nu
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {group.items.map((item) => <div key={item.label} className="relative">
           <StatCard label={item.label} value={fmt(item.value)} hint={item.hint} />
-          {item.href && <Link href={item.href} className="absolute right-4 bottom-4 inline-flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-foreground" aria-label={`Open ${item.label.toLowerCase()} workspace`}>
+          {item.href && <Link href={item.href} className="absolute end-4 bottom-4 inline-flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-foreground" aria-label={`Open ${item.label.toLowerCase()} workspace`}>
             <ArrowRight size={16} aria-hidden="true" />
           </Link>}
         </div>)}
@@ -389,7 +389,7 @@ function WorkspaceLinks() {
         <strong className="block text-sm font-semibold text-foreground">{title}</strong>
         <span className="mt-0.5 block text-sm leading-6 text-muted">{desc}</span>
       </span>
-      <ArrowRight size={16} className="mt-1 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden="true" />
+      <ArrowRight size={16} className="mt-1 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-foreground" aria-hidden="true" />
     </Link>)}
   </div>;
 }
@@ -407,8 +407,8 @@ function UsersPanel({ status, onStatus, manageRoles, onView, onDelete, users, lo
       <form role="search" onSubmit={onSearch} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="sa-user-search" className="sr-only">Search users</label>
         <div className="relative min-w-0 flex-1">
-          <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-          <Input id="sa-user-search" type="search" className="pl-10" placeholder="Search by email or name" value={search} onChange={(e) => onSearchChange(e.target.value)} />
+          <Search size={17} className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Input id="sa-user-search" type="search" className="ps-10" placeholder="Search by email or name" value={search} onChange={(e) => onSearchChange(e.target.value)} />
         </div>
         <Select aria-label="Account status" value={status} onChange={e => onStatus(e.target.value)} className="sm:w-auto">
           {["all", "active", "suspended", "deleted"].map(option => <option key={option} value={option}>{option[0].toUpperCase() + option.slice(1)}</option>)}
@@ -422,7 +422,7 @@ function UsersPanel({ status, onStatus, manageRoles, onView, onDelete, users, lo
         ? <EmptyState icon={<Users size={24} />} title="No users match" description="Try a different email or name, or clear the search." />
         : <TableFrame>
           <table className="mb-table min-w-[48rem]">
-            <thead><tr><th scope="col">User</th><th scope="col">Type / roles</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col" className="text-right">Action</th></tr></thead>
+            <thead><tr><th scope="col">User</th><th scope="col">Type / roles</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col" className="text-end">Action</th></tr></thead>
             <tbody>{users.map((item) => {
               const locked = item.is_staff || item.is_superuser || item.id === currentUserId;
               return <tr key={item.id}>
@@ -457,7 +457,7 @@ function UsersPanel({ status, onStatus, manageRoles, onView, onDelete, users, lo
                   </div>
                 </td>
                 <td className="whitespace-nowrap text-muted" data-numeric>{item.date_joined ? new Date(item.date_joined).toLocaleDateString() : "—"}</td>
-                <td className="text-right">
+                <td className="text-end">
                   <Button size="small" variant="secondary" onClick={() => onView(item)} aria-label={`View user ${item.email}`}>View user</Button>
                   {item.can_delete && !item.is_deleted && item.id !== currentUserId && <Button size="small" variant="danger" onClick={() => onDelete(item)} aria-label={`Delete user ${item.email}`}>Delete user</Button>}
                   {manageRoles && !item.is_deleted && item.is_active && item.email_verified && !item.is_superuser && <Button size="small" variant="secondary"

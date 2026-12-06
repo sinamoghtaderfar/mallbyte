@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -60,7 +60,7 @@ function Empty({message="No records found."}:{message?:string}) {
   return <div className="rounded-xl border border-dashed border-line-strong bg-sunken/40 px-6 py-10 text-center text-sm text-muted">{message}</div>;
 }
 function TableHead({labels,numeric=[]}:{labels:string[];numeric?:string[]}) {
-  return <thead><tr>{labels.map(x=><th key={x} scope="col" className={numeric.includes(x)?"text-right":""}>{x}</th>)}</tr></thead>;
+  return <thead><tr>{labels.map(x=><th key={x} scope="col" className={numeric.includes(x)?"text-end":""}>{x}</th>)}</tr></thead>;
 }
 function ServicePill({label,status,latency}:{label:string;status?:string;latency?:number|string|null}) {
   return <li className="flex items-center justify-between gap-3 rounded-xl border border-line bg-sunken/40 px-3.5 py-3">
@@ -244,9 +244,9 @@ export function ObservabilityDashboard() {
       <section aria-label="Key metrics" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {overviewLoading&&!metrics ? [0,1,2,3].map(i=><Skeleton key={i} className="h-[7.5rem] rounded-2xl"/>) : <>
           <StatCard label="API requests" value={metrics?formatCount(metrics.requests_count):"—"} icon={<Activity size={16}/>}/>
-          <StatCard label="5xx error rate" value={<>{metrics?metricNumber(metrics.error_rate_percent,2):"—"}<span className="ml-1 text-sm font-medium text-muted">%</span></>} icon={<AlertTriangle size={16}/>}/>
-          <StatCard label="Average response" value={<>{metrics?metricNumber(metrics.average_duration_ms):"—"}<span className="ml-1 text-sm font-medium text-muted">ms</span></>} icon={<Clock3 size={16}/>}/>
-          <StatCard label="P95 response" value={<>{metrics?metricNumber(metrics.p95_duration_ms,0):"—"}<span className="ml-1 text-sm font-medium text-muted">ms</span></>} icon={<Timer size={16}/>}/>
+          <StatCard label="5xx error rate" value={<>{metrics?metricNumber(metrics.error_rate_percent,2):"—"}<span className="ms-1 text-sm font-medium text-muted">%</span></>} icon={<AlertTriangle size={16}/>}/>
+          <StatCard label="Average response" value={<>{metrics?metricNumber(metrics.average_duration_ms):"—"}<span className="ms-1 text-sm font-medium text-muted">ms</span></>} icon={<Clock3 size={16}/>}/>
+          <StatCard label="P95 response" value={<>{metrics?metricNumber(metrics.p95_duration_ms,0):"—"}<span className="ms-1 text-sm font-medium text-muted">ms</span></>} icon={<Timer size={16}/>}/>
         </>}
       </section>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -288,10 +288,10 @@ export function ObservabilityDashboard() {
         {listLoading&&<p role="status" className="text-sm text-muted">Loading records…</p>}
       </div>
       <div className="overflow-x-auto border-t border-line">
-        {tab==="requests"&&<table className="mb-table min-w-[44rem]"><TableHead labels={["Time","Method","Path","Status","Latency"]} numeric={["Latency"]}/><tbody>{requests?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td><span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700">{x.method}</span></td><td className="max-w-sm font-mono text-xs break-all">{x.path}</td><td><Badge value={String(x.status_code)}/></td><td className="text-right whitespace-nowrap" data-numeric>{x.duration_ms} ms</td></tr>)}</tbody></table>}
+        {tab==="requests"&&<table className="mb-table min-w-[44rem]"><TableHead labels={["Time","Method","Path","Status","Latency"]} numeric={["Latency"]}/><tbody>{requests?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td><span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700">{x.method}</span></td><td className="max-w-sm font-mono text-xs break-all">{x.path}</td><td><Badge value={String(x.status_code)}/></td><td className="text-end whitespace-nowrap" data-numeric>{x.duration_ms} ms</td></tr>)}</tbody></table>}
         {tab==="errors"&&<table className="mb-table min-w-[48rem]"><TableHead labels={["Time","Exception / Endpoint","Severity","State","Action"]}/><tbody>{errors?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td className="max-w-sm"><div className="font-medium text-foreground">{x.exception_type}</div><p className="mt-1 font-mono text-xs break-all text-muted">{x.status_code} · {x.path}</p>{access.viewSensitive&&x.message&&<p className="mt-2 text-xs break-words text-slate-600">{x.message.slice(0,200)}</p>}</td><td><Badge value={x.severity}/></td><td><Badge value={x.is_resolved?"resolved":"open"}/></td><td><div className="flex flex-col items-start gap-2">{access.createIncidents&&<Button size="small" variant="secondary" disabled={!!mutating} onClick={()=>createFromError(x)}>Create incident</Button>}{access.resolveErrors&&!x.is_resolved&&<Button size="small" variant="secondary" disabled={!!mutating} onClick={()=>recordErrorAction(x)}>Resolve error</Button>}</div></td></tr>)}</tbody></table>}
         {tab==="alerts"&&<table className="mb-table min-w-[48rem]"><TableHead labels={["Time","Alert","Severity","Status","Action"]}/><tbody>{alerts?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td className="max-w-md"><div className="font-medium text-foreground">{x.title}</div><p className="mt-1 text-xs text-muted">{x.message.slice(0,240)}</p></td><td><Badge value={x.severity}/></td><td><Badge value={x.status}/></td><td><div className="flex flex-wrap gap-2">{access.manageAlerts&&x.status==="open"&&<Button size="small" variant="secondary" disabled={!!mutating} onClick={()=>recordAlertAction(x,"acknowledge")}>Acknowledge</Button>}{access.manageAlerts&&x.status!=="resolved"&&<Button size="small" variant="secondary" disabled={!!mutating} onClick={()=>recordAlertAction(x,"resolve")}>Resolve</Button>}</div></td></tr>)}</tbody></table>}
-        {tab==="tasks"&&<table className="mb-table min-w-[44rem]"><TableHead labels={["Created","Task","Status","Duration"]} numeric={["Duration"]}/><tbody>{tasks?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td className="max-w-lg font-mono text-xs break-all">{x.task_name}{x.error_message&&access.viewSensitive&&<p className="mt-1 text-danger">{x.error_message.slice(0,200)}</p>}</td><td><Badge value={x.status}/></td><td className="text-right whitespace-nowrap" data-numeric>{x.duration_ms == null?"—":`${x.duration_ms} ms`}</td></tr>)}</tbody></table>}
+        {tab==="tasks"&&<table className="mb-table min-w-[44rem]"><TableHead labels={["Created","Task","Status","Duration"]} numeric={["Duration"]}/><tbody>{tasks?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td className="max-w-lg font-mono text-xs break-all">{x.task_name}{x.error_message&&access.viewSensitive&&<p className="mt-1 text-danger">{x.error_message.slice(0,200)}</p>}</td><td><Badge value={x.status}/></td><td className="text-end whitespace-nowrap" data-numeric>{x.duration_ms == null?"—":`${x.duration_ms} ms`}</td></tr>)}</tbody></table>}
         {tab==="audit"&&<table className="mb-table min-w-[44rem]"><TableHead labels={["Time","Actor","Action","Object / Description"]}/><tbody>{audits?.results.map(x=><tr key={x.id}><td className="whitespace-nowrap text-xs text-muted">{dateLabel(x.created_at)}</td><td>{x.actor_display||"System"}</td><td><Badge value={x.action}/></td><td className="max-w-md"><div className="text-xs font-medium text-foreground">{x.object_type} {x.object_id}</div><p className="mt-1 text-xs text-muted">{x.description}</p></td></tr>)}</tbody></table>}
       </div>
       {!selectedPage?.results.length&&!listLoading&&!listError&&<div className="p-5 pt-0"><EmptyState className="py-10" title="No records found." description="Try a different filter or time window."/></div>}

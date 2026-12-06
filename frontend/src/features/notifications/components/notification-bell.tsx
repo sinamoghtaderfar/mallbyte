@@ -1,8 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   useEffect,
   useRef,
@@ -245,7 +244,7 @@ export function NotificationBell() {
         <Bell className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
 
         {unreadCount > 0 ? (
-          <span className="absolute right-0.5 top-0.5 flex min-h-[1.15rem] min-w-[1.15rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-on-brand ring-2 ring-background">
+          <span className="absolute end-0.5 top-0.5 flex min-h-[1.15rem] min-w-[1.15rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-on-brand ring-2 ring-background">
             {unreadCount > 99
               ? "99+"
               : unreadCount}
@@ -254,7 +253,7 @@ export function NotificationBell() {
       </button>
 
       {isOpen ? (
-        <div className="fixed inset-x-4 top-[4.5rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-13 sm:w-[380px]">
+        <div className="fixed inset-x-4 top-[4.5rem] z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-13 sm:w-[380px]">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h2 className="font-semibold text-foreground">
@@ -321,7 +320,7 @@ export function NotificationBell() {
                     disabled={isUpdating || isMarkingAllRead}
                     data-unread={notification.is_read ? "false" : "true"}
                     className={[
-                      "block w-full border-b border-slate-100 px-5 py-4 text-left transition last:border-b-0 hover:bg-slate-50",
+                      "block w-full border-b border-slate-100 px-5 py-4 text-start transition last:border-b-0 hover:bg-slate-50",
                       notification.is_read
                         ? "bg-surface"
                         : "bg-ember-50/50",

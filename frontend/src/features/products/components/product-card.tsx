@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { ResponsiveImage } from "@/lib/media/responsive-image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ImageOff } from "lucide-react";
 
 import { discountPercent, Price } from "@/components/ui/price";

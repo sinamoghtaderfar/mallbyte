@@ -121,9 +121,9 @@ export function CmsResourcePanel({ resource }: { resource: CmsResource }) {
     <Card className="p-3 sm:p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full sm:max-w-sm">
-          <Search size={17} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Search size={17} className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <Input type="search" aria-label={`Filter ${definition.title}`} placeholder="Filter this page…" value={query}
-            onChange={(e) => setQuery(e.target.value)} className="pl-10" />
+            onChange={(e) => setQuery(e.target.value)} className="ps-10" />
         </div>
         <p className="px-1 text-xs text-muted" data-numeric>{total} total · page {page} · filter applies to the loaded page</p>
       </div>
@@ -146,7 +146,7 @@ export function CmsResourcePanel({ resource }: { resource: CmsResource }) {
           <table className="mb-table min-w-[44rem]">
             <thead><tr>
               {definition.columns.map((key) => <th key={key} scope="col">{columnLabel(key)}</th>)}
-              <th scope="col" className="text-right">Actions</th>
+              <th scope="col" className="text-end">Actions</th>
             </tr></thead>
             <tbody>{visibleItems.map((row) => {
               const publiclyActive = row.status === "published" || (row.status === undefined && row.is_active === true);

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, ClipboardList, HeartHandshake, PackageCheck } from "lucide-react";
 
@@ -43,6 +44,7 @@ function snapshotValue(s: Snapshot): ReactNode {
 
 /** Control center: live counts come from existing endpoints and degrade per-permission. */
 export function ControlCenter() {
+  const nav = useTranslations("navigation.workspace");
   const user = useAuthStore((s) => s.user);
   const [orders, setOrders] = useState<Snapshot>(loading);
   const [pendingSellers, setPendingSellers] = useState<Snapshot>(loading);
@@ -70,7 +72,7 @@ export function ControlCenter() {
   return (
     <div className="space-y-10">
       <header className="relative isolate overflow-hidden rounded-2xl bg-editorial-ink px-6 py-8 text-white sm:px-8 sm:py-10">
-        <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-brand/25 blur-3xl" />
+        <div aria-hidden="true" className="absolute -end-16 -top-24 -z-10 size-80 rounded-full bg-brand/25 blur-3xl" />
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent">MallByte / Workspace</p>
         <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[2rem]">Admin control center</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-editorial-detail">One workspace for marketplace operations, content management and financial oversight. Every section enforces its own permissions.</p>
@@ -83,15 +85,15 @@ export function ControlCenter() {
       </section>}
 
       {groups.map((group) => (
-        <section key={group.label} aria-labelledby={`cc-${group.label}`}>
-          <h2 id={`cc-${group.label}`} className="text-sm font-semibold text-slate-950">{group.label}</h2>
+        <section key={group.labelKey} aria-labelledby={`cc-${group.labelKey}`}>
+          <h2 id={`cc-${group.labelKey}`} className="text-sm font-semibold text-slate-950">{nav(`groups.${group.labelKey}`)}</h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {group.links.map(({ href, label, icon: Icon }) => (
+            {group.links.map(({ href, labelKey, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="group flex h-full items-start gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition hover:border-line-strong hover:shadow-md">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-on-action" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-slate-950">{label}</span>
+                    <span className="block text-sm font-medium text-slate-950">{nav(`links.${labelKey}`)}</span>
                     <span className="mt-0.5 block text-xs leading-5 text-muted">{descriptions[href]}</span>
                   </span>
                   <ArrowUpRight size={15} className="mt-0.5 shrink-0 text-slate-400 transition group-hover:text-ink" aria-hidden="true" />

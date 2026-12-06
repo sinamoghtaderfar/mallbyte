@@ -1,5 +1,7 @@
 import { AxiosError } from "axios";
 
+import { apiFieldLabel, transportErrorMessage } from "./localization";
+
 type ApiErrorData = {
   detail?: string;
   message?: string;
@@ -9,6 +11,8 @@ type ApiErrorData = {
 };
 
 function humanizeFieldName(fieldName: string) {
+  const translated = apiFieldLabel(fieldName);
+  if (translated) return translated;
   return fieldName
     .replaceAll("_", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -90,19 +94,19 @@ export function getApiErrorMessage(error: unknown) {
     }
 
     if (error.code === "ECONNABORTED") {
-      return "The request timed out. Please try again.";
+      return transportErrorMessage("timeout");
     }
 
     if (!error.response) {
-      return "Could not connect to the server. Please check that the backend is running.";
+      return transportErrorMessage("network");
     }
 
-    return "Something went wrong while processing the request.";
+    return transportErrorMessage("server");
   }
 
   if (error instanceof Error) {
     return error.message;
   }
 
-  return "Something went wrong.";
+  return transportErrorMessage("unknown");
 }

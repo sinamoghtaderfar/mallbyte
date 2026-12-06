@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 
 import { ThumbsDown, ThumbsUp, BadgeCheck, MessageSquareText } from "lucide-react";
 
@@ -285,7 +285,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                   <span className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                     <span className="block h-full rounded-full bg-ink" style={{ width: `${(summary.rating_breakdown[rating] / totalForBars) * 100}%` }} />
                   </span>
-                  <span data-numeric className="text-right font-medium text-slate-900">{summary.rating_breakdown[rating]}</span>
+                  <span data-numeric className="text-end font-medium text-slate-900">{summary.rating_breakdown[rating]}</span>
                 </li>
               ))}
             </ul>
@@ -383,7 +383,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
             <button
               type="button"
               onClick={() => setReload((value) => value + 1)}
-              className="ml-3 font-semibold underline"
+              className="ms-3 font-semibold underline"
             >
               Retry reviews
             </button>
@@ -391,7 +391,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
               <button
                 type="button"
                 onClick={() => setPage((value) => value - 1)}
-                className="ml-3 font-semibold underline"
+                className="ms-3 font-semibold underline"
               >
                 Previous review page
               </button>
@@ -513,7 +513,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                     ) : null}
 
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-                      <span className="mr-1">Was this helpful?</span>
+                      <span className="me-1">Was this helpful?</span>
                       <button
                         type="button"
                         onClick={() => void handleVote(review.id, "helpful")}

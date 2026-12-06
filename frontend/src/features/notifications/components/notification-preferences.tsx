@@ -283,7 +283,7 @@ export function NotificationPreferencesCard() {
                   <span
                     className={[
                       "absolute top-1 h-5 w-5 rounded-full bg-surface shadow-sm transition",
-                      enabled ? "left-6" : "left-1",
+                      enabled ? "start-6" : "start-1",
                     ].join(" ")}
                   />
                 </button>
@@ -318,7 +318,7 @@ export function NotificationPreferencesCard() {
                   handleTypeToggle(option.value)
                 }
                 className={[
-                  "rounded-2xl border p-4 text-left transition",
+                  "rounded-2xl border p-4 text-start transition",
                   muted
                     ? "border-slate-300 bg-slate-100"
                     : "border-line bg-surface hover:bg-slate-50",

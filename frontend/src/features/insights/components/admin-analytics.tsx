@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ArrowUpRight, CreditCard, Download, Landmark, Package, RotateCcw } from "lucide-react";
 
 import { Button, buttonStyles } from "@/components/ui/button";

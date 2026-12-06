@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { mayOpenWorkspace } from "@/features/auth/roles";
 
 import { AccessDenied } from "./access-denied";

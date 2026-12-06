@@ -3,7 +3,7 @@
 import { OrderReturnHistory } from "@/features/returns/components/order-return-history";
 
 import { OrderReturnBadge } from "@/features/returns/components/order-return-badge";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
 import { ChevronRight, Package, Search } from "lucide-react";
@@ -219,7 +219,7 @@ function OrdersListContent() {
           <button
             type="button"
             onClick={() => setPage((value) => value - 1)}
-            className="ml-3 rounded-xl border px-4 py-2 text-danger"
+            className="ms-3 rounded-xl border px-4 py-2 text-danger"
           >
             Previous page
           </button>
@@ -271,11 +271,11 @@ function OrdersListContent() {
           <dt className="text-xs text-muted sm:text-sm">Orders (all pages)</dt>
           <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{data.count}</dd>
         </div>
-        <div className="border-l border-line p-4 sm:p-5">
+        <div className="border-s border-line p-4 sm:p-5">
           <dt className="text-xs text-muted sm:text-sm">Pending (this page)</dt>
           <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{pendingOrders}</dd>
         </div>
-        <div className="col-span-2 border-t border-line p-4 sm:col-span-1 sm:border-l sm:border-t-0 sm:p-5">
+        <div className="col-span-2 border-t border-line p-4 sm:col-span-1 sm:border-s sm:border-t-0 sm:p-5">
           <dt className="text-xs text-muted sm:text-sm">Total amount (this page)</dt>
           <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 [overflow-wrap:anywhere] sm:text-2xl">{formatPrice(totalSpent)}</dd>
         </div>
@@ -288,13 +288,13 @@ function OrdersListContent() {
               Search orders
             </span>
             <span className="relative mt-1 block">
-              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <input
                 name="search"
                 value={filters.search}
                 onChange={handleFilterChange}
                 placeholder="MBA-1001"
-                className="w-full mb-control pl-9"
+                className="w-full mb-control ps-9"
               />
             </span>
           </label>

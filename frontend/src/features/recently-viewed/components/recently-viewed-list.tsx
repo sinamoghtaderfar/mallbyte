@@ -2,7 +2,7 @@
 
 import { getImageUrl } from "@/lib/media/image-url";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
@@ -157,7 +157,7 @@ export function RecentlyViewedList() {
                   </p>
                 </div>
 
-                <p className="text-sm font-medium text-slate-500 sm:text-right">
+                <p className="text-sm font-medium text-slate-500 sm:text-end">
                   View product →
                 </p>
               </Link>

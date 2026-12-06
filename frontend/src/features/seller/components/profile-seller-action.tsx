@@ -1,7 +1,7 @@
 "use client";
 
 import { isAxiosError } from "axios";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { API_ENDPOINTS } from "@/lib/api/endpoints";

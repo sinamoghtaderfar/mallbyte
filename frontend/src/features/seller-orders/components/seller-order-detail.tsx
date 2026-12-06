@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -179,7 +179,7 @@ export function SellerOrderDetail() {
             <CardHeader className="p-5 sm:p-6" title="Your items" description="Only the items your store sold in this order." />
             <div className="overflow-x-auto border-t border-line">
               <table className="mb-table min-w-[32rem]">
-                <thead><tr><th scope="col">Product</th><th scope="col" className="text-right">Quantity</th><th scope="col" className="text-right">Total</th></tr></thead>
+                <thead><tr><th scope="col">Product</th><th scope="col" className="text-end">Quantity</th><th scope="col" className="text-end">Total</th></tr></thead>
                 <tbody>
                   {order.items.map((item) => (
                     <tr key={item.id}>
@@ -187,15 +187,15 @@ export function SellerOrderDetail() {
                         <p className="font-medium text-foreground">{item.product_name}</p>
                         <p className="mt-0.5 font-mono text-xs text-muted">SKU: {item.product_sku}</p>
                       </td>
-                      <td className="text-right text-slate-700"><span className="sr-only">Quantity: </span>{item.quantity}</td>
-                      <td className="text-right font-semibold text-foreground">{formatMoney(item.total_price)}</td>
+                      <td className="text-end text-slate-700"><span className="sr-only">Quantity: </span>{item.quantity}</td>
+                      <td className="text-end font-semibold text-foreground">{formatMoney(item.total_price)}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr>
                     <th scope="row" colSpan={2} className="!border-b-0 !bg-sunken/60 !text-sm !font-medium !tracking-normal text-foreground">Seller total</th>
-                    <td className="bg-sunken/60 text-right text-base font-semibold text-foreground" data-numeric>{formatMoney(order.seller_total_amount)}</td>
+                    <td className="bg-sunken/60 text-end text-base font-semibold text-foreground" data-numeric>{formatMoney(order.seller_total_amount)}</td>
                   </tr>
                 </tfoot>
               </table>

@@ -3,55 +3,60 @@ import {
   LayoutDashboard, LineChart, Package, PackageCheck, PackagePlus, RotateCcw, Settings2, ShieldAlert, Store, Truck, Users, Warehouse, Workflow,
   type LucideIcon,
 } from "lucide-react";
+import type { Messages } from "next-intl";
 
-export type WorkspaceLink = { href: string; label: string; icon: LucideIcon; exact?: boolean; superOnly?: boolean };
-export type WorkspaceGroup = { label: string; links: WorkspaceLink[] };
+type WorkspaceMessages = Messages["navigation"]["workspace"];
+/** Message keys under `navigation.workspace.links`; labels are resolved where the link is rendered. */
+export type WorkspaceLinkKey = keyof WorkspaceMessages["links"];
+export type WorkspaceGroupKey = keyof WorkspaceMessages["groups"];
+export type WorkspaceLink = { href: string; labelKey: WorkspaceLinkKey; icon: LucideIcon; exact?: boolean; superOnly?: boolean };
+export type WorkspaceGroup = { labelKey: WorkspaceGroupKey; links: WorkspaceLink[] };
 
 export const SELLER_NAV: WorkspaceGroup[] = [
-  { label: "Store", links: [
-    { href: "/seller/offboarding", label: "Account status", icon: ClipboardList },
-    { href: "/seller/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-    { href: "/seller/analytics", label: "Analytics", icon: BarChart3 },
-    { href: "/seller/finance", label: "Finance", icon: CircleDollarSign },
+  { labelKey: "store", links: [
+    { href: "/seller/offboarding", labelKey: "accountStatus", icon: ClipboardList },
+    { href: "/seller/dashboard", labelKey: "overview", icon: LayoutDashboard, exact: true },
+    { href: "/seller/analytics", labelKey: "analytics", icon: BarChart3 },
+    { href: "/seller/finance", labelKey: "finance", icon: CircleDollarSign },
   ] },
-  { label: "Catalog", links: [
-    { href: "/seller/products", label: "Products", icon: Package },
-    { href: "/seller/products/new", label: "Add product", icon: PackagePlus, exact: true },
+  { labelKey: "catalog", links: [
+    { href: "/seller/products", labelKey: "products", icon: Package },
+    { href: "/seller/products/new", labelKey: "addProduct", icon: PackagePlus, exact: true },
   ] },
-  { label: "Fulfilment", links: [
-    { href: "/seller/orders", label: "Orders", icon: ClipboardList },
-    { href: "/seller/returns", label: "Returns", icon: RotateCcw },
+  { labelKey: "fulfilment", links: [
+    { href: "/seller/orders", labelKey: "orders", icon: ClipboardList },
+    { href: "/seller/returns", labelKey: "returns", icon: RotateCcw },
   ] },
-  { label: "Settings", links: [
-    { href: "/seller/store", label: "Store settings", icon: Settings2 },
+  { labelKey: "settings", links: [
+    { href: "/seller/store", labelKey: "storeSettings", icon: Settings2 },
   ] },
 ];
 
 export const ADMIN_NAV: WorkspaceGroup[] = [
-  { label: "Operations", links: [
-    { href: "/admin", label: "Control center", icon: Gauge, exact: true },
-    { href: "/admin/orders", label: "Orders", icon: ClipboardList },
-    { href: "/admin/returns", label: "Returns", icon: PackageCheck },
-    { href: "/admin/shipments", label: "Shipments", icon: Truck },
-    { href: "/admin/inventory", label: "Inventory", icon: Boxes },
-    { href: "/warehouse/transfers", label: "Stock transfers", icon: Warehouse },
-    { href: "/admin/sellers/offboarding", label: "Seller offboarding", icon: ClipboardList },
-    { href: "/admin/sellers", label: "Sellers", icon: HeartHandshake },
-    { href: "/admin/categories", label: "Product categories", icon: Package },
-    { href: "/support", label: "Support", icon: HeartHandshake },
+  { labelKey: "operations", links: [
+    { href: "/admin", labelKey: "controlCenter", icon: Gauge, exact: true },
+    { href: "/admin/orders", labelKey: "orders", icon: ClipboardList },
+    { href: "/admin/returns", labelKey: "returns", icon: PackageCheck },
+    { href: "/admin/shipments", labelKey: "shipments", icon: Truck },
+    { href: "/admin/inventory", labelKey: "inventory", icon: Boxes },
+    { href: "/warehouse/transfers", labelKey: "stockTransfers", icon: Warehouse },
+    { href: "/admin/sellers/offboarding", labelKey: "sellerOffboarding", icon: ClipboardList },
+    { href: "/admin/sellers", labelKey: "sellers", icon: HeartHandshake },
+    { href: "/admin/categories", labelKey: "productCategories", icon: Package },
+    { href: "/support", labelKey: "support", icon: HeartHandshake },
   ] },
-  { label: "Finance", links: [
-    { href: "/admin/financial", label: "Financial overview", icon: CircleDollarSign },
-    { href: "/admin/analytics", label: "Cash-flow analytics", icon: LineChart },
-    { href: "/admin/finance", label: "Reconciliation", icon: FileSearch },
-    { href: "/admin/monitoring", label: "Audit monitoring", icon: Activity },
+  { labelKey: "finance", links: [
+    { href: "/admin/financial", labelKey: "financialOverview", icon: CircleDollarSign },
+    { href: "/admin/analytics", labelKey: "cashFlowAnalytics", icon: LineChart },
+    { href: "/admin/finance", labelKey: "reconciliation", icon: FileSearch },
+    { href: "/admin/monitoring", labelKey: "auditMonitoring", icon: Activity },
   ] },
-  { label: "Platform", links: [
-    { href: "/admin/content", label: "Content & CMS", icon: BookOpen },
-    { href: "/admin/observability", label: "Observability", icon: ShieldAlert, exact: true },
-    { href: "/admin/observability/workflows", label: "Ops workflows", icon: Workflow },
-    { href: "/admin/users", label: "User management", icon: Users },
-    { href: "/admin/super", label: "Super admin", icon: Crown, superOnly: true },
+  { labelKey: "platform", links: [
+    { href: "/admin/content", labelKey: "content", icon: BookOpen },
+    { href: "/admin/observability", labelKey: "observability", icon: ShieldAlert, exact: true },
+    { href: "/admin/observability/workflows", labelKey: "opsWorkflows", icon: Workflow },
+    { href: "/admin/users", labelKey: "userManagement", icon: Users },
+    { href: "/admin/super", labelKey: "superAdmin", icon: Crown, superOnly: true },
   ] },
 ];
 

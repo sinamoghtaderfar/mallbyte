@@ -211,16 +211,16 @@ export function FinancialAreaChart({ points, currency, primaryName, secondaryNam
         <thead>
           <tr>
             <th scope="col">Date</th>
-            <th scope="col" className="text-right">{primaryName}</th>
-            <th scope="col" className="text-right">{secondaryName}</th>
+            <th scope="col" className="text-end">{primaryName}</th>
+            <th scope="col" className="text-end">{secondaryName}</th>
           </tr>
         </thead>
         <tbody>
           {points.map((row) => (
             <tr key={row.date}>
               <th scope="row" className="bg-transparent font-medium text-foreground">{row.date}</th>
-              <td className="text-right">{money(row.primary, currency)}</td>
-              <td className="text-right">{money(row.secondary, currency)}</td>
+              <td className="text-end">{money(row.primary, currency)}</td>
+              <td className="text-end">{money(row.secondary, currency)}</td>
             </tr>
           ))}
         </tbody>

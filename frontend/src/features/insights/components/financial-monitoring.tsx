@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Activity, AlertTriangle, CheckCircle2, Clock3, FileSearch, Play, ShieldCheck, X } from "lucide-react";
 
@@ -183,14 +183,14 @@ export function FinancialMonitoring() {
               {runs?.results.length ? (
                 <div className="overflow-x-auto border-t border-line">
                   <table className="mb-table min-w-[34rem]">
-                    <thead><tr><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col" className="text-right">Findings</th><th scope="col" className="text-right">Details</th></tr></thead>
+                    <thead><tr><th scope="col">Date</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col" className="text-end">Findings</th><th scope="col" className="text-end">Details</th></tr></thead>
                     <tbody>{runs.results.map((run) => (
                       <tr key={run.id} className={requestedDetail?.id === run.id ? "[&>td]:!bg-ember-50/60" : ""}>
                         <td className="whitespace-nowrap text-muted">{readableDate(run.created_at)}</td>
                         <td className="capitalize">{run.source}</td>
                         <td><AuditStatus status={run.status} /></td>
-                        <td className="text-right font-semibold" data-numeric>{run.findings_count}</td>
-                        <td className="text-right"><Button size="small" variant="quiet" aria-label={`Inspect audit ${run.id}`} onClick={() => inspectRun(run.id)}>Inspect</Button></td>
+                        <td className="text-end font-semibold" data-numeric>{run.findings_count}</td>
+                        <td className="text-end"><Button size="small" variant="quiet" aria-label={`Inspect audit ${run.id}`} onClick={() => inspectRun(run.id)}>Inspect</Button></td>
                       </tr>
                     ))}</tbody>
                   </table>
@@ -248,8 +248,8 @@ export function FinancialMonitoring() {
               {detail.error && <Notice tone="danger">Audit failed: {detail.error}</Notice>}
               {findings.length ? (
                 <div className="overflow-x-auto rounded-xl border border-line"><table className="mb-table min-w-[30rem]"><caption className="sr-only">Internal reconciliation checks</caption>
-                  <thead><tr><th scope="col">Check</th><th scope="col" className="text-right">Findings</th><th scope="col">Sample IDs</th></tr></thead>
-                  <tbody>{findings.map((finding) => <tr key={finding.code}><td className="capitalize">{finding.code.replaceAll("_", " ")}</td><td className="text-right font-semibold" data-numeric>{finding.count}</td><td className="font-mono text-xs text-muted">{finding.samples || "—"}</td></tr>)}</tbody>
+                  <thead><tr><th scope="col">Check</th><th scope="col" className="text-end">Findings</th><th scope="col">Sample IDs</th></tr></thead>
+                  <tbody>{findings.map((finding) => <tr key={finding.code}><td className="capitalize">{finding.code.replaceAll("_", " ")}</td><td className="text-end font-semibold" data-numeric>{finding.count}</td><td className="font-mono text-xs text-muted">{finding.samples || "—"}</td></tr>)}</tbody>
                 </table></div>
               ) : <p className="flex items-center gap-2 text-sm text-muted"><FileSearch size={16} aria-hidden="true" />No individual findings saved for this run.</p>}
               <details className="rounded-xl border border-line"><summary className="flex min-h-11 items-center px-4 text-sm font-medium text-slate-700 hover:text-foreground">Show raw audit JSON</summary><pre className="max-h-80 overflow-auto rounded-b-xl border-t border-line bg-ink p-4 font-mono text-xs leading-5 text-slate-100">{JSON.stringify(detail.summary, null, 2)}</pre></details>

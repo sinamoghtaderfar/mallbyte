@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { workspaceFor } from "@/components/layout/workspace-nav";
 import { Brand } from "@/components/layout/brand";
 import { useEffect, useState } from "react";

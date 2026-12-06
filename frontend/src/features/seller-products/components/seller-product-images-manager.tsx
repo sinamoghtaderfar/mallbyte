@@ -145,7 +145,7 @@ export function SellerProductImagesManager({
         <div className="grid gap-1.5 sm:col-span-2">
           <label htmlFor={`image-file-${productId}`} className="text-sm font-medium text-foreground">Image file</label>
           <input id={`image-file-${productId}`} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange}
-            className="block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-on-action" />
+            className="block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-muted file:me-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-sm file:font-medium file:text-on-action" />
           {selectedFile && <p className="text-xs text-foreground">Selected: <span className="font-medium">{selectedFile.name}</span></p>}
         </div>
         <div className="grid gap-1.5">
@@ -189,7 +189,7 @@ export function SellerProductImagesManager({
                   <div className="relative flex aspect-[4/3] items-center justify-center bg-sunken">
                     {imageUrl ? <ResponsiveImage src={imageUrl} variants={image.image_variants} sizes="(max-width: 639px) 90vw, 320px" loading="lazy"
                       alt={image.alt_text || "Product image"} className="size-full object-cover" /> : <span className="text-sm text-muted">No image</span>}
-                    {image.is_main ? <span className="absolute top-2.5 left-2.5"><Badge tone="ink"><Star size={11} aria-hidden="true" />Main</Badge></span> : null}
+                    {image.is_main ? <span className="absolute top-2.5 start-2.5"><Badge tone="ink"><Star size={11} aria-hidden="true" />Main</Badge></span> : null}
                   </div>
                   <div className="flex items-start justify-between gap-3 p-3.5">
                     <div className="min-w-0">

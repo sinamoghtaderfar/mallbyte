@@ -2,8 +2,7 @@
 
 import { Heart } from "lucide-react";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";

@@ -11,7 +11,7 @@ import {
 } from "@/features/returns/components/order-return-badge";
 import { OrderShipmentTracking } from "@/features/shipments/components/order-shipment-tracking";
 import { getApiErrorMessage } from "@/lib/api/errors";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -274,7 +274,7 @@ function OrderDetailContent() {
                 </div>
               </div>
 
-              <div className="text-left sm:text-right">
+              <div className="text-start sm:text-end">
                 <p className="text-sm text-slate-500">
                   Unit: {formatPrice(item.unit_price)}
                 </p>
@@ -318,13 +318,13 @@ function OrderDetailContent() {
               Status history
             </h2>
 
-            <ol className="mt-5 space-y-0 border-l border-line pl-5">
+            <ol className="mt-5 space-y-0 border-s border-line ps-5">
               {order.status_history.map((history) => (
                 <li
                   key={history.id}
                   className="relative pb-5 last:pb-0"
                 >
-                  <span aria-hidden="true" className="absolute -left-[1.6rem] top-1 size-2.5 rounded-full bg-ink ring-4 ring-surface" />
+                  <span aria-hidden="true" className="absolute -start-[1.6rem] top-1 size-2.5 rounded-full bg-ink ring-4 ring-surface" />
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-semibold text-slate-950">
                       {history.old_status || "Created"} → {history.new_status}

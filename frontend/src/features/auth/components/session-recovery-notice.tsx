@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { logout } from "../api";
 import { useAuthStore } from "../auth-store";
 
@@ -33,7 +33,7 @@ export function SessionRecoveryNotice() {
             onClick={() => {
               void logout().catch(() => undefined);
             }}
-            className="ml-3 font-semibold underline disabled:opacity-60"
+            className="ms-3 font-semibold underline disabled:opacity-60"
           >
             {busy ? "Signing out…" : "Retry server sign-out"}
           </button>

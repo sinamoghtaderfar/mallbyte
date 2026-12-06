@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -273,7 +273,7 @@ function Workspace({ personal }: { personal: boolean }) {
         {list?.data?.results.map((row) => (
           <button
             type="button"
-            className="block w-full border-b py-3 text-left"
+            className="block w-full border-b py-3 text-start"
             key={row.id}
             onClick={() => {
               select(row.id);

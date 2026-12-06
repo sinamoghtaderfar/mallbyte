@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Download, Filter, Landmark } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -201,13 +201,13 @@ export function AdminFinanceDashboard() {
             {balances.results.length ? (
               <div className="overflow-x-auto border-t border-line">
                 <table className="mb-table min-w-[32rem]">
-                  <thead><tr><th scope="col">Seller ID</th><th scope="col">Currency</th><th scope="col" className="text-right">Ledger balance</th><th scope="col" className="text-right">Entries</th></tr></thead>
+                  <thead><tr><th scope="col">Seller ID</th><th scope="col">Currency</th><th scope="col" className="text-end">Ledger balance</th><th scope="col" className="text-end">Entries</th></tr></thead>
                   <tbody>{balances.results.map((row) => (
                     <tr key={`${row.seller_id}-${row.currency}`}>
                       <td className="font-mono text-[0.8125rem] text-slate-700">#{row.seller_id}</td>
                       <td><Badge>{row.currency}</Badge></td>
-                      <td className="text-right font-semibold text-foreground">{displayMoney(row.balance, row.currency)}</td>
-                      <td className="text-right text-muted">{row.entry_count}</td>
+                      <td className="text-end font-semibold text-foreground">{displayMoney(row.balance, row.currency)}</td>
+                      <td className="text-end text-muted">{row.entry_count}</td>
                     </tr>
                   ))}</tbody>
                 </table>

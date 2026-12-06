@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { mayOpenWorkspace } from "@/features/auth/roles";
 import { useId, useRef, useState } from "react";

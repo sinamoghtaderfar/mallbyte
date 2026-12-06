@@ -1,0 +1,54 @@
+{
+  "transport": {
+    "timeout": "The request timed out. Please try again.",
+    "network": "Could not connect to the server. Please check that the backend is running.",
+    "server": "Something went wrong while processing the request.",
+    "unknown": "Something went wrong."
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or may have moved.",
+    "home": "Back to the storefront",
+    "products": "Browse products"
+  },
+  "boundary": {
+    "title": "Something went wrong",
+    "description": "This page could not be displayed. Try again, or return to the storefront.",
+    "retry": "Try again",
+    "home": "Back to the storefront"
+  },
+  "fields": {
+    "email": "Email",
+    "full_name": "Full Name",
+    "phone": "Phone",
+    "phone_number": "Phone Number",
+    "password": "Password",
+    "code": "Code",
+    "address": "Address",
+    "city": "City",
+    "province": "Province",
+    "postal_code": "Postal Code",
+    "country": "Country",
+    "quantity": "Quantity",
+    "price": "Price",
+    "name": "Name",
+    "title": "Title",
+    "description": "Description",
+    "reason": "Reason",
+    "message": "Message",
+    "subject": "Subject",
+    "category": "Category",
+    "store_name": "Store Name",
+    "stock": "Stock",
+    "image": "Image",
+    "rating": "Rating",
+    "comment": "Comment",
+    "status": "Status",
+    "amount": "Amount",
+    "notes": "Notes",
+    "recipient_name": "Recipient Name",
+    "tracking_number": "Tracking Number",
+    "carrier": "Carrier"
+  }
+}

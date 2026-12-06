@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { getOrder } from "@/features/orders/api";
@@ -269,14 +269,14 @@ export function ReturnRequestForm() {
                       )}
                       <label className="grid gap-1.5 text-sm">
                         <span className="font-medium text-foreground">Item condition</span>
-                        <select value={itemState.condition} className={`${controlStyles} mb-select pr-10`}
+                        <select value={itemState.condition} className={`${controlStyles} mb-select pe-10`}
                           onChange={(event) => updateItem(item.id, { condition: event.target.value as ReturnItemCondition })}>
                           {conditionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                         </select>
                       </label>
                       <label className="grid gap-1.5 text-sm md:col-span-2">
                         <span className="font-medium text-foreground">Why are you returning this item?</span>
-                        <select value={itemState.reason} className={`${controlStyles} mb-select pr-10`}
+                        <select value={itemState.reason} className={`${controlStyles} mb-select pe-10`}
                           onChange={(event) => updateItem(item.id, { reason: event.target.value as ReturnReason })}>
                           {reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                         </select>

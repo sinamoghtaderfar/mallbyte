@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -167,7 +167,7 @@ export function AdminReturnsList() {
         ) : (
           <div className="overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[46rem]">
-              <thead><tr><th scope="col">Request</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" className="text-right">Requested</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+              <thead><tr><th scope="col">Request</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" className="text-end">Requested</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
               <tbody>
                 {filteredReturns.map((returnRequest) => (
                   <tr key={returnRequest.id}>
@@ -179,9 +179,9 @@ export function AdminReturnsList() {
                     </td>
                     <td className="text-slate-700">{returnRequest.customer}</td>
                     <td><StatusBadge status={returnRequest.status} label={statusLabels[returnRequest.status] ?? returnRequest.status} /></td>
-                    <td className="text-right font-medium text-foreground">{formatMoney(returnRequest.total_requested_amount)}</td>
+                    <td className="text-end font-medium text-foreground">{formatMoney(returnRequest.total_requested_amount)}</td>
                     <td className="whitespace-nowrap text-muted">{formatDate(returnRequest.created_at)}</td>
-                    <td className="text-right">
+                    <td className="text-end">
                       <Link href={`/admin/returns/${returnRequest.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>Review</Link>
                     </td>
                   </tr>

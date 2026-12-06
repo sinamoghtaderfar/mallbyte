@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 
 import { ChevronRight, RotateCcw } from "lucide-react";
@@ -104,7 +104,7 @@ export function ReturnsList() {
                 <StatusBadge status={returnRequest.status} label={formatStatus(returnRequest.status)} />
                 <span className="text-sm font-semibold text-foreground" data-numeric>{formatMoney(returnRequest.total_requested_amount)}</span>
                 <span className="inline-flex items-center gap-1 text-sm font-medium text-slate-700 group-hover:text-foreground">
-                  View details<ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                  View details<ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </span>
               </Link>
             </li>
