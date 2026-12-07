@@ -21,6 +21,8 @@ services:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     environment:
       INTERNAL_API_BASE_URL: ${INTERNAL_API_BASE_URL:-${NEXT_PUBLIC_API_BASE_URL}}
+      # Public storefront origin for canonical, hreflang and sitemap URLs.
+      SITE_URL: ${SITE_URL:-${FRONTEND_URL:-}}
       NEXT_TELEMETRY_DISABLED: "1"
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

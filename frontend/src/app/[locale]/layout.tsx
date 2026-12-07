@@ -7,9 +7,10 @@ import "../globals.css";
 
 import { AuthProvider } from "@/features/auth/auth-provider";
 import { ApiLocaleBridge } from "@/i18n/api-locale-bridge";
-import { LOCALE_DEFINITIONS, LOCALES, localeDirection } from "@/i18n/locales";
+import { LOCALES, localeDirection } from "@/i18n/locales";
 import { loadMessages, pickBundle } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
+import { openGraphLocales, siteOrigin } from "@/i18n/seo";
 
 import { fontVariables } from "../fonts";
 
@@ -24,9 +25,10 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "storefront.meta" });
   return {
+    metadataBase: siteOrigin(),
     title: { default: t("title"), template: t("titleTemplate") },
     description: t("description"),
-    openGraph: { siteName: "MallByte", locale: LOCALE_DEFINITIONS[locale].openGraphLocale },
+    openGraph: { siteName: "MallByte", type: "website", ...openGraphLocales(locale) },
   };
 }
 
