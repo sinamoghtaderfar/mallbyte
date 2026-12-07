@@ -1,11 +1,12 @@
 import type { ImageVariant } from "@/lib/media/responsive-image";
+import type { LocalizedContent } from "@/i18n/content-language";
 export type CmsStatus = "draft" | "published" | "archived";
 export type CmsPermission = "view_content_drafts" | "manage_content" | "publish_content";
 export type CmsResource = "pages" | "banners" | "faq-categories" | "faqs" | "announcements" | "navigation" | "navigation-items";
 export type CmsRecord = { id: number; created_at?: string; updated_at?: string; [key: string]: unknown };
 export type CmsList<T> = { results: T[]; count: number; next: string | null; previous: string | null };
 export type Publishable = { status: CmsStatus; published_at: string | null; starts_at: string | null; ends_at: string | null; is_visible: boolean };
-export type ContentPage = CmsRecord & Publishable & {
+export type ContentPage = CmsRecord & Publishable & LocalizedContent & {
   title: string; slug: string; page_type: "about" | "terms" | "privacy" | "help" | "landing" | "custom";
   excerpt: string; content: string; is_featured: boolean; order: number;
   meta_title: string; meta_description: string; meta_keywords: string;

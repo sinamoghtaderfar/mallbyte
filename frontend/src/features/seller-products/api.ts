@@ -38,9 +38,11 @@ export async function getSellerProducts(page = 1, signal?: AbortSignal) {
     : response.data;
 }
 
+/** The seller's own product in its original language: edits never overwrite a translation. */
 export async function getSellerProduct(productId: string) {
   const response = await apiClient.get<ProductDetail>(
     `${API_ENDPOINTS.products.products}${productId}/`,
+    { params: { content: "source" } },
   );
 
   return response.data;

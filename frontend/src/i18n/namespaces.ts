@@ -42,6 +42,7 @@ export const WORKSPACE_ONLY_NAMESPACES = [
   "superAdmin",
   "cms",
   "observability",
+  "translations",
 ] as const;
 
 export const NAMESPACES = [...PUBLIC_NAMESPACES, ...WORKSPACE_ONLY_NAMESPACES] as const;

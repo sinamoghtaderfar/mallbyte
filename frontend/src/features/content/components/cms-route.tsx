@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { getMyPermissions } from "@/features/rbac/api";
@@ -14,6 +15,7 @@ export const useCmsAccess = () => useContext(CmsAccessContext);
 type GateState = { userId: number; access: CmsAccess };
 
 export function CmsRoute({ children }: { children: ReactNode }) {
+  const t = useTranslations("cms.route");
   const userId = useAuthStore((s) => s.user?.id);
   const loggedIn = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.isBootstrapped);
@@ -47,25 +49,25 @@ export function CmsRoute({ children }: { children: ReactNode }) {
   }, [bootstrapped, loggedIn, userId, attempt]);
 
   if (!bootstrapped || loading) {
-    return <GateLoading label="Checking your account…" />;
+    return <GateLoading label={t("checkingAccount")} />;
   }
   if (!loggedIn || userId == null) {
-    return <AccessDenied title="Sign in required" description="Sign in to open the content workspace." />;
+    return <AccessDenied title={t("signInTitle")} description={t("signInDescription")} />;
   }
   if (networkError) {
     return <main className="max-w-2xl">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Could not check CMS access</h1>
-      <Notice tone="danger" className="mt-4" action={<Button size="small" variant="secondary" onClick={() => { setNetworkError(false); setAttempt((v) => v + 1); }}>Retry</Button>}>
-        The permission service is unavailable. Nothing was changed.
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t("errorTitle")}</h1>
+      <Notice tone="danger" className="mt-4" action={<Button size="small" variant="secondary" onClick={() => { setNetworkError(false); setAttempt((v) => v + 1); }}>{t("retry")}</Button>}>
+        {t("errorDescription")}
       </Notice>
     </main>;
   }
   if (gate?.userId !== userId) {
-    return <GateLoading label="Loading CMS permissions…" />;
+    return <GateLoading label={t("loadingPermissions")} />;
   }
   const access = gate.access;
   if (!access.canView && !access.canEdit && !access.canPublish) {
-    return <AccessDenied description="Ask an administrator to assign a content role to your account." />;
+    return <AccessDenied description={t("noRole")} />;
   }
   return <CmsAccessContext.Provider value={access}>{children}</CmsAccessContext.Provider>;
 }

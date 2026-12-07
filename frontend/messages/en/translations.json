@@ -1,0 +1,111 @@
+{
+  "panel": {
+    "title": "Translations",
+    "description": "Offer this text in other languages. Translations are saved separately and never change the original text.",
+    "show": "Manage translations",
+    "hide": "Hide translations"
+  },
+  "manager": {
+    "description": "Customers see the published translation for their language, or the original text when there is none. Drafts are never shown publicly.",
+    "loading": "Loading translations…",
+    "loadErrorTitle": "Translations could not be loaded",
+    "retry": "Try again",
+    "languagesLabel": "Languages",
+    "unknownOriginal": "The original language of this record is not recorded, so every language can have a translation.",
+    "updated": "Updated {date}",
+    "notTranslated": "No translation yet",
+    "originalHint": "Edit the original text in the main form",
+    "empty": "No translations yet. Choose a language to add one."
+  },
+  "state": {
+    "original": "Original",
+    "published": "Published",
+    "draft": "Draft",
+    "missing": "Missing"
+  },
+  "editor": {
+    "title": "Translation: <lang>{language}</lang>",
+    "description": "Write the text in this language. The original text is shown for reference and stays unchanged.",
+    "originalIn": "Original text (<lang>{language}</lang>)",
+    "originalUnknown": "Original text (language not recorded)",
+    "originalEmpty": "No original text.",
+    "neededToPublish": "Needed to publish",
+    "optional": "Optional",
+    "status": "Status",
+    "statusOptions": {
+      "draft": {
+        "label": "Draft",
+        "hint": "Visible only to editors. Customers never see drafts."
+      },
+      "published": {
+        "label": "Published",
+        "hint": "Customers who browse in <lang>{language}</lang> see this text."
+      }
+    },
+    "save": "Save translation",
+    "saving": "Saving…",
+    "delete": "Delete translation",
+    "cancel": "Cancel",
+    "close": "Close",
+    "noChanges": "There are no changes to save."
+  },
+  "feedback": {
+    "saved": "{status, select, published {The {language} translation is published.} other {The {language} translation was saved as a draft.}}",
+    "deleted": "The {language} translation was deleted."
+  },
+  "errors": {
+    "saveFailed": "The translation was not saved",
+    "deleteFailed": "The translation was not deleted",
+    "forbidden": "You are not allowed to make this change",
+    "checkFields": "Check the highlighted fields."
+  },
+  "permissions": {
+    "readOnly": "You can view translations but not change them.",
+    "textLocked": "You can publish or unpublish existing translations. Adding or changing translated text requires the edit content permission.",
+    "publishedLocked": "This translation is published. Changing, unpublishing or deleting it requires publisher rights.",
+    "publishRequired": "Publishing requires publisher rights. You can save drafts."
+  },
+  "moderation": {
+    "notice": "This product is approved. Saving published text, publishing, unpublishing or deleting a published translation sends it back to moderation.",
+    "title": "Send the product back to moderation?",
+    "description": "This change affects text that customers can see. The product goes back to moderation and is hidden from the storefront until it is approved again.",
+    "confirmSave": "Save and send to moderation",
+    "confirmDelete": "Delete and send to moderation",
+    "requeued": "The product was sent back to moderation. It appears in the storefront again after approval."
+  },
+  "deleteDialog": {
+    "title": "Delete the {language} translation?",
+    "description": "The translated text will be deleted and customers will see the original text instead. The original text is not changed.",
+    "confirm": "Delete translation"
+  },
+  "discardDialog": {
+    "title": "Discard unsaved changes?",
+    "description": "Your changes to the {language} translation have not been saved.",
+    "confirm": "Discard changes",
+    "cancel": "Keep editing"
+  },
+  "cms": {
+    "title": "Translations",
+    "close": "Close translations",
+    "openLabel": "Manage translations for {label}",
+    "openTitle": "Translations"
+  },
+  "fields": {
+    "name": "Name",
+    "shortDescription": "Short description",
+    "description": "Description",
+    "metaTitle": "SEO title",
+    "metaDescription": "SEO description",
+    "title": "Title",
+    "excerpt": "Excerpt",
+    "content": "Content",
+    "metaKeywords": "SEO keywords",
+    "subtitle": "Subtitle",
+    "ctaText": "Button label",
+    "question": "Question",
+    "answer": "Answer",
+    "message": "Message",
+    "linkText": "Link label",
+    "label": "Label"
+  }
+}

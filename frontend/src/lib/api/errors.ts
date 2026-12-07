@@ -110,3 +110,50 @@ export function getApiErrorMessage(error: unknown) {
 
   return transportErrorMessage("unknown");
 }
+
+export type ApiFieldErrors<F extends string> = {
+  /** API messages (already localized by the server) for the requested form fields. */
+  fields: Partial<Record<F, string>>;
+  /** Every other problem (detail, non-field or unknown fields) as one message, or `null`. */
+  message: string | null;
+};
+
+/**
+ * Splits a validation error (HTTP 400 field map) into messages for the given form fields and a
+ * general message, so a form can show each problem next to its own input. Any other error
+ * becomes a general message from `getApiErrorMessage`.
+ */
+export function getApiFieldErrors<F extends string>(
+  error: unknown,
+  fieldNames: readonly F[],
+): ApiFieldErrors<F> {
+  const data =
+    error instanceof AxiosError && error.response?.status === 400
+      ? error.response.data
+      : undefined;
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return { fields: {}, message: getApiErrorMessage(error) };
+  }
+
+  const fields: Partial<Record<F, string>> = {};
+  const rest: ApiErrorData = {};
+
+  for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+    const message = formatApiErrorValue(value);
+
+    if (message && (fieldNames as readonly string[]).includes(key)) {
+      fields[key as F] = message;
+    } else {
+      rest[key] = value;
+    }
+  }
+
+  const message = Object.keys(rest).length ? formatApiErrorData(rest) : null;
+
+  if (!message && !Object.keys(fields).length) {
+    return { fields, message: getApiErrorMessage(error) };
+  }
+
+  return { fields, message };
+}

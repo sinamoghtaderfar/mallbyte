@@ -1,1 +1,194 @@
-{}
+{
+  "breadcrumbs": {
+    "products": "Products",
+    "newProduct": "New product",
+    "product": "Product",
+    "edit": "Edit",
+    "productDetails": "Product details"
+  },
+  "backToProducts": "Back to products",
+  "backToDashboard": "Back to dashboard",
+  "deleting": "Deleting...",
+  "noCategory": "No category",
+  "noBrand": "No brand",
+  "form": {
+    "basics": {
+      "title": "Basics",
+      "description": "What customers see first on the product card and detail page."
+    },
+    "classification": {
+      "title": "Classification",
+      "description": "Category is required; brand is optional. Browse further pages if an option is missing."
+    },
+    "pricing": {
+      "title": "Pricing & inventory",
+      "description": "Amounts are stored as entered; the storefront shows them without inventing a currency."
+    },
+    "fields": {
+      "name": "Product name",
+      "shortDescription": "Short description",
+      "shortDescriptionHint": "Optional summary for listings · {length}/{max} characters",
+      "description": "Description",
+      "descriptionHint": "Materials, dimensions, care and anything else a buyer needs to decide.",
+      "price": "Price",
+      "comparePrice": "Compare price",
+      "comparePriceHint": "Optional original price; shown struck through when higher than the price.",
+      "sku": "SKU",
+      "skuHint": "Unique stock keeping unit across the marketplace.",
+      "lowStockThreshold": "Low stock threshold",
+      "lowStockThresholdHint": "You are warned when available stock falls to this level."
+    },
+    "checklist": {
+      "progress": "{complete} of {total} required details complete",
+      "name": "Name",
+      "description": "Description",
+      "category": "Category",
+      "price": "Price",
+      "sku": "SKU",
+      "complete": "complete",
+      "missing": "missing"
+    }
+  },
+  "create": {
+    "eyebrow": "New seller product",
+    "title": "Create product",
+    "description": "Add a new product. It will be submitted for admin approval.",
+    "errorTitle": "The product was not created",
+    "asideTitle": "Ready to submit?",
+    "submit": "Create product",
+    "submitting": "Creating...",
+    "notes": {
+      "pending": "New products are submitted with pending status.",
+      "approval": "Admin approval is needed before customers can buy them.",
+      "media": "Add images and variants from the product page after creating it."
+    }
+  },
+  "edit": {
+    "loading": "Loading product edit form...",
+    "loadErrorTitle": "Could not load product edit form",
+    "eyebrow": "Edit seller product",
+    "title": "Update product",
+    "description": "Update product information. Only changed fields are sent; admin approval may still be required.",
+    "errorTitle": "Changes were not saved",
+    "asideTitle": "Save changes",
+    "submit": "Save product",
+    "submitting": "Saving...",
+    "notes": {
+      "approval": "Changing core product details can require approval again.",
+      "media": "Images and variants are managed from the product page."
+    }
+  },
+  "detail": {
+    "loading": "Loading seller product...",
+    "loadErrorTitle": "Could not load seller product",
+    "notFoundTitle": "Product not found",
+    "notFoundDescription": "It may have been deleted or belong to another store.",
+    "eyebrow": "Seller product",
+    "editProduct": "Edit product",
+    "deleteProduct": "Delete product",
+    "deleteConfirm": "Are you sure you want to delete this product?",
+    "metricsLabel": "Product metrics",
+    "metrics": {
+      "price": "Price",
+      "available": "Available",
+      "outOfStock": "Out of stock",
+      "reserved": "Reserved",
+      "reservedHint": "Held by open orders",
+      "views": "Views"
+    },
+    "descriptionTitle": "Description",
+    "statusTitle": "Status",
+    "statusHelp": {
+      "pending": "<term>Pending:</term> waits for admin approval.",
+      "approved": "<term>Approved:</term> visible to customers.",
+      "rejected": "<term>Rejected:</term> needs changes before approval."
+    },
+    "detailsTitle": "Details",
+    "fields": {
+      "sku": "SKU",
+      "category": "Category",
+      "brand": "Brand",
+      "barcode": "Barcode"
+    },
+    "notSet": "Not set"
+  },
+  "list": {
+    "eyebrow": "Seller products",
+    "title": "Manage products",
+    "description": "View products submitted by your seller account and create new ones.",
+    "newProduct": "New product",
+    "pagesLabel": "Seller product pages",
+    "summary": "{count, plural, one {# product} other {# products}} · Page {page} of {pages}",
+    "previous": "Previous products",
+    "next": "Next products",
+    "loading": "Loading seller products...",
+    "loadErrorTitle": "Could not load seller products",
+    "retry": "Retry products",
+    "emptyTitle": "No products yet",
+    "emptyDescription": "Create your first seller product and submit it for approval.",
+    "columns": {
+      "product": "Product",
+      "price": "Price",
+      "stock": "Stock"
+    },
+    "classification": "{category} · {brand}",
+    "available": "{count, plural, one {# available} other {# available}}"
+  },
+  "images": {
+    "eyebrow": "Product images",
+    "title": "Manage images",
+    "description": "Upload product images and choose which image should be marked as main.",
+    "fileLabel": "Image file",
+    "selectedFile": "Selected: <file>{name}</file>",
+    "altLabel": "Alt text",
+    "altPlaceholder": "Keyboard front view",
+    "altHint": "Describe what the photo shows for screen reader users.",
+    "orderLabel": "Order",
+    "setMain": "Set as main image",
+    "upload": "Upload image",
+    "uploading": "Uploading...",
+    "selectFileError": "Please select an image file.",
+    "deleteConfirm": "Are you sure you want to delete this image?",
+    "loading": "Loading product images...",
+    "emptyTitle": "No images yet",
+    "emptyDescription": "Upload the first product image.",
+    "fallbackAlt": "Product image",
+    "noImage": "No image",
+    "main": "Main",
+    "order": "Order: {order}"
+  },
+  "variants": {
+    "eyebrow": "Product variants",
+    "title": "Manage variants",
+    "description": "Add different versions of the same product, such as size, color, or switch type.",
+    "editTitle": "Edit variant",
+    "addTitle": "Add a variant",
+    "fields": {
+      "name": "Variant name",
+      "namePlaceholder": "Red Switch",
+      "sku": "SKU",
+      "price": "Price",
+      "comparePrice": "Compare price",
+      "stock": "Stock",
+      "isDefault": "Default variant"
+    },
+    "saving": "Saving...",
+    "save": "Save variant",
+    "create": "Create variant",
+    "cancelEdit": "Cancel edit",
+    "deleteConfirm": "Are you sure you want to delete this variant?",
+    "loading": "Loading product variants...",
+    "emptyTitle": "No variants yet",
+    "emptyDescription": "Create the first product variant.",
+    "tableCaption": "Product variants",
+    "columns": {
+      "variant": "Variant",
+      "price": "Price",
+      "stock": "Stock",
+      "actions": "Actions"
+    },
+    "default": "Default",
+    "sku": "SKU: <code>{sku}</code>",
+    "outOfStock": "(out of stock)"
+  }
+}

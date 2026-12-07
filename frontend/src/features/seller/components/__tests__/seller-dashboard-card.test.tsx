@@ -73,7 +73,7 @@ describe("SellerDashboardCard", () => {
     expect(
       screen.getByText("Demo seller account for MallByte"),
     ).toBeInTheDocument();
-    expect(screen.getByText("approved")).toBeInTheDocument();
+    expect(screen.getByText("Approved")).toBeInTheDocument();
 
     expect(screen.getByText("2,500,000")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();

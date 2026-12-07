@@ -3,6 +3,7 @@
 import { bannerInk } from "../banner-colors";
 import { variantSources } from "@/lib/media/responsive-image";
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
@@ -12,11 +13,6 @@ import { safeBannerLink, safeImageUrl } from "../safety";
 import type { ContentBanner } from "../types";
 
 type Placement = ContentBanner["placement"];
-const labels: Record<Placement, string> = {
-  home_hero: "Homepage feature", home_top: "Homepage highlights", home_middle: "Marketplace collections",
-  category_top: "Category highlights", product_detail: "Product highlights", checkout: "Checkout information",
-  global: "Storefront promotions",
-};
 
 export function colorIfHex(value: string | undefined, fallback: string) {
   return value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
@@ -49,6 +45,7 @@ export function BannerPicture({ banner, eager = false }: { banner: ContentBanner
 export function BannerGroup({ placement, banners, className = "" }: {
   placement: Placement; banners: ContentBanner[]; className?: string;
 }) {
+  const t = useTranslations("storefront");
   const seen = new Set<number>();
   const visible = banners.filter((item) => {
     if (item.placement !== placement || !item.is_visible || seen.has(item.id)) return false;
@@ -57,7 +54,7 @@ export function BannerGroup({ placement, banners, className = "" }: {
   });
   const compact = placement === "global" || placement === "checkout";
   if (!visible.length) return null;
-  return <section aria-label={labels[placement]} data-placement={placement}
+  return <section aria-label={t(`banners.placements.${placement}`)} data-placement={placement}
     className={`grid min-w-0 gap-3 ${compact ? "grid-cols-1" : "sm:grid-cols-2"} ${className}`}>
     {visible.map((banner) => {
       const href = banner.is_clickable ? safeBannerLink(banner.link_url) : null;
@@ -74,7 +71,7 @@ export function BannerGroup({ placement, banners, className = "" }: {
           </div>
           {href && <Link href={href} prefetch={false} className={buttonStyles({ variant: "secondary", size: "small", className: "max-w-full whitespace-normal rounded-full" })}
             target={href.startsWith("/") ? undefined : "_blank"} rel={href.startsWith("/") ? undefined : "noopener noreferrer"}>
-            {banner.cta_text || "Learn more"}<ArrowRight size={15} aria-hidden="true" />
+            {banner.cta_text || t("learnMore")}<ArrowRight size={15} aria-hidden="true" />
           </Link>}
         </div>
       </article>;

@@ -1,1 +1,84 @@
-{}
+{
+  "dashboard": {
+    "accountStatusLink": "Satıcı hesabı durumu",
+    "loading": "Satıcı paneli yükleniyor…",
+    "unavailableTitle": "Satıcı paneli kullanılamıyor",
+    "viewReturns": "İadeleri görüntüle",
+    "checkStatus": "Satıcı durumunu kontrol et",
+    "apply": "Satıcı olarak başvur",
+    "notFound": "Satıcı profili bulunamadı",
+    "eyebrow": "Satıcı paneli",
+    "noDescription": "Henüz mağaza açıklaması yok.",
+    "editStore": "Mağaza ayarlarını düzenle",
+    "newProduct": "Yeni ürün",
+    "stats": {
+      "totalSales": "Toplam satış",
+      "totalSalesHint": "Tüm zamanlar, mağaza kaydına göre",
+      "orders": "Siparişler",
+      "ordersHint": "Ürünlerinizi içeren toplam sipariş",
+      "balance": "Bakiye",
+      "balanceHint": "Defter ayrıntıları için Finans bölümüne bakın",
+      "commission": "Komisyon",
+      "commissionHint": "Platform komisyon oranı"
+    },
+    "workspaceTitle": "Çalışma alanı",
+    "workspaceDescription": "Mağazanızı yönetmek için ihtiyacınız olan her şey.",
+    "actions": {
+      "addProduct": {
+        "label": "Ürün ekle",
+        "text": "Görseller ve varyantlarla bir ürün ilanı oluşturun"
+      },
+      "products": {
+        "label": "Ürünleri yönet",
+        "text": "Kataloğu, fiyatları ve stoku düzenleyin"
+      },
+      "orders": {
+        "label": "Siparişleri görüntüle",
+        "text": "Sipariş kalemlerini hazırlayın ve güncelleyin"
+      },
+      "returns": {
+        "label": "İadeleri görüntüle",
+        "text": "İade taleplerini inceleyin"
+      },
+      "analytics": {
+        "label": "Satış analizleri",
+        "text": "Satış eğilimleri ve en çok satan ürünler"
+      },
+      "finance": {
+        "label": "Finansal döküm",
+        "text": "Defter bakiyeleri, ödeme aktarımı uygunluğu"
+      }
+    },
+    "profileTitle": "Mağaza profili",
+    "businessEmail": "İş e-postası",
+    "businessPhone": "İş telefonu",
+    "verifiedAt": "Doğrulanma tarihi",
+    "notAvailable": "Mevcut değil",
+    "viewStatus": "Durumu görüntüle"
+  },
+  "store": {
+    "updated": "Mağaza ayarları başarıyla güncellendi.",
+    "loading": "Mağaza ayarları yükleniyor…",
+    "unavailableTitle": "Mağaza ayarları kullanılamıyor",
+    "checkStatus": "Satıcı durumunu kontrol et",
+    "eyebrow": "Mağaza ayarları",
+    "title": "Mağazayı düzenle",
+    "description": "Herkese açık mağaza bilgilerini ve ödeme aktarımı ayrıntılarını güncelleyin.",
+    "fields": {
+      "description": "Açıklama",
+      "businessPhone": "İş telefonu",
+      "businessEmail": "İş e-postası",
+      "website": "Web sitesi",
+      "accountHolder": "Hesap sahibi",
+      "iban": "IBAN"
+    },
+    "save": "Mağaza ayarlarını kaydet",
+    "saving": "Kaydediliyor…",
+    "backToDashboard": "Panele dön",
+    "noteTitle": "Satıcı notu",
+    "approvedOnly": "Bu sayfaya yalnızca onaylı satıcılar erişebilir.",
+    "logoAlt": "Mağaza logosu",
+    "bannerAlt": "Mağaza kapak görseli",
+    "scope": "Şimdilik bu sayfada yalnızca temel mağaza bilgileri düzenlenebilir."
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { ArrowUpRight, BarChart3, CircleDollarSign, ClipboardList, Package, PackagePlus, Percent, RotateCcw, Settings2, ShoppingCart, Wallet } from "lucide-react";
@@ -8,37 +8,29 @@ import { ArrowUpRight, BarChart3, CircleDollarSign, ClipboardList, Package, Pack
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { StatCard } from "@/components/ui/card";
+import { ContentText, Ltr } from "@/components/ui/ltr";
 import { Skeleton } from "@/components/ui/states";
+import { Link } from "@/i18n/navigation";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getSellerDashboard } from "../api";
+import { useSellerStatusLabel } from "../status-label";
 import type { Seller } from "../types";
 
-function formatMoney(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
-
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
-function formatDate(value: string | null | undefined) {
-  if (!value) {
-    return "Not available";
-  }
-
-  return new Date(value).toLocaleString();
-}
+const actions = [
+  { key: "addProduct", href: "/seller/products/new", icon: PackagePlus },
+  { key: "products", href: "/seller/products", icon: Package },
+  { key: "orders", href: "/seller/orders", icon: ClipboardList },
+  { key: "returns", href: "/seller/returns", icon: RotateCcw },
+  { key: "analytics", href: "/seller/analytics", icon: BarChart3 },
+  { key: "finance", href: "/seller/finance", icon: Wallet },
+] as const;
 
 export function SellerDashboardCard() {
+  const t = useTranslations("seller.dashboard");
+  const format = useFormat();
+  const statusLabel = useSellerStatusLabel();
   const [seller, setSeller] = useState<Seller | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,7 +69,7 @@ export function SellerDashboardCard() {
   if (isLoading) {
     return (
       <div role="status" className="space-y-6">
-        <span className="sr-only">Loading seller dashboard...</span>
+        <span className="sr-only">{t("loading")}</span>
         <Skeleton className="h-12 w-72" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>
         <Skeleton className="h-56 rounded-2xl" />
@@ -89,7 +81,7 @@ export function SellerDashboardCard() {
     return (
       <div className="rounded-2xl border border-danger-line bg-danger-soft p-6 sm:p-8">
         <h1 className="text-xl font-semibold text-danger">
-          Seller dashboard is not available
+          {t("unavailableTitle")}
         </h1>
 
         <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
@@ -99,21 +91,21 @@ export function SellerDashboardCard() {
             href="/seller/returns"
             className="mb-btn mb-btn-secondary"
           >
-            View returns
+            {t("viewReturns")}
           </Link>
 
           <Link
             href="/seller/status"
             className="mb-btn mb-btn-primary"
           >
-            Check seller status
+            {t("checkStatus")}
           </Link>
 
           <Link
             href="/seller/apply"
             className="mb-btn mb-btn-secondary"
           >
-            Apply as seller
+            {t("apply")}
           </Link>
         </div>
       </div>
@@ -124,20 +116,15 @@ export function SellerDashboardCard() {
     return (
       <div className="rounded-2xl border border-line bg-surface p-8">
         <h1 className="text-xl font-semibold text-slate-950">
-          Seller profile not found
+          {t("notFound")}
         </h1>
       </div>
     );
   }
 
-  const actions = [
-    { href: "/seller/products/new", label: "Add a product", text: "Create a listing with images and variants", icon: PackagePlus },
-    { href: "/seller/products", label: "Manage products", text: "Edit catalog, pricing and stock", icon: Package },
-    { href: "/seller/orders", label: "View orders", text: "Fulfil and update order items", icon: ClipboardList },
-    { href: "/seller/returns", label: "View returns", text: "Review return requests", icon: RotateCcw },
-    { href: "/seller/analytics", label: "Sales analytics", text: "Sales trends and top products", icon: BarChart3 },
-    { href: "/seller/finance", label: "Financial statement", text: "Ledger balances, payout eligibility", icon: Wallet },
-  ];
+  function formatDate(value: string | null | undefined) {
+    return value ? format.dateTime(value) : t("notAvailable");
+  }
 
   return (
     <div className="space-y-8">
@@ -145,48 +132,48 @@ export function SellerDashboardCard() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <p className="mb-eyebrow">
-              Seller dashboard
+              {t("eyebrow")}
             </p>
-            <StatusBadge status={seller.status} label={seller.status} className="capitalize" />
+            <StatusBadge status={seller.status} label={statusLabel(seller.status)} />
           </div>
 
-          <h1 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.02em] text-slate-950 sm:text-[2rem]">
+          <ContentText as="h1" className="mt-2 block text-[1.75rem] font-semibold tracking-[-0.02em] text-slate-950 sm:text-[2rem]">
             {seller.store_name}
-          </h1>
+          </ContentText>
 
           <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted">
-            {seller.description || "No store description yet."}
+            {seller.description ? <ContentText>{seller.description}</ContentText> : t("noDescription")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/seller/store" className={buttonStyles({ variant: "secondary" })}>
-            <Settings2 size={16} aria-hidden="true" />Edit store settings
+            <Settings2 size={16} aria-hidden="true" />{t("editStore")}
           </Link>
           <Link href="/seller/products/new" className={buttonStyles()}>
-            <PackagePlus size={16} aria-hidden="true" />New product
+            <PackagePlus size={16} aria-hidden="true" />{t("newProduct")}
           </Link>
         </div>
       </header>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard tone="ink" label="Total sales" value={formatMoney(seller.total_sales)} icon={<CircleDollarSign size={16} />} hint="Lifetime, as reported by the store record" />
-        <StatCard label="Orders" value={seller.total_orders} icon={<ShoppingCart size={16} />} hint="Total orders containing your products" />
-        <StatCard label="Balance" value={formatMoney(seller.balance)} icon={<Wallet size={16} />} hint="See Finance for ledger details" />
-        <StatCard label="Commission" value={`${formatMoney(seller.commission_rate)}%`} icon={<Percent size={16} />} hint="Platform commission rate" />
+        <StatCard tone="ink" label={t("stats.totalSales")} value={format.amount(seller.total_sales ?? 0)} icon={<CircleDollarSign size={16} />} hint={t("stats.totalSalesHint")} />
+        <StatCard label={t("stats.orders")} value={format.number(seller.total_orders)} icon={<ShoppingCart size={16} />} hint={t("stats.ordersHint")} />
+        <StatCard label={t("stats.balance")} value={format.amount(seller.balance ?? 0)} icon={<Wallet size={16} />} hint={t("stats.balanceHint")} />
+        <StatCard label={t("stats.commission")} value={format.percentPoints(seller.commission_rate ?? 0, 2)} icon={<Percent size={16} />} hint={t("stats.commissionHint")} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="seller-actions-heading" className="mb-card p-5 sm:p-6">
-          <h2 id="seller-actions-heading" className="text-base font-semibold text-slate-950">Workspace</h2>
-          <p className="mt-1 text-sm text-muted">Everything you need to run your store.</p>
+          <h2 id="seller-actions-heading" className="text-base font-semibold text-slate-950">{t("workspaceTitle")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("workspaceDescription")}</p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {actions.map(({ href, label, text, icon: Icon }) => (
+            {actions.map(({ key, href, icon: Icon }) => (
               <li key={href}>
                 <Link href={href} className="group flex h-full items-start gap-3.5 rounded-xl border border-line p-4 transition hover:border-line-strong hover:bg-slate-50">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-on-action" aria-hidden="true"><Icon size={17} strokeWidth={1.8} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-slate-950">{label}</span>
-                    <span className="mt-0.5 block text-xs leading-5 text-muted">{text}</span>
+                    <span className="block text-sm font-medium text-slate-950">{t(`actions.${key}.label`)}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-muted">{t(`actions.${key}.text`)}</span>
                   </span>
                   <ArrowUpRight size={15} className="shrink-0 text-slate-400 transition group-hover:text-ink" aria-hidden="true" />
                 </Link>
@@ -196,23 +183,23 @@ export function SellerDashboardCard() {
         </section>
 
         <aside aria-labelledby="seller-profile-heading" className="mb-card h-fit p-5 sm:p-6">
-          <h2 id="seller-profile-heading" className="text-base font-semibold text-slate-950">Store profile</h2>
+          <h2 id="seller-profile-heading" className="text-base font-semibold text-slate-950">{t("profileTitle")}</h2>
           <dl className="mt-4 divide-y divide-line text-sm">
             <div className="py-3">
-              <dt className="text-xs text-muted">Business email</dt>
-              <dd className="mt-0.5 font-medium text-slate-950 [overflow-wrap:anywhere]">{seller.business_email}</dd>
+              <dt className="text-xs text-muted">{t("businessEmail")}</dt>
+              <dd className="mt-0.5 font-medium text-slate-950 [overflow-wrap:anywhere]"><Ltr>{seller.business_email}</Ltr></dd>
             </div>
             {seller.business_phone ? <div className="py-3">
-              <dt className="text-xs text-muted">Business phone</dt>
-              <dd className="mt-0.5 font-medium text-slate-950">{seller.business_phone}</dd>
+              <dt className="text-xs text-muted">{t("businessPhone")}</dt>
+              <dd className="mt-0.5 font-medium text-slate-950"><Ltr>{seller.business_phone}</Ltr></dd>
             </div> : null}
             <div className="py-3">
-              <dt className="text-xs text-muted">Verified at</dt>
+              <dt className="text-xs text-muted">{t("verifiedAt")}</dt>
               <dd className="mt-0.5 font-medium text-slate-950">{formatDate(seller.verified_at)}</dd>
             </div>
           </dl>
           <Link href="/seller/status" className="mt-2 inline-flex min-h-10 items-center gap-1 text-sm font-medium text-ink underline-offset-4 hover:underline">
-            View status<ArrowUpRight size={14} aria-hidden="true" />
+            {t("viewStatus")}<ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </aside>
       </div>

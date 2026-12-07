@@ -31,6 +31,7 @@ import shipping from "./shipping.json";
 import storefront from "./storefront.json";
 import superAdmin from "./superAdmin.json";
 import support from "./support.json";
+import translations from "./translations.json";
 import validation from "./validation.json";
 
 const messages = {
@@ -65,6 +66,7 @@ const messages = {
   storefront,
   superAdmin,
   support,
+  translations,
   validation,
 };
 

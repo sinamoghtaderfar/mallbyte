@@ -1,1 +1,308 @@
-{}
+{
+  "meta": {
+    "title": "Content management"
+  },
+  "workspace": {
+    "eyebrow": "Editorial",
+    "title": "Content management",
+    "description": "Publish trustworthy storefront content without changing application code. Content renders as plain text; HTML is never executed.",
+    "permissionsLabel": "Your content permissions",
+    "yourRole": "Your role:",
+    "capabilities": {
+      "viewDrafts": "View drafts",
+      "editContent": "Edit content",
+      "publish": "Publish"
+    },
+    "capabilityAllowed": "{capability}: allowed",
+    "capabilityDenied": "{capability}: not allowed",
+    "sectionsLabel": "CMS sections",
+    "library": "Library"
+  },
+  "route": {
+    "checkingAccount": "Checking your account…",
+    "signInTitle": "Sign in required",
+    "signInDescription": "Sign in to open the content workspace.",
+    "errorTitle": "Could not check CMS access",
+    "errorDescription": "The permission service is unavailable. Nothing was changed.",
+    "retry": "Retry",
+    "loadingPermissions": "Loading CMS permissions…",
+    "noRole": "Ask an administrator to assign a content role to your account."
+  },
+  "resources": {
+    "pages": {
+      "title": "Content pages",
+      "description": "About, policies and custom informational pages.",
+      "new": "New page",
+      "create": "Create Page",
+      "edit": "Edit Page",
+      "emptyCreate": "Create the first page to get started.",
+      "filterLabel": "Filter Content pages",
+      "paginationLabel": "Content pages pages",
+      "previewNotice": "Private preview · Page · not a public page"
+    },
+    "banners": {
+      "title": "Banners",
+      "description": "Responsive campaign artwork for the storefront.",
+      "new": "New banner",
+      "create": "Create Banner",
+      "edit": "Edit Banner",
+      "emptyCreate": "Create the first banner to get started.",
+      "filterLabel": "Filter Banners",
+      "paginationLabel": "Banners pages",
+      "previewNotice": "Private preview · Banner · not a public page"
+    },
+    "faq-categories": {
+      "title": "FAQ categories",
+      "description": "Organize customer help topics.",
+      "new": "New FAQ category",
+      "create": "Create FAQ category",
+      "edit": "Edit FAQ category",
+      "emptyCreate": "Create the first FAQ category to get started.",
+      "filterLabel": "Filter FAQ categories",
+      "paginationLabel": "FAQ categories pages",
+      "previewNotice": "Private preview · FAQ category · not a public page"
+    },
+    "faqs": {
+      "title": "FAQ questions",
+      "description": "Answer common customer questions.",
+      "new": "New FAQ item",
+      "create": "Create FAQ item",
+      "edit": "Edit FAQ item",
+      "emptyCreate": "Create the first FAQ item to get started.",
+      "filterLabel": "Filter FAQ questions",
+      "paginationLabel": "FAQ questions pages",
+      "previewNotice": "Private preview · FAQ item · not a public page"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "Important news and contextual notices.",
+      "new": "New announcement",
+      "create": "Create Announcement",
+      "edit": "Edit Announcement",
+      "emptyCreate": "Create the first announcement to get started.",
+      "filterLabel": "Filter Announcements",
+      "paginationLabel": "Announcements pages",
+      "previewNotice": "Private preview · Announcement · not a public page"
+    },
+    "navigation": {
+      "title": "Navigation menus",
+      "description": "Configure menus for header, footer and mobile.",
+      "new": "New menu",
+      "create": "Create Menu",
+      "edit": "Edit Menu",
+      "emptyCreate": "Create the first menu to get started.",
+      "filterLabel": "Filter Navigation menus",
+      "paginationLabel": "Navigation menus pages",
+      "previewNotice": "Private preview · Menu · not a public page"
+    },
+    "navigation-items": {
+      "title": "Navigation items",
+      "description": "Manage parent/child links, page references and order.",
+      "new": "New menu item",
+      "create": "Create Menu item",
+      "edit": "Edit Menu item",
+      "emptyCreate": "Create the first menu item to get started.",
+      "filterLabel": "Filter Navigation items",
+      "paginationLabel": "Navigation items pages",
+      "previewNotice": "Private preview · Menu item · not a public page"
+    }
+  },
+  "fields": {
+    "pageTitle": "Page title",
+    "slug": "URL slug (generated if left blank)",
+    "pageType": "Page type",
+    "excerpt": "Short description",
+    "pageContent": "Page content (plain text)",
+    "featuredOnHomepage": "Featured on homepage",
+    "displayOrder": "Display order",
+    "visibleFrom": "Visible from",
+    "visibleUntil": "Visible until",
+    "seoTitle": "SEO title",
+    "seoDescription": "SEO description",
+    "seoKeywords": "SEO keywords",
+    "title": "Title",
+    "subtitle": "Subtitle",
+    "desktopImage": "Desktop image",
+    "mobileImage": "Optional mobile image",
+    "placement": "Placement",
+    "targetCategory": "Target category",
+    "targetProduct": "Target product",
+    "buttonLabel": "Button label",
+    "buttonLink": "Button link",
+    "backgroundColor": "Background color (#RRGGBB)",
+    "textColor": "Text color (#RRGGBB)",
+    "clickable": "Clickable",
+    "categoryName": "Category name",
+    "description": "Description",
+    "activeRequiresPublishing": "Active (requires publishing rights)",
+    "category": "Category",
+    "question": "Question",
+    "answer": "Answer (plain text)",
+    "message": "Message",
+    "style": "Style",
+    "linkLabel": "Link label",
+    "linkUrl": "Link URL",
+    "dismissible": "Dismissible",
+    "menuName": "Menu name",
+    "menu": "Menu",
+    "parent": "Parent (optional; only two levels)",
+    "label": "Label",
+    "linkUrlOverride": "Link URL (overrides selected page)",
+    "internalPage": "Internal content page",
+    "iconName": "Icon name",
+    "requiresSignIn": "Requires sign-in",
+    "openInNewTab": "Open in new tab"
+  },
+  "fieldHelp": {
+    "plainTextContent": "HTML is not executed. Use paragraphs separated by line breaks.",
+    "bannerImage": "JPEG, PNG or WebP; max 8 MB. Required when creating.",
+    "targetCategory": "Optional for category and product detail banners.",
+    "targetProduct": "Optional for product detail banners. Choose a product or a category.",
+    "bannerLink": "Relative path or https:// URL."
+  },
+  "choices": {
+    "page_type": {
+      "about": "About",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "help": "Help",
+      "landing": "Landing",
+      "custom": "Custom"
+    },
+    "placement": {
+      "home_hero": "Home hero",
+      "home_top": "Home top",
+      "home_middle": "Home middle",
+      "category_top": "Category top",
+      "product_detail": "Product detail",
+      "checkout": "Checkout",
+      "global": "Global",
+      "home": "Home",
+      "product": "Product",
+      "account": "Account",
+      "header": "Header",
+      "footer": "Footer",
+      "mobile": "Mobile",
+      "help": "Help"
+    },
+    "level": {
+      "info": "Info",
+      "success": "Success",
+      "warning": "Warning",
+      "danger": "Danger"
+    }
+  },
+  "columns": {
+    "title": "Title",
+    "page_type": "Type",
+    "status": "Status",
+    "is_visible": "Visible",
+    "updated_at": "Updated",
+    "placement": "Placement",
+    "name": "Name",
+    "slug": "Slug",
+    "is_active": "Active",
+    "order": "Order",
+    "question": "Question",
+    "category_name": "Category",
+    "is_featured": "Featured",
+    "level": "Level",
+    "label": "Label",
+    "menu": "Menu",
+    "parent": "Parent",
+    "page_title": "Page"
+  },
+  "panel": {
+    "eyebrow": "Content library",
+    "searchPlaceholder": "Filter this page…",
+    "summary": "{total} total · page {page} · filter applies to the loaded page",
+    "errorTitle": "Content could not be loaded or changed",
+    "retry": "Retry",
+    "loading": "Loading content…",
+    "noMatchesTitle": "No matches on this page",
+    "noRecordsTitle": "No records on this page",
+    "noMatchesDescription": "Clear the filter or move to another page.",
+    "readOnlyEmpty": "Nothing has been created here yet.",
+    "clearFilter": "Clear filter",
+    "actions": "Actions",
+    "previewLabel": "Preview {label}",
+    "previewTitle": "Private preview",
+    "editLabel": "Edit {label}",
+    "editTitle": "Edit",
+    "publishLabel": "Publish {label}",
+    "publishTitle": "Publish",
+    "archiveLabel": "Archive {label}",
+    "archiveTitle": "Archive",
+    "deleteLabel": "Delete {label}",
+    "deleteTitle": "Delete",
+    "pageSummary": "Page {page}",
+    "confirm": {
+      "publish": {
+        "title": "Publish \"{label}\"?",
+        "description": "It becomes visible on the storefront according to its schedule and placement.",
+        "confirm": "Publish",
+        "done": "Successfully published {label}."
+      },
+      "archive": {
+        "title": "Archive \"{label}\"?",
+        "description": "It is removed from the storefront but kept in the library.",
+        "confirm": "Archive",
+        "done": "Successfully archived {label}."
+      },
+      "delete": {
+        "title": "Permanently delete \"{label}\"?",
+        "description": "This cannot be undone.",
+        "confirm": "Delete permanently",
+        "done": "Successfully deleted {label}."
+      }
+    }
+  },
+  "editor": {
+    "groupTitles": {
+      "content": "Content",
+      "media": "Media",
+      "visibility": "Visibility & schedule",
+      "seo": "Search appearance"
+    },
+    "groupDescriptions": {
+      "media": "Uploaded files replace the current artwork when saved.",
+      "visibility": "Leave dates empty to show content without a time window.",
+      "seo": "Optional overrides for search engines and link previews."
+    },
+    "fieldsRequired": "Fields marked * are required.",
+    "close": "Close editor",
+    "publishingNotice": "Changes are saved as editorial content. Publishing or archiving is a separate action that requires the publisher role; published items need publisher rights to edit.",
+    "relationsTruncated": "Very large reference list: showing the first 20 pages.",
+    "chooseItem": "Choose an item",
+    "relationOption": "{label} (#{id})",
+    "selectedFile": "Selected: <file>{name}</file>",
+    "currentFile": "Current file: <file>{path}</file>",
+    "errors": {
+      "linkScheme": "Links must use an internal /path or an http(s) URL.",
+      "linkOrPage": "Choose an internal page or enter a link URL.",
+      "imageRequired": "A desktop banner image is required.",
+      "endBeforeStart": "End date must be later than the start date.",
+      "activationNeedsPublisher": "Activating content requires publishing permission.",
+      "imageTooLarge": "Images must be at most 8 MB."
+    }
+  },
+  "preview": {
+    "close": "Close preview",
+    "status": "Status: {status}",
+    "imageAlt": "Banner preview"
+  },
+  "catalogTarget": {
+    "category": {
+      "searchLabel": "Search category targets",
+      "searchPlaceholder": "Search by category name",
+      "current": "Current category #{id}"
+    },
+    "product": {
+      "searchLabel": "Search product targets",
+      "searchPlaceholder": "Search by product name",
+      "current": "Current product #{id}"
+    },
+    "general": "General banner",
+    "unavailable": "Catalog targets are temporarily unavailable."
+  }
+}

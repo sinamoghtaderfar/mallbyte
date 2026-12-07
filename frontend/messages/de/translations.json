@@ -1,0 +1,111 @@
+{
+  "panel": {
+    "title": "Übersetzungen",
+    "description": "Bieten Sie diesen Text in weiteren Sprachen an. Übersetzungen werden separat gespeichert und ändern den Originaltext nie.",
+    "show": "Übersetzungen verwalten",
+    "hide": "Übersetzungen ausblenden"
+  },
+  "manager": {
+    "description": "Kunden sehen die veröffentlichte Übersetzung in ihrer Sprache oder den Originaltext, wenn es keine gibt. Entwürfe werden nie öffentlich angezeigt.",
+    "loading": "Übersetzungen werden geladen…",
+    "loadErrorTitle": "Übersetzungen konnten nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "languagesLabel": "Sprachen",
+    "unknownOriginal": "Die Originalsprache dieses Eintrags ist nicht erfasst. Daher kann jede Sprache eine Übersetzung erhalten.",
+    "updated": "Aktualisiert am {date}",
+    "notTranslated": "Noch keine Übersetzung",
+    "originalHint": "Originaltext im Hauptformular bearbeiten",
+    "empty": "Noch keine Übersetzungen. Wählen Sie eine Sprache, um eine hinzuzufügen."
+  },
+  "state": {
+    "original": "Original",
+    "published": "Veröffentlicht",
+    "draft": "Entwurf",
+    "missing": "Fehlt"
+  },
+  "editor": {
+    "title": "Übersetzung: <lang>{language}</lang>",
+    "description": "Schreiben Sie den Text in dieser Sprache. Der Originaltext dient als Referenz und bleibt unverändert.",
+    "originalIn": "Originaltext (<lang>{language}</lang>)",
+    "originalUnknown": "Originaltext (Sprache nicht erfasst)",
+    "originalEmpty": "Kein Originaltext.",
+    "neededToPublish": "Zum Veröffentlichen erforderlich",
+    "optional": "Optional",
+    "status": "Status",
+    "statusOptions": {
+      "draft": {
+        "label": "Entwurf",
+        "hint": "Nur für die Redaktion sichtbar. Kunden sehen Entwürfe nie."
+      },
+      "published": {
+        "label": "Veröffentlicht",
+        "hint": "Kunden, die die Seite auf <lang>{language}</lang> aufrufen, sehen diesen Text."
+      }
+    },
+    "save": "Übersetzung speichern",
+    "saving": "Wird gespeichert…",
+    "delete": "Übersetzung löschen",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "noChanges": "Es gibt keine Änderungen zum Speichern."
+  },
+  "feedback": {
+    "saved": "{status, select, published {Die Übersetzung ({language}) ist veröffentlicht.} other {Die Übersetzung ({language}) wurde als Entwurf gespeichert.}}",
+    "deleted": "Die Übersetzung ({language}) wurde gelöscht."
+  },
+  "errors": {
+    "saveFailed": "Die Übersetzung wurde nicht gespeichert",
+    "deleteFailed": "Die Übersetzung wurde nicht gelöscht",
+    "forbidden": "Sie dürfen diese Änderung nicht vornehmen",
+    "checkFields": "Bitte prüfen Sie die markierten Felder."
+  },
+  "permissions": {
+    "readOnly": "Sie können Übersetzungen ansehen, aber nicht ändern.",
+    "textLocked": "Sie können vorhandene Übersetzungen veröffentlichen oder zurückziehen. Zum Hinzufügen oder Ändern von übersetztem Text benötigen Sie die Berechtigung „Inhalte bearbeiten“.",
+    "publishedLocked": "Diese Übersetzung ist veröffentlicht. Zum Ändern, Zurückziehen oder Löschen benötigen Sie Herausgeberrechte.",
+    "publishRequired": "Zum Veröffentlichen benötigen Sie Herausgeberrechte. Entwürfe können Sie speichern."
+  },
+  "moderation": {
+    "notice": "Dieses Produkt ist genehmigt. Wenn Sie veröffentlichten Text speichern, eine Übersetzung veröffentlichen oder zurückziehen oder eine veröffentlichte Übersetzung löschen, geht das Produkt erneut in die Moderation.",
+    "title": "Produkt erneut zur Moderation senden?",
+    "description": "Diese Änderung betrifft Text, den Kunden sehen. Das Produkt geht erneut in die Moderation und wird im Shop erst nach einer erneuten Genehmigung wieder angezeigt.",
+    "confirmSave": "Speichern und zur Moderation senden",
+    "confirmDelete": "Löschen und zur Moderation senden",
+    "requeued": "Das Produkt wurde erneut zur Moderation gesendet. Nach der Genehmigung erscheint es wieder im Shop."
+  },
+  "deleteDialog": {
+    "title": "Übersetzung ({language}) löschen?",
+    "description": "Der übersetzte Text wird gelöscht, und Kunden sehen stattdessen den Originaltext. Der Originaltext bleibt unverändert.",
+    "confirm": "Übersetzung löschen"
+  },
+  "discardDialog": {
+    "title": "Nicht gespeicherte Änderungen verwerfen?",
+    "description": "Ihre Änderungen an der Übersetzung ({language}) wurden noch nicht gespeichert.",
+    "confirm": "Änderungen verwerfen",
+    "cancel": "Weiter bearbeiten"
+  },
+  "cms": {
+    "title": "Übersetzungen",
+    "close": "Übersetzungen schließen",
+    "openLabel": "Übersetzungen für {label} verwalten",
+    "openTitle": "Übersetzungen"
+  },
+  "fields": {
+    "name": "Name",
+    "shortDescription": "Kurzbeschreibung",
+    "description": "Beschreibung",
+    "metaTitle": "SEO-Titel",
+    "metaDescription": "SEO-Beschreibung",
+    "title": "Titel",
+    "excerpt": "Auszug",
+    "content": "Inhalt",
+    "metaKeywords": "SEO-Schlüsselwörter",
+    "subtitle": "Untertitel",
+    "ctaText": "Schaltflächentext",
+    "question": "Frage",
+    "answer": "Antwort",
+    "message": "Nachricht",
+    "linkText": "Linktext",
+    "label": "Bezeichnung"
+  }
+}

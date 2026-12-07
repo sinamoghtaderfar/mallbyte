@@ -1,54 +1,43 @@
 "use client";
 
 import { isAxiosError } from "axios";
-import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { Link } from "@/i18n/navigation";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
 import { getSellerStatus } from "../api";
 import type { SellerStatus } from "../types";
 
-const applicationStatusAction = {
-  label: "View Application Status",
-  href: "/seller/status",
-};
+type ActionLabel = "applicationStatus" | "dashboard" | "closureHistory" | "sellerStatus" | "apply";
 
+const applicationStatusAction = {
+  label: "applicationStatus",
+  href: "/seller/status",
+} as const;
+
+/** Link per seller status; labels and descriptions live in `sellerOnboarding.profileAction`. */
 const actions = {
-  pending: {
-    ...applicationStatusAction,
-    description: "Your application is awaiting review.",
-  },
-  rejected: {
-    ...applicationStatusAction,
-    description: "Review the decision on your seller application.",
-  },
+  pending: applicationStatusAction,
+  rejected: applicationStatusAction,
   approved: {
-    label: "Go to Seller Dashboard",
+    label: "dashboard",
     href: "/seller/dashboard",
-    description: "Manage your store, products, and orders.",
   },
   offboarded: {
-    label: "View closure history",
+    label: "closureHistory",
     href: "/seller/offboarding",
-    description: "Your store has closed. Your case history is available here.",
   },
   suspended: {
-    label: "View Seller Status",
+    label: "sellerStatus",
     href: "/seller/status",
-    description:
-      "Your seller account is suspended. View your status for details.",
   },
-} satisfies Record<
-  SellerStatus,
-  { label: string; href: string; description: string }
->;
+} as const satisfies Record<SellerStatus, { label: ActionLabel; href: string }>;
 
 const noApplicationAction = {
-  label: "Become a Seller",
+  label: "apply",
   href: "/seller/apply",
-  description:
-    "Create your seller profile and submit an application for review.",
-};
+} as const satisfies { label: ActionLabel; href: string };
 
 type State = SellerStatus | "none" | "loading" | "error";
 
@@ -66,6 +55,7 @@ async function loadStatus(): Promise<State> {
 }
 
 export function ProfileSellerAction() {
+  const t = useTranslations("sellerOnboarding.profileAction");
   const [state, setState] = useState<State>("loading");
   const [attempt, setAttempt] = useState(0);
   // Share the request across effect replays. The profile keys this component
@@ -89,34 +79,35 @@ export function ProfileSellerAction() {
     setAttempt((previous) => previous + 1);
   }
 
+  const current = state === "loading" || state === "error" ? null : state;
   const action =
-    state === "none"
-      ? noApplicationAction
-      : state === "loading" || state === "error"
-        ? null
-        : actions[state];
+    current === null
+      ? null
+      : current === "none"
+        ? noApplicationAction
+        : actions[current];
 
   return (
     <section
-      aria-label="Selling on MallByte"
+      aria-label={t("title")}
       className="mt-8 flex flex-col items-start gap-4 rounded-2xl border border-line bg-background p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
     >
       <div>
         <h2 className="text-base font-semibold text-foreground">
-          Selling on MallByte
+          {t("title")}
         </h2>
         {state === "loading" && (
           <p role="status" className="mt-1 text-sm text-muted">
-            Checking your seller status…
+            {t("checking")}
           </p>
         )}
         {state === "error" && (
           <p role="alert" className="mt-1 text-sm text-danger">
-            Could not check your seller status. Please try again.
+            {t("error")}
           </p>
         )}
-        {action && (
-          <p className="mt-1 text-sm text-muted">{action.description}</p>
+        {current && (
+          <p className="mt-1 text-sm text-muted">{t(`descriptions.${current}`)}</p>
         )}
       </div>
       {action && (
@@ -125,7 +116,7 @@ export function ProfileSellerAction() {
           prefetch={false}
           className="mb-btn mb-btn-primary w-full sm:w-auto sm:shrink-0"
         >
-          {action.label}
+          {t(`labels.${action.label}`)}
         </Link>
       )}
       {state === "error" && (
@@ -134,7 +125,7 @@ export function ProfileSellerAction() {
           onClick={retry}
           className="mb-btn mb-btn-secondary"
         >
-          Retry seller status
+          {t("retry")}
         </button>
       )}
     </section>

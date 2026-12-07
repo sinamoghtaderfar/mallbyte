@@ -1,0 +1,111 @@
+{
+  "panel": {
+    "title": "Çeviriler",
+    "description": "Bu metni başka dillerde de sunun. Çeviriler ayrı kaydedilir ve orijinal metni hiçbir zaman değiştirmez.",
+    "show": "Çevirileri yönet",
+    "hide": "Çevirileri gizle"
+  },
+  "manager": {
+    "description": "Müşteriler kendi dillerindeki yayındaki çeviriyi, çeviri yoksa orijinal metni görür. Taslaklar hiçbir zaman herkese açık gösterilmez.",
+    "loading": "Çeviriler yükleniyor…",
+    "loadErrorTitle": "Çeviriler yüklenemedi",
+    "retry": "Tekrar deneyin",
+    "languagesLabel": "Diller",
+    "unknownOriginal": "Bu kaydın orijinal dili kayıtlı değil; bu nedenle her dil için çeviri eklenebilir.",
+    "updated": "Güncellenme: {date}",
+    "notTranslated": "Henüz çeviri yok",
+    "originalHint": "Orijinal metni ana formda düzenleyin",
+    "empty": "Henüz çeviri yok. Eklemek için bir dil seçin."
+  },
+  "state": {
+    "original": "Orijinal",
+    "published": "Yayında",
+    "draft": "Taslak",
+    "missing": "Eksik"
+  },
+  "editor": {
+    "title": "Çeviri: <lang>{language}</lang>",
+    "description": "Metni bu dilde yazın. Orijinal metin başvuru için gösterilir ve değişmez.",
+    "originalIn": "Orijinal metin (<lang>{language}</lang>)",
+    "originalUnknown": "Orijinal metin (dil kayıtlı değil)",
+    "originalEmpty": "Orijinal metin yok.",
+    "neededToPublish": "Yayınlamak için gerekli",
+    "optional": "İsteğe bağlı",
+    "status": "Durum",
+    "statusOptions": {
+      "draft": {
+        "label": "Taslak",
+        "hint": "Yalnızca editörler görür. Müşteriler taslakları hiçbir zaman görmez."
+      },
+      "published": {
+        "label": "Yayında",
+        "hint": "Siteyi <lang>{language}</lang> dilinde görüntüleyen müşteriler bu metni görür."
+      }
+    },
+    "save": "Çeviriyi kaydet",
+    "saving": "Kaydediliyor…",
+    "delete": "Çeviriyi sil",
+    "cancel": "İptal",
+    "close": "Kapat",
+    "noChanges": "Kaydedilecek değişiklik yok."
+  },
+  "feedback": {
+    "saved": "{status, select, published {Çeviri ({language}) yayınlandı.} other {Çeviri ({language}) taslak olarak kaydedildi.}}",
+    "deleted": "Çeviri ({language}) silindi."
+  },
+  "errors": {
+    "saveFailed": "Çeviri kaydedilmedi",
+    "deleteFailed": "Çeviri silinmedi",
+    "forbidden": "Bu değişikliği yapma yetkiniz yok",
+    "checkFields": "İşaretli alanları kontrol edin."
+  },
+  "permissions": {
+    "readOnly": "Çevirileri görüntüleyebilirsiniz ancak değiştiremezsiniz.",
+    "textLocked": "Mevcut çevirileri yayınlayabilir veya yayından kaldırabilirsiniz. Çeviri metni eklemek veya değiştirmek için içerik düzenleme yetkisi gerekir.",
+    "publishedLocked": "Bu çeviri yayında. Değiştirmek, yayından kaldırmak veya silmek için yayıncı yetkisi gerekir.",
+    "publishRequired": "Yayınlamak için yayıncı yetkisi gerekir. Taslak kaydedebilirsiniz."
+  },
+  "moderation": {
+    "notice": "Bu ürün onaylandı. Yayındaki metni kaydetmek, bir çeviriyi yayınlamak veya yayından kaldırmak ya da yayındaki bir çeviriyi silmek ürünü yeniden moderasyona gönderir.",
+    "title": "Ürün yeniden moderasyona gönderilsin mi?",
+    "description": "Bu değişiklik müşterilerin gördüğü metni etkiler. Ürün yeniden moderasyona gider ve tekrar onaylanana kadar mağazada gösterilmez.",
+    "confirmSave": "Kaydet ve moderasyona gönder",
+    "confirmDelete": "Sil ve moderasyona gönder",
+    "requeued": "Ürün yeniden moderasyona gönderildi. Onaylandıktan sonra mağazada tekrar görünür."
+  },
+  "deleteDialog": {
+    "title": "Çeviri ({language}) silinsin mi?",
+    "description": "Çeviri metni silinir ve müşteriler bunun yerine orijinal metni görür. Orijinal metin değişmez.",
+    "confirm": "Çeviriyi sil"
+  },
+  "discardDialog": {
+    "title": "Kaydedilmemiş değişiklikler atılsın mı?",
+    "description": "Çeviri ({language}) üzerindeki değişiklikleriniz henüz kaydedilmedi.",
+    "confirm": "Değişiklikleri at",
+    "cancel": "Düzenlemeye devam et"
+  },
+  "cms": {
+    "title": "Çeviriler",
+    "close": "Çevirileri kapat",
+    "openLabel": "{label} için çevirileri yönet",
+    "openTitle": "Çeviriler"
+  },
+  "fields": {
+    "name": "Ad",
+    "shortDescription": "Kısa açıklama",
+    "description": "Açıklama",
+    "metaTitle": "SEO başlığı",
+    "metaDescription": "SEO açıklaması",
+    "title": "Başlık",
+    "excerpt": "Özet",
+    "content": "İçerik",
+    "metaKeywords": "SEO anahtar kelimeleri",
+    "subtitle": "Alt başlık",
+    "ctaText": "Düğme metni",
+    "question": "Soru",
+    "answer": "Yanıt",
+    "message": "Mesaj",
+    "linkText": "Bağlantı metni",
+    "label": "Etiket"
+  }
+}

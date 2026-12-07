@@ -1,5 +1,5 @@
 import axios from "axios";
-import { apiClient } from "@/lib/api/client";
+import { apiClient, withLanguage } from "@/lib/api/client";
 import { getPublicApiBaseUrl } from "@/lib/api/origin";
 import type {
   CmsList, CmsRecord, CmsResource, ContentPage, FaqCategory,
@@ -14,13 +14,16 @@ export const publicCmsClient = axios.create({
   timeout: 15000,
   withCredentials: false,
 });
+// Published translations are chosen from the page language, as for every other API call.
+publicCmsClient.interceptors.request.use(withLanguage, undefined, { synchronous: true });
 
 export function normalizeCmsList<T>(data: T[] | { results: T[]; count?: number; next?: string | null; previous?: string | null }): CmsList<T> {
   if (Array.isArray(data)) return { results: data, count: data.length, next: null, previous: null };
   return { results: data.results, count: data.count ?? data.results.length, next: data.next ?? null, previous: data.previous ?? null };
 }
 export async function listCms<T extends CmsRecord>(resource: CmsResource, page = 1): Promise<CmsList<T>> {
-  const { data } = await apiClient.get<T[] | CmsList<T>>(`${CMS_BASE}${resource}/`, { params: { page } });
+  // Editors work on the original text; translations are managed separately.
+  const { data } = await apiClient.get<T[] | CmsList<T>>(`${CMS_BASE}${resource}/`, { params: { page, content: "source" } });
   return normalizeCmsList(data);
 }
 /** Collect dropdown options across paginated results, with a bounded request budget. */

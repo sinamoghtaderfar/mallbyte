@@ -2,9 +2,12 @@
 
 import { Link, useRouter } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 
 import type { ProductDetail } from "@/features/products/types";
+import { TranslationsPanel } from "@/features/translations/components/translations-panel";
+import { translatable } from "@/features/translations/resources";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import {
@@ -113,7 +116,12 @@ function mapFormToPayload(form: FormState, original: FormState): Partial<SellerP
   );
 }
 
+/** The product as loaded with `content=source`; the detail response also carries SEO text. */
+type TranslationSource = ProductDetail & { meta_title?: string | null; meta_description?: string | null };
+
 export function SellerProductEditForm() {
+  const t = useTranslations("sellerProducts");
+  const common = useTranslations("common.actions");
   const params = useParams<{ id: string }>();
   const productId = params.id;
   const router = useRouter();
@@ -127,6 +135,8 @@ export function SellerProductEditForm() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // Original text and moderation status for the translations section.
+  const [source, setSource] = useState<TranslationSource | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -145,6 +155,7 @@ export function SellerProductEditForm() {
         const loadedForm = mapProductToForm(product);
         originalForm.current = loadedForm;
         setForm(loadedForm);
+        setSource(product);
         setReferenceLabels({
           category: product.category_name,
           brand: product.brand_name,
@@ -201,7 +212,7 @@ export function SellerProductEditForm() {
   if (isLoading) {
     return (
       <div className="grid gap-6" aria-busy="true">
-        <p role="status" className="sr-only">Loading product edit form...</p>
+        <p role="status" className="sr-only">{t("edit.loading")}</p>
         <Skeleton className="h-20 max-w-lg" />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="grid gap-6"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-40 rounded-2xl" /></div>
@@ -215,35 +226,48 @@ export function SellerProductEditForm() {
     return (
       <div className="grid max-w-2xl gap-4">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Could not load product edit form
+          {t("edit.loadErrorTitle")}
         </h1>
         <Notice tone="danger">{error}</Notice>
         <div>
-          <Link href="/seller/products" className={buttonStyles()}>Back to products</Link>
+          <Link href="/seller/products" className={buttonStyles()}>{t("backToProducts")}</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-6">
-      <PageHeader eyebrow="Edit seller product" title="Update product"
-        description="Update product information. Only changed fields are sent; admin approval may still be required."
-        crumbs={[{ href: "/seller/products", label: "Products" }, { href: `/seller/products/${productId}`, label: "Product" }, { label: "Edit" }]} />
-      {error ? <Notice tone="danger" title="Changes were not saved">{error}</Notice> : null}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid min-w-0 gap-6">
-          <ProductFormSections form={form} onChange={handleChange} disabled={isSubmitting}
-            categoryLabel={referenceLabels.category} brandLabel={referenceLabels.brand} />
-        </div>
-        <ProductFormAside form={form} title="Save changes" busy={isSubmitting}
-          canSubmit={!isSubmitting && Boolean(form.category)} submitLabel="Save product" busyLabel="Saving..."
-          cancelHref={`/seller/products/${productId}`} cancelLabel="Cancel"
-          notes={[
-            "Changing core product details can require approval again.",
-            "Images and variants are managed from the product page.",
+    <div className="grid gap-6">
+      <form onSubmit={handleSubmit} className="grid gap-6">
+        <PageHeader eyebrow={t("edit.eyebrow")} title={t("edit.title")}
+          description={t("edit.description")}
+          crumbs={[
+            { href: "/seller/products", label: t("breadcrumbs.products") },
+            { href: `/seller/products/${productId}`, label: t("breadcrumbs.product") },
+            { label: t("breadcrumbs.edit") },
           ]} />
-      </div>
-    </form>
+        {error ? <Notice tone="danger" title={t("edit.errorTitle")}>{error}</Notice> : null}
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="grid min-w-0 gap-6">
+            <ProductFormSections form={form} onChange={handleChange} disabled={isSubmitting}
+              categoryLabel={referenceLabels.category} brandLabel={referenceLabels.brand} />
+          </div>
+          <ProductFormAside form={form} title={t("edit.asideTitle")} busy={isSubmitting}
+            canSubmit={!isSubmitting && Boolean(form.category)} submitLabel={t("edit.submit")} busyLabel={t("edit.submitting")}
+            cancelHref={`/seller/products/${productId}`} cancelLabel={common("cancel")}
+            notes={[t("edit.notes.approval"), t("edit.notes.media")]} />
+        </div>
+      </form>
+      {/* Outside the product form: translations are saved on their own and never touch the original text. */}
+      {source && <TranslationsPanel resource={translatable.product(productId)}
+        original={{
+          name: source.name,
+          short_description: source.short_description,
+          description: source.description,
+          meta_title: source.meta_title,
+          meta_description: source.meta_description,
+        }}
+        moderationWarning={source.status === "approved"} />}
+    </div>
   );
 }

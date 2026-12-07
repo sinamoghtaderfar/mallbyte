@@ -5,11 +5,13 @@ import { bannerInk } from "../banner-colors";
 import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ArrowUpRight, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck, Store } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { getProducts, getStorefrontCategories } from "@/features/products/api";
 import { ProductCard, ProductCardSkeleton } from "@/features/products/components/product-card";
 import type { ProductCategory, ProductListItem } from "@/features/products/types";
+import { useFormat } from "@/i18n/use-format";
 import { getImageUrl } from "@/lib/media/image-url";
 import { fetchPublicHomepage } from "../api";
 import { safeBannerLink, safeContentUrl } from "../safety";
@@ -19,40 +21,53 @@ import type { ContentAnnouncement, ContentBanner, HomepageContent } from "../typ
 
 function external(href: string) { return href.startsWith("http"); }
 
+/** Emphasis inside translated headings (`<em>…</em>` in the message). */
+const em = (chunks: ReactNode) => <span className="italic">{chunks}</span>;
+
+/** CMS banner titles are content: the first word stays upright, the rest is emphasized. */
+function bannerHeading(title: string) {
+  const [first, ...rest] = title.split(" ");
+  return <>{first} <span className="italic">{rest.join(" ")}</span></>;
+}
+
 function AnnouncementStrip({ notices }: { notices: ContentAnnouncement[] }) {
+  const t = useTranslations("storefront");
   if (!notices.length) return null;
-  return <section aria-label="Announcements" className="border-b border-line">
+  return <section aria-label={t("home.announcements")} className="border-b border-line">
     {notices.map((notice) => {
       const href = safeContentUrl(notice.link_url);
       const tone = notice.level === "danger" ? "bg-danger-soft text-danger" : notice.level === "warning" ? "bg-warning-soft text-warning" : notice.level === "success" ? "bg-success-soft text-success" : "bg-ink text-on-action";
       return <div key={notice.id} className={`px-4 py-2.5 text-center text-[0.8125rem] leading-5 ${tone}`}>
         <strong className="font-semibold">{notice.title}</strong><span className="mx-2 opacity-40" aria-hidden="true">·</span><span className="opacity-90">{notice.message}</span>
-        {href && <Link href={href} className="ms-3 inline-flex items-center gap-1 font-medium underline underline-offset-4">{notice.link_text || "Learn more"}<ArrowRight size={13} aria-hidden="true" /></Link>}
+        {href && <Link href={href} className="ms-3 inline-flex items-center gap-1 font-medium underline underline-offset-4">{notice.link_text || t("learnMore")}<ArrowRight size={13} aria-hidden="true" /></Link>}
       </div>;
     })}
   </section>;
 }
 
+const highlights = ["checkout", "deliveries", "returns"] as const;
+
 function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; loading: boolean; spotlight: ProductListItem[] }) {
-  const title = banner?.title ?? "Discover better, from independent sellers.";
-  const subtitle = banner?.subtitle ?? "Shop thoughtful picks from marketplace stores. Simple browsing, secure checkout and a better buying experience.";
+  const t = useTranslations("storefront");
+  const format = useFormat();
+  const bannerTitle = banner?.title;
+  const subtitle = banner?.subtitle ?? t("home.hero.subtitle");
   const href = banner ? (banner.is_clickable ? safeBannerLink(banner.link_url) : null) : "/products";
   const panel = colorIfHex(banner?.background_color, "var(--hero-panel)");
-  const [first, ...rest] = title.split(" ");
   return <section className="mb-container pt-8 sm:pt-12 lg:pt-14" data-placement="home_hero">
     <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-14">
       <div className="flex min-w-0 flex-col justify-center break-words py-4 lg:py-10" style={{ color: bannerInk(banner?.text_color, undefined, true) }}>
-        <p className="mb-eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />Welcome to MallByte</p>
+        <p className="mb-eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />{t("home.hero.eyebrow")}</p>
         {loading && !banner
           ? <div aria-hidden="true" className="mt-6 space-y-3"><div className="mb-skeleton h-16 w-11/12" /><div className="mb-skeleton h-16 w-3/4" /></div>
-          : <h1 className="mb-display mt-6 text-[3.25rem] sm:text-[4.5rem] xl:text-[5.5rem]">{first} <span className="italic">{rest.join(" ")}</span></h1>}
+          : <h1 className="mb-display mt-6 text-[3.25rem] sm:text-[4.5rem] xl:text-[5.5rem]">{bannerTitle !== undefined && bannerTitle !== null ? bannerHeading(bannerTitle) : t.rich("home.hero.title", { em })}</h1>}
         <p className="mt-6 max-w-lg text-[1.0625rem] leading-8">{subtitle}</p>
         <div className="mt-9 flex flex-wrap items-center gap-3">
-          {href && <Link href={href} target={external(href) ? "_blank" : undefined} rel={external(href) ? "noopener noreferrer" : undefined} className={buttonStyles({ size: "large", className: "rounded-full ps-7 pe-6" })}>{banner?.cta_text || "Explore products"}<ArrowRight size={18} aria-hidden="true" /></Link>}
-          <Link href="#categories" className={buttonStyles({ variant: "secondary", size: "large", className: "rounded-full" })}>Shop by category</Link>
+          {href && <Link href={href} target={external(href) ? "_blank" : undefined} rel={external(href) ? "noopener noreferrer" : undefined} className={buttonStyles({ size: "large", className: "rounded-full ps-7 pe-6" })}>{banner?.cta_text || t("home.hero.cta")}<ArrowRight size={18} aria-hidden="true" /></Link>}
+          <Link href="#categories" className={buttonStyles({ variant: "secondary", size: "large", className: "rounded-full" })}>{t("home.hero.categories")}</Link>
         </div>
         <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6 text-sm">
-          {[["Secure", "checkout"], ["Tracked", "deliveries"], ["Simple", "returns"]].map(([a, b]) => <div key={a}><dt className="font-semibold text-ink">{a}</dt><dd className="text-muted">{b}</dd></div>)}
+          {highlights.map((key) => <div key={key}><dt className="font-semibold text-ink">{t(`home.hero.highlights.${key}.term`)}</dt><dd className="text-muted">{t(`home.hero.highlights.${key}.detail`)}</dd></div>)}
         </dl>
       </div>
       <div className="relative isolate min-h-[22rem] overflow-hidden rounded-[1.75rem] sm:min-h-[30rem]" style={{ backgroundColor: panel }}>
@@ -63,7 +78,7 @@ function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; lo
             const img = getImageUrl(product.main_image);
             return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-raised/95 p-2.5 pe-4 shadow-lg backdrop-blur-md transition hover:bg-raised">
               <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-sunken">{img && <ResponsiveImage variants={product.main_image_variants} sizes="56px" src={img} alt="" className="size-full object-cover" />}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-ink">{product.name}</span><span data-numeric className="text-sm text-muted">{Number(product.final_price || product.price).toLocaleString("en-US")}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-ink">{product.name}</span><span data-numeric className="text-sm text-muted">{format.amount(product.final_price || product.price)}</span></span>
               <ArrowUpRight size={16} className="shrink-0 text-slate-500 transition group-hover:text-ink" aria-hidden="true" />
             </Link>;
           })}
@@ -85,10 +100,11 @@ function ViewAll({ href, children }: { href: string; children: ReactNode }) {
 }
 
 function ProductRail({ products, loading, failed, count = 4 }: { products: ProductListItem[]; loading: boolean; failed: boolean; count?: number }) {
-  if (failed) return <p role="status" className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-sm text-muted">These products are temporarily unavailable. <Link href="/products" className="font-medium text-ink underline underline-offset-4">Browse the full catalog</Link>.</p>;
+  const t = useTranslations("storefront");
+  if (failed) return <p role="status" className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-sm text-muted">{t.rich("home.rail.unavailable", { link: (chunks) => <Link href="/products" className="font-medium text-ink underline underline-offset-4">{chunks}</Link> })}</p>;
   const grid = "mb-scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4";
   const item = "w-[68%] shrink-0 snap-start sm:w-auto";
-  if (loading) return <div className={grid} role="status"><span className="sr-only">Loading products…</span>{Array.from({ length: count }, (_, i) => <div key={i} className={item}><ProductCardSkeleton /></div>)}</div>;
+  if (loading) return <div className={grid} role="status"><span className="sr-only">{t("home.rail.loading")}</span>{Array.from({ length: count }, (_, i) => <div key={i} className={item}><ProductCardSkeleton /></div>)}</div>;
   if (!products.length) return null;
   return <div className={grid}>{products.slice(0, count).map((product) => <div key={product.id} className={item}><ProductCard product={product} /></div>)}</div>;
 }
@@ -109,7 +125,15 @@ function useFeed(params: Parameters<typeof getProducts>[0]): Feed {
   return feed;
 }
 
+const features = [
+  { key: "checkout", icon: ShieldCheck },
+  { key: "tracking", icon: PackageCheck },
+  { key: "returns", icon: RotateCcw },
+  { key: "support", icon: LifeBuoy },
+] as const;
+
 export function StorefrontHome() {
+  const t = useTranslations("storefront");
   const [data, setData] = useState<HomepageContent | null>(null);
   const [error, setError] = useState(false);
   const [categories, setCategories] = useState<ProductCategory[] | null>(null);
@@ -136,22 +160,17 @@ export function StorefrontHome() {
     <Hero banner={hero} loading={loadingContent} spotlight={featured.items} />
     <BannerGroup placement="home_top" banners={banners} className="mb-container mt-10" />
 
-    <section aria-label="Why shop on MallByte" className="mb-container mt-16">
+    <section aria-label={t("home.features.label")} className="mb-container mt-16">
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
-        {[
-          { icon: ShieldCheck, title: "Secure checkout", text: "Payments are confirmed before an order is fulfilled." },
-          { icon: PackageCheck, title: "Order tracking", text: "Follow every shipment from your order history." },
-          { icon: RotateCcw, title: "Straightforward returns", text: "Request a return for eligible orders from your account." },
-          { icon: LifeBuoy, title: "Real support", text: "Open a ticket and follow the conversation in one place." },
-        ].map(({ icon: Icon, title, text }) => <li key={title} className="flex flex-col gap-3 bg-surface p-4 sm:flex-row sm:gap-4 sm:p-6">
+        {features.map(({ key, icon: Icon }) => <li key={key} className="flex flex-col gap-3 bg-surface p-4 sm:flex-row sm:gap-4 sm:p-6">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-ink" aria-hidden="true"><Icon size={19} strokeWidth={1.7} /></span>
-          <div><p className="text-sm font-semibold text-ink">{title}</p><p className="mt-1 hidden text-sm leading-6 text-muted sm:block">{text}</p></div>
+          <div><p className="text-sm font-semibold text-ink">{t(`home.features.${key}.title`)}</p><p className="mt-1 hidden text-sm leading-6 text-muted sm:block">{t(`home.features.${key}.text`)}</p></div>
         </li>)}
       </ul>
     </section>
 
     {categories === null || categories.length > 0 ? <section aria-labelledby="categories" className="mb-container mt-24 scroll-mt-40">
-      <SectionHeading eyebrow="Browse" title={<>Shop by <span className="italic">category</span></>} id="categories" action={<ViewAll href="/products">All products</ViewAll>} />
+      <SectionHeading eyebrow={t("home.categories.eyebrow")} title={t.rich("home.categories.title", { em })} id="categories" action={<ViewAll href="/products">{t("home.categories.action")}</ViewAll>} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         {categories === null
           ? Array.from({ length: 8 }, (_, i) => <div key={i} className="mb-skeleton aspect-[5/4] rounded-2xl" aria-hidden="true" />)
@@ -170,20 +189,20 @@ export function StorefrontHome() {
     </section> : null}
 
     {(featured.loading || featured.items.length > 0 || featured.failed) && <section aria-labelledby="featured-heading" className="mb-container mt-24">
-      <SectionHeading eyebrow="Curated" title={<>Featured <span className="italic">this week</span></>} id="featured-heading" action={<ViewAll href="/products">Shop all</ViewAll>} />
+      <SectionHeading eyebrow={t("home.featured.eyebrow")} title={t.rich("home.featured.title", { em })} id="featured-heading" action={<ViewAll href="/products">{t("home.featured.action")}</ViewAll>} />
       <ProductRail {...featured} products={featured.items} count={4} />
     </section>}
 
     <BannerGroup placement="home_middle" banners={banners} className="mb-container mt-24" />
 
     <section aria-labelledby="arrivals-heading" className="mb-container mt-24">
-      <SectionHeading eyebrow="Just in" title={<>New <span className="italic">arrivals</span></>} id="arrivals-heading" action={<ViewAll href="/products?ordering=-created_at">See what&apos;s new</ViewAll>} />
+      <SectionHeading eyebrow={t("home.arrivals.eyebrow")} title={t.rich("home.arrivals.title", { em })} id="arrivals-heading" action={<ViewAll href="/products?ordering=-created_at">{t("home.arrivals.action")}</ViewAll>} />
       <ProductRail {...arrivals} products={arrivals.items} count={8} />
     </section>
 
     {(deals.loading || deals.items.length > 0) && !deals.failed && <section aria-labelledby="deals-heading" className="mt-24 bg-ember-50/70 py-20">
       <div className="mb-container">
-        <SectionHeading eyebrow="Price drops" title={<>Quietly <span className="italic">reduced</span></>} id="deals-heading" action={<ViewAll href="/products?has_discount=true">All offers</ViewAll>} />
+        <SectionHeading eyebrow={t("home.deals.eyebrow")} title={t.rich("home.deals.title", { em })} id="deals-heading" action={<ViewAll href="/products?has_discount=true">{t("home.deals.action")}</ViewAll>} />
         <ProductRail {...deals} products={deals.items} count={4} />
       </div>
     </section>}
@@ -192,24 +211,24 @@ export function StorefrontHome() {
       <div className="relative isolate overflow-hidden rounded-[1.75rem] bg-editorial-ink px-6 py-14 text-white sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
         <div aria-hidden="true" className="absolute -end-24 -top-24 -z-10 size-96 rounded-full bg-brand/30 blur-3xl" />
         <div className="max-w-xl">
-          <p className="mb-eyebrow text-editorial-muted">Sell on MallByte</p>
-          <h2 className="mb-display mt-4 text-[2.5rem] sm:text-[3.25rem]">Open your store to <span className="italic text-editorial-accent">considered</span> shoppers.</h2>
-          <p className="mt-4 text-[0.9375rem] leading-7 text-editorial-detail">Apply as a seller, list your products and manage orders, returns and payouts from one workspace.</p>
+          <p className="mb-eyebrow text-editorial-muted">{t("home.sell.eyebrow")}</p>
+          <h2 className="mb-display mt-4 text-[2.5rem] sm:text-[3.25rem]">{t.rich("home.sell.title", { em: (chunks) => <span className="italic text-editorial-accent">{chunks}</span> })}</h2>
+          <p className="mt-4 text-[0.9375rem] leading-7 text-editorial-detail">{t("home.sell.description")}</p>
         </div>
         <div className="mt-8 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
-          <Link href="/seller/apply" className={buttonStyles({ variant: "inverse", size: "large", className: "rounded-full" })}><Store size={18} aria-hidden="true" />Become a seller</Link>
-          <Link href="/faq" className={buttonStyles({ variant: "quiet", size: "large", className: "rounded-full text-white hover:bg-white/10 hover:text-white" })}>Learn more</Link>
+          <Link href="/seller/apply" className={buttonStyles({ variant: "inverse", size: "large", className: "rounded-full" })}><Store size={18} aria-hidden="true" />{t("home.sell.apply")}</Link>
+          <Link href="/faq" className={buttonStyles({ variant: "quiet", size: "large", className: "rounded-full text-white hover:bg-white/10 hover:text-white" })}>{t("learnMore")}</Link>
         </div>
       </div>
     </section>
 
     {(pages.length > 0 || faqs.length > 0) && <section className="mb-container mt-24 grid gap-12 lg:grid-cols-[1fr_1.4fr]">
       {pages.length > 0 ? <div>
-        <SectionHeading eyebrow="About" title={<>The <span className="italic">MallByte</span> way</>} />
+        <SectionHeading eyebrow={t("home.about.eyebrow")} title={t.rich("home.about.title", { em })} />
         <div className="space-y-3">{pages.map((p) => <Link href={`/pages/${encodeURIComponent(p.slug)}`} key={p.id} className="group flex items-start justify-between gap-4 rounded-2xl border border-line bg-surface p-5 transition hover:border-line-strong hover:shadow-md"><span><span className="block font-semibold text-ink">{p.title}</span>{p.excerpt && <span className="mt-1 block text-sm leading-6 text-muted">{p.excerpt}</span>}</span><ArrowUpRight size={18} className="mt-0.5 shrink-0 text-slate-400 transition group-hover:text-ink" aria-hidden="true" /></Link>)}</div>
       </div> : <div />}
       {faqs.length > 0 && <div>
-        <SectionHeading eyebrow="Help" title={<>Good to <span className="italic">know</span></>} action={<ViewAll href="/faq">All FAQs</ViewAll>} />
+        <SectionHeading eyebrow={t("home.help.eyebrow")} title={t.rich("home.help.title", { em })} action={<ViewAll href="/faq">{t("home.help.action")}</ViewAll>} />
         <div className="divide-y divide-line border-y border-line">{faqs.slice(0, 5).map((f) => <details key={f.id} className="group py-1">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">{f.question}<span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-slate-500 transition group-open:rotate-45" aria-hidden="true">+</span></summary>
           <p className="pb-5 pe-10 text-sm leading-7 whitespace-pre-line text-slate-600">{f.answer}</p>
@@ -217,6 +236,6 @@ export function StorefrontHome() {
       </div>}
     </section>}
 
-    {error && <p role="status" className="mb-container mt-10 text-center text-xs text-slate-500">Storefront extras are temporarily unavailable. You can still browse products and manage your orders.</p>}
+    {error && <p role="status" className="mb-container mt-10 text-center text-xs text-slate-500">{t("home.extrasUnavailable")}</p>}
   </main>;
 }

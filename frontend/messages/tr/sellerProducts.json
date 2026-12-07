@@ -1,1 +1,194 @@
-{}
+{
+  "breadcrumbs": {
+    "products": "Ürünler",
+    "newProduct": "Yeni ürün",
+    "product": "Ürün",
+    "edit": "Düzenle",
+    "productDetails": "Ürün ayrıntıları"
+  },
+  "backToProducts": "Ürünlere dön",
+  "backToDashboard": "Panele dön",
+  "deleting": "Siliniyor…",
+  "noCategory": "Kategori yok",
+  "noBrand": "Marka yok",
+  "form": {
+    "basics": {
+      "title": "Temel bilgiler",
+      "description": "Müşterilerin ürün kartında ve ürün sayfasında ilk gördüğü bilgiler."
+    },
+    "classification": {
+      "title": "Sınıflandırma",
+      "description": "Kategori zorunludur, marka isteğe bağlıdır. Aradığınız seçenek yoksa sonraki sayfalara göz atın."
+    },
+    "pricing": {
+      "title": "Fiyat ve envanter",
+      "description": "Tutarlar girdiğiniz şekilde saklanır; mağaza bunları bir para birimi eklemeden gösterir."
+    },
+    "fields": {
+      "name": "Ürün adı",
+      "shortDescription": "Kısa açıklama",
+      "shortDescriptionHint": "Listeler için isteğe bağlı özet · {length}/{max} karakter",
+      "description": "Açıklama",
+      "descriptionHint": "Malzeme, boyutlar, bakım ve alıcının karar vermek için ihtiyaç duyduğu diğer her şey.",
+      "price": "Fiyat",
+      "comparePrice": "Karşılaştırma fiyatı",
+      "comparePriceHint": "İsteğe bağlı orijinal fiyat; fiyattan yüksekse üstü çizili gösterilir.",
+      "sku": "SKU",
+      "skuHint": "Pazar yerinin tamamında benzersiz stok kodu.",
+      "lowStockThreshold": "Düşük stok eşiği",
+      "lowStockThresholdHint": "Kullanılabilir stok bu seviyeye düştüğünde uyarılırsınız."
+    },
+    "checklist": {
+      "progress": "{total} zorunlu bilgiden {complete} tanesi tamamlandı",
+      "name": "Ad",
+      "description": "Açıklama",
+      "category": "Kategori",
+      "price": "Fiyat",
+      "sku": "SKU",
+      "complete": "tamamlandı",
+      "missing": "eksik"
+    }
+  },
+  "create": {
+    "eyebrow": "Yeni satıcı ürünü",
+    "title": "Ürün oluştur",
+    "description": "Yeni bir ürün ekleyin. Ürün, yönetici onayına gönderilecektir.",
+    "errorTitle": "Ürün oluşturulamadı",
+    "asideTitle": "Göndermeye hazır mısınız?",
+    "submit": "Ürün oluştur",
+    "submitting": "Oluşturuluyor…",
+    "notes": {
+      "pending": "Yeni ürünler “Beklemede” durumuyla gönderilir.",
+      "approval": "Müşterilerin satın alabilmesi için yönetici onayı gerekir.",
+      "media": "Ürünü oluşturduktan sonra görselleri ve varyantları ürün sayfasından ekleyin."
+    }
+  },
+  "edit": {
+    "loading": "Ürün düzenleme formu yükleniyor…",
+    "loadErrorTitle": "Ürün düzenleme formu yüklenemedi",
+    "eyebrow": "Satıcı ürününü düzenle",
+    "title": "Ürünü güncelle",
+    "description": "Ürün bilgilerini güncelleyin. Yalnızca değiştirilen alanlar gönderilir; yine de yönetici onayı gerekebilir.",
+    "errorTitle": "Değişiklikler kaydedilmedi",
+    "asideTitle": "Değişiklikleri kaydet",
+    "submit": "Ürünü kaydet",
+    "submitting": "Kaydediliyor…",
+    "notes": {
+      "approval": "Temel ürün bilgilerini değiştirmek yeniden onay gerektirebilir.",
+      "media": "Görseller ve varyantlar ürün sayfasından yönetilir."
+    }
+  },
+  "detail": {
+    "loading": "Satıcı ürünü yükleniyor…",
+    "loadErrorTitle": "Satıcı ürünü yüklenemedi",
+    "notFoundTitle": "Ürün bulunamadı",
+    "notFoundDescription": "Silinmiş veya başka bir mağazaya ait olabilir.",
+    "eyebrow": "Satıcı ürünü",
+    "editProduct": "Ürünü düzenle",
+    "deleteProduct": "Ürünü sil",
+    "deleteConfirm": "Bu ürünü silmek istediğinizden emin misiniz?",
+    "metricsLabel": "Ürün metrikleri",
+    "metrics": {
+      "price": "Fiyat",
+      "available": "Kullanılabilir",
+      "outOfStock": "Stokta yok",
+      "reserved": "Rezerve",
+      "reservedHint": "Açık siparişler için ayrıldı",
+      "views": "Görüntülenme"
+    },
+    "descriptionTitle": "Açıklama",
+    "statusTitle": "Durum",
+    "statusHelp": {
+      "pending": "<term>Beklemede:</term> yönetici onayını bekliyor.",
+      "approved": "<term>Onaylandı:</term> müşterilere görünür.",
+      "rejected": "<term>Reddedildi:</term> onaydan önce değişiklik gerektiriyor."
+    },
+    "detailsTitle": "Ayrıntılar",
+    "fields": {
+      "sku": "SKU",
+      "category": "Kategori",
+      "brand": "Marka",
+      "barcode": "Barkod"
+    },
+    "notSet": "Belirtilmedi"
+  },
+  "list": {
+    "eyebrow": "Satıcı ürünleri",
+    "title": "Ürünleri yönet",
+    "description": "Satıcı hesabınızla gönderdiğiniz ürünleri görüntüleyin ve yenilerini oluşturun.",
+    "newProduct": "Yeni ürün",
+    "pagesLabel": "Satıcı ürün sayfaları",
+    "summary": "{count, plural, one {# ürün} other {# ürün}} · Sayfa {page}/{pages}",
+    "previous": "Önceki ürünler",
+    "next": "Sonraki ürünler",
+    "loading": "Satıcı ürünleri yükleniyor…",
+    "loadErrorTitle": "Satıcı ürünleri yüklenemedi",
+    "retry": "Ürünleri yeniden yükle",
+    "emptyTitle": "Henüz ürün yok",
+    "emptyDescription": "İlk satıcı ürününüzü oluşturun ve onaya gönderin.",
+    "columns": {
+      "product": "Ürün",
+      "price": "Fiyat",
+      "stock": "Stok"
+    },
+    "classification": "{category} · {brand}",
+    "available": "{count, plural, one {# adet mevcut} other {# adet mevcut}}"
+  },
+  "images": {
+    "eyebrow": "Ürün görselleri",
+    "title": "Görselleri yönet",
+    "description": "Ürün görsellerini yükleyin ve hangisinin ana görsel olacağını seçin.",
+    "fileLabel": "Görsel dosyası",
+    "selectedFile": "Seçilen: <file>{name}</file>",
+    "altLabel": "Alternatif metin",
+    "altPlaceholder": "Klavyenin önden görünümü",
+    "altHint": "Ekran okuyucu kullanıcıları için fotoğrafta ne göründüğünü açıklayın.",
+    "orderLabel": "Sıra",
+    "setMain": "Ana görsel olarak ayarla",
+    "upload": "Görsel yükle",
+    "uploading": "Yükleniyor…",
+    "selectFileError": "Lütfen bir görsel dosyası seçin.",
+    "deleteConfirm": "Bu görseli silmek istediğinizden emin misiniz?",
+    "loading": "Ürün görselleri yükleniyor…",
+    "emptyTitle": "Henüz görsel yok",
+    "emptyDescription": "İlk ürün görselini yükleyin.",
+    "fallbackAlt": "Ürün görseli",
+    "noImage": "Görsel yok",
+    "main": "Ana görsel",
+    "order": "Sıra: {order}"
+  },
+  "variants": {
+    "eyebrow": "Ürün varyantları",
+    "title": "Varyantları yönet",
+    "description": "Aynı ürünün beden, renk veya switch türü gibi farklı sürümlerini ekleyin.",
+    "editTitle": "Varyantı düzenle",
+    "addTitle": "Varyant ekle",
+    "fields": {
+      "name": "Varyant adı",
+      "namePlaceholder": "Kırmızı switch",
+      "sku": "SKU",
+      "price": "Fiyat",
+      "comparePrice": "Karşılaştırma fiyatı",
+      "stock": "Stok",
+      "isDefault": "Varsayılan varyant"
+    },
+    "saving": "Kaydediliyor…",
+    "save": "Varyantı kaydet",
+    "create": "Varyant oluştur",
+    "cancelEdit": "Düzenlemeyi iptal et",
+    "deleteConfirm": "Bu varyantı silmek istediğinizden emin misiniz?",
+    "loading": "Ürün varyantları yükleniyor…",
+    "emptyTitle": "Henüz varyant yok",
+    "emptyDescription": "İlk ürün varyantını oluşturun.",
+    "tableCaption": "Ürün varyantları",
+    "columns": {
+      "variant": "Varyant",
+      "price": "Fiyat",
+      "stock": "Stok",
+      "actions": "İşlemler"
+    },
+    "default": "Varsayılan",
+    "sku": "SKU: <code>{sku}</code>",
+    "outOfStock": "(stokta yok)"
+  }
+}
