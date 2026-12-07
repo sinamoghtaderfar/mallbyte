@@ -522,13 +522,13 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
             )}
             <nav
               aria-label={t("pagination.label")}
-              className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-5"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5"
             >
               <button
                 type="button"
                 disabled={!reviewPage.previous}
                 onClick={() => setPage((value) => Math.max(1, value - 1))}
-                className="mb-btn mb-btn-secondary mb-btn-sm"
+                className="mb-btn mb-btn-secondary mb-btn-sm min-w-0 max-w-full whitespace-normal text-center"
               >
                 {t("pagination.previous")}
               </button>
@@ -539,7 +539,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                 type="button"
                 disabled={!reviewPage.next}
                 onClick={() => setPage((value) => value + 1)}
-                className="mb-btn mb-btn-secondary mb-btn-sm"
+                className="mb-btn mb-btn-secondary mb-btn-sm min-w-0 max-w-full whitespace-normal text-center"
               >
                 {t("pagination.next")}
               </button>
