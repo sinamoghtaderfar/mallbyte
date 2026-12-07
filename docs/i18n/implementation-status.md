@@ -1,0 +1,68 @@
+# Internationalization implementation status
+
+Resume record for the `feat/internationalization-rtl-support` branch. Updated at
+every checkpoint so work can continue from the last commit without repeating
+finished steps.
+
+## Branch
+
+- Branch: `feat/internationalization-rtl-support`, from `main`.
+- State: implementation and verification complete; pushed for a **draft** PR.
+  Nothing is merged or deployed.
+
+## Commits
+
+| Commit | Scope |
+| --- | --- |
+| `c513db7f` | next-intl foundation: `/en`, `/fa`, `/de`, `/tr` routing, locale proxy, typed message bundles, language and appearance selectors, RTL foundation, self-hosted Vazirmatn, formatting helpers, glossary and conventions |
+| `cfe1ec7a` | Sign-in (email code, TOTP, recovery codes), route guards and session notices in four languages |
+| `2d5e3f1c` | Proxy, preference and formatting tests |
+| `8b12ffa5` | Storefront, accounts and operations workspaces localized; `content-language.ts` |
+| `562b89fb` | SEO: canonical, hreflang, x-default, OG locales, noindex, `robots.ts`, `sitemap.ts` |
+| `a1b28901` | Backend: `apps/localization`, request language, content translation tables and API, multilingual search, localized notifications and emails, migrations |
+| `177b553a` | Backend gettext catalogs for `fa`, `de`, `tr` |
+| `ded670ee` | Translation manager; CMS and seller workspaces; footer |
+| `f56386a9` | Literal Unicode ranges in `next/font` declarations |
+| `510936de` | Browser tests for locale routing, RTL and SEO |
+| (final) | Review pagination wraps on narrow screens; opt-in full-stack verification; docs |
+
+## Final verification (7 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Backend full suite (isolated PostgreSQL 17, serial) | 1203 tests; 3 failures + 1 error, all in `apps.analytics` seller financial tests, failing identically on `main` (date-dependent, pre-existing) |
+| `manage.py check`, `makemigrations --check`, `spectacular --validate --fail-on-warn`, `localization_catalogs --check`, ruff | all clean |
+| Frontend `tsc --noEmit`, ESLint | 0 errors |
+| Vitest | 125 files, 1041 tests passing |
+| Playwright e2e (installed Chrome) | 70 passing; `e2e/i18n.spec.ts` 8/8 |
+| Full-stack browser verification | 704 captures + authenticator setup, real email codes (`fa`, `de`, `tr`) and TOTP enrollment; all checks clean after the pagination fix. See [verification/README.md](verification/README.md) |
+| Migration upgrade from `main` | populated with `main`'s code, upgraded, data unchanged, legacy content served in four languages, `main`'s code writes on the upgraded schema, schema rollback and re-upgrade clean |
+| Search benchmark | see the README's *Search measurements* |
+
+## Notes
+
+- The bundled Playwright Chromium on the verification machine is broken, so
+  browser runs used `PLAYWRIGHT_CHANNEL=chrome`. No browser was downloaded.
+- Vitest on Node 26 needs `NODE_OPTIONS=--no-experimental-webstorage` (CI uses Node 22).
+- `.local/main-check` is a detached `main` worktree used only for comparison
+  runs (`git worktree remove .local/main-check`).
+
+## Isolated verification resources
+
+Local to the verification machine; never the development environment, its
+database, media, `.env` or `compose.override.yaml`.
+
+| Resource | Location | Notes |
+| --- | --- | --- |
+| PostgreSQL 17 cluster | `.local/i18n-pg/data`, `127.0.0.1:55433` | databases `mallbyte_i18n` (browser verification), `mallbyte_i18n_upgrade`, `mallbyte_i18n_perf_main`, `mallbyte_i18n_perf_branch`; synthetic data only |
+| Python virtualenv | `.local/i18n-venv` | backend requirements |
+| Environment | `.local/i18n-env.sh` | `source` before running Django against the cluster |
+| Verification settings, seed, mail, screenshots | `.local/i18n_verify` | see [verification/README.md](verification/README.md) |
+| Benchmark output | `.local/perf/*.json` | |
+
+```bash
+pg_ctl -D .local/i18n-pg/data -l .local/i18n-pg/server.log start
+pg_ctl -D .local/i18n-pg/data stop
+```
+
+The cluster data is kept after testing; remove it only when explicitly decided.
