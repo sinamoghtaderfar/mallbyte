@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import {
@@ -22,50 +23,27 @@ type ChannelEnabledKey =
 type ChannelOption = {
   channel: NotificationChannel;
   enabledKey: ChannelEnabledKey;
-  label: string;
-  description: string;
 };
 
+// Labels and descriptions come from `notifications.preferences.channels.<channel>`.
 const channelOptions: ChannelOption[] = [
-  {
-    channel: "in_app",
-    enabledKey: "in_app_enabled",
-    label: "In-app notifications",
-    description: "Show notifications in MallByte and in the notification bell.",
-  },
-  {
-    channel: "email",
-    enabledKey: "email_enabled",
-    label: "Email notifications",
-    description: "Receive supported notifications by email.",
-  },
-  {
-    channel: "sms",
-    enabledKey: "sms_enabled",
-    label: "SMS notifications",
-    description: "Receive supported notifications by SMS.",
-  },
-  {
-    channel: "push",
-    enabledKey: "push_enabled",
-    label: "Push notifications",
-    description: "Receive supported push notifications.",
-  },
+  { channel: "in_app", enabledKey: "in_app_enabled" },
+  { channel: "email", enabledKey: "email_enabled" },
+  { channel: "sms", enabledKey: "sms_enabled" },
+  { channel: "push", enabledKey: "push_enabled" },
 ];
 
-const notificationTypeOptions: {
-  value: NotificationType;
-  label: string;
-}[] = [
-  { value: "order", label: "Orders" },
-  { value: "payment", label: "Payments" },
-  { value: "shipping", label: "Shipping" },
-  { value: "return", label: "Returns" },
-  { value: "discount", label: "Discounts" },
-  { value: "system", label: "System" },
-  { value: "product", label: "Products" },
-  { value: "inventory", label: "Inventory" },
-  { value: "support", label: "Support" },
+// Labels come from `notifications.preferences.types.<type>`.
+const notificationTypeOptions: NotificationType[] = [
+  "order",
+  "payment",
+  "shipping",
+  "return",
+  "discount",
+  "system",
+  "product",
+  "inventory",
+  "support",
 ];
 
 function isChannelEnabled(
@@ -79,13 +57,14 @@ function isChannelEnabled(
 }
 
 export function NotificationPreferencesCard() {
+  const t = useTranslations("notifications.preferences");
   const [preferences, setPreferences] =
     useState<NotificationPreferences | null>(null);
 
   const [isSaving, setIsSaving] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -112,7 +91,7 @@ export function NotificationPreferencesCard() {
   }, []);
 
   function handleChannelToggle(option: ChannelOption) {
-    setSuccessMessage("");
+    setSaved(false);
     setSaveError("");
 
     setPreferences((current) => {
@@ -142,7 +121,7 @@ export function NotificationPreferencesCard() {
   }
 
   function handleTypeToggle(type: NotificationType) {
-    setSuccessMessage("");
+    setSaved(false);
     setSaveError("");
 
     setPreferences((current) => {
@@ -172,7 +151,7 @@ export function NotificationPreferencesCard() {
     try {
       setIsSaving(true);
       setSaveError("");
-      setSuccessMessage("");
+      setSaved(false);
 
       const updated = await updateNotificationPreferences({
         muted_notification_types:
@@ -185,7 +164,7 @@ export function NotificationPreferencesCard() {
       });
 
       setPreferences(updated);
-      setSuccessMessage("Notification preferences saved.");
+      setSaved(true);
     } catch (error) {
       setSaveError(getApiErrorMessage(error));
     } finally {
@@ -197,7 +176,7 @@ export function NotificationPreferencesCard() {
     return (
       <section className="mb-card p-5 sm:p-6">
         <p className="text-sm text-slate-500">
-          Loading notification preferences...
+          {t("loading")}
         </p>
       </section>
     );
@@ -207,7 +186,7 @@ export function NotificationPreferencesCard() {
     return (
       <section className="rounded-2xl border border-danger-line bg-danger-soft p-5 sm:p-6">
         <h2 className="font-semibold text-danger">
-          Could not load notification preferences
+          {t("loadError")}
         </h2>
 
         <p className="mt-2 text-sm text-danger">
@@ -225,22 +204,21 @@ export function NotificationPreferencesCard() {
     <section className="mb-card p-5 sm:p-6">
       <div>
         <p className="mb-eyebrow">
-          Notifications
+          {t("eyebrow")}
         </p>
 
         <h2 className="mt-2 text-xl font-semibold tracking-tight text-foreground">
-          Notification preferences
+          {t("title")}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Choose how you want to receive notifications and
-          which types of updates you want to mute.
+          {t("description")}
         </p>
       </div>
 
       <div className="mt-8">
         <h3 className="text-sm font-semibold text-foreground">
-          Channels
+          {t("channelsTitle")}
         </h3>
 
         <div className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line">
@@ -249,6 +227,7 @@ export function NotificationPreferencesCard() {
               preferences,
               option,
             );
+            const label = t(`channels.${option.channel}.label`);
 
             return (
               <div
@@ -257,11 +236,11 @@ export function NotificationPreferencesCard() {
               >
                 <div>
                   <p className="text-sm font-semibold text-slate-900">
-                    {option.label}
+                    {label}
                   </p>
 
                   <p className="mt-1 text-sm text-slate-500">
-                    {option.description}
+                    {t(`channels.${option.channel}.description`)}
                   </p>
                 </div>
 
@@ -269,7 +248,7 @@ export function NotificationPreferencesCard() {
                   type="button"
                   role="switch"
                   aria-checked={enabled}
-                  aria-label={option.label}
+                  aria-label={label}
                   onClick={() =>
                     handleChannelToggle(option)
                   }
@@ -295,27 +274,27 @@ export function NotificationPreferencesCard() {
 
       <div className="mt-8">
         <h3 className="text-sm font-semibold text-foreground">
-          Notification types
+          {t("typesTitle")}
         </h3>
 
         <p className="mt-1 text-sm text-slate-500">
-          Muted categories will not generate new notifications.
+          {t("typesDescription")}
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {notificationTypeOptions.map((option) => {
+          {notificationTypeOptions.map((type) => {
             const muted =
               preferences.muted_notification_types.includes(
-                option.value,
+                type,
               );
 
             return (
               <button
-                key={option.value}
+                key={type}
                 type="button"
                 aria-pressed={muted}
                 onClick={() =>
-                  handleTypeToggle(option.value)
+                  handleTypeToggle(type)
                 }
                 className={[
                   "rounded-2xl border p-4 text-start transition",
@@ -325,11 +304,11 @@ export function NotificationPreferencesCard() {
                 ].join(" ")}
               >
                 <p className="text-sm font-semibold text-slate-900">
-                  {option.label}
+                  {t(`types.${type}`)}
                 </p>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  {muted ? "Muted" : "Enabled"}
+                  {muted ? t("muted") : t("enabled")}
                 </p>
               </button>
             );
@@ -343,9 +322,9 @@ export function NotificationPreferencesCard() {
         </div>
       ) : null}
 
-      {successMessage ? (
+      {saved ? (
         <div className="mt-6 rounded-2xl border border-success-line bg-success-soft p-4 text-sm text-success">
-          {successMessage}
+          {t("saved")}
         </div>
       ) : null}
 
@@ -356,7 +335,7 @@ export function NotificationPreferencesCard() {
           disabled={isSaving}
           className="mb-btn mb-btn-primary"
         >
-          {isSaving ? "Saving..." : "Save preferences"}
+          {isSaving ? t("saving") : t("save")}
         </button>
       </div>
     </section>

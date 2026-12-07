@@ -1,24 +1,37 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Boxes, Coins, Download, ShoppingBag, Trophy, Undo2 } from "lucide-react";
 
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader, StatCard } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
+import { ContentText, Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice } from "@/components/ui/states";
+import { EMPTY_VALUE } from "@/i18n/format";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getSellerInsights } from "../api";
 import { downloadChartCsv } from "../finance-utils";
 import type { Period } from "../types";
-import { DashboardSkeleton, FinancialAreaChart, money, periodLabel, PeriodPicker, RefreshButton, Toolbar } from "./insight-kit";
+import { DashboardSkeleton, FinancialAreaChart, PeriodPicker, RefreshButton, Toolbar, useMoney, usePeriodLabel } from "./insight-kit";
 
 type Payload = Awaited<ReturnType<typeof getSellerInsights>>;
 
+// Exported CSV headers stay canonical English so downloaded files keep one stable format.
+const CSV_PRIMARY = "Gross merchandise";
+const CSV_SECONDARY = "Verified refunds";
+
 export function SellerAnalytics() {
+  const t = useTranslations("analytics");
+  const common = useTranslations("common.actions");
+  const format = useFormat();
+  const money = useMoney();
+  const periodLabel = usePeriodLabel();
   const [period, setPeriod] = useState<Period>("month");
   const [version, setVersion] = useState(0);
   const [data, setData] = useState<Payload | null>(null);
@@ -67,75 +80,79 @@ export function SellerAnalytics() {
 
   return (
     <main className="grid gap-6">
-      <PageHeader eyebrow="Store performance" title="Your sales analytics"
-        description="Review your store’s merchandise activity, including discounts and refunds. Totals are separated by currency."
-        crumbs={[{ href: "/seller/dashboard", label: "Seller overview" }, { label: "Analytics" }]} />
+      <PageHeader eyebrow={t("seller.eyebrow")} title={t("seller.title")}
+        description={t("seller.description")}
+        crumbs={[{ href: "/seller/dashboard", label: t("seller.breadcrumbs.overview") }, { label: t("seller.breadcrumbs.analytics") }]} />
 
-      <Toolbar label="Report filters" end={<RefreshButton onClick={refresh} busy={loading && Boolean(data)} disabled={loading} />}>
+      <Toolbar label={t("filters.label")} end={<RefreshButton onClick={refresh} busy={loading && Boolean(data)} disabled={loading} />}>
         <PeriodPicker value={period} onChange={changePeriod} disabled={loading} />
         <label className="flex items-center gap-2 text-sm text-muted">
-          <span>Currency</span>
-          <Select aria-label="Seller reporting currency" value={currency} disabled={!currencies.length}
+          <span>{t("filters.currency")}</span>
+          <Select aria-label={t("seller.currencyLabel")} value={currency} disabled={!currencies.length}
             onChange={(e) => setCurrency(e.target.value)} className="w-32">
-            {!currency && <option value="">No currency yet</option>}
+            {!currency && <option value="">{t("filters.noCurrency")}</option>}
             {currencies.map((row) => <option key={row.currency} value={row.currency}>{row.currency}</option>)}
           </Select>
         </label>
       </Toolbar>
 
-      {error && <Notice tone="danger" title="Analytics could not be loaded" action={<Button size="small" variant="secondary" onClick={refresh}>Try again</Button>}>{error}</Notice>}
-      {loading && !data && <DashboardSkeleton label="Loading seller analytics…" />}
+      {error && <Notice tone="danger" title={t("loadError")} action={<Button size="small" variant="secondary" onClick={refresh}>{common("retry")}</Button>}>{error}</Notice>}
+      {loading && !data && <DashboardSkeleton label={t("seller.loading")} />}
 
       {data && (
         <>
-          <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label="Seller metrics">
-            <StatCard label="Gross merchandise" value={current ? money(current.gross_merchandise_value, currency) : "—"}
-              hint={`Before discount, tax or shipping · ${periodLabel(period)}`} icon={<Coins size={16} />} tone="ink" />
-            <StatCard label="Net merchandise" value={current ? money(current.net_merchandise_value, currency) : "—"}
-              hint="After checkout discounts and verified refunds" icon={<ShoppingBag size={16} />} />
-            <StatCard label="Refunded merchandise" value={current ? money(current.refunded_merchandise_value ?? current.fully_refunded_merchandise_value, currency) : "—"}
-              hint="Includes verified partial merchandise refunds" icon={<Undo2 size={16} />} />
-            <StatCard label="Units sold" value={current ? current.units_sold.toLocaleString("en-US") : "—"}
-              hint={`Active products: ${data.dashboard.catalog?.active_products ?? 0}`} icon={<Boxes size={16} />} />
+          <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label={t("seller.metricsLabel")}>
+            <StatCard label={t("seller.stats.gross")} value={current ? money(current.gross_merchandise_value, currency) : EMPTY_VALUE}
+              hint={t("seller.stats.grossHint", { period: periodLabel(period) })} icon={<Coins size={16} />} tone="ink" />
+            <StatCard label={t("seller.stats.net")} value={current ? money(current.net_merchandise_value, currency) : EMPTY_VALUE}
+              hint={t("seller.stats.netHint")} icon={<ShoppingBag size={16} />} />
+            <StatCard label={t("seller.stats.refunded")} value={current ? money(current.refunded_merchandise_value ?? current.fully_refunded_merchandise_value, currency) : EMPTY_VALUE}
+              hint={t("seller.stats.refundedHint")} icon={<Undo2 size={16} />} />
+            <StatCard label={t("seller.stats.units")} value={current ? format.number(current.units_sold) : EMPTY_VALUE}
+              hint={t("seller.stats.unitsHint", { count: format.number(data.dashboard.catalog?.active_products ?? 0) })} icon={<Boxes size={16} />} />
           </section>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Card>
-              <CardHeader title="Merchandise trend" description="Daily gross and refunded merchandise for the selected currency."
+              <CardHeader title={t("seller.trend.title")} description={t("seller.trend.description")}
                 action={points.length > 0 && <Button size="small" variant="secondary"
-                  onClick={() => downloadChartCsv(points, currency, "Gross merchandise", "Verified refunds", "seller-merchandise")}>
-                  <Download size={15} aria-hidden="true" />Download displayed chart CSV</Button>} />
-              <div className="mt-5"><FinancialAreaChart points={points} currency={currency} primaryName="Gross merchandise" secondaryName="Verified refunds" /></div>
+                  onClick={() => downloadChartCsv(points, currency, CSV_PRIMARY, CSV_SECONDARY, "seller-merchandise")}>
+                  <Download size={15} aria-hidden="true" />{t("downloadCsv")}</Button>} />
+              <div className="mt-5">
+                <FinancialAreaChart points={points} currency={currency} primaryName={t("seller.series.gross")} secondaryName={t("seller.series.refunds")} />
+              </div>
             </Card>
             <Card>
-              <CardHeader title="Top-selling products" description="Ranked by gross merchandise value." />
+              <CardHeader title={t("seller.top.title")} description={t("seller.top.description")} />
               {bestProducts.length ? (
                 <ol className="mt-5 divide-y divide-line">
                   {bestProducts.map((product, index) => (
                     <li key={product.product_id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span data-numeric className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${index === 0 ? "bg-ink text-on-action" : "bg-slate-100 text-slate-600"}`}>{index + 1}</span>
+                        <span data-numeric className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${index === 0 ? "bg-ink text-on-action" : "bg-slate-100 text-slate-600"}`}>{format.number(index + 1)}</span>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground">{product.name}</p>
-                          <p className="truncate text-xs text-muted"><span className="font-mono">{product.sku}</span> · {product.units_sold} units</p>
+                          <ContentText as="p" className="truncate text-sm font-medium text-foreground">{product.name}</ContentText>
+                          <p className="truncate text-xs text-muted">
+                            {t.rich("seller.top.line", { sku: product.sku, count: product.units_sold, code: (chunks) => <Ltr className="font-mono">{chunks}</Ltr> })}
+                          </p>
                         </div>
                       </div>
                       <span data-numeric className="text-sm font-semibold whitespace-nowrap text-foreground">{money(product.gross_merchandise_value, currency)}</span>
                     </li>
                   ))}
                 </ol>
-              ) : <EmptyState className="mt-5 py-10" icon={<Trophy size={22} />} title="No sales in this period" description="Try a longer period, or check that your products are published." />}
+              ) : <EmptyState className="mt-5 py-10" icon={<Trophy size={22} />} title={t("seller.top.emptyTitle")} description={t("seller.top.emptyDescription")} />}
             </Card>
           </div>
 
           {!data.dashboard.accounting_notes.partial_refunds_supported &&
-            <Notice tone="warning">This backend does not report verified partial refunds in seller merchandise analytics. The figures may be incomplete until the financial API hardening is merged and deployed.</Notice>}
-          <Notice tone="info" title="How to read these figures">
-            Seller metrics use checkout ownership snapshots where available, with legacy fallback for older orders. Net merchandise accounts for checkout discounts and verified merchandise refunds, but is NOT profit or seller payout. For confirmed ledger balances and eligibility, use the finance page.
+            <Notice tone="warning">{t("seller.partialRefunds")}</Notice>}
+          <Notice tone="info" title={t("seller.howToRead.title")}>
+            {t("seller.howToRead.body")}
           </Notice>
           <div className="flex flex-wrap gap-2">
-            <Link href="/seller/finance" className={buttonStyles()}>View financial statement</Link>
-            <Link href="/seller/products" className={buttonStyles({ variant: "secondary" })}>Manage products</Link>
+            <Link href="/seller/finance" className={buttonStyles()}>{t("seller.links.statement")}</Link>
+            <Link href="/seller/products" className={buttonStyles({ variant: "secondary" })}>{t("seller.links.manageProducts")}</Link>
           </div>
         </>
       )}

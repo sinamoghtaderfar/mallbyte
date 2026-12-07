@@ -1,1 +1,228 @@
-{}
+{
+  "actions": {
+    "exportCsv": "CSV exportieren",
+    "exporting": "Wird exportiert…",
+    "retry": "Erneut versuchen"
+  },
+  "nav": {
+    "label": "Finanzbereich",
+    "overview": "Übersicht",
+    "analytics": "Cashflow-Analysen",
+    "reconciliation": "Abgleich",
+    "monitoring": "Prüfprotokoll-Überwachung"
+  },
+  "findings": {
+    "captured_items_missing_snapshot": "Erfasste Positionen ohne Snapshot",
+    "order_snapshot_total_mismatch": "Abweichende Bestellsumme im Snapshot",
+    "captured_allocations_missing_sale_credit": "Erfasste Zuordnungen ohne Verkaufsgutschrift",
+    "duplicate_sale_credits_per_allocation": "Doppelte Verkaufsgutschriften je Zuordnung",
+    "sale_credit_snapshot_mismatch": "Verkaufsgutschrift weicht vom Snapshot ab",
+    "refund_total_allocation_mismatch": "Erstattungssumme weicht von der Zuordnung ab",
+    "refund_missing_or_incorrect_seller_debit": "Fehlende oder falsche Verkäuferbelastung bei Erstattung",
+    "payout_missing_or_incorrect_seller_debit": "Fehlende oder falsche Verkäuferbelastung bei Auszahlung",
+    "captured_payment_order_amount_mismatch": "Erfasste Zahlung weicht vom Bestellbetrag ab",
+    "legacy_refunded_payment_without_evidence": "Ältere erstattete Zahlung ohne Nachweis",
+    "return_refunded_without_verified_evidence": "Erstattete Rücksendung ohne bestätigten Nachweis",
+    "negative_seller_balance": "Negativer Verkäufersaldo"
+  },
+  "ledgerKinds": {
+    "sale": "Verkauf",
+    "refund": "Erstattung",
+    "payout": "Auszahlung"
+  },
+  "workspace": {
+    "eyebrow": "Finanzbereich",
+    "title": "Finanzprozesse im Zusammenhang",
+    "description": "Sehen Sie nach Währung getrennte Berichte, bestätigte Hauptbuchbewegungen der Verkäufer und gespeicherte Ergebnisse der Datenbankprüfungen ein. Jeder Bericht hat eine eigene buchhalterische Bedeutung.",
+    "toolsLabel": "Finanzwerkzeuge",
+    "cards": {
+      "analytics": {
+        "title": "Cashflow-Analysen",
+        "description": "Werten Sie erfasste Zahlungen und bestätigte Erstattungen nach Zeitraum und Währung aus.",
+        "detail": "Reine Leseberichte"
+      },
+      "reconciliation": {
+        "title": "Verkäufer-Hauptbuch & Abgleich",
+        "description": "Prüfen Sie unveränderliche Hauptbuchsalden, Abgleichsbefunde und authentifizierte Exporte.",
+        "detail": "Interne Finanznachweise"
+      },
+      "monitoring": {
+        "title": "Prüfprotokoll-Überwachung",
+        "description": "Sehen Sie frühere Prüfläufe, offene Warnungen und – mit Berechtigung – manuelle Prüfungen ein.",
+        "detail": "Operative Kontrollen"
+      }
+    },
+    "notice": "Interne Aufzeichnungen belegen nicht unabhängig die Abrechnung durch den Zahlungsdienstleister oder Banküberweisungen. Diagramme zeigen Cashflow oder Warenwert, nicht den Gewinn der Plattform."
+  },
+  "admin": {
+    "eyebrow": "Abrechnungen",
+    "title": "Finanz-Kontrollzentrum",
+    "description": "Finanzieller Abgleich und Hauptbuchsalden der Verkäufer, nur lesend. Datenbankprüfungen bestätigen keine externen Bankabrechnungen.",
+    "reconciliation": {
+      "title": "Abgleichsbefunde",
+      "description": "Interne Konsistenzprüfungen über Bestellungen, Zahlungen, Erstattungen und Hauptbuchzuordnungen.",
+      "checking": "Finanzdaten werden geprüft…",
+      "detected": "{count, plural, one {# Befund erkannt} other {# Befunde erkannt}}",
+      "none": "Keine Abweichungen erkannt",
+      "checked": "Geprüft: {date}",
+      "refreshing": "Bericht wird aktualisiert…",
+      "sampleIds": "Beispiel-IDs: <code>{ids}</code>",
+      "overlapNote": "Zählungen können sich überschneiden. Dieser Bericht ist keine unabhängige Prüfung durch Bank oder Zahlungsdienstleister."
+    },
+    "balances": {
+      "title": "Hauptbuchsalden der Verkäufer",
+      "description": "Unveränderliche Hauptbuchsummen, gruppiert nach Verkäufer und Währung.",
+      "exportCsv": "Salden als CSV exportieren",
+      "loading": "Verkäufersalden werden geladen…",
+      "columns": {
+        "sellerId": "Verkäufer-ID",
+        "currency": "Währung",
+        "balance": "Hauptbuchsaldo",
+        "entries": "Buchungen"
+      },
+      "emptyTitle": "Keine Verkäufersalden entsprechen diesen Filtern",
+      "emptyDescription": "Entfernen Sie den Verkäufer- oder Währungsfilter, um alle Hauptbuchgruppen zu sehen.",
+      "pagesLabel": "Seiten der Verkäufersalden",
+      "summary": "{count, plural, one {# Gruppe aus Verkäufer und Währung} other {# Gruppen aus Verkäufer und Währung}} · Seite {page} von {pages}"
+    },
+    "filters": {
+      "sellerId": "Verkäufer-ID",
+      "sellerPlaceholder": "Alle Verkäufer",
+      "currency": "Währung",
+      "currencyPlaceholder": "Alle Währungen",
+      "apply": "Filter anwenden",
+      "errors": {
+        "sellerId": "Die Verkäufer-ID muss eine positive ganze Zahl sein.",
+        "currency": "Die Währung muss aus 3–10 Buchstaben bestehen."
+      }
+    },
+    "back": "Zurück zum Finanzbereich"
+  },
+  "seller": {
+    "eyebrow": "Verkäuferfinanzen",
+    "title": "Kontoauszug",
+    "description": "Bestätigte Hauptbuchbuchungen und Auszahlungsberechtigung.",
+    "breadcrumbs": {
+      "overview": "Verkäuferübersicht",
+      "finance": "Finanzen"
+    },
+    "salesAnalytics": "Verkaufsanalysen",
+    "loading": "Kontoauszug wird geladen…",
+    "currencyToolbar": "Währung des Kontoauszugs",
+    "currency": "Währung",
+    "totalsLabel": "Hauptbuchsummen",
+    "stats": {
+      "sales": "Verkaufsgutschriften",
+      "refunds": "Erstattungsrückbuchungen",
+      "payouts": "Auszahlungen",
+      "balance": "Hauptbuchsaldo"
+    },
+    "eligibility": {
+      "title": "Auszahlungsberechtigung",
+      "description": "Der Betrag, den das Hauptbuch nach Ablauf der Haltefrist derzeit zur Auszahlung freigibt.",
+      "checking": "Verfügbarer Betrag wird geprüft…",
+      "withdrawable": "Auszahlbarer Betrag (nur zur Information)",
+      "hold": "Haltefrist: {count, plural, one {# Tag} other {# Tage}}",
+      "noTransfer": "Auf dieser Seite wird keine Banküberweisung ausgelöst."
+    },
+    "empty": {
+      "title": "Noch keine Hauptbuchbuchungen",
+      "description": "Führen Sie einen Testkauf mit Zahlung durch, um den Kontoauszug zu füllen.",
+      "manageProducts": "Produkte verwalten"
+    },
+    "activity": {
+      "title": "Letzte Hauptbuchbewegungen",
+      "description": "Die neuesten bestätigten Hauptbuchbuchungen über alle Währungen.",
+      "empty": "Noch keine Bewegungen.",
+      "columns": {
+        "date": "Datum",
+        "type": "Art",
+        "amount": "Betrag"
+      }
+    },
+    "back": "Zurück zum Verkäufer-Dashboard"
+  },
+  "monitoring": {
+    "eyebrow": "Finanzkontrollen",
+    "title": "Prüfprotokoll-Überwachung",
+    "description": "Prüfen Sie gespeicherte interne Abgleichsläufe, Warnungen und Berechtigungen. Abrechnungen von Zahlungsdienstleistern oder Banken werden hier nicht bestätigt.",
+    "currentReconciliation": "Aktueller Abgleich",
+    "queueing": "Wird eingereiht…",
+    "queued": "Prüfung eingereiht",
+    "run": "Manuelle Prüfung starten",
+    "statuses": {
+      "running": "Läuft",
+      "clean": "Ohne Befund",
+      "warnings": "Mit Warnungen",
+      "error": "Fehler"
+    },
+    "sources": {
+      "manual": "Manuell",
+      "scheduled": "Geplant"
+    },
+    "messages": {
+      "queuedTask": "Prüfung eingereiht (Aufgabe {taskId}). Warten auf das gespeicherte Ergebnis…",
+      "completed": "Prüflauf #{id} abgeschlossen: {status, select, clean {ohne Befund} warnings {mit Warnungen} error {Fehler} running {läuft} other {{status}}}.",
+      "finished": "Prüflauf #{id} beendet: {status, select, clean {ohne Befund} warnings {mit Warnungen} error {Fehler} running {läuft} other {{status}}}.",
+      "checkFailed": "Prüfung eingereiht. Statusabfrage fehlgeschlagen: {error}. Neuer Versuch…",
+      "unrecognized": "Die Prüf-API hat eine unbekannte Antwort geliefert. Aktualisieren Sie den Verlauf, um den Status zu prüfen.",
+      "timeout": "Prüfung nicht abgeschlossen oder Worker nicht erreichbar. Prüfen Sie die Worker-Protokolle und aktualisieren Sie den Verlauf."
+    },
+    "historyUnavailable": "Prüfverlauf nicht verfügbar",
+    "loading": "Prüfverlauf wird geladen…",
+    "metricsLabel": "Prüfkennzahlen",
+    "stats": {
+      "runs": "Prüfläufe",
+      "runsHint": "Gespeicherter Verlauf",
+      "alerts": "Offene Warnungsarten",
+      "alertsHint": "Unterschiedliche aktive Prüfungen",
+      "latestStatus": "Letzter Status auf dieser Seite",
+      "latestStatusHint": "Neuester angezeigter Lauf",
+      "latestFindings": "Befunde im neuesten angezeigten Lauf",
+      "latestFindingsHint": "Befunde können sich überschneiden"
+    },
+    "history": {
+      "title": "Prüfverlauf",
+      "description": "Öffnen Sie einen gespeicherten Lauf, um die einzelnen Prüfungen zu sehen.",
+      "columns": {
+        "date": "Datum",
+        "source": "Quelle",
+        "status": "Status",
+        "findings": "Befunde",
+        "details": "Details"
+      },
+      "inspect": "Ansehen",
+      "inspectLabel": "Prüflauf {id} ansehen",
+      "emptyTitle": "Keine gespeicherten Prüfläufe",
+      "emptyDescription": "Für automatische Prüfungen müssen der Celery-Worker und der Beat-Zeitplan eingerichtet sein.",
+      "pagesLabel": "Seiten des Prüfverlaufs"
+    },
+    "alerts": {
+      "title": "Offene Finanzwarnungen",
+      "description": "Aktive Probleme, die untersucht werden müssen; behobene Warnungen werden nicht angezeigt.",
+      "findingsCount": "{count, plural, one {# Befund} other {# Befunde}}",
+      "lastSeen": "Zuletzt gesehen: {date}",
+      "noneTitle": "Keine offenen Befunde",
+      "noneDescription": "Dies bestätigt keine externe Abrechnung.",
+      "pagesLabel": "Warnungsseiten",
+      "summary": "Warnungsseite {page} von {pages}"
+    },
+    "notice": "Geprüft wird nur die Konsistenz der Datenbank. „Ohne Befund“ bedeutet nicht, dass eine Bank oder ein Zahlungsdienstleister die Gelder unabhängig abgeglichen hat.",
+    "detail": {
+      "title": "Ausgewählter Prüflauf",
+      "description": "Einzelne interne Abgleichsprüfungen dieses Laufs.",
+      "loading": "Laufdetails werden geladen…",
+      "retry": "Prüfdetails erneut laden",
+      "runTitle": "Lauf #{id}",
+      "failed": "Prüfung fehlgeschlagen: {error}",
+      "tableCaption": "Interne Abgleichsprüfungen",
+      "columns": {
+        "check": "Prüfung",
+        "findings": "Befunde",
+        "samples": "Beispiel-IDs"
+      },
+      "noFindings": "Für diesen Lauf wurden keine einzelnen Befunde gespeichert.",
+      "rawJson": "Rohes Prüf-JSON anzeigen"
+    }
+  }
+}

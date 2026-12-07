@@ -1,1 +1,81 @@
-{}
+{
+  "sellerStatus": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "suspended": "Suspended",
+    "offboarded": "Offboarded"
+  },
+  "application": {
+    "eyebrow": "Seller application",
+    "title": "Apply to sell on MallByte",
+    "description": "Create a seller profile. After approval, seller dashboard and store settings will become available.",
+    "fields": {
+      "storeName": "Store name",
+      "storeNamePlaceholder": "MallByte Demo Store",
+      "description": "Description",
+      "descriptionPlaceholder": "Tell us what this store sells.",
+      "businessPhone": "Business phone",
+      "businessPhonePlaceholder": "+4917612345678",
+      "businessEmail": "Business email",
+      "website": "Website",
+      "accountHolder": "Account holder",
+      "accountHolderPlaceholder": "Sina Moghtader Far",
+      "iban": "IBAN",
+      "ibanPlaceholder": "DE..."
+    },
+    "submit": "Submit application",
+    "submitting": "Submitting...",
+    "checkStatus": "Check status",
+    "nextTitle": "What happens next?",
+    "nextSteps": {
+      "created": "1. Your seller application is created with pending status.",
+      "review": "2. An admin can approve or reject it from the backend/admin side.",
+      "approved": "3. After approval, seller dashboard and store settings open."
+    }
+  },
+  "status": {
+    "loading": "Loading seller status...",
+    "noApplicationTitle": "No seller application yet",
+    "noApplicationDescription": "You have not applied to become a seller yet. Submit an application to create your seller profile.",
+    "apply": "Apply as seller",
+    "loadError": "Could not load seller status",
+    "notFound": "Seller profile not found",
+    "eyebrow": "Seller status",
+    "noDescription": "No store description yet.",
+    "businessEmail": "Business email",
+    "businessPhone": "Business phone",
+    "appliedAt": "Applied at",
+    "verifiedAt": "Verified at",
+    "notAvailable": "Not available",
+    "openDashboard": "Open dashboard",
+    "backToProducts": "Back to products",
+    "meaningTitle": "Status meaning",
+    "meaning": {
+      "pending": "<strong>Pending:</strong> the application is waiting for admin review.",
+      "approved": "<strong>Approved:</strong> the seller account is active.",
+      "rejected": "<strong>Rejected:</strong> the application was rejected by admin."
+    }
+  },
+  "profileAction": {
+    "title": "Selling on MallByte",
+    "checking": "Checking your seller status…",
+    "error": "Could not check your seller status. Please try again.",
+    "retry": "Retry seller status",
+    "labels": {
+      "applicationStatus": "View Application Status",
+      "dashboard": "Go to Seller Dashboard",
+      "closureHistory": "View closure history",
+      "sellerStatus": "View Seller Status",
+      "apply": "Become a Seller"
+    },
+    "descriptions": {
+      "pending": "Your application is awaiting review.",
+      "rejected": "Review the decision on your seller application.",
+      "approved": "Manage your store, products, and orders.",
+      "offboarded": "Your store has closed. Your case history is available here.",
+      "suspended": "Your seller account is suspended. View your status for details.",
+      "none": "Create your seller profile and submit an application for review."
+    }
+  }
+}

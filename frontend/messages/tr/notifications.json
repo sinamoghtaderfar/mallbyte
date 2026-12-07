@@ -1,1 +1,152 @@
-{}
+{
+  "meta": {
+    "title": "Bildirimler"
+  },
+  "bell": {
+    "label": "Bildirimler",
+    "title": "Bildirimler",
+    "unread": "{count, plural, one {# okunmamış} other {# okunmamış}}",
+    "badgeOverflow": "{count}+",
+    "markAllRead": "Tümünü okundu işaretle",
+    "markingAllRead": "Güncelleniyor…",
+    "loading": "Bildirimler yükleniyor…",
+    "empty": "Henüz bildirim yok.",
+    "viewAll": "Tüm bildirimleri gör",
+    "errors": {
+      "load": "Bildirimler yüklenemedi.",
+      "update": "Bildirim güncellenemedi.",
+      "markAllRead": "Bildirimler okundu olarak işaretlenemedi."
+    }
+  },
+  "center": {
+    "eyebrow": "Hesap",
+    "title": "Bildirimler",
+    "description": "Siparişleriniz, ödemeleriniz, gönderileriniz ve iadelerinizle ilgili güncellemeleri inceleyin.",
+    "markAllRead": "Tümünü okundu olarak işaretle",
+    "markingAllRead": "Güncelleniyor…",
+    "filterLabel": "Bildirim filtresi",
+    "filters": {
+      "all": "Tümü",
+      "unread": "Okunmamış",
+      "read": "Okunmuş"
+    },
+    "clearRead": "Okunanları temizle",
+    "clearAll": "Tümünü temizle",
+    "selectedCount": "{count, plural, one {# seçili} other {# seçili}}",
+    "markRead": "Okundu olarak işaretle",
+    "markUnread": "Okunmadı olarak işaretle",
+    "delete": "Sil",
+    "retry": "Bildirimleri yeniden yükle",
+    "loading": "Bildirimler yükleniyor…",
+    "emptyTitle": "Bildirim yok",
+    "emptyDescription": "Bu filtreyle eşleşen bildirim yok.",
+    "selectAllLabel": "Tüm bildirimleri seç",
+    "selectAll": "Tümünü seç",
+    "selectOne": "{title} bildirimini seç",
+    "unreadMarker": "(okunmamış)",
+    "loadMore": "Daha fazla yükle",
+    "loadingMore": "Yükleniyor…",
+    "feedback": {
+      "markedRead": "Bildirim okundu olarak işaretlendi.",
+      "markedUnread": "Bildirim okunmadı olarak işaretlendi.",
+      "allMarkedRead": "Bildirimler okundu olarak işaretlendi.",
+      "selectedMarkedRead": "Seçili bildirimler okundu olarak işaretlendi.",
+      "selectedMarkedUnread": "Seçili bildirimler okunmadı olarak işaretlendi.",
+      "selectedDeleted": "Seçili bildirimler silindi.",
+      "readCleared": "Okunan bildirimler temizlendi.",
+      "allCleared": "Tüm bildirimler temizlendi."
+    },
+    "errors": {
+      "load": "Bildirimler yüklenemedi.",
+      "loadMore": "Daha fazla bildirim yüklenemedi.",
+      "update": "Bildirim güncellenemedi.",
+      "markAllRead": "Tüm bildirimler okundu olarak işaretlenemedi.",
+      "markSelectedRead": "Seçili bildirimler okundu olarak işaretlenemedi.",
+      "markSelectedUnread": "Seçili bildirimler okunmadı olarak işaretlenemedi.",
+      "deleteSelected": "Seçili bildirimler silinemedi.",
+      "clearRead": "Okunan bildirimler temizlenemedi.",
+      "clearAll": "Bildirimler temizlenemedi."
+    },
+    "dialogs": {
+      "deleteSelected": {
+        "title": "Seçili bildirimler silinsin mi?",
+        "description": "{count, plural, one {Seçili # bildirim kalıcı olarak silinecek.} other {Seçili # bildirim kalıcı olarak silinecek.}}",
+        "confirm": "Sil"
+      },
+      "clearRead": {
+        "title": "Okunan bildirimler temizlensin mi?",
+        "description": "Okunmuş tüm bildirimler kalıcı olarak silinecek.",
+        "confirm": "Okunanları temizle"
+      },
+      "clearAll": {
+        "title": "Tüm bildirimler temizlensin mi?",
+        "description": "Hesabınızdaki tüm bildirimler kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+        "confirm": "Tümünü temizle"
+      }
+    }
+  },
+  "confirmDialog": {
+    "working": "İşleniyor…"
+  },
+  "types": {
+    "order": "Sipariş",
+    "payment": "Ödeme",
+    "shipping": "Kargo",
+    "return": "İade",
+    "discount": "İndirim",
+    "system": "Sistem",
+    "product": "Ürün",
+    "inventory": "Envanter",
+    "support": "Destek"
+  },
+  "priorities": {
+    "low": "Düşük öncelik",
+    "normal": "Normal öncelik",
+    "high": "Yüksek öncelik",
+    "urgent": "Acil"
+  },
+  "preferences": {
+    "loading": "Bildirim tercihleri yükleniyor…",
+    "loadError": "Bildirim tercihleri yüklenemedi",
+    "eyebrow": "Bildirimler",
+    "title": "Bildirim tercihleri",
+    "description": "Bildirimleri nasıl almak istediğinizi ve hangi güncelleme türlerini sessize almak istediğinizi seçin.",
+    "channelsTitle": "Kanallar",
+    "channels": {
+      "in_app": {
+        "label": "Uygulama içi bildirimler",
+        "description": "Bildirimler MallByte'ta ve bildirim zilinde gösterilir."
+      },
+      "email": {
+        "label": "E-posta bildirimleri",
+        "description": "Desteklenen bildirimler e-postayla gönderilir."
+      },
+      "sms": {
+        "label": "SMS bildirimleri",
+        "description": "Desteklenen bildirimler SMS ile gönderilir."
+      },
+      "push": {
+        "label": "Anlık bildirimler",
+        "description": "Desteklenen anlık bildirimler gönderilir."
+      }
+    },
+    "typesTitle": "Bildirim türleri",
+    "typesDescription": "Sessize alınan kategoriler için yeni bildirim oluşturulmaz.",
+    "types": {
+      "order": "Siparişler",
+      "payment": "Ödemeler",
+      "shipping": "Kargo",
+      "return": "İadeler",
+      "discount": "İndirimler",
+      "system": "Sistem",
+      "product": "Ürünler",
+      "inventory": "Envanter",
+      "support": "Destek"
+    },
+    "muted": "Sessizde",
+    "enabled": "Etkin",
+    "saved": "Bildirim tercihleri kaydedildi.",
+    "save": "Tercihleri kaydet",
+    "saving": "Kaydediliyor…"
+  }
+}

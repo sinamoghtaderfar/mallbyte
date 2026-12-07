@@ -1,1 +1,25 @@
-{}
+{
+  "roleOption": "{label} ({code})",
+  "roles": {
+    "super_admin": "Süper yönetici",
+    "vendor_manager": "Satıcı yöneticisi",
+    "content_admin": "İçerik sistem yöneticisi",
+    "product_admin": "Ürün yöneticisi",
+    "vendor": "Satıcı",
+    "customer": "Müşteri",
+    "support_agent": "Destek temsilcisi",
+    "support_manager": "Destek yöneticisi",
+    "inventory_manager": "Envanter yöneticisi",
+    "inventory_supervisor": "Envanter sorumlusu",
+    "warehouse_operator": "Depo operatörü",
+    "analytics_manager": "Analiz yöneticisi",
+    "analytics_viewer": "Analiz görüntüleyicisi",
+    "content_viewer": "İçerik görüntüleyicisi",
+    "content_editor": "İçerik editörü",
+    "content_publisher": "İçerik yayıncısı",
+    "content_manager": "İçerik yöneticisi",
+    "observability_viewer": "Gözlemlenebilirlik görüntüleyicisi",
+    "observability_operator": "Gözlemlenebilirlik operatörü",
+    "observability_admin": "Gözlemlenebilirlik yöneticisi"
+  }
+}

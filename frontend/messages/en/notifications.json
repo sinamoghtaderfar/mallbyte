@@ -1,1 +1,152 @@
-{}
+{
+  "meta": {
+    "title": "Notifications"
+  },
+  "bell": {
+    "label": "Notifications",
+    "title": "Notifications",
+    "unread": "{count, plural, one {# unread} other {# unread}}",
+    "badgeOverflow": "{count}+",
+    "markAllRead": "Mark all read",
+    "markingAllRead": "Updating...",
+    "loading": "Loading notifications...",
+    "empty": "No notifications yet.",
+    "viewAll": "View all notifications",
+    "errors": {
+      "load": "Could not load notifications.",
+      "update": "Could not update notification.",
+      "markAllRead": "Could not mark notifications as read."
+    }
+  },
+  "center": {
+    "eyebrow": "Account",
+    "title": "Notifications",
+    "description": "Review updates about your orders, payments, shipments and returns.",
+    "markAllRead": "Mark all as read",
+    "markingAllRead": "Updating...",
+    "filterLabel": "Filter notifications",
+    "filters": {
+      "all": "all",
+      "unread": "unread",
+      "read": "read"
+    },
+    "clearRead": "Clear read",
+    "clearAll": "Clear all",
+    "selectedCount": "{count, plural, one {# selected} other {# selected}}",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "delete": "Delete",
+    "retry": "Retry notifications",
+    "loading": "Loading notifications...",
+    "emptyTitle": "No notifications",
+    "emptyDescription": "There are no notifications matching this filter.",
+    "selectAllLabel": "Select all notifications",
+    "selectAll": "Select all",
+    "selectOne": "Select {title}",
+    "unreadMarker": "(unread)",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "feedback": {
+      "markedRead": "Notification marked as read.",
+      "markedUnread": "Notification marked as unread.",
+      "allMarkedRead": "Notifications marked as read.",
+      "selectedMarkedRead": "Selected notifications marked as read.",
+      "selectedMarkedUnread": "Selected notifications marked as unread.",
+      "selectedDeleted": "Selected notifications deleted.",
+      "readCleared": "Read notifications cleared.",
+      "allCleared": "All notifications cleared."
+    },
+    "errors": {
+      "load": "Could not load notifications.",
+      "loadMore": "Could not load more notifications.",
+      "update": "Could not update notification.",
+      "markAllRead": "Could not mark all notifications as read.",
+      "markSelectedRead": "Could not mark selected notifications as read.",
+      "markSelectedUnread": "Could not mark selected notifications as unread.",
+      "deleteSelected": "Could not delete selected notifications.",
+      "clearRead": "Could not clear read notifications.",
+      "clearAll": "Could not clear notifications."
+    },
+    "dialogs": {
+      "deleteSelected": {
+        "title": "Delete selected notifications?",
+        "description": "{count, plural, one {This will permanently delete # selected notification.} other {This will permanently delete # selected notifications.}}",
+        "confirm": "Delete"
+      },
+      "clearRead": {
+        "title": "Clear read notifications?",
+        "description": "All notifications that are already read will be permanently deleted.",
+        "confirm": "Clear read"
+      },
+      "clearAll": {
+        "title": "Clear all notifications?",
+        "description": "Every notification in your account will be permanently deleted. This cannot be undone.",
+        "confirm": "Clear all"
+      }
+    }
+  },
+  "confirmDialog": {
+    "working": "Working..."
+  },
+  "types": {
+    "order": "Order",
+    "payment": "Payment",
+    "shipping": "Shipping",
+    "return": "Return",
+    "discount": "Discount",
+    "system": "System",
+    "product": "Product",
+    "inventory": "Inventory",
+    "support": "Support"
+  },
+  "priorities": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "urgent": "Urgent"
+  },
+  "preferences": {
+    "loading": "Loading notification preferences...",
+    "loadError": "Could not load notification preferences",
+    "eyebrow": "Notifications",
+    "title": "Notification preferences",
+    "description": "Choose how you want to receive notifications and which types of updates you want to mute.",
+    "channelsTitle": "Channels",
+    "channels": {
+      "in_app": {
+        "label": "In-app notifications",
+        "description": "Show notifications in MallByte and in the notification bell."
+      },
+      "email": {
+        "label": "Email notifications",
+        "description": "Receive supported notifications by email."
+      },
+      "sms": {
+        "label": "SMS notifications",
+        "description": "Receive supported notifications by SMS."
+      },
+      "push": {
+        "label": "Push notifications",
+        "description": "Receive supported push notifications."
+      }
+    },
+    "typesTitle": "Notification types",
+    "typesDescription": "Muted categories will not generate new notifications.",
+    "types": {
+      "order": "Orders",
+      "payment": "Payments",
+      "shipping": "Shipping",
+      "return": "Returns",
+      "discount": "Discounts",
+      "system": "System",
+      "product": "Products",
+      "inventory": "Inventory",
+      "support": "Support"
+    },
+    "muted": "Muted",
+    "enabled": "Enabled",
+    "saved": "Notification preferences saved.",
+    "save": "Save preferences",
+    "saving": "Saving..."
+  }
+}

@@ -68,7 +68,7 @@
     "checkingSession": "در حال بررسی نشست شما...",
     "checkingSessionShort": "در حال بررسی نشست شما…",
     "redirectingToSignIn": "در حال انتقال به صفحه ورود...",
-    "redirectingToProfile": "در حال انتقال به پروفایل شما...",
+    "redirectingToProfile": "در حال انتقال به نمایه شما…",
     "checkingPermissions": "در حال بررسی دسترسی‌ها...",
     "checkingPermissionsShort": "در حال بررسی دسترسی‌ها…",
     "checkingSellerAccess": "در حال بررسی دسترسی فروشنده...",
@@ -91,7 +91,7 @@
     "title": "دسترسی مجاز نیست",
     "description": "شما مجوز مشاهده این صفحه را ندارید.",
     "home": "بازگشت به خانه",
-    "profile": "مشاهده پروفایل"
+    "profile": "مشاهده نمایه"
   },
   "session": {
     "expired": "نشست شما منقضی شده است. برای ادامه <link>دوباره وارد شوید</link>.",

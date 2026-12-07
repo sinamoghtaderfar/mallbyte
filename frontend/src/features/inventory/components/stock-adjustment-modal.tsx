@@ -1,7 +1,9 @@
 "use client";
 
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
+import { Ltr } from "@/components/ui/ltr";
 
+import { useTranslations } from "next-intl";
 import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
 
@@ -11,6 +13,7 @@ import {
   type StockMovementDetail,
   type StockMovementType,
 } from "@/features/inventory/api";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 type AdjustableMovementType = "purchase" | "return" | "damaged" | "adjustment";
@@ -23,33 +26,21 @@ type StockAdjustmentModalProps = {
   onCreated: (movement: StockMovementDetail) => void | Promise<void>;
 };
 
-const MOVEMENT_OPTIONS: Array<{
-  value: AdjustableMovementType;
-  label: string;
-}> = [
-  {
-    value: "purchase",
-    label: "Purchase / stock in",
-  },
-  {
-    value: "return",
-    label: "Customer return",
-  },
-  {
-    value: "damaged",
-    label: "Damaged goods",
-  },
-  {
-    value: "adjustment",
-    label: "Manual adjustment",
-  },
-];
+const MOVEMENT_OPTIONS = [
+  "purchase",
+  "return",
+  "damaged",
+  "adjustment",
+] as const satisfies readonly AdjustableMovementType[];
 
 export function StockAdjustmentModal({
   stock,
   onClose,
   onCreated,
 }: StockAdjustmentModalProps) {
+  const t = useTranslations("inventory");
+  const tc = useTranslations("common");
+  const format = useFormat();
   const [movementType, setMovementType] =
     useState<AdjustableMovementType>("purchase");
 
@@ -87,18 +78,21 @@ export function StockAdjustmentModal({
     event.preventDefault();
 
     if (!Number.isInteger(numericQuantity) || numericQuantity <= 0) {
-      setError("Quantity must be a positive whole number.");
+      setError(t("positiveWholeNumber"));
       return;
     }
 
     if (!reason.trim()) {
-      setError("Please provide a reason for this stock change.");
+      setError(t("adjustment.reasonRequired"));
       return;
     }
 
     if (signedQuantity < 0 && numericQuantity > stock.available_quantity) {
       setError(
-        `Only ${stock.available_quantity} units are available to remove. ${stock.reserved_quantity} units are currently reserved.`,
+        t("adjustment.insufficient", {
+          available: stock.available_quantity,
+          reserved: stock.reserved_quantity,
+        }),
       );
       return;
     }
@@ -136,14 +130,14 @@ export function StockAdjustmentModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="mb-eyebrow">
-              Inventory
+              {t("eyebrow")}
             </p>
 
             <h2
               id="stock-adjustment-title"
               className="mt-1 text-2xl font-semibold text-foreground"
             >
-              Adjust stock
+              {t("adjustment.title")}
             </h2>
 
             <p className="mt-2 text-sm text-slate-600">
@@ -151,7 +145,10 @@ export function StockAdjustmentModal({
             </p>
 
             <p className="mt-1 text-xs text-muted">
-              SKU: {stock.product_sku}
+              {t.rich("sku", {
+                sku: stock.product_sku,
+                ltr: (chunks) => <Ltr>{chunks}</Ltr>,
+              })}
             </p>
           </div>
 
@@ -161,35 +158,35 @@ export function StockAdjustmentModal({
             disabled={isSubmitting}
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Close
+            {tc("actions.close")}
           </button>
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-line bg-sunken/60 p-4">
             <p className="text-xs font-medium text-muted">
-              Total
+              {t("quantities.total")}
             </p>
             <p className="mt-1 text-xl font-semibold text-foreground">
-              {stock.quantity}
+              {format.number(stock.quantity)}
             </p>
           </div>
 
           <div className="rounded-xl border border-line bg-sunken/60 p-4">
             <p className="text-xs font-medium text-muted">
-              Reserved
+              {t("quantities.reserved")}
             </p>
             <p className="mt-1 text-xl font-semibold text-foreground">
-              {stock.reserved_quantity}
+              {format.number(stock.reserved_quantity)}
             </p>
           </div>
 
           <div className="rounded-xl border border-line bg-sunken/60 p-4">
             <p className="text-xs font-medium text-muted">
-              Available
+              {t("quantities.available")}
             </p>
             <p className="mt-1 text-xl font-semibold text-foreground">
-              {stock.available_quantity}
+              {format.number(stock.available_quantity)}
             </p>
           </div>
         </div>
@@ -203,7 +200,7 @@ export function StockAdjustmentModal({
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Movement type
+              {t("adjustment.movementType")}
             </span>
 
             <select
@@ -214,8 +211,8 @@ export function StockAdjustmentModal({
               className="mt-2 w-full mb-control mb-select"
             >
               {MOVEMENT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+                <option key={option} value={option}>
+                  {t(`adjustment.types.${option}`)}
                 </option>
               ))}
             </select>
@@ -224,7 +221,7 @@ export function StockAdjustmentModal({
           {movementType === "adjustment" ? (
             <label className="block">
               <span className="text-sm font-medium text-slate-700">
-                Adjustment direction
+                {t("adjustment.direction")}
               </span>
 
               <select
@@ -234,14 +231,14 @@ export function StockAdjustmentModal({
                 }
                 className="mt-2 w-full mb-control mb-select"
               >
-                <option value="increase">Increase stock</option>
-                <option value="decrease">Decrease stock</option>
+                <option value="increase">{t("adjustment.increase")}</option>
+                <option value="decrease">{t("adjustment.decrease")}</option>
               </select>
             </label>
           ) : null}
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Quantity</span>
+            <span className="text-sm font-medium text-slate-700">{t("adjustment.quantity")}</span>
 
             <input
               type="number"
@@ -256,19 +253,23 @@ export function StockAdjustmentModal({
 
           <div className="rounded-xl border border-line bg-sunken/60 p-4">
             <p className="text-xs font-medium text-muted">
-              Stock preview
+              {t("adjustment.preview")}
             </p>
 
             <div className="mt-2 flex items-center gap-2 text-sm">
-              <span className="font-medium text-slate-700">
-                {stock.quantity}
-              </span>
-
-              <span className="text-slate-500">→</span>
-
-              <span className="font-semibold text-foreground">
-                {previewQuantity}
-              </span>
+              {t.rich("adjustment.previewChange", {
+                before: format.number(stock.quantity),
+                after: format.number(previewQuantity),
+                from: (chunks) => (
+                  <span className="font-medium text-slate-700">{chunks}</span>
+                ),
+                arrow: (chunks) => (
+                  <span className="text-slate-500" aria-hidden="true">{chunks}</span>
+                ),
+                to: (chunks) => (
+                  <span className="font-semibold text-foreground">{chunks}</span>
+                ),
+              })}
 
               {signedQuantity !== 0 ? (
                 <span
@@ -276,8 +277,7 @@ export function StockAdjustmentModal({
                     signedQuantity > 0 ? "text-success" : "text-danger"
                   }
                 >
-                  ({signedQuantity > 0 ? "+" : ""}
-                  {signedQuantity})
+                  ({format.number(signedQuantity, { signDisplay: "exceptZero" })})
                 </span>
               ) : null}
             </div>
@@ -285,43 +285,44 @@ export function StockAdjustmentModal({
 
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Reference ID
+              {t("adjustment.referenceId")}
             </span>
 
             <input
               type="text"
               value={referenceId}
               onChange={(event) => setReferenceId(event.target.value)}
-              placeholder="Example: PO-2026-001"
+              placeholder={t("adjustment.referencePlaceholder")}
               className="mt-2 w-full mb-control"
+              data-ltr
             />
 
             <span className="mt-1 block text-xs text-muted">
-              Optional purchase, return, invoice, or internal reference.
+              {t("adjustment.referenceHint")}
             </span>
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Reason</span>
+            <span className="text-sm font-medium text-slate-700">{t("adjustment.reason")}</span>
 
             <textarea
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               rows={3}
-              placeholder="Why is this stock changing?"
+              placeholder={t("adjustment.reasonPlaceholder")}
               className="mt-2 w-full mb-control"
               required
             />
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Notes</span>
+            <span className="text-sm font-medium text-slate-700">{t("adjustment.notes")}</span>
 
             <textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               rows={3}
-              placeholder="Optional internal notes"
+              placeholder={t("adjustment.notesPlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
@@ -333,7 +334,7 @@ export function StockAdjustmentModal({
               disabled={isSubmitting}
               className="mb-btn mb-btn-secondary"
             >
-              Cancel
+              {tc("actions.cancel")}
             </button>
 
             <button
@@ -341,7 +342,7 @@ export function StockAdjustmentModal({
               disabled={isSubmitting}
               className="mb-btn mb-btn-primary"
             >
-              {isSubmitting ? "Saving adjustment..." : "Save adjustment"}
+              {isSubmitting ? t("adjustment.saving") : t("adjustment.save")}
             </button>
           </div>
         </form>

@@ -1,1 +1,115 @@
-{}
+{
+  "meta": {
+    "listTitle": "Orders",
+    "detailTitle": "Order details"
+  },
+  "status": {
+    "pending_payment": "Pending payment",
+    "paid": "Paid",
+    "processing": "Processing",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded"
+  },
+  "paymentStatus": {
+    "unpaid": "Unpaid",
+    "paid": "Paid",
+    "failed": "Failed",
+    "refunded": "Refunded"
+  },
+  "list": {
+    "loading": "Loading orders...",
+    "loadErrorTitle": "Could not load orders",
+    "retry": "Retry",
+    "previousPage": "Previous page",
+    "emptyTitle": "No orders yet",
+    "emptyDescription": "Your orders will appear here after checkout.",
+    "browseProducts": "Browse products",
+    "eyebrow": "Your account",
+    "title": "Orders",
+    "pageSummary": "{shown} of {total} orders on this page · {count, plural, one {# order} other {# orders}} in your history.",
+    "filtersActive": "Filters active",
+    "stats": {
+      "all": "Orders (all pages)",
+      "pending": "Pending (this page)",
+      "total": "Total amount (this page)"
+    },
+    "filters": {
+      "label": "Filter this page",
+      "search": "Search orders",
+      "status": "Order status",
+      "allStatuses": "All statuses",
+      "paymentStatus": "Payment status",
+      "allPaymentStatuses": "All payment statuses",
+      "sort": "Sort this page",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "totalHigh": "Total: high to low",
+      "totalLow": "Total: low to high",
+      "clear": "Clear filters",
+      "hint": "Search and sort the orders on this page. Use page navigation to browse your full history. Filters do not search other pages."
+    },
+    "listLabel": "Order list",
+    "noMatchesTitle": "No orders on this page match your filters",
+    "noMatchesDescription": "Try changing the filters, clearing them, or browsing another page.",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "viewDetails": "View details",
+    "pagesLabel": "Order pages"
+  },
+  "detail": {
+    "loading": "Loading order...",
+    "loadErrorTitle": "Could not load order",
+    "notFound": "Order not found",
+    "breadcrumbOrders": "Orders",
+    "breadcrumbOrder": "Order",
+    "createdAt": "Created at {date}",
+    "cancelConfirm": "Are you sure you want to cancel this order?",
+    "cancelled": "Order cancelled successfully.",
+    "progress": {
+      "title": "Order progress",
+      "cancelled": "This order has been cancelled.",
+      "step": "{label}<sr> ({state, select, completed {completed} other {pending}})</sr>"
+    },
+    "items": {
+      "title": "Items",
+      "sku": "SKU: <ltr>{sku}</ltr>",
+      "quantity": "Quantity: {quantity}",
+      "warehouse": "Warehouse: {name}",
+      "warehouseUnassigned": "Warehouse: Not assigned",
+      "unitPrice": "Unit: {price}",
+      "total": "Total: {price}"
+    },
+    "notes": {
+      "customer": "Customer note",
+      "admin": "Admin note"
+    },
+    "history": {
+      "title": "Status history",
+      "transition": "{from} → {to}",
+      "created": "Created → {to}",
+      "changedBy": "Changed by {name}"
+    },
+    "actions": {
+      "backToOrders": "Back to orders",
+      "continueShopping": "Continue shopping",
+      "payNow": "Pay now",
+      "cancel": "Cancel order",
+      "cancelling": "Cancelling..."
+    },
+    "summary": {
+      "title": "Summary",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "shipping": "Shipping",
+      "tax": "Tax",
+      "total": "Total",
+      "receiver": "Receiver information",
+      "region": "{province}, {city}",
+      "dates": "Important dates",
+      "paid": "Paid: {date}",
+      "cancelled": "Cancelled: {date}",
+      "delivered": "Delivered: {date}"
+    }
+  }
+}

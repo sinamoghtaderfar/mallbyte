@@ -2,7 +2,9 @@
 
 import { ChangeEvent, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { controlStyles } from "@/components/ui/input";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { PaginatedResponse } from "@/types/api";
 import type { ProductReferenceQuery } from "../types";
@@ -65,6 +67,8 @@ export function ProductReferenceFields({
   onChange,
   loadOptions,
 }: Props) {
+  const t = useTranslations("products.referenceFields");
+  const format = useFormat();
   const [query, setQuery] = useState({ categoryPage: 1, brandPage: 1 });
   const [data, setData] = useState<ReferenceData>({
     categories: emptyPage,
@@ -101,28 +105,24 @@ export function ProductReferenceFields({
 
   const fields = [
     {
-      name: "category",
-      title: "Category",
+      name: "category" as const,
       value: category,
       selectedLabel: categoryLabel,
       options: categoryOptions(data.categories.results),
       page: query.categoryPage,
       key: "categoryPage" as const,
       data: data.categories,
-      blank: required ? "Select category" : "All categories",
-      countLabel: "root categories",
+      blank: required ? t("category.formBlank") : t("category.filterBlank"),
     },
     {
-      name: "brand",
-      title: "Brand",
+      name: "brand" as const,
       value: brand,
       selectedLabel: brandLabel,
       options: data.brands.results.filter((item) => item.is_active !== false),
       page: query.brandPage,
       key: "brandPage" as const,
       data: data.brands,
-      blank: required ? "No brand" : "All brands",
-      countLabel: "brands",
+      blank: required ? t("brand.formBlank") : t("brand.filterBlank"),
     },
   ];
 
@@ -137,7 +137,7 @@ export function ProductReferenceFields({
             onClick={() => setRetry((value) => value + 1)}
             className="mt-2 underline"
           >
-            Retry reference options
+            {t("retry")}
           </button>
         </div>
       ) : null}
@@ -149,7 +149,7 @@ export function ProductReferenceFields({
           <div key={field.name}>
             <label className="block">
               <span className="text-sm font-medium text-slate-700">
-                {field.title}
+                {t(`${field.name}.label`)}
               </span>
               <select
                 name={field.name}
@@ -177,7 +177,7 @@ export function ProductReferenceFields({
                 ) ? (
                   <option value={field.value}>
                     {selectedLabel ||
-                      `Selected ${field.title.toLowerCase()} #${field.value}`}
+                      t(`${field.name}.selected`, { id: field.value })}
                   </option>
                 ) : null}
                 {field.options.map((item) => (
@@ -188,7 +188,7 @@ export function ProductReferenceFields({
               </select>
             </label>
             <nav
-              aria-label={`${field.title} pages`}
+              aria-label={t(`${field.name}.pages`)}
               hidden={!loading && !error && field.page === 1 && !field.data.next}
               className="mt-1.5 flex items-center gap-1 text-xs text-slate-500"
             >
@@ -204,14 +204,18 @@ export function ProductReferenceFields({
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line text-slate-600 transition-colors hover:border-slate-400 hover:text-ink disabled:opacity-35"
               >
                 <ChevronLeft size={14} aria-hidden="true" />
-                <span className="sr-only">Previous {field.title.toLowerCase()} options</span>
+                <span className="sr-only">{t(`${field.name}.previous`)}</span>
               </button>
               <span className="min-w-0 flex-1 truncate text-center">
                 {loading
-                  ? "Loading options…"
+                  ? t("loading")
                   : error
-                    ? "Options unavailable"
-                    : `${field.data.count} ${field.countLabel} · Page ${field.page} of ${Math.max(1, Math.ceil(field.data.count / 20))}`}
+                    ? t("unavailable")
+                    : t(`${field.name}.summary`, {
+                        count: field.data.count,
+                        page: format.number(field.page),
+                        pages: format.number(Math.max(1, Math.ceil(field.data.count / 20))),
+                      })}
               </span>
               <button
                 type="button"
@@ -227,7 +231,7 @@ export function ProductReferenceFields({
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-line text-slate-600 transition-colors hover:border-slate-400 hover:text-ink disabled:opacity-35"
               >
                 <ChevronRight size={14} aria-hidden="true" />
-                <span className="sr-only">Next {field.title.toLowerCase()} options</span>
+                <span className="sr-only">{t(`${field.name}.next`)}</span>
               </button>
             </nav>
           </div>

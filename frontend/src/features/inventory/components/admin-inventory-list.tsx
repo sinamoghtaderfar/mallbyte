@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
@@ -23,15 +24,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader, StatCard } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString();
-}
+/** A load error; permission failures get a translated prefix when rendered. */
+type ErrorPart = { message: string; permissions?: true };
 
 export function AdminInventoryList() {
+  const t = useTranslations("inventory.list");
   const user = useAuthStore((state) => state.user);
 
   // A new account gets a fresh component, including fresh permissions,
@@ -39,7 +42,7 @@ export function AdminInventoryList() {
   if (!user) {
     return (
       <main className="mx-auto max-w-7xl px-4 py-10 text-sm text-slate-500">
-        Sign in to view inventory.
+        {t("signIn")}
       </main>
     );
   }
@@ -60,6 +63,8 @@ function AdminInventoryContent({
   userId: number;
   isSuperuser: boolean;
 }) {
+  const t = useTranslations("inventory");
+  const format = useFormat();
   const [stocks, setStocks] = useState<StockListItem[]>([]);
   const [warehouses, setWarehouses] = useState<WarehouseListItem[]>([]);
   const [movements, setMovements] = useState<StockMovementListItem[]>([]);
@@ -75,7 +80,7 @@ function AdminInventoryContent({
   );
 
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ErrorPart[]>([]);
   const [message, setMessage] = useState("");
 
   const canManageInventory =
@@ -98,24 +103,24 @@ function AdminInventoryContent({
 
       if (cancelled) return;
 
-      const errors: string[] = [];
+      const errors: ErrorPart[] = [];
 
       if (stockResult.status === "fulfilled") {
         setStocks(stockResult.value);
       } else {
-        errors.push(getApiErrorMessage(stockResult.reason));
+        errors.push({ message: getApiErrorMessage(stockResult.reason) });
       }
 
       if (warehouseResult.status === "fulfilled") {
         setWarehouses(warehouseResult.value);
       } else {
-        errors.push(getApiErrorMessage(warehouseResult.reason));
+        errors.push({ message: getApiErrorMessage(warehouseResult.reason) });
       }
 
       if (movementResult.status === "fulfilled") {
         setMovements(movementResult.value);
       } else {
-        errors.push(getApiErrorMessage(movementResult.reason));
+        errors.push({ message: getApiErrorMessage(movementResult.reason) });
       }
 
       if (permissionResult.status === "fulfilled") {
@@ -123,12 +128,13 @@ function AdminInventoryContent({
       } else {
         // Never grant write actions when permission verification fails.
         setPermissions([]);
-        errors.push(
-          `Could not verify inventory permissions: ${getApiErrorMessage(permissionResult.reason)}`,
-        );
+        errors.push({
+          message: getApiErrorMessage(permissionResult.reason),
+          permissions: true,
+        });
       }
 
-      setError(errors.join(" "));
+      setError(errors);
       setIsLoading(false);
     }
 
@@ -141,7 +147,7 @@ function AdminInventoryContent({
 
   async function refreshInventoryData() {
     try {
-      setError("");
+      setError([]);
 
       const [stockData, movementData] = await Promise.all([
         getStocks(),
@@ -151,13 +157,17 @@ function AdminInventoryContent({
       setStocks(stockData);
       setMovements(movementData);
     } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
+      setError([{ message: getApiErrorMessage(caughtError) }]);
     }
   }
 
   async function handleMovementCreated(movement: StockMovementDetail) {
     setMessage(
-      `${movement.product_name} stock updated from ${movement.before_quantity} to ${movement.after_quantity}.`,
+      t("list.stockUpdated", {
+        product: movement.product_name,
+        before: format.number(movement.before_quantity),
+        after: format.number(movement.after_quantity),
+      }),
     );
 
     setSelectedStock(null);
@@ -206,65 +216,71 @@ function AdminInventoryContent({
   return (
     <>
       <main className="grid gap-6">
-        <PageHeader eyebrow="Admin" title="Inventory management"
-          description="Monitor stock across warehouses, review reserved inventory, audit movements, and manage transfers."
-          actions={<Link href="/admin" className={buttonStyles({ variant: "secondary" })}>Admin dashboard</Link>} />
+        <PageHeader eyebrow={t("list.eyebrow")} title={t("list.title")}
+          description={t("list.description")}
+          actions={<Link href="/admin" className={buttonStyles({ variant: "secondary" })}>{t("list.dashboard")}</Link>} />
 
-        {error ? <Notice tone="danger">{error}</Notice> : null}
+        {error.length ? (
+          <Notice tone="danger">
+            {error
+              .map((part) => (part.permissions ? t("list.permissionsError", { error: part.message }) : part.message))
+              .join(" ")}
+          </Notice>
+        ) : null}
         {message ? <Notice tone="success">{message}</Notice> : null}
 
-        <section aria-label="Inventory summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <section aria-label={t("list.summaryLabel")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {isLoading ? [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[7.5rem] rounded-2xl" />) : <>
-            <StatCard label="Total stock" value={totalQuantity.toLocaleString()} hint={`Across ${stocks.length} stock records`} icon={<Boxes size={16} />} />
-            <StatCard label="Available" value={availableQuantity.toLocaleString()} hint="Ready for new orders" icon={<PackageCheck size={16} />} />
-            <StatCard label="Reserved" value={reservedQuantity.toLocaleString()} hint="Reserved by pending orders" icon={<Lock size={16} />} />
-            <StatCard label="Low stock" value={lowStockCount} hint="Requires attention" icon={<AlertTriangle size={16} />} tone={lowStockCount ? "brand" : "default"} />
+            <StatCard label={t("list.totalStock")} value={format.number(totalQuantity)} hint={t("list.acrossRecords", { count: stocks.length })} icon={<Boxes size={16} />} />
+            <StatCard label={t("list.available")} value={format.number(availableQuantity)} hint={t("list.availableHint")} icon={<PackageCheck size={16} />} />
+            <StatCard label={t("list.reserved")} value={format.number(reservedQuantity)} hint={t("list.reservedHint")} icon={<Lock size={16} />} />
+            <StatCard label={t("list.lowStock")} value={format.number(lowStockCount)} hint={t("list.lowStockHint")} icon={<AlertTriangle size={16} />} tone={lowStockCount ? "brand" : "default"} />
           </>}
         </section>
 
         <Card padded={false} className="overflow-hidden">
           <div className="grid gap-4 p-5 sm:p-6">
-            <CardHeader title="Stock" description="Current product inventory across active warehouses." />
-            <div role="search" aria-label="Filter stock" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem_auto]">
+            <CardHeader title={t("list.stockTitle")} description={t("list.stockDescription")} />
+            <div role="search" aria-label={t("list.filterLabel")} className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem_auto]">
               <div className="relative">
                 <Search size={17} className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                <Input type="search" aria-label="Search stock" value={search} onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search product, SKU, or warehouse..." className="ps-10" />
+                <Input type="search" aria-label={t("list.searchLabel")} value={search} onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t("list.searchPlaceholder")} className="ps-10" />
               </div>
-              <Select aria-label="Warehouse" value={warehouseFilter} onChange={(event) => setWarehouseFilter(event.target.value)}>
-                <option value="all">All warehouses</option>
+              <Select aria-label={t("list.warehouseFilter")} value={warehouseFilter} onChange={(event) => setWarehouseFilter(event.target.value)}>
+                <option value="all">{t("list.allWarehouses")}</option>
                 {warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name} ({warehouse.code})</option>)}
               </Select>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line-strong/80 bg-surface px-3.5 text-sm font-medium text-foreground shadow-xs">
                 <input type="checkbox" checked={lowStockOnly} onChange={(event) => setLowStockOnly(event.target.checked)} className="size-4" />
-                Low stock only
+                {t("list.lowStockOnly")}
               </label>
             </div>
           </div>
 
           {isLoading ? (
             <div role="status" className="grid gap-2 border-t border-line p-5">
-              <span className="sr-only">Loading inventory...</span>
+              <span className="sr-only">{t("list.loading")}</span>
               {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
             </div>
           ) : filteredStocks.length === 0 ? (
             <div className="border-t border-line p-5">
-              <EmptyState className="py-10" icon={<PackageSearch size={22} />} title="No stock records found."
-                description="Try changing the search or warehouse filters." />
+              <EmptyState className="py-10" icon={<PackageSearch size={22} />} title={t("list.emptyTitle")}
+                description={t("list.emptyDescription")} />
             </div>
           ) : (
             <div className="overflow-x-auto border-t border-line">
               <table className="mb-table min-w-[60rem]">
                 <thead>
                   <tr>
-                    <th scope="col">Product</th>
-                    <th scope="col">Warehouse</th>
-                    <th scope="col" className="text-end">Total</th>
-                    <th scope="col" className="text-end">Reserved</th>
-                    <th scope="col" className="text-end">Available</th>
-                    <th scope="col" className="text-end">Threshold</th>
-                    <th scope="col">Status</th>
-                    <th scope="col"><span className="sr-only">Actions</span></th>
+                    <th scope="col">{t("list.columns.product")}</th>
+                    <th scope="col">{t("list.columns.warehouse")}</th>
+                    <th scope="col" className="text-end">{t("list.columns.total")}</th>
+                    <th scope="col" className="text-end">{t("list.columns.reserved")}</th>
+                    <th scope="col" className="text-end">{t("list.columns.available")}</th>
+                    <th scope="col" className="text-end">{t("list.columns.threshold")}</th>
+                    <th scope="col">{t("list.columns.status")}</th>
+                    <th scope="col"><span className="sr-only">{t("list.columns.actions")}</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -274,30 +290,30 @@ function AdminInventoryContent({
                       <tr key={stock.id}>
                         <td>
                           <p className="font-medium text-foreground">{stock.product_name}</p>
-                          <p className="mt-0.5 font-mono text-xs text-muted">SKU: {stock.product_sku}</p>
-                          <p className="mt-0.5 text-xs text-muted">Updated {formatDate(stock.last_updated)}</p>
+                          <p className="mt-0.5 font-mono text-xs text-muted">{t.rich("sku", { sku: stock.product_sku, ltr: (chunks) => <Ltr>{chunks}</Ltr> })}</p>
+                          <p className="mt-0.5 text-xs text-muted">{t("list.updated", { date: format.dateTime(stock.last_updated) })}</p>
                         </td>
                         <td>
                           <p className="font-medium text-slate-800">{stock.warehouse_name}</p>
-                          <p className="mt-0.5 font-mono text-xs text-muted">{stock.warehouse_code}</p>
+                          <p className="mt-0.5 font-mono text-xs text-muted"><Ltr>{stock.warehouse_code}</Ltr></p>
                         </td>
-                        <td className="text-end text-slate-800">{stock.quantity}</td>
-                        <td className="text-end text-muted">{stock.reserved_quantity}</td>
+                        <td className="text-end text-slate-800">{format.number(stock.quantity)}</td>
+                        <td className="text-end text-muted">{format.number(stock.reserved_quantity)}</td>
                         <td className="text-end">
-                          <span className="font-semibold text-foreground">{stock.available_quantity}</span>
+                          <span className="font-semibold text-foreground">{format.number(stock.available_quantity)}</span>
                           <span className="mt-1.5 ms-auto block h-1 w-16 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                             <span className={`block h-full rounded-full ${stock.is_low_stock ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${ratio}%` }} />
                           </span>
                         </td>
-                        <td className="text-end text-muted">{stock.low_stock_threshold}</td>
+                        <td className="text-end text-muted">{format.number(stock.low_stock_threshold)}</td>
                         <td>
-                          {stock.is_low_stock ? <Badge tone="warning" dot>Low stock</Badge> : <Badge tone="success" dot>Healthy</Badge>}
+                          {stock.is_low_stock ? <Badge tone="warning" dot>{t("list.lowStock")}</Badge> : <Badge tone="success" dot>{t("list.healthy")}</Badge>}
                         </td>
                         <td className="text-end">
                           {canManageInventory ? (
                             <Button size="small" variant="secondary"
                               onClick={() => { setMessage(""); setSelectedStock(stock); }}>
-                              <SlidersHorizontal size={15} aria-hidden="true" />Adjust
+                              <SlidersHorizontal size={15} aria-hidden="true" />{t("list.adjust")}
                             </Button>
                           ) : null}
                         </td>
@@ -311,7 +327,7 @@ function AdminInventoryContent({
 
           {!isLoading && stocks.length > 0 ? (
             <p className="border-t border-line px-5 py-3 text-xs text-muted" aria-live="polite" data-numeric>
-              Showing {filteredStocks.length} of {stocks.length} stock records.
+              {t("list.showing", { shown: format.number(filteredStocks.length), total: stocks.length })}
             </p>
           ) : null}
         </Card>

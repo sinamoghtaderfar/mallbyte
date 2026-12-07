@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { ClipboardList } from "lucide-react";
@@ -8,28 +9,26 @@ import { ClipboardList } from "lucide-react";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { TableFrame } from "@/components/ui/data-display";
+import { Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 import type { PaginatedResponse } from "@/types/api";
 
 import { getSellerOrders } from "../api";
+import { useOrderStatusLabel } from "../status";
 import type { SellerOrderListItem } from "../types";
 
-function formatMoney(value: string) {
-  return `${Number(value).toLocaleString()} IRR`;
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
+const PAGE_SIZE = 20;
 
 export function SellerOrdersList() {
+  const t = useTranslations("sellerOrders");
+  const common = useTranslations("common.actions");
+  const format = useFormat();
+  const statusLabel = useOrderStatusLabel();
   const [orders, setOrders] = useState<SellerOrderListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -90,17 +89,19 @@ export function SellerOrdersList() {
   }, [page, retry]);
 
   const pager = (
-    <Pagination label="Seller order pages"
-      summary={pagination ? `${pagination.count} seller orders · Page ${page} of ${Math.max(1, Math.ceil(pagination.count / 20))}` : `Page ${page}`}
+    <Pagination label={t("list.pagesLabel")}
+      summary={pagination
+        ? t("list.summary", { count: pagination.count, page: format.number(page), pages: format.number(Math.max(1, Math.ceil(pagination.count / PAGE_SIZE))) })
+        : t("list.pageOnly", { page: format.number(page) })}
       canPrevious={page > 1} canNext={!isLoading && !error && Boolean(pagination?.next)}
-      previousLabel="Previous seller orders" nextLabel="Next seller orders"
+      previousLabel={t("list.previous")} nextLabel={t("list.next")}
       onPrevious={() => changePage(page - 1)} onNext={() => changePage(page + 1)} />
   );
 
   if (isLoading) {
     return (
       <section className="grid gap-6" aria-busy="true">
-        <p role="status" className="sr-only">Loading seller orders...</p>
+        <p role="status" className="sr-only">{t("list.loading")}</p>
         <Skeleton className="h-20 max-w-lg" />
         <div className="mb-card grid gap-px overflow-hidden">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="flex items-center gap-4 px-4 py-4"><Skeleton className="h-4 flex-1" /><Skeleton className="h-6 w-24 rounded-full" /><Skeleton className="h-4 w-20" /></div>)}</div>
         {pager}
@@ -111,9 +112,9 @@ export function SellerOrdersList() {
   if (error) {
     return (
       <section className="grid gap-6">
-        <PageHeader eyebrow="Fulfilment" title="Seller Orders" />
-        <Notice tone="danger" title="Seller orders could not be loaded"
-          action={<Button size="small" variant="secondary" onClick={retryPage}>Retry seller orders</Button>}>{error}</Notice>
+        <PageHeader eyebrow={t("list.eyebrow")} title={t("list.title")} />
+        <Notice tone="danger" title={t("list.loadErrorTitle")}
+          action={<Button size="small" variant="secondary" onClick={retryPage}>{t("list.retry")}</Button>}>{error}</Notice>
         {pager}
       </section>
     );
@@ -121,39 +122,39 @@ export function SellerOrdersList() {
 
   return (
     <section className="grid gap-6">
-      <PageHeader eyebrow="Fulfilment" title="Seller Orders"
-        description="Manage orders that include your products and move paid orders through the fulfillment flow." />
+      <PageHeader eyebrow={t("list.eyebrow")} title={t("list.title")}
+        description={t("list.description")} />
 
       {pager}
 
       {orders.length === 0 ? (
-        <EmptyState icon={<ClipboardList size={24} />} title="No seller orders yet."
-          description="Orders that include your products appear here once customers check out." />
+        <EmptyState icon={<ClipboardList size={24} />} title={t("list.emptyTitle")}
+          description={t("list.emptyDescription")} />
       ) : (
         <TableFrame>
           <table className="mb-table min-w-[44rem]">
             <thead>
               <tr>
-                <th scope="col">Order</th>
-                <th scope="col">Fulfillment</th>
-                <th scope="col">Payment</th>
-                <th scope="col" className="text-end">Seller total</th>
-                <th scope="col" className="text-end"><span className="sr-only">Action</span></th>
+                <th scope="col">{t("list.columns.order")}</th>
+                <th scope="col">{t("list.columns.fulfillment")}</th>
+                <th scope="col">{t("list.columns.payment")}</th>
+                <th scope="col" className="text-end">{t("list.columns.sellerTotal")}</th>
+                <th scope="col" className="text-end"><span className="sr-only">{t("list.columns.action")}</span></th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => (
                 <tr key={order.id}>
                   <td>
-                    <p className="font-mono text-[0.8125rem] font-semibold text-foreground">{order.order_number}</p>
-                    <p className="mt-0.5 text-xs text-muted">{formatDate(order.created_at)} · <span>{order.seller_items_count} item(s)</span></p>
+                    <p className="font-mono text-[0.8125rem] font-semibold text-foreground"><Ltr>{order.order_number}</Ltr></p>
+                    <p className="mt-0.5 text-xs text-muted">{format.dateTime(order.created_at)} · <span>{t("list.itemCount", { count: order.seller_items_count })}</span></p>
                   </td>
-                  <td><StatusBadge status={order.seller_status} label={order.seller_status_display} /></td>
-                  <td><StatusBadge status={order.payment_status} label={order.payment_status_display} /></td>
-                  <td className="text-end font-semibold text-foreground">{formatMoney(order.seller_total_amount)}</td>
+                  <td><StatusBadge status={order.seller_status} label={statusLabel(order.seller_status)} /></td>
+                  <td><StatusBadge status={order.payment_status} label={statusLabel(order.payment_status)} /></td>
+                  <td className="text-end font-semibold text-foreground">{format.amount(order.seller_total_amount)}</td>
                   <td className="text-end">
                     <Link href={`/seller/orders/${order.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>
-                      View details
+                      {common("viewDetails")}
                     </Link>
                   </td>
                 </tr>

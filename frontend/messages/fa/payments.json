@@ -1,1 +1,71 @@
-{}
+{
+  "meta": {
+    "title": "پرداخت"
+  },
+  "status": {
+    "pending": "در انتظار",
+    "success": "موفق",
+    "failed": "ناموفق",
+    "cancelled": "لغوشده",
+    "refunded": "بازپرداخت‌شده"
+  },
+  "providers": {
+    "mock": "پرداخت آزمایشی",
+    "cash_on_delivery": "پرداخت در محل",
+    "zarinpal": "زرین‌پال",
+    "stripe": "Stripe"
+  },
+  "simulator": {
+    "loading": "در حال بارگذاری پرداخت…",
+    "loadErrorTitle": "بارگذاری صفحه پرداخت ممکن نشد",
+    "notFound": "سفارش پیدا نشد",
+    "eyebrow": "پرداخت آزمایشی",
+    "title": "پرداخت سفارش <ltr>{number}</ltr>",
+    "description": "این یک صفحه پرداخت نمایشی است که یک تلاش پرداخت آزمایشی می‌سازد و امکان شبیه‌سازی موفقیت، شکست یا لغو را فراهم می‌کند.",
+    "messages": {
+      "created": "تلاش پرداخت ایجاد شد.",
+      "succeeded": "پرداخت با موفقیت انجام شد.",
+      "failed": "پرداخت به‌عنوان ناموفق ثبت شد.",
+      "cancelled": "تلاش پرداخت لغو شد."
+    },
+    "paid": {
+      "title": "این سفارش قبلاً پرداخت شده است",
+      "description": "می‌توانید به صفحه سفارش برگردید و پیگیری آن را ادامه دهید."
+    },
+    "cancelled": {
+      "title": "این سفارش لغو شده است",
+      "description": "سفارش‌های لغوشده قابل پرداخت نیستند."
+    },
+    "attempt": {
+      "title": "تلاش پرداخت",
+      "empty": "هنوز در این نشست تلاش پرداختی ایجاد نشده است.",
+      "provider": "درگاه: {provider}",
+      "created": "ایجاد: {date}",
+      "gatewayReference": "شناسه مرجع درگاه: <ltr>{reference}</ltr>",
+      "failureReason": "علت ناموفق بودن: {reason}"
+    },
+    "actions": {
+      "create": "ایجاد پرداخت آزمایشی",
+      "creating": "در حال ایجاد…",
+      "markPaid": "ثبت به‌عنوان پرداخت‌شده",
+      "processing": "در حال پردازش…",
+      "markFailed": "ثبت به‌عنوان ناموفق",
+      "cancel": "لغو پرداخت",
+      "backToOrder": "بازگشت به سفارش",
+      "backToOrders": "بازگشت به سفارش‌ها"
+    },
+    "events": {
+      "title": "رویدادهای پرداخت",
+      "transition": "{from} ← {to}",
+      "created": "ایجاد ← {to}"
+    },
+    "summary": {
+      "title": "خلاصه پرداخت",
+      "orderStatus": "وضعیت سفارش",
+      "paymentStatus": "وضعیت پرداخت",
+      "total": "مبلغ کل",
+      "amount": "{amount} {currency}",
+      "currentAttempt": "تلاش فعلی"
+    }
+  }
+}

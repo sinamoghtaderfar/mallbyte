@@ -1,1 +1,117 @@
-{}
+{
+  "money": "{amount} {currency}",
+  "periods": {
+    "label": "Reporting period",
+    "today": "Today",
+    "week": "7 days",
+    "month": "30 days",
+    "year": "1 year"
+  },
+  "chart": {
+    "legend": "Chart legend",
+    "emptyTitle": "No recorded activity",
+    "emptyDescription": "Nothing was captured or refunded in {currency} for the selected period. Try a longer period.",
+    "emptyDescriptionNoCurrency": "Nothing was captured or refunded in this currency for the selected period. Try a longer period.",
+    "dailyAmountsIn": "Daily amounts in <unit>{currency}</unit>",
+    "ariaLabel": "Trend chart: daily {primary} and {secondary} in {currency}, {from} to {to}. Values are listed in the data table below.",
+    "tableCaption": "Daily {primary} and {secondary} in {currency}",
+    "tableSummary": "View data table ({count, plural, one {# day} other {# days}})",
+    "dateColumn": "Date"
+  },
+  "filters": {
+    "label": "Report filters",
+    "currency": "Currency",
+    "noCurrency": "No currency yet"
+  },
+  "loadError": "Analytics could not be loaded",
+  "downloadCsv": "Download displayed chart CSV",
+  "admin": {
+    "eyebrow": "Platform performance",
+    "title": "Analytics overview",
+    "description": "Explore captured cash flow, refunds and order activity with currency-separated financial reporting.",
+    "currencyLabel": "Reporting currency",
+    "loading": "Updating analytics…",
+    "metricsLabel": "Platform key metrics",
+    "stats": {
+      "captured": "Captured cash",
+      "capturedHint": "Verified captures · {period}",
+      "refunded": "Refunded cash",
+      "refundedHint": "Refunds recognized in period",
+      "net": "Net cash flow",
+      "netHint": "Captures minus refunds; not profit",
+      "orders": "Orders",
+      "ordersHint": "All statuses, selected period"
+    },
+    "series": {
+      "captured": "Captured",
+      "refunded": "Refunded"
+    },
+    "activity": {
+      "title": "Financial activity",
+      "description": "Daily captures and refunded amounts in the selected currency."
+    },
+    "composition": {
+      "title": "Cash-flow composition",
+      "description": "Selected currency only; amounts are never combined across currencies.",
+      "paymentEvents": "Verified payment events",
+      "openBalances": "Open seller balances",
+      "emptyTitle": "No cash-flow events",
+      "emptyDescription": "Nothing was captured or refunded in this period."
+    },
+    "dataQuality": {
+      "title": "Data quality warnings",
+      "body": "Financial data quality checks found possible missing event dates, duplicate captures or order mismatches. Review the internal reconciliation report before using these figures."
+    },
+    "notice": "This view uses the Backend's financial cash-flow contract. Values are grouped by currency and are not platform profit, seller payout, or independent bank reconciliation.",
+    "links": {
+      "monitoring": "Financial monitoring",
+      "reconciliation": "Reconciliation and balances"
+    }
+  },
+  "seller": {
+    "eyebrow": "Store performance",
+    "title": "Your sales analytics",
+    "description": "Review your store’s merchandise activity, including discounts and refunds. Totals are separated by currency.",
+    "breadcrumbs": {
+      "overview": "Seller overview",
+      "analytics": "Analytics"
+    },
+    "currencyLabel": "Seller reporting currency",
+    "loading": "Loading seller analytics…",
+    "metricsLabel": "Seller metrics",
+    "stats": {
+      "gross": "Gross merchandise",
+      "grossHint": "Before discount, tax or shipping · {period}",
+      "net": "Net merchandise",
+      "netHint": "After checkout discounts and verified refunds",
+      "refunded": "Refunded merchandise",
+      "refundedHint": "Includes verified partial merchandise refunds",
+      "units": "Units sold",
+      "unitsHint": "Active products: {count}"
+    },
+    "series": {
+      "gross": "Gross merchandise",
+      "refunds": "Verified refunds"
+    },
+    "trend": {
+      "title": "Merchandise trend",
+      "description": "Daily gross and refunded merchandise for the selected currency."
+    },
+    "top": {
+      "title": "Top-selling products",
+      "description": "Ranked by gross merchandise value.",
+      "line": "<code>{sku}</code> · {count, plural, one {# unit} other {# units}}",
+      "emptyTitle": "No sales in this period",
+      "emptyDescription": "Try a longer period, or check that your products are published."
+    },
+    "partialRefunds": "This backend does not report verified partial refunds in seller merchandise analytics. The figures may be incomplete until the financial API hardening is merged and deployed.",
+    "howToRead": {
+      "title": "How to read these figures",
+      "body": "Seller metrics use checkout ownership snapshots where available, with legacy fallback for older orders. Net merchandise accounts for checkout discounts and verified merchandise refunds, but is NOT profit or seller payout. For confirmed ledger balances and eligibility, use the finance page."
+    },
+    "links": {
+      "statement": "View financial statement",
+      "manageProducts": "Manage products"
+    }
+  }
+}

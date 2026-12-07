@@ -1,35 +1,26 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { ArrowRight, LockKeyhole, RotateCcw, ShoppingBag, Trash2, Truck } from "lucide-react";
 
 import { buttonStyles } from "@/components/ui/button";
+import { Ltr } from "@/components/ui/ltr";
 import { Skeleton } from "@/components/ui/states";
 import { ProductThumbnail } from "@/features/products/components/product-thumbnail";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { useCartStore } from "../cart-store";
 import type { CartItem } from "../types";
 
-function formatPrice(value: string | null | undefined) {
-  if (!value) {
-    return "0";
-  }
-
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return value;
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
+const ltr = (chunks: ReactNode) => <Ltr>{chunks}</Ltr>;
 
 export function CartPanel() {
+  const t = useTranslations("cart");
+  const format = useFormat();
   const cart = useCartStore((state) => state.cart);
   const loadCart = useCartStore((state) => state.loadCart);
   const updateItem = useCartStore((state) => state.updateItem);
@@ -132,7 +123,7 @@ export function CartPanel() {
   if (isLoading) {
     return (
       <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <span className="sr-only">Loading cart...</span>
+        <span className="sr-only">{t("panel.loading")}</span>
         <div className="space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
         <Skeleton className="h-64 rounded-2xl" />
       </div>
@@ -143,7 +134,7 @@ export function CartPanel() {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-danger-line bg-danger-soft p-8 text-center">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load cart
+          {t("panel.loadErrorTitle")}
         </h1>
         <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
         <button
@@ -151,7 +142,7 @@ export function CartPanel() {
           onClick={() => void handleReload()}
           className="mt-5 mb-btn mb-btn-secondary"
         >
-          <RotateCcw size={15} aria-hidden="true" />Reload cart
+          <RotateCcw size={15} aria-hidden="true" />{t("panel.reload")}
         </button>
       </div>
     );
@@ -162,15 +153,15 @@ export function CartPanel() {
       <div className="mx-auto flex max-w-xl flex-col items-center py-16 text-center">
         <span className="flex size-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 ring-8 ring-slate-50" aria-hidden="true"><ShoppingBag size={26} strokeWidth={1.6} /></span>
         <h1 className="mb-display mt-8 text-[2.5rem] text-ink">
-          Your cart is empty
+          {t("panel.emptyTitle")}
         </h1>
 
         <p className="mt-3 text-[0.9375rem] leading-7 text-muted">
-          Add products to your cart and they will appear here.
+          {t("panel.emptyDescription")}
         </p>
 
         <Link href="/products" className={buttonStyles({ size: "large", className: "mt-8 rounded-full" })}>
-          Browse products<ArrowRight size={17} aria-hidden="true" />
+          {t("panel.browseProducts")}<ArrowRight size={17} aria-hidden="true" />
         </Link>
       </div>
     );
@@ -181,12 +172,12 @@ export function CartPanel() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="mb-eyebrow">Checkout · Step 1 of 2</p>
+          <p className="mb-eyebrow">{t("panel.step")}</p>
           <h1 className="mb-display mt-3 text-[2.5rem] text-ink sm:text-[3rem]">
-            Shopping cart
+            {t("panel.title")}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {cart.total_items} item{cart.total_items === 1 ? "" : "s"} in cart
+            {t("panel.itemCount", { count: cart.total_items })}
           </p>
         </div>
 
@@ -196,12 +187,12 @@ export function CartPanel() {
           disabled={isClearing}
           className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
         >
-          <Trash2 size={14} aria-hidden="true" />{isClearing ? "Clearing…" : "Clear cart"}
+          <Trash2 size={14} aria-hidden="true" />{isClearing ? t("panel.clearing") : t("panel.clear")}
         </button>
       </div>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
-        <section aria-label="Cart items" className="min-w-0">
+        <section aria-label={t("panel.itemsLabel")} className="min-w-0">
           {error ? (
             <div aria-live="polite" className="mb-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
@@ -209,14 +200,14 @@ export function CartPanel() {
           ) : null}
           {needsReload ? (
             <div role="alert" className="mb-4 rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
-              Cart changes could not be synchronized. Reload before checkout.
+              {t("panel.syncError")}
               <button
                 type="button"
                 onClick={() => void handleReload()}
                 disabled={pendingMutations > 0}
                 className="ms-2 font-medium underline"
               >
-                Reload cart
+                {t("panel.reload")}
               </button>
             </div>
           ) : null}
@@ -233,18 +224,18 @@ export function CartPanel() {
                   </h2>
 
                   <p className="mt-1 text-xs text-muted">
-                    SKU: {item.product_sku}
+                    {t.rich("panel.sku", { sku: item.product_sku, ltr })}
                   </p>
 
                   <p data-numeric className="mt-2 text-sm text-slate-700">
-                    {formatPrice(item.unit_price)} each
+                    {t("panel.unitPrice", { price: format.amount(item.unit_price) })}
                   </p>
-                  {item.available_stock <= 5 ? <p className="mt-1 text-xs font-medium text-warning">Only {item.available_stock} available</p> : null}
+                  {item.available_stock <= 5 ? <p className="mt-1 text-xs font-medium text-warning">{t("panel.lowStock", { count: format.number(item.available_stock) })}</p> : null}
                 </div>
 
                 <div className="col-span-2 flex flex-wrap items-center justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end">
                   <p data-numeric className="order-last text-base font-semibold text-slate-950 sm:order-none">
-                    {formatPrice(item.total_price)}
+                    {format.amount(item.total_price)}
                   </p>
                   <div className="flex items-center gap-2">
                     <div className="flex h-10 items-center rounded-full border border-line-strong/80 bg-surface">
@@ -263,8 +254,8 @@ export function CartPanel() {
                         -
                       </button>
 
-                      <span data-numeric aria-label={`Quantity ${item.quantity}`} className="min-w-8 text-center text-sm font-semibold text-slate-950">
-                        {item.quantity}
+                      <span data-numeric aria-label={t("panel.quantity", { quantity: format.number(item.quantity) })} className="min-w-8 text-center text-sm font-semibold text-slate-950">
+                        {format.number(item.quantity)}
                       </span>
 
                       <button
@@ -289,7 +280,7 @@ export function CartPanel() {
                       onClick={() => handleRemoveItem(item.id)}
                       className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-slate-600 underline-offset-4 transition hover:text-danger hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Remove
+                      {t("panel.remove")}
                     </button>
                   </div>
                 </div>
@@ -299,21 +290,21 @@ export function CartPanel() {
         </section>
 
         <aside aria-labelledby="cart-summary-heading" className="h-fit rounded-2xl border border-line bg-surface p-6 shadow-sm lg:sticky lg:top-36">
-          <h2 id="cart-summary-heading" className="text-base font-semibold text-slate-950">Order summary</h2>
+          <h2 id="cart-summary-heading" className="text-base font-semibold text-slate-950">{t("summary.title")}</h2>
 
           <dl className="mt-5 space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-muted">Items</dt>
-              <dd data-numeric className="text-slate-900">{cart.total_items}</dd>
+              <dt className="text-muted">{t("summary.items")}</dt>
+              <dd data-numeric className="text-slate-900">{format.number(cart.total_items)}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-muted">Shipping & discounts</dt>
-              <dd className="text-slate-700">Calculated at checkout</dd>
+              <dt className="text-muted">{t("summary.shippingAndDiscounts")}</dt>
+              <dd className="text-slate-700">{t("summary.calculatedAtCheckout")}</dd>
             </div>
             <div className="flex items-center justify-between border-t border-line pt-4">
-              <dt className="font-medium text-slate-900">Subtotal</dt>
+              <dt className="font-medium text-slate-900">{t("summary.subtotal")}</dt>
               <dd data-numeric className="text-xl font-semibold tracking-tight text-slate-950">
-                {formatPrice(cart.subtotal)}
+                {format.amount(cart.subtotal)}
               </dd>
             </div>
           </dl>
@@ -326,20 +317,20 @@ export function CartPanel() {
             }}
             className={buttonStyles({ size: "large", className: `mt-6 w-full rounded-full ${blocked ? "pointer-events-none opacity-45" : ""}` })}
           >
-            <LockKeyhole size={16} aria-hidden="true" />Continue to checkout
+            <LockKeyhole size={16} aria-hidden="true" />{t("summary.checkout")}
           </Link>
 
           <Link
             href="/products"
             className="mt-3 w-full mb-btn mb-btn-secondary rounded-full"
           >
-            Continue shopping
+            {t("summary.continueShopping")}
           </Link>
 
           <ul className="mt-6 space-y-2.5 border-t border-line pt-5 text-xs text-muted">
-            <li className="flex items-center gap-2"><LockKeyhole size={14} aria-hidden="true" />Payment is confirmed before fulfilment</li>
-            <li className="flex items-center gap-2"><Truck size={14} aria-hidden="true" />Track shipments from your orders</li>
-            <li className="flex items-center gap-2"><RotateCcw size={14} aria-hidden="true" />Request returns for eligible orders</li>
+            <li className="flex items-center gap-2"><LockKeyhole size={14} aria-hidden="true" />{t("summary.paymentAssurance")}</li>
+            <li className="flex items-center gap-2"><Truck size={14} aria-hidden="true" />{t("summary.trackingAssurance")}</li>
+            <li className="flex items-center gap-2"><RotateCcw size={14} aria-hidden="true" />{t("summary.returnsAssurance")}</li>
           </ul>
         </aside>
       </div>

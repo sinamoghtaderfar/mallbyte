@@ -1,1 +1,56 @@
-{}
+{
+  "eyebrow": "Değerlendirmeler",
+  "title": "Müşteri değerlendirmeleri",
+  "description": "Müşteri yorumlarını okuyun, değerlendirmeleri filtreleyin ve teslim edilen bir siparişin ardından kendi değerlendirmenizi yazın.",
+  "summary": {
+    "approvedCount": "{count, plural, one {# onaylı değerlendirme} other {# onaylı değerlendirme}}",
+    "breakdownLabel": "Puan dağılımı",
+    "breakdownRow": "{count, plural, one {# yıldız} other {# yıldız}}"
+  },
+  "ratingOption": "{count, plural, one {# yıldız} other {# yıldız}}",
+  "form": {
+    "title": "Değerlendirme yazın",
+    "note": "Değerlendirmeler yayınlanmadan önce incelenir. Yalnızca teslim edilen siparişler için değerlendirme yapılabilir.",
+    "rating": "Değerlendirme puanı",
+    "reviewTitle": "Değerlendirme başlığı",
+    "comment": "Değerlendirme yorumu",
+    "submit": "Değerlendirmeyi gönder",
+    "submitting": "Gönderiliyor…",
+    "success": "Değerlendirmeniz gönderildi ve onay bekliyor."
+  },
+  "filters": {
+    "rating": "Puan filtresi",
+    "allRatings": "Tüm puanlar",
+    "verified": "Doğrulanmış alışveriş filtresi",
+    "allReviews": "Tüm değerlendirmeler",
+    "verifiedOnly": "Doğrulanmış alışverişler",
+    "notVerified": "Doğrulanmamış",
+    "apply": "Filtreleri uygula"
+  },
+  "list": {
+    "loading": "Değerlendirmeler yükleniyor…",
+    "retry": "Değerlendirmeleri yeniden yükle",
+    "previousPage": "Önceki değerlendirme sayfası",
+    "summary": "{count, plural, one {# eşleşen değerlendirme} other {# eşleşen değerlendirme}} · bu sayfada {pageCount}. Yukarıdaki puanlar tüm onaylı değerlendirmeleri yansıtır.",
+    "emptyFilteredTitle": "Filtrelerinizle eşleşen değerlendirme yok",
+    "emptyTitle": "Henüz değerlendirme yok",
+    "emptyDescription": "Müşteriler geri bildirim gönderdikçe değerlendirmeler burada görünecek."
+  },
+  "review": {
+    "anonymous": "MallByte müşterisi",
+    "verifiedPurchase": "Doğrulanmış alışveriş",
+    "ratingBy": "{name} tarafından 5 üzerinden {rating}",
+    "rejectionReason": "Reddedilme nedeni: {reason}",
+    "helpfulPrompt": "Bu değerlendirme faydalı oldu mu?",
+    "helpful": "Faydalı ({count})",
+    "notHelpful": "Faydalı değil ({count})"
+  },
+  "status": {
+    "hidden": "Gizlendi"
+  },
+  "pagination": {
+    "label": "Değerlendirme sayfaları",
+    "previous": "Önceki değerlendirmeler",
+    "next": "Sonraki değerlendirmeler"
+  }
+}

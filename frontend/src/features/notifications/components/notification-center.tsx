@@ -8,6 +8,7 @@ import {
   MailOpen,
   Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -27,6 +28,8 @@ import { NotificationToast } from "@/features/notifications/components/notificat
 import { useNotificationStore } from "@/features/notifications/notification-store";
 import type { Notification } from "@/features/notifications/types";
 
+import { humanize } from "@/components/ui/badge";
+import { useFormat } from "@/i18n/use-format";
 import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 
 type NotificationFilter = "all" | "unread" | "read";
@@ -36,14 +39,31 @@ type ConfirmAction =
   | "clear-read"
   | "clear-all";
 
-function formatNotificationTime(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
+/** Message keys under `notifications.center.errors` and `notifications.center.feedback`. */
+type CenterError =
+  | "load"
+  | "loadMore"
+  | "update"
+  | "markAllRead"
+  | "markSelectedRead"
+  | "markSelectedUnread"
+  | "deleteSelected"
+  | "clearRead"
+  | "clearAll";
+
+type CenterFeedback =
+  | "markedRead"
+  | "markedUnread"
+  | "allMarkedRead"
+  | "selectedMarkedRead"
+  | "selectedMarkedUnread"
+  | "selectedDeleted"
+  | "readCleared"
+  | "allCleared";
 
 export function NotificationCenter() {
+  const t = useTranslations("notifications");
+  const format = useFormat();
   const router = useRouter();
 
   const refreshUnreadCount = useNotificationStore(
@@ -79,8 +99,8 @@ export function NotificationCenter() {
   const [isBulkActionRunning, setIsBulkActionRunning] =
     useState(false);
 
-  const [error, setError] = useState("");
-  const [feedback, setFeedback] = useState("");
+  const [error, setError] = useState<CenterError | "">("");
+  const [feedback, setFeedback] = useState<CenterFeedback | "">("");
 
   const [confirmAction, setConfirmAction] =
     useState<ConfirmAction | null>(null);
@@ -90,6 +110,12 @@ export function NotificationCenter() {
   }, []);
 
   const isLoading = loadedFilter !== filter;
+
+  // API enum values stay canonical; unknown values are shown humanized.
+  function enumLabel(group: "types" | "priorities", value: string) {
+    const key = `${group}.${value}` as "types.order";
+    return t.has(key) ? t(key) : humanize(value);
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -123,7 +149,7 @@ export function NotificationCenter() {
           return;
         }
 
-        setError("Could not load notifications.");
+        setError("load");
         setLoadedFilter(filter);
       }
     }
@@ -196,7 +222,7 @@ export function NotificationCenter() {
       setPage(nextPage);
       setHasMore(Boolean(data.next));
     } catch {
-      if (current()) setError("Could not load more notifications.");
+      if (current()) setError("loadMore");
     } finally {
       if (current()) setIsLoadingMore(false);
     }
@@ -264,14 +290,14 @@ export function NotificationCenter() {
         if (!currentSession(session)) return;
         refreshPages();
         void refreshUnreadCount(true);
-        setFeedback("Notification marked as read.");
+        setFeedback("markedRead");
       }
       if (currentSession(session) && notification.action_url.startsWith("/")) {
         router.push(notification.action_url);
       }
     } catch {
       if (currentSession(session) && query === queryVersion.current) {
-        setError("Could not update notification.");
+        setError("update");
       }
     } finally {
       if (currentSession(session)) setIsItemActionRunning(false);
@@ -293,10 +319,10 @@ export function NotificationCenter() {
       await refreshUnreadCount(true);
       if (!currentSession(session)) return;
       setFeedback(updated.is_read
-        ? "Notification marked as read." : "Notification marked as unread.");
+        ? "markedRead" : "markedUnread");
     } catch {
       if (currentSession(session) && query === queryVersion.current) {
-        setError("Could not update notification.");
+        setError("update");
       }
     } finally {
       if (currentSession(session)) setIsItemActionRunning(false);
@@ -320,10 +346,10 @@ export function NotificationCenter() {
       setSelectedIds(new Set());
       await refreshUnreadCount(true);
       if (!currentSession(session)) return;
-      setFeedback("Notifications marked as read.");
+      setFeedback("allMarkedRead");
     } catch {
       if (currentSession(session) && query === queryVersion.current) setError(
-        "Could not mark all notifications as read.",
+        "markAllRead",
       );
     } finally {
       if (currentSession(session)) setIsMarkingAllRead(false);
@@ -356,10 +382,10 @@ export function NotificationCenter() {
       if (!currentSession(session)) return;
 
       setSelectedIds(new Set());
-      setFeedback("Selected notifications marked as read.");
+      setFeedback("selectedMarkedRead");
     } catch {
       if (currentSession(session) && query === queryVersion.current) setError(
-        "Could not mark selected notifications as read.",
+        "markSelectedRead",
       );
     } finally {
       if (currentSession(session)) setIsBulkActionRunning(false);
@@ -392,10 +418,10 @@ export function NotificationCenter() {
       if (!currentSession(session)) return;
 
       setSelectedIds(new Set());
-      setFeedback("Selected notifications marked as unread.");
+      setFeedback("selectedMarkedUnread");
     } catch {
       if (currentSession(session) && query === queryVersion.current) setError(
-        "Could not mark selected notifications as unread.",
+        "markSelectedUnread",
       );
     } finally {
       if (currentSession(session)) setIsBulkActionRunning(false);
@@ -445,11 +471,11 @@ export function NotificationCenter() {
       if (!currentSession(session)) return;
 
       setFeedback(
-        "Selected notifications deleted.",
+        "selectedDeleted",
       );
     } catch {
       if (currentSession(session) && query === queryVersion.current) setError(
-        "Could not delete selected notifications.",
+        "deleteSelected",
       );
     } finally {
       if (currentSession(session)) setIsBulkActionRunning(false);
@@ -476,11 +502,11 @@ export function NotificationCenter() {
       if (!currentSession(session)) return;
 
       setFeedback(
-        "Read notifications cleared.",
+        "readCleared",
       );
     } catch {
       if (currentSession(session) && query === queryVersion.current) setError(
-        "Could not clear read notifications.",
+        "clearRead",
       );
     } finally {
       if (currentSession(session)) setIsBulkActionRunning(false);
@@ -505,11 +531,11 @@ export function NotificationCenter() {
       setConfirmAction(null);
 
       setFeedback(
-        "All notifications cleared.",
+        "allCleared",
       );
     } catch {
       if (currentSession(session) && query === queryVersion.current) setError(
-        "Could not clear notifications.",
+        "clearAll",
       );
     } finally {
       if (currentSession(session)) setIsBulkActionRunning(false);
@@ -521,17 +547,15 @@ export function NotificationCenter() {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-eyebrow">
-            Account
+            {t("center.eyebrow")}
           </p>
 
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
-            Notifications
+            {t("center.title")}
           </h1>
 
           <p className="mt-2 text-sm text-muted">
-            Review updates about your
-            orders, payments, shipments and
-            returns.
+            {t("center.description")}
           </p>
         </div>
 
@@ -548,13 +572,13 @@ export function NotificationCenter() {
           <CheckCheck className="h-4 w-4" aria-hidden="true" />
 
           {isMarkingAllRead
-            ? "Updating..."
-            : "Mark all as read"}
+            ? t("center.markingAllRead")
+            : t("center.markAllRead")}
         </button>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-2 shadow-xs">
-        <div role="group" aria-label="Filter notifications" className="inline-flex gap-1 rounded-xl bg-slate-100/80 p-1">
+        <div role="group" aria-label={t("center.filterLabel")} className="inline-flex gap-1 rounded-xl bg-slate-100/80 p-1">
           {(
             [
               "all",
@@ -577,7 +601,7 @@ export function NotificationCenter() {
                   : "text-slate-600 hover:bg-slate-100 hover:text-foreground",
               ].join(" ")}
             >
-              {item}
+              {t(`center.filters.${item}`)}
             </button>
           ))}
         </div>
@@ -591,7 +615,7 @@ export function NotificationCenter() {
             }
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Clear read
+            {t("center.clearRead")}
           </button>
 
           <button
@@ -602,7 +626,7 @@ export function NotificationCenter() {
             }
             className="mb-btn mb-btn-secondary text-danger hover:bg-danger-soft mb-btn-sm"
           >
-            Clear all
+            {t("center.clearAll")}
           </button>
         </div>
       </div>
@@ -610,7 +634,7 @@ export function NotificationCenter() {
       {selectedCount > 0 ? (
         <div className="sticky top-20 z-10 mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-ink bg-ink p-2.5 ps-4 text-on-action shadow-lg">
           <span className="me-2 text-sm font-semibold" aria-live="polite">
-            {selectedCount} selected
+            {t("center.selectedCount", { count: selectedCount })}
           </span>
 
           <button
@@ -624,7 +648,7 @@ export function NotificationCenter() {
             className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-on-action/10 px-3 text-xs font-semibold text-on-action transition hover:bg-on-action/20 disabled:opacity-50"
           >
             <MailOpen className="h-4 w-4" aria-hidden="true" />
-            Mark read
+            {t("center.markRead")}
           </button>
 
           <button
@@ -638,7 +662,7 @@ export function NotificationCenter() {
             className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-on-action/10 px-3 text-xs font-semibold text-on-action transition hover:bg-on-action/20 disabled:opacity-50"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
-            Mark unread
+            {t("center.markUnread")}
           </button>
 
           <button
@@ -650,27 +674,27 @@ export function NotificationCenter() {
             className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-surface px-3 text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Delete
+            {t("center.delete")}
           </button>
         </div>
       ) : null}
 
       {!isLoading && error ? (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
-          {error}
+          {t(`center.errors.${error}`)}
           <button
             type="button"
             onClick={() => handleFilterChange(filter)}
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Retry notifications
+            {t("center.retry")}
           </button>
         </div>
       ) : null}
 
       {isLoading ? (
         <div className="mt-6 mb-card divide-y divide-line overflow-hidden" aria-busy="true">
-          <p className="sr-only">Loading notifications...</p>
+          <p className="sr-only">{t("center.loading")}</p>
           {[0, 1, 2, 3].map((i) => <div key={i} className="flex gap-4 p-5"><div className="mb-skeleton size-9 shrink-0 rounded-xl" /><div className="grid flex-1 gap-2"><div className="mb-skeleton h-4 w-1/3" /><div className="mb-skeleton h-3 w-2/3" /></div></div>)}
         </div>
       ) : null}
@@ -681,12 +705,11 @@ export function NotificationCenter() {
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-surface/60 px-6 py-14 text-center">
           <span className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 ring-8 ring-slate-50" aria-hidden="true"><BellOff className="h-6 w-6" /></span>
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            No notifications
+            {t("center.emptyTitle")}
           </h2>
 
           <p className="mt-2 text-sm text-muted">
-            There are no notifications
-            matching this filter.
+            {t("center.emptyDescription")}
           </p>
         </div>
       ) : null}
@@ -698,14 +721,14 @@ export function NotificationCenter() {
           <div className="flex min-h-11 items-center gap-3 border-b border-line bg-sunken/60 px-5 py-2.5">
             <input
               type="checkbox"
-              aria-label="Select all notifications"
+              aria-label={t("center.selectAllLabel")}
               checked={allVisibleSelected}
               onChange={handleSelectAll}
               className="h-4 w-4 rounded border-slate-300"
             />
 
             <span className="text-xs font-semibold text-muted">
-              Select all
+              {t("center.selectAll")}
             </span>
           </div>
 
@@ -722,7 +745,7 @@ export function NotificationCenter() {
               >
                 <input
                   type="checkbox"
-                  aria-label={`Select ${notification.title}`}
+                  aria-label={t("center.selectOne", { title: notification.title })}
                   checked={selectedIds.has(
                     notification.id,
                   )}
@@ -758,39 +781,35 @@ export function NotificationCenter() {
                   className="min-w-0 flex-1 text-start"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className={notification.is_read ? "font-medium text-slate-800" : "font-semibold text-foreground"}>
+                    <h2 dir="auto" className={notification.is_read ? "font-medium text-slate-800" : "font-semibold text-foreground"}>
                       {
                         notification.title
                       }
                     </h2>
-                    {!notification.is_read ? <span className="sr-only">(unread)</span> : null}
+                    {!notification.is_read ? <span className="sr-only">{t("center.unreadMarker")}</span> : null}
 
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-slate-600 ring-1 ring-inset ring-slate-200">
-                      {
-                        notification.notification_type
-                      }
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200">
+                      {enumLabel("types", notification.notification_type)}
                     </span>
 
                     {notification.priority ===
                       "high" ||
                     notification.priority ===
                       "urgent" ? (
-                      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-medium capitalize text-danger ring-1 ring-inset ring-danger-line">
-                        {
-                          notification.priority
-                        }
+                      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-medium text-danger ring-1 ring-inset ring-danger-line">
+                        {enumLabel("priorities", notification.priority)}
                       </span>
                     ) : null}
                   </div>
 
-                  <p className="mt-1.5 line-clamp-3 text-sm leading-6 text-slate-700">
+                  <p dir="auto" className="mt-1.5 line-clamp-3 text-sm leading-6 text-slate-700">
                     {
                       notification.message
                     }
                   </p>
 
                   <p className="mt-2 text-xs text-muted">
-                    {formatNotificationTime(
+                    {format.dateTime(
                       notification.created_at,
                     )}
                   </p>
@@ -808,8 +827,8 @@ export function NotificationCenter() {
                     className="min-h-9 rounded-lg px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-foreground disabled:opacity-50"
                   >
                     {notification.is_read
-                      ? "Mark unread"
-                      : "Mark read"}
+                      ? t("center.markUnread")
+                      : t("center.markRead")}
                   </button>
                 </div>
               </div>
@@ -827,19 +846,17 @@ export function NotificationCenter() {
             className="mb-btn mb-btn-secondary"
           >
             {isLoadingMore
-              ? "Loading..."
-              : "Load more"}
+              ? t("center.loadingMore")
+              : t("center.loadMore")}
           </button>
         </div>
       ) : null}
 
       <NotificationConfirmDialog
         open={confirmAction === "delete-selected"}
-        title="Delete selected notifications?"
-        description={`This will permanently delete ${selectedIds.size} selected notification${
-          selectedIds.size === 1 ? "" : "s"
-        }.`}
-        confirmLabel="Delete"
+        title={t("center.dialogs.deleteSelected.title")}
+        description={t("center.dialogs.deleteSelected.description", { count: selectedIds.size })}
+        confirmLabel={t("center.dialogs.deleteSelected.confirm")}
         danger
         isBusy={isBulkActionRunning}
         onCancel={() => setConfirmAction(null)}
@@ -850,9 +867,9 @@ export function NotificationCenter() {
 
       <NotificationConfirmDialog
         open={confirmAction === "clear-read"}
-        title="Clear read notifications?"
-        description="All notifications that are already read will be permanently deleted."
-        confirmLabel="Clear read"
+        title={t("center.dialogs.clearRead.title")}
+        description={t("center.dialogs.clearRead.description")}
+        confirmLabel={t("center.dialogs.clearRead.confirm")}
         danger
         isBusy={isBulkActionRunning}
         onCancel={() => setConfirmAction(null)}
@@ -863,9 +880,9 @@ export function NotificationCenter() {
 
       <NotificationConfirmDialog
         open={confirmAction === "clear-all"}
-        title="Clear all notifications?"
-        description="Every notification in your account will be permanently deleted. This cannot be undone."
-        confirmLabel="Clear all"
+        title={t("center.dialogs.clearAll.title")}
+        description={t("center.dialogs.clearAll.description")}
+        confirmLabel={t("center.dialogs.clearAll.confirm")}
         danger
         isBusy={isBulkActionRunning}
         onCancel={() => setConfirmAction(null)}
@@ -875,7 +892,7 @@ export function NotificationCenter() {
       />
 
       <NotificationToast
-        message={feedback}
+        message={feedback ? t(`center.feedback.${feedback}`) : ""}
         onClose={clearFeedback}
       />
     </section>

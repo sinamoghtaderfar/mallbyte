@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -15,34 +15,30 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader, StatCard } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
+import { Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Notice, Skeleton } from "@/components/ui/states";
+import { useReturnLabels } from "@/features/returns/labels";
+import { Link } from "@/i18n/navigation";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
-const statusLabels: Record<SellerReturnStatus, string> = {
-  draft: "Draft",
-  submitted: "Submitted",
-  under_review: "Under review",
-  approved: "Approved",
-  rejected: "Rejected",
-  waiting_for_item: "Waiting for item",
-  item_received: "Item received",
-  inspecting: "Inspecting",
-  refund_pending: "Refund pending",
-  refunded: "Refunded",
-  replaced: "Replaced",
-  cancelled: "Cancelled",
-  closed: "Closed",
-};
-
-function formatMoney(value: string) {
-  return `${Number(value).toLocaleString()} IRR`;
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString();
-}
+const returnStatuses: SellerReturnStatus[] = [
+  "draft",
+  "submitted",
+  "under_review",
+  "approved",
+  "rejected",
+  "waiting_for_item",
+  "item_received",
+  "inspecting",
+  "refund_pending",
+  "refunded",
+  "replaced",
+  "cancelled",
+  "closed",
+];
 
 function getCustomerLabel(customer: string | number | SellerReturnUser) {
   if (typeof customer === "object") {
@@ -53,6 +49,11 @@ function getCustomerLabel(customer: string | number | SellerReturnUser) {
 }
 
 export function SellerReturnsList() {
+  const t = useTranslations("sellerReturns.list");
+  const tSeller = useTranslations("sellerReturns.seller.list");
+  const tCommon = useTranslations("common");
+  const format = useFormat();
+  const labels = useReturnLabels();
   const [returns, setReturns] = useState<SellerReturnListItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<"all" | SellerReturnStatus>(
     "all",
@@ -138,59 +139,59 @@ export function SellerReturnsList() {
 
   return (
     <main className="grid gap-6">
-      <PageHeader eyebrow="Seller" title="Return requests"
-        description="View return requests related to your products. MallByte support handles approval and refunds."
-        actions={<Link href="/seller/orders" className={buttonStyles({ variant: "secondary" })}>Seller orders</Link>} />
+      <PageHeader eyebrow={tSeller("eyebrow")} title={tSeller("title")}
+        description={tSeller("description")}
+        actions={<Link href="/seller/orders" className={buttonStyles({ variant: "secondary" })}>{tSeller("sellerOrders")}</Link>} />
 
-      <section aria-label="Return summary" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
-        <StatCard label="Total returns (all pages)" value={pagination.count} icon={<RotateCcw size={16} />} />
-        <StatCard label="Open returns (this page)" value={openCount} icon={<Clock3 size={16} />} tone={openCount ? "brand" : "default"} />
-        <StatCard label="Refunded (this page)" value={refundedCount} icon={<CheckCircle2 size={16} />} />
+      <section aria-label={t("summaryLabel")} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
+        <StatCard label={tSeller("total")} value={format.number(pagination.count)} icon={<RotateCcw size={16} />} />
+        <StatCard label={tSeller("open")} value={format.number(openCount)} icon={<Clock3 size={16} />} tone={openCount ? "brand" : "default"} />
+        <StatCard label={t("refundedOnPage")} value={format.number(refundedCount)} icon={<CheckCircle2 size={16} />} />
       </section>
 
       <Card padded={false} className="overflow-hidden">
         <div className="grid gap-3 p-5 sm:p-6">
-          <CardHeader title="Product returns"
-            description="Status filters and summaries apply to this page. Use navigation to browse all requests."
-            action={<Select aria-label="Status on this page" value={statusFilter} className="w-48"
+          <CardHeader title={tSeller("cardTitle")}
+            description={t("filterDescription")}
+            action={<Select aria-label={t("statusFilter")} value={statusFilter} className="w-48"
               onChange={(event) => setStatusFilter(event.target.value as "all" | SellerReturnStatus)}>
-              <option value="all">All statuses</option>
-              {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <option value="all">{t("allStatuses")}</option>
+              {returnStatuses.map((value) => <option key={value} value={value}>{labels.status(value)}</option>)}
             </Select>} />
         </div>
 
         {isLoading ? (
           <div role="status" className="grid gap-2 border-t border-line p-5">
-            <span className="sr-only">Loading returns...</span>
+            <span className="sr-only">{t("loading")}</span>
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
           </div>
         ) : error ? (
           <div className="border-t border-line p-5">
-            <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={() => setRetry((value) => value + 1)}>Retry returns</Button>}>{error}</Notice>
+            <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={() => setRetry((value) => value + 1)}>{t("retry")}</Button>}>{error}</Notice>
           </div>
         ) : filteredReturns.length === 0 ? (
           <p className="border-t border-line px-5 py-8 text-center text-sm text-muted">
-            No return requests on this page match the selected status.
+            {t("empty")}
           </p>
         ) : (
           <div className="overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[46rem]">
-              <thead><tr><th scope="col">Request</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" className="text-end">Requested</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+              <thead><tr><th scope="col">{t("columns.request")}</th><th scope="col">{t("columns.customer")}</th><th scope="col">{t("columns.status")}</th><th scope="col" className="text-end">{t("columns.requested")}</th><th scope="col">{t("columns.created")}</th><th scope="col"><span className="sr-only">{t("columns.action")}</span></th></tr></thead>
               <tbody>
                 {filteredReturns.map((returnRequest) => (
                   <tr key={returnRequest.id}>
                     <td>
                       <Link href={`/seller/returns/${returnRequest.id}`} className="font-mono text-[0.8125rem] font-semibold text-foreground underline-offset-4 hover:underline">
-                        {returnRequest.request_number}
+                        <Ltr>{returnRequest.request_number}</Ltr>
                       </Link>
-                      <p className="mt-0.5 text-xs text-muted">Order {returnRequest.order_number}</p>
+                      <p className="mt-0.5 text-xs text-muted">{t.rich("order", { number: returnRequest.order_number, ltr: (chunks) => <Ltr>{chunks}</Ltr> })}</p>
                     </td>
-                    <td className="text-slate-700">{getCustomerLabel(returnRequest.customer)}</td>
-                    <td><StatusBadge status={returnRequest.status} label={statusLabels[returnRequest.status] ?? returnRequest.status} /></td>
-                    <td className="text-end font-medium text-foreground">{formatMoney(returnRequest.total_requested_amount)}</td>
-                    <td className="whitespace-nowrap text-muted">{formatDate(returnRequest.created_at)}</td>
+                    <td className="text-slate-700"><bdi>{getCustomerLabel(returnRequest.customer)}</bdi></td>
+                    <td><StatusBadge status={returnRequest.status} label={labels.status(returnRequest.status)} /></td>
+                    <td className="text-end font-medium text-foreground" data-numeric>{labels.amount(returnRequest.total_requested_amount)}</td>
+                    <td className="whitespace-nowrap text-muted">{format.date(returnRequest.created_at)}</td>
                     <td className="text-end">
-                      <Link href={`/seller/returns/${returnRequest.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>View</Link>
+                      <Link href={`/seller/returns/${returnRequest.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>{tSeller("view")}</Link>
                     </td>
                   </tr>
                 ))}
@@ -198,10 +199,10 @@ export function SellerReturnsList() {
             </table>
           </div>
         )}
-        <Pagination className="border-t border-line px-5 py-3" label="Return pages"
-          summary={`Page ${page} of ${Math.max(1, Math.ceil(pagination.count / 20))}`}
+        <Pagination className="border-t border-line px-5 py-3" label={t("pagination")}
+          summary={tCommon("pagination.pageOf", { page: format.number(page), pages: format.number(Math.max(1, Math.ceil(pagination.count / 20))) })}
           canPrevious={page !== 1} canNext={Boolean(pagination.next) && !isLoading && !error}
-          previousLabel="Previous returns" nextLabel="Next returns"
+          previousLabel={t("previous")} nextLabel={t("next")}
           onPrevious={() => changePage(page - 1)} onNext={() => changePage(page + 1)} />
       </Card>
     </main>

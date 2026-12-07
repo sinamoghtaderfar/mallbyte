@@ -7,6 +7,10 @@ import { cancelOrder, getOrder } from "../../api";
 import type { OrderDetail as OrderDetailType } from "../../types";
 import { OrderDetail } from "../order-detail";
 
+/** Matches the element whose whole text is `text`, also when technical values are isolated in `<bdi>`. */
+const byFullText = (text: string) => (_content: string, element: Element | null) =>
+  element?.textContent === text && !Array.from(element.children).some((child) => child.textContent === text);
+
 const paramsMock = vi.hoisted(() => ({
   id: "1",
 }));
@@ -128,7 +132,7 @@ describe("OrderDetail", () => {
       "/orders/1/payment",
     );
 
-    expect(screen.getByText("SKU: KB-001")).toBeInTheDocument();
+    expect(screen.getByText(byFullText("SKU: KB-001"))).toBeInTheDocument();
     expect(screen.getByText("Quantity: 2")).toBeInTheDocument();
     expect(screen.getByText("Warehouse: Main Warehouse")).toBeInTheDocument();
 
@@ -136,7 +140,7 @@ describe("OrderDetail", () => {
       screen.getByText("Please call before delivery."),
     ).toBeInTheDocument();
     expect(screen.getByText("Packed carefully.")).toBeInTheDocument();
-    expect(screen.getByText("Created → pending_payment")).toBeInTheDocument();
+    expect(screen.getByText("Created → Pending payment")).toBeInTheDocument();
     expect(screen.getByText("Order created from cart.")).toBeInTheDocument();
 
     expect(

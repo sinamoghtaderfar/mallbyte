@@ -25,6 +25,8 @@ vi.mock("next/link", () => ({
 vi.mock("@/features/auth/api", () => ({ logout: vi.fn() }));
 vi.mock("@/features/rbac/api", () => ({ getMyPermissions: vi.fn() }));
 vi.mock("@/features/cart/components/cart-link", () => ({
+  // Test double: a plain anchor stands in for the real localized link.
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
   CartLink: () => <a href="/cart">Cart</a>,
 }));
 vi.mock("@/features/notifications/components/notification-bell", () => ({

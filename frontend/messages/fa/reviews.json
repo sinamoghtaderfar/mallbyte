@@ -1,1 +1,56 @@
-{}
+{
+  "eyebrow": "دیدگاه‌ها",
+  "title": "دیدگاه مشتریان",
+  "description": "بازخورد مشتریان را بخوانید، دیدگاه‌ها را فیلتر کنید و پس از تحویل سفارش، دیدگاه خود را ثبت کنید.",
+  "summary": {
+    "approvedCount": "{count, plural, one {# دیدگاه تأییدشده} other {# دیدگاه تأییدشده}}",
+    "breakdownLabel": "توزیع امتیازها",
+    "breakdownRow": "{count, plural, one {# ستاره} other {# ستاره}}"
+  },
+  "ratingOption": "{count, plural, one {# ستاره} other {# ستاره}}",
+  "form": {
+    "title": "ثبت دیدگاه",
+    "note": "دیدگاه‌ها پس از بازبینی منتشر می‌شوند. فقط برای سفارش‌های تحویل‌شده می‌توان دیدگاه ثبت کرد.",
+    "rating": "امتیاز دیدگاه",
+    "reviewTitle": "عنوان دیدگاه",
+    "comment": "متن دیدگاه",
+    "submit": "ثبت دیدگاه",
+    "submitting": "در حال ثبت…",
+    "success": "دیدگاه شما ثبت شد و در انتظار تأیید است."
+  },
+  "filters": {
+    "rating": "فیلتر امتیاز",
+    "allRatings": "همه امتیازها",
+    "verified": "فیلتر خرید تأییدشده",
+    "allReviews": "همه دیدگاه‌ها",
+    "verifiedOnly": "خریدهای تأییدشده",
+    "notVerified": "تأییدنشده",
+    "apply": "اعمال فیلترها"
+  },
+  "list": {
+    "loading": "در حال بارگذاری دیدگاه‌ها…",
+    "retry": "تلاش دوباره برای دریافت دیدگاه‌ها",
+    "previousPage": "صفحه قبلی دیدگاه‌ها",
+    "summary": "{count, plural, one {# دیدگاه مطابق} other {# دیدگاه مطابق}} · {pageCount} مورد در این صفحه. امتیازهای بالا بر اساس همه دیدگاه‌های تأییدشده است.",
+    "emptyFilteredTitle": "هیچ دیدگاهی با فیلترهای شما مطابقت ندارد",
+    "emptyTitle": "هنوز دیدگاهی ثبت نشده است",
+    "emptyDescription": "دیدگاه‌ها پس از ثبت بازخورد مشتریان در اینجا نمایش داده می‌شوند."
+  },
+  "review": {
+    "anonymous": "مشتری MallByte",
+    "verifiedPurchase": "خرید تأییدشده",
+    "ratingBy": "{rating} از ۵، از طرف {name}",
+    "rejectionReason": "دلیل رد: {reason}",
+    "helpfulPrompt": "این دیدگاه مفید بود؟",
+    "helpful": "مفید ({count})",
+    "notHelpful": "غیرمفید ({count})"
+  },
+  "status": {
+    "hidden": "پنهان"
+  },
+  "pagination": {
+    "label": "صفحه‌های دیدگاه",
+    "previous": "دیدگاه‌های قبلی",
+    "next": "دیدگاه‌های بعدی"
+  }
+}

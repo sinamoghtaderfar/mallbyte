@@ -1,1 +1,73 @@
-{}
+{
+  "meta": {
+    "title": "Checkout"
+  },
+  "loading": "Loading checkout...",
+  "loadErrorTitle": "Could not load checkout",
+  "empty": {
+    "title": "Your cart is empty",
+    "description": "Add products to your cart before checkout.",
+    "browseProducts": "Browse products"
+  },
+  "header": {
+    "back": "Cart",
+    "step": "Checkout · Step 2 of 2",
+    "title": "Shipping information",
+    "description": "Choose a saved address, apply a discount code, and place your order."
+  },
+  "cart": {
+    "syncError": "Cart changes could not be synchronized. Return to the cart and reload before placing an order.",
+    "pending": "Waiting for cart changes to finish before placing an order."
+  },
+  "address": {
+    "title": "Delivery address",
+    "saved": "Saved address",
+    "manual": "Enter address manually",
+    "option": "{title} - {city}",
+    "optionDefault": "{title} (Default) - {city}",
+    "optionSelected": "{title} (Selected) - {city}",
+    "pagesLabel": "Saved address pages",
+    "previous": "Previous saved addresses",
+    "next": "Next saved addresses",
+    "pageSummary": "Page {page} of {pages} · {count, plural, one {# saved address} other {# saved addresses}}",
+    "manage": "Manage addresses",
+    "loading": "Loading saved addresses… You can enter an address manually.",
+    "loadError": "Saved addresses could not be loaded. Enter an address manually or retry.",
+    "retry": "Retry saved addresses",
+    "empty": "No saved addresses yet. You can create one from the addresses page or continue manually."
+  },
+  "fields": {
+    "receiverName": "Receiver name",
+    "receiverPhone": "Receiver phone",
+    "province": "Province",
+    "city": "City",
+    "address": "Address",
+    "postalCode": "Postal code",
+    "lettersOnly": "Use letters only. Numbers are not allowed."
+  },
+  "discount": {
+    "title": "Discount",
+    "code": "Discount code",
+    "apply": "Apply code",
+    "checking": "Checking...",
+    "required": "Enter a discount code first.",
+    "applied": "{title} applied",
+    "amount": "Discount: {amount}",
+    "remove": "Remove"
+  },
+  "note": {
+    "title": "Note for the seller",
+    "label": "Customer note"
+  },
+  "summary": {
+    "title": "Order summary",
+    "quantity": "Quantity: {quantity}",
+    "subtotal": "Subtotal",
+    "discount": "Discount (<ltr>{code}</ltr>)",
+    "total": "Total",
+    "placeOrder": "Place order",
+    "placing": "Creating order...",
+    "paymentHint": "You'll confirm payment on the next screen. Stock is reserved when the order is created.",
+    "backToCart": "Back to cart"
+  }
+}

@@ -1,7 +1,9 @@
 "use client";
 
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
+import { Ltr } from "@/components/ui/ltr";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
@@ -10,8 +12,10 @@ import {
   cancelStockTransfer,
   getMyWarehouseIds,
   getStockTransfers,
+  isStockTransferStatus,
   receiveStockTransfer,
   shipStockTransfer,
+  STOCK_TRANSFER_STATUSES,
   type StockListItem,
   type StockTransferDetail,
   type StockTransferListItem,
@@ -20,6 +24,7 @@ import {
 import { StockTransferModal } from "@/features/inventory/components/stock-transfer-modal";
 import { getTransferActions } from "@/features/inventory/transfer-actions";
 import { getMyPermissions } from "@/features/rbac/api";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 type StockTransfersPanelProps = {
@@ -33,9 +38,8 @@ type StockTransfersPanelContentProps = StockTransfersPanelProps & {
   isSuperuser: boolean;
 };
 
-function formatDate(value: string | null) {
-  return value ? new Date(value).toLocaleString() : "—";
-}
+/** Assignment failures get a translated prefix when rendered. */
+type PanelError = { message: string; kind?: "assignments" } | null;
 
 const statusClasses: Record<StockTransferListItem["status"], string> = {
   pending: "bg-warning-soft text-warning ring-1 ring-inset ring-warning-line",
@@ -73,6 +77,9 @@ function StockTransfersPanelContent({
   userId,
   isSuperuser,
 }: StockTransfersPanelContentProps) {
+  const t = useTranslations("inventory.transfers");
+  const tc = useTranslations("common");
+  const format = useFormat();
   const [transfers, setTransfers] = useState<StockTransferListItem[]>([]);
 
   const [permissions, setPermissions] = useState<string[]>([]);
@@ -84,7 +91,7 @@ function StockTransfersPanelContent({
 
   const [isLoading, setIsLoading] = useState(userId !== null);
 
-  const [error, setError] = useState("");
+  const [error, setError] = useState<PanelError>(null);
   const [message, setMessage] = useState("");
 
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -111,7 +118,7 @@ function StockTransfersPanelContent({
       const data = await getStockTransfers();
       setTransfers(data);
     } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
+      setError({ message: getApiErrorMessage(caughtError) });
     }
   }
 
@@ -153,15 +160,16 @@ function StockTransfersPanelContent({
             if (!cancelled) {
               setWarehouseIds([]);
 
-              setError(
-                `Warehouse assignments could not be loaded: ${getApiErrorMessage(caughtError)}`,
-              );
+              setError({
+                message: getApiErrorMessage(caughtError),
+                kind: "assignments",
+              });
             }
           }
         }
       } catch (caughtError) {
         if (!cancelled) {
-          setError(getApiErrorMessage(caughtError));
+          setError({ message: getApiErrorMessage(caughtError) });
         }
       } finally {
         if (!cancelled) {
@@ -180,7 +188,7 @@ function StockTransfersPanelContent({
   async function handleCreated(transfer: StockTransferDetail) {
     setShowCreateModal(false);
 
-    setMessage(`Transfer #${transfer.id} is waiting for approval.`);
+    setMessage(t("created", { id: String(transfer.id) }));
 
     await loadTransfers();
   }
@@ -188,7 +196,7 @@ function StockTransfersPanelContent({
   async function handleApprove(transfer: StockTransferListItem) {
     if (
       !window.confirm(
-        `Approve transfer #${transfer.id} for ${transfer.quantity} units?`,
+        t("confirmApprove", { id: String(transfer.id), quantity: transfer.quantity }),
       )
     ) {
       return;
@@ -196,38 +204,38 @@ function StockTransfersPanelContent({
 
     try {
       setActionId(transfer.id);
-      setError("");
+      setError(null);
       setMessage("");
 
       await approveStockTransfer(transfer.id);
 
-      setMessage(`Transfer #${transfer.id} approved.`);
+      setMessage(t("approved", { id: String(transfer.id) }));
 
       await loadTransfers();
     } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
+      setError({ message: getApiErrorMessage(caughtError) });
     } finally {
       setActionId(null);
     }
   }
 
   async function handleCancel(transfer: StockTransferListItem) {
-    if (!window.confirm(`Cancel transfer #${transfer.id}?`)) {
+    if (!window.confirm(t("confirmCancel", { id: String(transfer.id) }))) {
       return;
     }
 
     try {
       setActionId(transfer.id);
-      setError("");
+      setError(null);
       setMessage("");
 
       await cancelStockTransfer(transfer.id);
 
-      setMessage(`Transfer #${transfer.id} cancelled.`);
+      setMessage(t("cancelled", { id: String(transfer.id) }));
 
       await loadTransfers();
     } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
+      setError({ message: getApiErrorMessage(caughtError) });
     } finally {
       setActionId(null);
     }
@@ -242,8 +250,10 @@ function StockTransfersPanelContent({
 
     if (
       !window.confirm(
-        `Ship ${transfer.quantity} units from ${transfer.from_warehouse_name}? ` +
-          "This immediately deducts stock from the source warehouse.",
+        t("confirmShip", {
+          quantity: transfer.quantity,
+          warehouse: transfer.from_warehouse_name,
+        }),
       )
     ) {
       return;
@@ -251,7 +261,7 @@ function StockTransfersPanelContent({
 
     try {
       setActionId(transfer.id);
-      setError("");
+      setError(null);
       setMessage("");
 
       await shipStockTransfer(transfer.id, trackingNumber);
@@ -259,11 +269,11 @@ function StockTransfersPanelContent({
       setShippingTransfer(null);
       setTrackingNumber("");
 
-      setMessage(`Transfer #${transfer.id} shipped. Stock is now in transit.`);
+      setMessage(t("shipped", { id: String(transfer.id) }));
 
       await Promise.all([loadTransfers(), onInventoryChanged()]);
     } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
+      setError({ message: getApiErrorMessage(caughtError) });
     } finally {
       setActionId(null);
     }
@@ -272,8 +282,10 @@ function StockTransfersPanelContent({
   async function handleReceive(transfer: StockTransferListItem) {
     if (
       !window.confirm(
-        `Confirm receipt of ${transfer.quantity} units at ${transfer.to_warehouse_name}? ` +
-          "This adds stock to the destination warehouse.",
+        t("confirmReceive", {
+          quantity: transfer.quantity,
+          warehouse: transfer.to_warehouse_name,
+        }),
       )
     ) {
       return;
@@ -281,16 +293,16 @@ function StockTransfersPanelContent({
 
     try {
       setActionId(transfer.id);
-      setError("");
+      setError(null);
       setMessage("");
 
       await receiveStockTransfer(transfer.id);
 
-      setMessage(`Transfer #${transfer.id} received and completed.`);
+      setMessage(t("received", { id: String(transfer.id) }));
 
       await Promise.all([loadTransfers(), onInventoryChanged()]);
     } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
+      setError({ message: getApiErrorMessage(caughtError) });
     } finally {
       setActionId(null);
     }
@@ -328,12 +340,11 @@ function StockTransfersPanelContent({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
-              Stock transfers
+              {t("title")}
             </h2>
 
             <p className="mt-1 max-w-2xl text-sm text-muted">
-              Managers request transfers, supervisors approve them, source
-              warehouses ship, and destination warehouses confirm receipt.
+              {t("description")}
             </p>
           </div>
 
@@ -346,7 +357,7 @@ function StockTransfersPanelContent({
               }}
               className="mb-btn mb-btn-primary"
             >
-              New transfer
+              {t("newTransfer")}
             </button>
           ) : null}
         </div>
@@ -356,7 +367,9 @@ function StockTransfersPanelContent({
             role="alert"
             className="mt-5 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger"
           >
-            {error}
+            {error.kind === "assignments"
+              ? t("assignmentsError", { error: error.message })
+              : error.message}
           </div>
         ) : null}
 
@@ -375,46 +388,41 @@ function StockTransfersPanelContent({
         !isLoading &&
         !error ? (
           <p className="mt-5 rounded-xl border border-warning-line bg-warning-soft p-4 text-sm text-warning">
-            No active warehouse assignment found. Ask an administrator to assign
-            your warehouse.
+            {t("noAssignment")}
           </p>
         ) : null}
 
         <div className="mt-6 grid gap-3 md:grid-cols-[1fr_220px]">
           <input
             type="search"
-            aria-label="Search transfers"
+            aria-label={t("searchLabel")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search product, warehouse, requester..."
+            placeholder={t("searchPlaceholder")}
             className="mb-control"
           />
 
           <select
-            aria-label="Filter transfer status"
+            aria-label={t("statusFilter")}
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             className="mb-control mb-select"
           >
-            <option value="all">All statuses</option>
+            <option value="all">{t("allStatuses")}</option>
 
-            <option value="pending">Pending</option>
-
-            <option value="approved">Approved</option>
-
-            <option value="in_transit">In transit</option>
-
-            <option value="completed">Completed</option>
-
-            <option value="cancelled">Cancelled</option>
+            {STOCK_TRANSFER_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {tc(`status.${status}`)}
+              </option>
+            ))}
           </select>
         </div>
 
         {isLoading ? (
-          <p role="status" className="mt-6 text-sm text-muted">Loading transfers...</p>
+          <p role="status" className="mt-6 text-sm text-muted">{t("loading")}</p>
         ) : filteredTransfers.length === 0 ? (
           <p className="mt-6 rounded-xl border border-line bg-sunken/60 p-5 text-sm text-slate-600">
-            No stock transfers match these filters.
+            {t("empty")}
           </p>
         ) : (
           <div className="mt-6 overflow-x-auto rounded-xl border border-line">
@@ -422,35 +430,35 @@ function StockTransfersPanelContent({
               <thead>
                 <tr>
                   <th scope="col">
-                    Product
+                    {t("columns.product")}
                   </th>
 
                   <th scope="col">
-                    Route
+                    {t("columns.route")}
+                  </th>
+
+                  <th scope="col" className="text-end">
+                    {t("columns.quantity")}
                   </th>
 
                   <th scope="col">
-                    Qty
+                    {t("columns.status")}
                   </th>
 
                   <th scope="col">
-                    Status
+                    {t("columns.requestedBy")}
                   </th>
 
                   <th scope="col">
-                    Requested by
+                    {t("columns.approvedBy")}
                   </th>
 
                   <th scope="col">
-                    Approved by
+                    {t("columns.shippingReceiving")}
                   </th>
 
                   <th scope="col">
-                    Shipping / Receiving
-                  </th>
-
-                  <th scope="col">
-                    Actions
+                    {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
@@ -480,15 +488,15 @@ function StockTransfersPanelContent({
                         </p>
 
                         <p className="mt-1 text-xs text-muted">
-                          {transfer.product_sku}
+                          <Ltr>{transfer.product_sku}</Ltr>
                         </p>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          #{transfer.id}
+                          <Ltr>#{transfer.id}</Ltr>
                         </p>
 
                         {transfer.reason ? (
-                          <p className="mt-2 max-w-[220px] text-xs text-muted">
+                          <p className="mt-2 max-w-[220px] text-xs text-muted" dir="auto">
                             {transfer.reason}
                           </p>
                         ) : null}
@@ -502,15 +510,17 @@ function StockTransfersPanelContent({
                         <p>{transfer.to_warehouse_name}</p>
                       </td>
 
-                      <td className="font-semibold">
-                        {transfer.quantity}
+                      <td className="text-end font-semibold">
+                        {format.number(transfer.quantity)}
                       </td>
 
                       <td>
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium leading-5 ${statusClasses[transfer.status]}`}
                         >
-                          {transfer.status_display}
+                          {isStockTransferStatus(transfer.status)
+                            ? tc(`status.${transfer.status}`)
+                            : transfer.status_display || transfer.status}
                         </span>
                       </td>
 
@@ -518,7 +528,7 @@ function StockTransfersPanelContent({
                         <p>{transfer.requested_by_name || "—"}</p>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          {formatDate(transfer.created_at)}
+                          {format.dateTime(transfer.created_at)}
                         </p>
                       </td>
 
@@ -527,36 +537,41 @@ function StockTransfersPanelContent({
 
                         <p className="mt-1 text-xs text-slate-500">
                           {transfer.approved_at
-                            ? formatDate(transfer.approved_at)
+                            ? format.dateTime(transfer.approved_at)
                             : transfer.status === "pending"
-                              ? "Awaiting approval"
+                              ? t("awaitingApproval")
                               : transfer.status === "cancelled" &&
                                   !transfer.approved_by
-                                ? "Cancelled before approval"
-                                : "Approval timestamp unavailable"}
+                                ? t("cancelledBeforeApproval")
+                                : t("approvalTimeUnavailable")}
                         </p>
                       </td>
 
                       <td className="text-xs text-slate-600">
-                        <p>Tracking: {transfer.tracking_number || "—"}</p>
+                        <p>
+                          {t.rich("tracking", {
+                            tracking: transfer.tracking_number || "—",
+                            ltr: (chunks) => <Ltr>{chunks}</Ltr>,
+                          })}
+                        </p>
 
                         <p className="mt-2">
-                          Shipped by: {transfer.shipped_by_name || "—"}
+                          {t("shippedBy", { name: transfer.shipped_by_name || "—" })}
                         </p>
 
                         {transfer.shipped_at ? (
                           <p className="mt-1 text-slate-500">
-                            {formatDate(transfer.shipped_at)}
+                            {format.dateTime(transfer.shipped_at)}
                           </p>
                         ) : null}
 
                         <p className="mt-2">
-                          Received by: {transfer.received_by_name || "—"}
+                          {t("receivedBy", { name: transfer.received_by_name || "—" })}
                         </p>
 
                         {transfer.received_at ? (
                           <p className="mt-1 text-slate-500">
-                            {formatDate(transfer.received_at)}
+                            {format.dateTime(transfer.received_at)}
                           </p>
                         ) : null}
                       </td>
@@ -566,31 +581,31 @@ function StockTransfersPanelContent({
                           {actions.canApprove ? (
                             <button
                               type="button"
-                              aria-label={`Approve transfer ${transfer.id}`}
+                              aria-label={t("approveLabel", { id: String(transfer.id) })}
                               disabled={isBusy}
                               onClick={() => void handleApprove(transfer)}
                               className="rounded-xl bg-violet-700 px-3 py-2 text-xs font-medium text-white hover:bg-violet-800 disabled:opacity-50"
                             >
-                              Approve
+                              {t("approve")}
                             </button>
                           ) : null}
 
                           {actions.canCancel ? (
                             <button
                               type="button"
-                              aria-label={`Cancel transfer ${transfer.id}`}
+                              aria-label={t("cancelLabel", { id: String(transfer.id) })}
                               disabled={isBusy}
                               onClick={() => void handleCancel(transfer)}
                               className="mb-btn mb-btn-secondary text-danger hover:bg-danger-soft mb-btn-sm"
                             >
-                              Cancel
+                              {t("cancel")}
                             </button>
                           ) : null}
 
                           {actions.canShip ? (
                             <button
                               type="button"
-                              aria-label={`Ship transfer ${transfer.id}`}
+                              aria-label={t("shipLabel", { id: String(transfer.id) })}
                               disabled={isBusy}
                               onClick={() => {
                                 setShippingTransfer(transfer);
@@ -598,31 +613,31 @@ function StockTransfersPanelContent({
                               }}
                               className="mb-btn mb-btn-primary mb-btn-sm"
                             >
-                              Ship
+                              {t("ship")}
                             </button>
                           ) : null}
 
                           {actions.canReceive ? (
                             <button
                               type="button"
-                              aria-label={`Receive transfer ${transfer.id}`}
+                              aria-label={t("receiveLabel", { id: String(transfer.id) })}
                               disabled={isBusy}
                               onClick={() => void handleReceive(transfer)}
                               className="rounded-xl bg-green-700 px-3 py-2 text-xs font-medium text-white hover:bg-green-800 disabled:opacity-50"
                             >
-                              Receive
+                              {t("receive")}
                             </button>
                           ) : null}
 
                           {!hasAction ? (
                             <span className="text-xs text-slate-500">
                               {transfer.status === "pending"
-                                ? "Awaiting independent approval"
+                                ? t("awaitingIndependentApproval")
                                 : transfer.status === "approved"
-                                  ? "Awaiting source warehouse"
+                                  ? t("awaitingSource")
                                   : transfer.status === "in_transit"
-                                    ? "Awaiting destination warehouse"
-                                    : "No actions"}
+                                    ? t("awaitingDestination")
+                                    : t("noActions")}
                             </span>
                           ) : null}
                         </div>
@@ -657,23 +672,24 @@ function StockTransfersPanelContent({
               id="ship-transfer-title"
               className="text-xl font-semibold text-foreground"
             >
-              Ship stock transfer
+              {t("shipDialog.title")}
             </h2>
 
             <p className="mt-2 text-sm text-slate-600">
-              Transfer #{shippingTransfer.id}:{" "}
-              {shippingTransfer.from_warehouse_name} →{" "}
-              {shippingTransfer.to_warehouse_name}
+              {t("shipDialog.route", {
+                id: String(shippingTransfer.id),
+                from: shippingTransfer.from_warehouse_name,
+                to: shippingTransfer.to_warehouse_name,
+              })}
             </p>
 
             <p className="mt-3 rounded-2xl bg-warning-soft p-3 text-sm text-warning">
-              Shipping deducts {shippingTransfer.quantity} units from the source
-              warehouse immediately.
+              {t("shipDialog.warning", { quantity: shippingTransfer.quantity })}
             </p>
 
             <label className="mt-6 block">
               <span className="text-sm font-medium text-slate-700">
-                Tracking number (optional)
+                {t("shipDialog.tracking")}
               </span>
 
               <input
@@ -681,8 +697,9 @@ function StockTransfersPanelContent({
                 value={trackingNumber}
                 onChange={(event) => setTrackingNumber(event.target.value)}
                 maxLength={100}
-                placeholder="Tracking number"
+                placeholder={t("shipDialog.trackingPlaceholder")}
                 className="mt-2 w-full mb-control"
+                data-ltr
               />
             </label>
 
@@ -696,7 +713,7 @@ function StockTransfersPanelContent({
                 }}
                 className="h-11 rounded-xl border border-line px-5 text-sm font-medium text-slate-700 disabled:opacity-50"
               >
-                Back
+                {tc("actions.back")}
               </button>
 
               <button
@@ -706,8 +723,8 @@ function StockTransfersPanelContent({
                 className="mb-btn mb-btn-primary"
               >
                 {actionId === shippingTransfer.id
-                  ? "Shipping..."
-                  : "Confirm shipment"}
+                  ? t("shipDialog.shipping")
+                  : t("shipDialog.confirm")}
               </button>
             </div>
         </AccessibleDialog>

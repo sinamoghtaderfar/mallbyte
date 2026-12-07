@@ -40,21 +40,19 @@ export type StockMovementType =
   | "adjustment"
   | "damaged";
 
-export const STOCK_MOVEMENT_LABELS: Record<StockMovementType, string> = {
-  purchase: "Purchase",
-  sale: "Customer order",
-  return: "Customer return",
-  transfer_in: "Transfer in",
-  transfer_out: "Transfer out",
-  adjustment: "Manual adjustment",
-  damaged: "Damaged goods",
-};
+/** Canonical movement types; labels live in the `inventory.movementTypes` messages. */
+export const STOCK_MOVEMENT_TYPES = [
+  "purchase",
+  "sale",
+  "return",
+  "transfer_in",
+  "transfer_out",
+  "adjustment",
+  "damaged",
+] as const satisfies readonly StockMovementType[];
 
-export function getStockMovementLabel(type: string) {
-  return (
-    STOCK_MOVEMENT_LABELS[type as StockMovementType] ??
-    type.replaceAll("_", " ")
-  );
+export function isStockMovementType(type: string): type is StockMovementType {
+  return (STOCK_MOVEMENT_TYPES as readonly string[]).includes(type);
 }
 
 export type StockMovementListItem = {
@@ -83,6 +81,19 @@ export type StockMovementDetail = StockMovementListItem & {
 
 export type StockTransferStatus =
   "pending" | "approved" | "in_transit" | "completed" | "cancelled";
+
+/** Canonical transfer statuses; labels come from the shared `common.status` messages. */
+export const STOCK_TRANSFER_STATUSES = [
+  "pending",
+  "approved",
+  "in_transit",
+  "completed",
+  "cancelled",
+] as const satisfies readonly StockTransferStatus[];
+
+export function isStockTransferStatus(status: string): status is StockTransferStatus {
+  return (STOCK_TRANSFER_STATUSES as readonly string[]).includes(status);
+}
 
 export type StockTransferListItem = {
   id: number;

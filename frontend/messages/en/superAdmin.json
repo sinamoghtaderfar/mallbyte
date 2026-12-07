@@ -1,1 +1,312 @@
-{}
+{
+  "sections": {
+    "label": "Super admin sections",
+    "overview": "Overview",
+    "users": "Users",
+    "roles": "Roles & permissions",
+    "products": "Product review",
+    "audit": "Audit log",
+    "settings": "Operations"
+  },
+  "workspaces": {
+    "categories": {
+      "title": "Product categories",
+      "description": "Manage categories and their images"
+    },
+    "sellers": {
+      "title": "Sellers",
+      "description": "Applications and seller verification"
+    },
+    "support": {
+      "title": "Support",
+      "description": "Tickets and agent workflows"
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Customer orders and fulfillment"
+    },
+    "returns": {
+      "title": "Returns",
+      "description": "Returns and refunds"
+    },
+    "shipments": {
+      "title": "Shipments",
+      "description": "Delivery tracking"
+    },
+    "financial": {
+      "title": "Financial",
+      "description": "Reporting, balance and reconciliation"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Financial analytics"
+    },
+    "content": {
+      "title": "Content & settings",
+      "description": "Pages, navigation and banners"
+    },
+    "observability": {
+      "title": "System monitoring",
+      "description": "Health, alerts and incident workflows"
+    },
+    "inventory": {
+      "title": "Inventory",
+      "description": "Stock and warehouse operations"
+    }
+  },
+  "pagination": {
+    "loading": "Loading page…",
+    "page": "Page {page}"
+  },
+  "console": {
+    "checkingAccess": "Checking super admin access…",
+    "deniedTitle": "Super Admin only",
+    "deniedDescription": "This console requires a signed-in superuser account. Django API enforces access independently.",
+    "eyebrow": "Platform control",
+    "title": "Super Admin Console",
+    "usersTitle": "User management",
+    "description": "Manage identities, access, moderation, audits and platform operations. Every change is enforced and audited by the API.",
+    "usersDescription": "Review accounts and manage authorized closures.",
+    "signedInAs": "Signed in as <ltr>{email}</ltr>",
+    "errorTitle": "Something went wrong",
+    "retry": "Retry",
+    "saving": "Saving changes…"
+  },
+  "roles": {
+    "createTitle": "Create role",
+    "createDescription": "Roles start at level 10 with no permissions; grant permissions below.",
+    "created": "Role created.",
+    "code": "Role code",
+    "codeHint": "Lowercase code, e.g. support_lead.",
+    "codePlaceholder": "Role code (e.g. support_lead)",
+    "description": "Description",
+    "descriptionPlaceholder": "Role description",
+    "create": "Create role",
+    "assignTitle": "Assign role",
+    "assignDescription": "Use a user ID from the Users section. Permissions are checked by the API.",
+    "userId": "User ID",
+    "role": "Role",
+    "selectRole": "Select role",
+    "assign": "Assign role",
+    "editTitle": "Edit role permission",
+    "editDescription": "System roles are immutable here. Changes invalidate the permission cache and are audited.",
+    "permissionUpdated": "Role permission updated and audited.",
+    "chooseRole": "Choose non-system role",
+    "permission": "Permission",
+    "choosePermission": "Choose permission",
+    "change": "Change",
+    "grant": "Grant permission",
+    "revoke": "Revoke permission",
+    "update": "Update permission",
+    "catalog": "Role catalog",
+    "catalogSummary": "{roles, plural, one {# role} other {# roles}} · {permissions, plural, one {# permission} other {# permissions}}",
+    "loading": "Loading roles…",
+    "emptyTitle": "No roles yet",
+    "emptyDescription": "Create the first role above, then grant it permissions.",
+    "systemRole": "System role",
+    "noDescription": "No description",
+    "cardSummary": "{count, plural, one {# permission} other {# permissions}} · level {level}",
+    "showMore": "Show {count} more",
+    "assignConfirmTitle": "Assign <ltr>{role}</ltr> to user #{userId}?",
+    "assignConfirmDescription": "Granting privileged permissions revokes existing sessions. The user must sign in again and complete approved enrollment and MFA before administrative access becomes available.",
+    "assignConfirm": "Confirm assignment",
+    "assigned": "Role assigned and audited.",
+    "removeTitle": "Remove role <ltr>{role}</ltr>?",
+    "removeDescription": "The role will be removed from <strong>{email}</strong>. This change is audited.",
+    "remove": "Remove role",
+    "removed": "Role removed and audited."
+  },
+  "operations": {
+    "title": "Platform operations",
+    "body": "Use the permission-protected workspaces below for content, finance and monitoring. Infrastructure secrets, tokens, database settings and security controls are intentionally not editable from the browser."
+  },
+  "overview": {
+    "emptyTitle": "No overview available",
+    "emptyDescription": "The platform overview could not be loaded. Retry above or open a workspace directly.",
+    "loading": "Loading platform overview…",
+    "groups": {
+      "people": "People",
+      "commerce": "Catalog & commerce",
+      "access": "Access & audit"
+    },
+    "items": {
+      "users": "Users",
+      "activeUsers": "Active users",
+      "sellers": "Sellers",
+      "pendingSellers": "Pending sellers",
+      "products": "Products",
+      "pendingProducts": "Products to review",
+      "orders": "Orders",
+      "openTickets": "Open tickets",
+      "roles": "Roles",
+      "adminActions": "Admin actions"
+    },
+    "activeHint": "{count} active",
+    "adminActionsHint": "Recent audited changes",
+    "openWorkspace": {
+      "sellers": "Open sellers workspace",
+      "pendingSellers": "Open pending sellers workspace",
+      "orders": "Open orders workspace",
+      "openTickets": "Open open tickets workspace"
+    },
+    "attentionEyebrow": "Needs attention",
+    "attentionTitle": "Queues waiting on a decision",
+    "pendingSellers": "{count, plural, one {# seller application} other {# seller applications}} awaiting verification",
+    "reviewSellers": "Review sellers",
+    "pendingProducts": "{count, plural, one {# product} other {# products}} awaiting moderation",
+    "openProductReview": "Open product review",
+    "openTickets": "{count, plural, one {# open support ticket} other {# open support tickets}}",
+    "openSupport": "Open support",
+    "existingWorkspaces": "Existing admin workspaces"
+  },
+  "users": {
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Search by email or name",
+    "statusFilter": "Account status",
+    "statuses": {
+      "all": "All",
+      "active": "Active",
+      "suspended": "Suspended",
+      "deleted": "Deleted"
+    },
+    "loading": "Loading users…",
+    "emptyTitle": "No users match",
+    "emptyDescription": "Try a different email or name, or clear the search.",
+    "columns": {
+      "user": "User",
+      "typeRoles": "Type / roles",
+      "status": "Status",
+      "joined": "Joined",
+      "action": "Action"
+    },
+    "rolesFor": "Roles for {email}",
+    "removeRoleTitle": "Remove this role",
+    "removeRoleLabel": "Remove role {role} from {email}",
+    "emailVerified": "Email verified",
+    "emailUnverified": "Email unverified",
+    "approveEnrollment": "Approve enrollment",
+    "view": "View user",
+    "viewLabel": "View user {email}",
+    "delete": "Delete user",
+    "deleteLabel": "Delete user {email}",
+    "assignRole": "Assign role",
+    "assignRoleLabel": "Assign role to {email}",
+    "protected": "Protected",
+    "protectedTitle": "Privileged or own accounts cannot be changed here",
+    "statusAction": "{action, select, suspend {Suspend user} other {Activate user}}",
+    "statusActionLabel": "{action, select, suspend {Suspend user {email}} other {Activate user {email}}}",
+    "pagination": "User pages",
+    "summary": "{count, plural, one {# user} other {# users}} • Page {page}"
+  },
+  "mfa": {
+    "privilegedSession": "Authenticator enrolled · Privileged session active",
+    "enrolled": "Authenticator enrolled",
+    "enrollmentPending": "Enrollment pending",
+    "enrollmentRequired": "Enrollment required",
+    "standard": "Standard account"
+  },
+  "enrollment": {
+    "title": "Approve enrollment for <ltr>{email}</ltr>?",
+    "description": "Verify the person's identity in person or by calling a previously established number. Ask for the enrollment reference shown on their screen. Email alone is insufficient.",
+    "reference": "Independently verified enrollment reference",
+    "confirm": "Approve verified enrollment",
+    "approved": "Enrollment approved. The user can now set up an authenticator."
+  },
+  "status": {
+    "title": "{action, select, suspend {Suspend <ltr>{email}</ltr>?} other {Activate <ltr>{email}</ltr>?}}",
+    "description": "This action is recorded in the audit log. Privileged accounts cannot be changed here.",
+    "reason": "Reason (required, at least 5 characters)",
+    "suspend": "Suspend user",
+    "activate": "Activate user",
+    "updated": "User status updated and audited."
+  },
+  "account": {
+    "types": {
+      "superuser": "Superuser",
+      "staff": "Staff",
+      "seller": "Seller",
+      "customer": "Customer"
+    },
+    "details": {
+      "userId": "User ID",
+      "fullName": "Full name",
+      "email": "Email",
+      "type": "Account type",
+      "roles": "Roles",
+      "status": "Status",
+      "deletedAt": "Deleted at",
+      "deletionReason": "Deletion reason"
+    },
+    "unnamed": "Unnamed",
+    "viewTitle": "User details",
+    "sellerHistory": "Commercial history requires a seller offboarding review. Account deletion is unavailable.",
+    "openOffboarding": "Open seller offboarding",
+    "errors": {
+      "expired": "Your verified session has expired. Sign in again.",
+      "forbidden": "Your account no longer has permission to delete this user.",
+      "notFound": "This user could not be found. Refresh the user list.",
+      "rateLimited": "Too many requests. Wait before trying again.",
+      "server": "The server could not confirm deletion. Refresh the user list before retrying."
+    },
+    "deleteTitle": "Delete user account?",
+    "deleteConfirm": "Delete Account",
+    "deleteDescription": "The user will lose access immediately and their sessions will be revoked. Orders, payments and audit history are retained.",
+    "deletionReason": "Deletion reason",
+    "deletionHint": "Record the business reason. Leave out passwords and authentication codes.",
+    "confirmEmail": "Confirm the user’s email address",
+    "deleteFailed": "Deletion could not be confirmed",
+    "deleted": "Account deleted and sessions revoked."
+  },
+  "audit": {
+    "title": "Audit log",
+    "description": "Privileged changes recorded by the API, newest first. Entries are read-only.",
+    "errorTitle": "Audit history unavailable",
+    "retry": "Retry audit page",
+    "loading": "Loading audit actions…",
+    "emptyTitle": "No audit actions found",
+    "emptyDescription": "Privileged changes made in this console will appear here.",
+    "unknownActor": "Unknown actor",
+    "target": "target",
+    "platform": "Platform",
+    "details": "Details",
+    "pagination": "Audit log pages",
+    "summary": "{count, plural, one {# audit action} other {# audit actions}} · Page {page} of {pages}",
+    "previous": "Previous audit actions",
+    "next": "Next audit actions",
+    "actions": {
+      "assign_role": "Assign role",
+      "remove_role": "Remove role",
+      "approve_seller": "Approve seller",
+      "reject_seller": "Reject seller",
+      "suspend_user": "Suspend user",
+      "activate_user": "Activate user",
+      "change_permission": "Change permission",
+      "create_role": "Create role",
+      "delete_role": "Delete role",
+      "delete_user": "Delete user",
+      "update_role": "Update role"
+    }
+  },
+  "products": {
+    "statusLabel": "Status",
+    "hint": "Approval publishes a product to the storefront; rejection returns it to the seller with your reason.",
+    "errorTitle": "Product review unavailable",
+    "retry": "Retry products",
+    "approved": "Product approved.",
+    "rejected": "Product rejected.",
+    "loading": "Loading products…",
+    "emptyTitle": "{status, select, pending {No pending products} approved {No approved products} rejected {No rejected products} draft {No draft products} other {No matching products}}",
+    "emptyDescription": "No products found for this filter. Choose another status to review earlier decisions.",
+    "listLabel": "Products",
+    "approve": "Approve",
+    "reject": "Reject",
+    "pagination": "Product moderation pages",
+    "summary": "{count, plural, one {# matching product} other {# matching products}} · Page {page} of {pages}",
+    "previous": "Previous matching products",
+    "next": "Next matching products",
+    "rejectTitle": "Reject {name}?",
+    "rejectDescription": "The seller sees this reason and can revise the product before resubmitting.",
+    "rejectReason": "Reason for rejection",
+    "rejectConfirm": "Reject product"
+  }
+}

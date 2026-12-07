@@ -1,1 +1,152 @@
-{}
+{
+  "meta": {
+    "shipmentsTitle": "Shipping management",
+    "shipmentTitle": "Shipment"
+  },
+  "eyebrow": "Admin",
+  "amount": "{amount} {currency}",
+  "legacyShipment": "Legacy order shipment",
+  "orders": {
+    "title": "Order management",
+    "description": "Review orders and manage their fulfillment through Shipping and Returns.",
+    "manageShipments": "Manage shipments",
+    "manageReturns": "Manage returns",
+    "listTitle": "Orders",
+    "listDescription": "Filtering applies to the loaded orders.",
+    "statusFilter": "Order status",
+    "allOrders": "All orders",
+    "loading": "Loading orders...",
+    "empty": "No orders found.",
+    "columns": {
+      "order": "Order",
+      "status": "Status",
+      "payment": "Payment",
+      "total": "Total",
+      "date": "Date",
+      "actions": "Actions"
+    },
+    "view": "View order"
+  },
+  "shipments": {
+    "title": "Shipping management",
+    "description": "Create shipments for paid orders and manage shipment progress from preparation to delivery.",
+    "dashboard": "Admin dashboard",
+    "summaryLabel": "Shipment summary",
+    "stats": {
+      "total": "Total shipments",
+      "pending": "Pending",
+      "inTransit": "In transit",
+      "delivered": "Delivered"
+    },
+    "eligible": {
+      "title": "Eligible paid orders",
+      "description": "Create a separate shipment for each eligible seller. Orders remain here while another seller still needs a shipment.",
+      "carrier": "Carrier",
+      "loading": "Loading eligible orders...",
+      "retry": "Retry eligible orders",
+      "emptyTitle": "No eligible paid orders.",
+      "emptyDescription": "Paid orders will appear here when they are ready for shipment creation.",
+      "columns": {
+        "order": "Order",
+        "customer": "Customer",
+        "total": "Total",
+        "destination": "Destination",
+        "paid": "Paid",
+        "action": "Action"
+      },
+      "orderId": "Order ID: <ltr>{id}</ltr>",
+      "sellerFor": "Seller for <ltr>{order}</ltr>",
+      "selectSeller": "Select seller",
+      "sellerOption": "{name} ({status})",
+      "seller": "Seller: {name}",
+      "shippingCost": "Shipping {amount}",
+      "destination": "{city}, {province}",
+      "create": "Create {carrier}",
+      "creating": "Creating...",
+      "pagesLabel": "Eligible order pages",
+      "pageSummary": "{count, plural, one {# eligible order} other {# eligible orders}} · Page {page} of {pages}",
+      "previous": "Previous eligible orders",
+      "next": "Next eligible orders",
+      "selectSellerError": "Please select the seller before creating a shipment.",
+      "created": "Shipment <ltr>{shipment}</ltr> created for order <ltr>{order}</ltr>.",
+      "createdWithSeller": "Shipment <ltr>{shipment}</ltr> created for order <ltr>{order}</ltr> ({seller})."
+    },
+    "list": {
+      "title": "Shipments",
+      "description": "Every shipment created from paid orders, newest first.",
+      "statusFilter": "Shipment status",
+      "allStatuses": "All statuses",
+      "loading": "Loading shipments...",
+      "empty": "No shipments found.",
+      "columns": {
+        "shipment": "Shipment",
+        "order": "Order",
+        "status": "Status",
+        "carrier": "Carrier",
+        "created": "Created",
+        "action": "Action"
+      },
+      "manage": "Manage"
+    }
+  },
+  "shipment": {
+    "loading": "Loading shipment...",
+    "loadErrorTitle": "Could not load this shipment",
+    "back": "Back to shipments",
+    "eyebrow": "Shipment",
+    "orderLine": "Order <mono>{order}</mono> · <ltr>{email}</ltr>",
+    "seller": "Seller: {name}",
+    "fulfillmentStatus": "Fulfillment: {status}",
+    "messages": {
+      "ready": "Shipment marked as ready.",
+      "shipped": "Shipment marked as shipped.",
+      "delivered": "Shipment marked as delivered.",
+      "cancelled": "Shipment cancelled."
+    },
+    "detailsLabel": "Shipment details",
+    "events": {
+      "title": "Shipment events",
+      "description": "Status changes recorded for this shipment, oldest first.",
+      "empty": "No shipment events yet.",
+      "meta": "{date} · {name}"
+    },
+    "address": {
+      "title": "Delivery address",
+      "receiver": "Receiver",
+      "phone": "Phone",
+      "city": "City",
+      "cityValue": "{city}, {province}",
+      "postalCode": "Postal code",
+      "address": "Address"
+    },
+    "action": {
+      "title": "Admin action",
+      "description": "Each change is recorded as a shipment event.",
+      "note": "Note",
+      "notePlaceholder": "Add a short shipment note.",
+      "trackingNumber": "Tracking number",
+      "trackingUrl": "Tracking URL",
+      "markReady": "Mark ready",
+      "markShipped": "Mark shipped",
+      "markDelivered": "Mark delivered",
+      "cancel": "Cancel shipment",
+      "none": "No shipment action is available for the current status."
+    },
+    "summary": {
+      "title": "Shipment summary",
+      "carrier": "Carrier",
+      "shippingCost": "Shipping cost",
+      "tracking": "Tracking",
+      "openTracking": "Open tracking",
+      "shippedAt": "Shipped at",
+      "deliveredAt": "Delivered at",
+      "cancelledAt": "Cancelled at"
+    },
+    "cancelDialog": {
+      "title": "Cancel shipment <ltr>{number}</ltr>?",
+      "description": "The shipment stops here and the cancellation is recorded with your note. This cannot be reversed from this page.",
+      "confirm": "Yes, cancel shipment",
+      "keep": "Keep shipment"
+    }
+  }
+}

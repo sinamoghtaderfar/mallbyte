@@ -3,13 +3,16 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { ArrowLeft, ArrowRight, PackageSearch, SlidersHorizontal, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { controlStyles, Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/states";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getProductFilters, getProducts } from "../api";
+import { PRODUCT_LABELS, useProductLabels } from "../product-labels";
 import type { ProductListItem, ProductQueryParams } from "../types";
 import type { CatalogHeader } from "../catalog-header";
 import { BannerGroup, BannerSlot } from "@/features/content/components/storefront-banners";
@@ -30,21 +33,13 @@ type FilterFormState = {
   ordering: string;
 };
 
-const productLabels = [
-  { value: "new", label: "New" },
-  { value: "bestseller", label: "Bestseller" },
-  { value: "discounted", label: "Discounted" },
-  { value: "limited", label: "Limited Edition" },
-  { value: "preorder", label: "Pre-order" },
-];
-
 const orderingOptions = [
-  { value: "", label: "Newest first" },
-  { value: "price", label: "Price: low to high" },
-  { value: "-price", label: "Price: high to low" },
-  { value: "-views_count", label: "Most viewed" },
-  { value: "-created_at", label: "Newest" },
-];
+  { value: "", labelKey: "newestFirst" },
+  { value: "price", labelKey: "priceAsc" },
+  { value: "-price", labelKey: "priceDesc" },
+  { value: "-views_count", labelKey: "mostViewed" },
+  { value: "-created_at", labelKey: "newest" },
+] as const;
 
 function buildProductQueryParams(filters: FilterFormState): ProductQueryParams {
   const params: ProductQueryParams = {};
@@ -98,6 +93,10 @@ function toFilterForm(params: ProductQueryParams): FilterFormState {
 }
 
 export function ProductList({ initialSearch = "", header: initialHeader }: { initialSearch?: string; header?: CatalogHeader } = {}) {
+  const t = useTranslations("products");
+  const tc = useTranslations("common");
+  const format = useFormat();
+  const { label: productLabel } = useProductLabels();
   const [products, setProducts] = useState<ProductListItem[]>([]);
   const urlSearch = useSyncExternalStore(subscribeCatalogUrl, getCatalogUrlSnapshot, () => initialSearch);
   const urlState = useMemo(() => parseCatalogUrlState(urlSearch), [urlSearch]);
@@ -166,7 +165,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       draftFilters.max_price &&
       Number(draftFilters.min_price) > Number(draftFilters.max_price)
     ) {
-      setError("Minimum price cannot exceed maximum price.");
+      setError(t("list.filters.priceRangeInvalid"));
       return;
     }
     navigateCatalog({
@@ -184,15 +183,23 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
 
   const hasAppliedFilters = Object.keys(appliedFilters).length > 0;
   const totalPages = resultCount !== null ? Math.max(1, Math.ceil(resultCount / pageSize)) : 1;
-  const filterLabels: Record<string, string> = {
-    search: "Search", category: "Category", brand: "Brand", min_price: "Min price", max_price: "Max price",
-    in_stock: "In stock", has_discount: "On sale", label: "Label", ordering: "Sort",
-  };
+  function orderingLabel(value: string) {
+    const option = orderingOptions.find((o) => o.value === value);
+    return option ? t(`list.sort.${option.labelKey}`) : value;
+  }
   function describeFilter(key: keyof ProductQueryParams, value: string) {
-    if (key === "in_stock" || key === "has_discount" || key === "category" || key === "brand") return filterLabels[key];
-    if (key === "ordering") return `Sort: ${orderingOptions.find((o) => o.value === value)?.label ?? value}`;
-    if (key === "label") return `Label: ${productLabels.find((l) => l.value === value)?.label ?? value}`;
-    return `${filterLabels[key] ?? key}: ${value}`;
+    switch (key) {
+      case "search": return t("list.chips.search", { value });
+      case "category": return t("list.chips.category");
+      case "brand": return t("list.chips.brand");
+      case "min_price": return t("list.chips.minPrice", { value: format.amount(value) });
+      case "max_price": return t("list.chips.maxPrice", { value: format.amount(value) });
+      case "in_stock": return t("list.chips.inStock");
+      case "has_discount": return t("list.chips.onSale");
+      case "label": return t("list.chips.label", { value: productLabel(value) });
+      case "ordering": return t("list.chips.sort", { value: orderingLabel(value) });
+      default: return value;
+    }
   }
   function removeFilter(key: keyof ProductQueryParams) {
     const next = { ...appliedFilters };
@@ -216,32 +223,34 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
     <div>
       <header className="border-b border-line pb-8">
         <div className="max-w-2xl">
-          <p className="mb-eyebrow">The marketplace</p>
+          <p className="mb-eyebrow">{t("list.eyebrow")}</p>
           <h1 className="mb-display mt-3 text-[2.75rem] text-foreground sm:text-[3.75rem]">
-            {appliedFilters.search ? <>Results for <span className="italic">“{appliedFilters.search}”</span></> : "Products"}
+            {appliedFilters.search
+              ? t.rich("list.resultsFor", { query: appliedFilters.search, em: (chunks) => <span className="italic">{chunks}</span> })
+              : t("list.title")}
           </h1>
           <p className="mt-3 text-[0.9375rem] leading-7 text-muted">
-            Considered goods from independent sellers. Filter by category, brand, price and availability.
+            {t("list.description")}
           </p>
         </div>
       </header>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button variant="secondary" className="rounded-full lg:hidden" aria-expanded={filtersOpen} aria-controls="catalog-filter-panel" onClick={() => setFiltersOpen((v) => !v)}>
-          <SlidersHorizontal size={16} aria-hidden="true" />{filtersOpen ? "Hide filters" : "Filters"}
-          {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-on-action">{Object.keys(appliedFilters).length}</span> : null}
+          <SlidersHorizontal size={16} aria-hidden="true" />{filtersOpen ? t("list.hideFilters") : t("list.showFilters")}
+          {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-on-action">{format.number(Object.keys(appliedFilters).length)}</span> : null}
         </Button>
         {(resultCount !== null || appliedFilters.category) ? (
           <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
-            {resultCount !== null && `${resultCount} product${resultCount === 1 ? "" : "s"} found`}
+            {resultCount !== null && t("list.resultCount", { count: resultCount })}
           </p>
         ) : null}
         <div className="ms-auto flex items-center gap-3">
-          <label htmlFor="catalog-sort" className="sr-only sm:not-sr-only sm:whitespace-nowrap sm:text-sm sm:text-muted">Sort by</label>
+          <label htmlFor="catalog-sort" className="sr-only sm:not-sr-only sm:whitespace-nowrap sm:text-sm sm:text-muted">{t("list.sortBy")}</label>
           <Select id="catalog-sort" name="ordering" form="catalog-filters" value={draftFilters.ordering} onChange={handleSortChange} className="w-44 rounded-full bg-surface sm:w-52">
             {orderingOptions.map((option) => (
-              <option key={option.label} value={option.value}>
-                {option.label}
+              <option key={option.labelKey} value={option.value}>
+                {t(`list.sort.${option.labelKey}`)}
               </option>
             ))}
           </Select>
@@ -250,11 +259,11 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
 
       {hasAppliedFilters ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>Filters are active:</span>
+          <span>{t("list.activeFilters")}</span>
           {(Object.entries(appliedFilters) as [keyof ProductQueryParams, string][]).map(([key, value]) => (
             <span key={key} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line-strong/80 bg-surface py-0.5 ps-3 pe-1 text-[0.8125rem] font-medium text-slate-800">
               {describeFilter(key, value)}
-              <button type="button" onClick={() => removeFilter(key)} aria-label={`Remove ${describeFilter(key, value)} filter`} className="flex size-6 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink">
+              <button type="button" onClick={() => removeFilter(key)} aria-label={t("list.chips.remove", { filter: describeFilter(key, value) })} className="flex size-6 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink">
                 <X size={13} aria-hidden="true" />
               </button>
             </span>
@@ -269,14 +278,14 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-12">
         <aside id="catalog-filter-panel" className={`${filtersOpen ? "block" : "hidden"} lg:block`}>
           <form id="catalog-filters" onSubmit={handleFilterSubmit} className="space-y-6 rounded-2xl border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-36 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-            <h2 className="sr-only">Filter products</h2>
+            <h2 className="sr-only">{t("list.filters.heading")}</h2>
             <label className="block">
-              <span className={fieldLabel}>Search products</span>
+              <span className={fieldLabel}>{t("list.filters.search")}</span>
               <input
                 name="search"
                 value={draftFilters.search}
                 onChange={handleFilterChange}
-                placeholder="Lamp, backpack, …"
+                placeholder={t("list.filters.searchPlaceholder")}
                 className={`mt-1.5 ${controlStyles}`}
               />
             </label>
@@ -291,10 +300,10 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
             </div>
 
             <div role="group" aria-labelledby="catalog-price-range" className="border-t border-line pt-5">
-              <p id="catalog-price-range" className={`${fieldLabel} mb-1.5`}>Price range</p>
+              <p id="catalog-price-range" className={`${fieldLabel} mb-1.5`}>{t("list.filters.priceRange")}</p>
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
-                  <span className="text-xs text-muted">Min price</span>
+                  <span className="text-xs text-muted">{t("list.filters.minPrice")}</span>
                   <input
                     name="min_price"
                     type="number"
@@ -302,12 +311,12 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
                     inputMode="numeric"
                     value={draftFilters.min_price}
                     onChange={handleFilterChange}
-                    placeholder="0"
+                    placeholder={format.number(0)}
                     className={`mt-1 ${controlStyles}`}
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs text-muted">Max price</span>
+                  <span className="text-xs text-muted">{t("list.filters.maxPrice")}</span>
                   <input
                     name="max_price"
                     type="number"
@@ -315,7 +324,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
                     inputMode="numeric"
                     value={draftFilters.max_price}
                     onChange={handleFilterChange}
-                    placeholder="Any"
+                    placeholder={t("list.filters.maxPricePlaceholder")}
                     className={`mt-1 ${controlStyles}`}
                   />
                 </label>
@@ -323,18 +332,18 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
             </div>
 
             <label className="block border-t border-line pt-5">
-              <span className={fieldLabel}>Label</span>
+              <span className={fieldLabel}>{t("list.filters.label")}</span>
               <Select
                 name="label"
                 value={draftFilters.label}
                 onChange={handleFilterChange}
                 className="mt-1.5"
               >
-                <option value="">Any label</option>
+                <option value="">{t("list.filters.anyLabel")}</option>
 
-                {productLabels.map((label) => (
-                  <option key={label.value} value={label.value}>
-                    {label.label}
+                {PRODUCT_LABELS.map((code) => (
+                  <option key={code} value={code}>
+                    {t(`labels.${code}`)}
                   </option>
                 ))}
               </Select>
@@ -342,7 +351,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
 
             <div className="-mx-3 space-y-0.5 border-t border-line pt-4">
               <label className={checkRow}>
-                In stock only
+                {t("list.filters.inStockOnly")}
                 <input
                   name="in_stock"
                   type="checkbox"
@@ -353,7 +362,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
               </label>
 
               <label className={checkRow}>
-                Has discount
+                {t("list.filters.hasDiscount")}
                 <input
                   name="has_discount"
                   type="checkbox"
@@ -366,21 +375,21 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
 
             <div className="flex gap-2 border-t border-line pt-5">
               <Button type="submit" className="flex-1">
-                Apply filters
+                {t("list.filters.apply")}
               </Button>
 
               <Button variant="secondary" onClick={handleClearFilters}>
-                Clear
+                {tc("actions.clear")}
               </Button>
             </div>
           </form>
         </aside>
 
-        <section aria-label="Product results" className="min-w-0">
+        <section aria-label={t("list.results.label")} className="min-w-0">
 
           {isLoadingProducts ? (
             <div role="status">
-              <span className="sr-only">Loading products...</span>
+              <span className="sr-only">{t("list.results.loading")}</span>
               <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 2xl:grid-cols-4">
                 {Array.from({ length: Math.min(pageSize, 9) }, (_, index) => <ProductCardSkeleton key={index} />)}
               </div>
@@ -388,7 +397,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
           ) : null}
 
           {!isLoadingProducts && error ? (
-            <Notice tone="danger" title="Could not load products" className="p-5">
+            <Notice tone="danger" title={t("list.results.error")} className="p-5">
               <p>{error}</p>
             </Notice>
           ) : null}
@@ -398,13 +407,13 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
               <span className="flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-600" aria-hidden="true"><PackageSearch size={24} strokeWidth={1.6} /></span>
               <h2 className="mt-5 text-lg font-semibold tracking-tight text-slate-950">
                 {hasAppliedFilters
-                  ? "No products match your filters"
-                  : "No products yet"}
+                  ? t("list.results.emptyFilteredTitle")
+                  : t("list.results.emptyTitle")}
               </h2>
               <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
                 {hasAppliedFilters
-                  ? "Try changing or clearing the current filters."
-                  : "Products will appear here once they are available from the backend."}
+                  ? t("list.results.emptyFilteredDescription")
+                  : t("list.results.emptyDescription")}
               </p>
             </div>
           ) : null}
@@ -417,15 +426,15 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
             </div>
           ) : null}
           {!error && resultCount !== null && resultCount > 0 ? (
-            <nav aria-label="Product pagination" className="mt-14 flex flex-col items-center gap-4 border-t border-line pt-8 sm:flex-row sm:justify-between">
-              <span className="text-sm text-muted">Page {page} of {totalPages} · {resultCount} products</span>
+            <nav aria-label={t("list.pagination.label")} className="mt-14 flex flex-col items-center gap-4 border-t border-line pt-8 sm:flex-row sm:justify-between">
+              <span className="text-sm text-muted">{t("list.pagination.summary", { page: format.number(page), pages: format.number(totalPages), count: resultCount })}</span>
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <label htmlFor="catalog-page-size" className="text-sm text-muted">Per page</label>
+                <label htmlFor="catalog-page-size" className="text-sm text-muted">{t("list.pagination.perPage")}</label>
                 <Select id="catalog-page-size" value={pageSize} onChange={(event) => navigateCatalog({ filters: appliedFilters, page: 1, pageSize: Number(event.target.value) as 12 | 20 | 40 })} className="w-20 rounded-full">
-                  <option value={12}>12</option><option value={20}>20</option><option value={40}>40</option>
+                  <option value={12}>{format.number(12)}</option><option value={20}>{format.number(20)}</option><option value={40}>{format.number(40)}</option>
                 </Select>
-                <Button variant="secondary" className="rounded-full" disabled={isLoadingProducts || page <= 1} onClick={() => navigateCatalog({ filters: appliedFilters, page: Math.max(1, page - 1), pageSize })}><ArrowLeft size={16} aria-hidden="true" />Previous</Button>
-                <Button className="rounded-full" disabled={isLoadingProducts || !hasNextPage} onClick={() => navigateCatalog({ filters: appliedFilters, page: page + 1, pageSize })}>Next<ArrowRight size={16} aria-hidden="true" /></Button>
+                <Button variant="secondary" className="rounded-full" disabled={isLoadingProducts || page <= 1} onClick={() => navigateCatalog({ filters: appliedFilters, page: Math.max(1, page - 1), pageSize })}><ArrowLeft size={16} aria-hidden="true" />{tc("pagination.previous")}</Button>
+                <Button className="rounded-full" disabled={isLoadingProducts || !hasNextPage} onClick={() => navigateCatalog({ filters: appliedFilters, page: page + 1, pageSize })}>{tc("pagination.next")}<ArrowRight size={16} aria-hidden="true" /></Button>
               </div>
             </nav>
           ) : null}

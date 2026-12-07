@@ -1,1 +1,85 @@
-{}
+{
+  "status": {
+    "pending": "Pending",
+    "ready_to_ship": "Ready to ship",
+    "shipped": "Shipped",
+    "in_transit": "In transit",
+    "out_for_delivery": "Out for delivery",
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "returned": "Returned",
+    "cancelled": "Cancelled"
+  },
+  "carriers": {
+    "post": "Post",
+    "dhl": "DHL",
+    "tipax": "Tipax",
+    "snapbox": "Snapbox",
+    "other": "Other"
+  },
+  "transition": "{from} → {to}",
+  "tracking": {
+    "title": "Shipment tracking",
+    "loading": "Loading shipment information...",
+    "loadError": "Could not load shipment information.",
+    "emptyTitle": "No shipment has been created yet.",
+    "emptyDescription": "Tracking information will appear here after your order is prepared for shipping.",
+    "count": "{count, plural, one {# shipment} other {# shipments}} for this order.",
+    "defaultTitle": "Order shipment",
+    "carrier": "Carrier",
+    "trackingNumber": "Tracking number",
+    "trackShipment": "Track shipment",
+    "shippedAt": "Shipped at",
+    "deliveredAt": "Delivered at",
+    "updates": "Delivery updates",
+    "noUpdates": "No delivery updates yet."
+  },
+  "addresses": {
+    "meta": {
+      "title": "Addresses"
+    },
+    "form": {
+      "title": "Add address",
+      "description": "Save a delivery address for future checkout.",
+      "titlePlaceholder": "Home",
+      "lettersOnly": "Use letters only. Numbers are not allowed.",
+      "makeDefault": "Set as default address",
+      "save": "Save address",
+      "saving": "Saving..."
+    },
+    "fields": {
+      "title": "Title",
+      "province": "Province",
+      "city": "City",
+      "street": "Street",
+      "alley": "Alley",
+      "buildingNumber": "Building / Plate number",
+      "floor": "Floor",
+      "unit": "Unit",
+      "postalCode": "Postal code",
+      "receiverName": "Receiver name",
+      "receiverPhone": "Receiver phone"
+    },
+    "list": {
+      "title": "Addresses",
+      "description": "Manage saved delivery addresses.",
+      "count": "{count, plural, one {# saved address} other {# saved addresses}}",
+      "retry": "Retry addresses",
+      "loading": "Loading addresses...",
+      "emptyTitle": "No saved addresses",
+      "emptyDescription": "Add your first address using the form.",
+      "default": "Default",
+      "postalCode": "Postal code: <ltr>{code}</ltr>",
+      "receiver": "Receiver: {name} · <ltr>{phone}</ltr>",
+      "setDefault": "Set default",
+      "delete": "Delete",
+      "pagesLabel": "Address pages"
+    },
+    "line": {
+      "building": "Building {value}",
+      "floor": "Floor {value}",
+      "unit": "Unit {value}",
+      "separator": ", "
+    }
+  }
+}

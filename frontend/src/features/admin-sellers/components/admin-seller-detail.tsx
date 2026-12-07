@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -10,27 +11,10 @@ import {
   rejectAdminSeller,
   verifyAdminSeller,
 } from "@/features/admin-sellers/api";
+import { isSellerStatus } from "@/features/admin-sellers/status";
+import { Ltr } from "@/components/ui/ltr";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
-
-const statusLabels: Record<string, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  rejected: "Rejected",
-  suspended: "Suspended",
-  offboarded: "Offboarded",
-};
-
-function formatMoney(value: string) {
-  return `${Number(value).toLocaleString()} IRR`;
-}
-
-function formatDateTime(value: string | null | undefined) {
-  if (!value) {
-    return "—";
-  }
-
-  return new Date(value).toLocaleString();
-}
 
 function getSellerStoreLabel(seller: AdminSeller) {
   return (
@@ -54,6 +38,8 @@ function getSellerOwnerLabel(seller: AdminSeller) {
 }
 
 export function AdminSellerDetail() {
+  const t = useTranslations("adminSellers");
+  const format = useFormat();
   const params = useParams<{ id: string }>();
   const sellerId = params.id;
 
@@ -106,7 +92,7 @@ export function AdminSellerDetail() {
 
       const updatedSeller = await verifyAdminSeller(seller.id);
       setSeller(updatedSeller);
-      setActionMessage("Seller approved.");
+      setActionMessage(t("detail.approvedNotice"));
     } catch (caughtError) {
       setError(getApiErrorMessage(caughtError));
     } finally {
@@ -120,7 +106,7 @@ export function AdminSellerDetail() {
     }
 
     if (!rejectionReason.trim()) {
-      setError("Please add a rejection reason before rejecting this seller.");
+      setError(t("detail.reasonRequired"));
       return;
     }
 
@@ -135,7 +121,7 @@ export function AdminSellerDetail() {
 
       setSeller(updatedSeller);
       setRejectionReason("");
-      setActionMessage("Seller rejected.");
+      setActionMessage(t("detail.rejectedNotice"));
     } catch (caughtError) {
       setError(getApiErrorMessage(caughtError));
     } finally {
@@ -146,7 +132,7 @@ export function AdminSellerDetail() {
   if (isLoading) {
     return (
       <main className="min-w-0">
-        <p className="text-sm text-muted">Loading seller...</p>
+        <p className="text-sm text-muted">{t("detail.loading")}</p>
       </main>
     );
   }
@@ -158,7 +144,7 @@ export function AdminSellerDetail() {
           href="/admin/sellers"
           className="inline-flex items-center text-sm font-medium text-muted underline-offset-4 hover:text-foreground hover:underline"
         >
-          ← Back to sellers
+          {t("detail.back")}
         </Link>
 
         <div className="mt-6 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
@@ -180,13 +166,13 @@ export function AdminSellerDetail() {
         href="/admin/sellers"
         className="inline-flex items-center text-sm font-medium text-muted underline-offset-4 hover:text-foreground hover:underline"
       >
-        ← Back to sellers
+        {t("detail.back")}
       </Link>
 
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="mb-eyebrow">
-            Seller application
+            {t("detail.eyebrow")}
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
             {getSellerStoreLabel(seller)}
@@ -197,7 +183,7 @@ export function AdminSellerDetail() {
         </div>
 
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
-          {statusLabels[seller.status] ?? seller.status}
+          {isSellerStatus(seller.status) ? t(`status.${seller.status}`) : <Ltr>{seller.status}</Ltr>}
         </span>
       </div>
 
@@ -216,76 +202,75 @@ export function AdminSellerDetail() {
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section className="mb-card p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-foreground">
-            Business details
+            {t("detail.businessDetails")}
           </h2>
 
           <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-muted">Business email</dt>
+              <dt className="text-muted">{t("detail.businessEmail")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {seller.business_email}
+                <Ltr>{seller.business_email}</Ltr>
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Phone</dt>
+              <dt className="text-muted">{t("detail.phone")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {seller.business_phone || seller.phone || "—"}
+                {seller.business_phone || seller.phone ? <Ltr>{seller.business_phone || seller.phone}</Ltr> : "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Commission</dt>
+              <dt className="text-muted">{t("detail.commission")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {seller.commission_rate}%
+                {format.percentPoints(seller.commission_rate, 2)}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Balance</dt>
+              <dt className="text-muted">{t("detail.balance")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {formatMoney(seller.balance)}
+                {t("amount", { amount: format.amount(seller.balance) })}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Total sales</dt>
+              <dt className="text-muted">{t("detail.totalSales")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {formatMoney(seller.total_sales)}
+                {t("amount", { amount: format.amount(seller.total_sales) })}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Total orders</dt>
+              <dt className="text-muted">{t("detail.totalOrders")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {seller.total_orders}
+                {format.number(seller.total_orders)}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Created</dt>
+              <dt className="text-muted">{t("detail.created")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {formatDateTime(seller.created_at)}
+                {format.dateTime(seller.created_at || null)}
               </dd>
             </div>
             <div>
-              <dt className="text-muted">Verified</dt>
+              <dt className="text-muted">{t("detail.verified")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {formatDateTime(seller.verified_at)}
+                {format.dateTime(seller.verified_at || null)}
               </dd>
             </div>
           </dl>
 
           {seller.rejection_reason ? (
             <div className="mt-6 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
-              <p className="font-medium">Rejection reason</p>
-              <p className="mt-1">{seller.rejection_reason}</p>
+              <p className="font-medium">{t("detail.rejectionReason")}</p>
+              <p className="mt-1" dir="auto">{seller.rejection_reason}</p>
             </div>
           ) : null}
         </section>
 
         <aside className="mb-card p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-foreground">Admin review</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t("detail.adminReview")}</h2>
 
           {canReview ? (
             <>
               <p className="mt-3 text-sm text-slate-600">
-                Approve this seller after checking the business information, or
-                reject it with a clear reason.
+                {t("detail.reviewHint")}
               </p>
 
               <button
@@ -294,19 +279,19 @@ export function AdminSellerDetail() {
                 disabled={isWorking}
                 className="mt-5 flex w-full mb-btn mb-btn-primary"
               >
-                Approve seller
+                {t("detail.approve")}
               </button>
 
               <label className="mt-5 block space-y-2 text-sm">
                 <span className="font-medium text-slate-700">
-                  Rejection reason
+                  {t("detail.rejectionReason")}
                 </span>
                 <textarea
                   value={rejectionReason}
                   onChange={(event) => setRejectionReason(event.target.value)}
                   disabled={isWorking}
                   rows={4}
-                  placeholder="Explain why this seller application is rejected."
+                  placeholder={t("detail.reasonPlaceholder")}
                   className="w-full mb-control"
                 />
               </label>
@@ -317,12 +302,12 @@ export function AdminSellerDetail() {
                 disabled={isWorking}
                 className="mt-3 flex w-full mb-btn mb-btn-secondary text-danger hover:bg-danger-soft"
               >
-                Reject seller
+                {t("detail.reject")}
               </button>
             </>
           ) : (
             <p className="mt-3 rounded-xl border border-line bg-sunken/60 p-4 text-sm text-slate-600">
-              No review action is available for the current seller status.
+              {t("detail.noAction")}
             </p>
           )}
         </aside>

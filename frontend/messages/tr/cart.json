@@ -1,1 +1,44 @@
-{}
+{
+  "meta": {
+    "title": "Alışveriş sepeti"
+  },
+  "addToCart": {
+    "add": "Sepete ekle",
+    "adding": "Ekleniyor…"
+  },
+  "link": {
+    "label": "Sepet"
+  },
+  "panel": {
+    "loading": "Sepet yükleniyor…",
+    "loadErrorTitle": "Sepet yüklenemedi",
+    "reload": "Sepeti yeniden yükle",
+    "emptyTitle": "Sepetiniz boş",
+    "emptyDescription": "Sepete eklediğiniz ürünler burada görünür.",
+    "browseProducts": "Ürünlere göz atın",
+    "step": "Siparişi tamamla · Adım 1/2",
+    "title": "Alışveriş sepeti",
+    "itemCount": "Sepette {count, plural, one {# ürün} other {# ürün}}",
+    "clear": "Sepeti boşalt",
+    "clearing": "Boşaltılıyor…",
+    "itemsLabel": "Sepetteki ürünler",
+    "syncError": "Sepet değişiklikleri eşitlenemedi. Siparişi tamamlamadan önce sayfayı yeniden yükleyin.",
+    "sku": "SKU: <ltr>{sku}</ltr>",
+    "unitPrice": "Adet fiyatı {price}",
+    "lowStock": "Yalnızca {count} adet kaldı",
+    "quantity": "Adet {quantity}",
+    "remove": "Kaldır"
+  },
+  "summary": {
+    "title": "Sipariş özeti",
+    "items": "Ürünler",
+    "shippingAndDiscounts": "Kargo ve indirimler",
+    "calculatedAtCheckout": "Sipariş tamamlanırken hesaplanır",
+    "subtotal": "Ara toplam",
+    "checkout": "Siparişi tamamlamaya devam et",
+    "continueShopping": "Alışverişe devam et",
+    "paymentAssurance": "Ödeme, sipariş hazırlanmadan önce onaylanır",
+    "trackingAssurance": "Gönderilerinizi siparişlerinizden takip edin",
+    "returnsAssurance": "Uygun siparişler için iade talebi oluşturun"
+  }
+}

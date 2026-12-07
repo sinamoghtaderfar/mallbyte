@@ -1,1 +1,81 @@
-{}
+{
+  "sellerStatus": {
+    "pending": "Prüfung ausstehend",
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt",
+    "suspended": "Gesperrt",
+    "offboarded": "Offboarding abgeschlossen"
+  },
+  "application": {
+    "eyebrow": "Verkäuferbewerbung",
+    "title": "Als Verkäufer bei MallByte bewerben",
+    "description": "Erstellen Sie ein Verkäuferprofil. Nach der Genehmigung stehen Ihnen das Verkäufer-Dashboard und die Shop-Einstellungen zur Verfügung.",
+    "fields": {
+      "storeName": "Shopname",
+      "storeNamePlaceholder": "MallByte-Beispielshop",
+      "description": "Beschreibung",
+      "descriptionPlaceholder": "Beschreiben Sie, was dieser Shop verkauft.",
+      "businessPhone": "Geschäftliche Telefonnummer",
+      "businessPhonePlaceholder": "+4917612345678",
+      "businessEmail": "Geschäftliche E-Mail",
+      "website": "Website",
+      "accountHolder": "Kontoinhaber",
+      "accountHolderPlaceholder": "Max Mustermann",
+      "iban": "IBAN",
+      "ibanPlaceholder": "DE..."
+    },
+    "submit": "Bewerbung absenden",
+    "submitting": "Wird gesendet…",
+    "checkStatus": "Status prüfen",
+    "nextTitle": "Wie geht es weiter?",
+    "nextSteps": {
+      "created": "1. Ihre Verkäuferbewerbung wird mit dem Status „Prüfung ausstehend“ angelegt.",
+      "review": "2. Ein Administrator kann sie im Verwaltungsbereich genehmigen oder ablehnen.",
+      "approved": "3. Nach der Genehmigung werden das Verkäufer-Dashboard und die Shop-Einstellungen freigeschaltet."
+    }
+  },
+  "status": {
+    "loading": "Verkäuferstatus wird geladen…",
+    "noApplicationTitle": "Noch keine Verkäuferbewerbung",
+    "noApplicationDescription": "Sie haben sich noch nicht als Verkäufer beworben. Reichen Sie eine Bewerbung ein, um Ihr Verkäuferprofil zu erstellen.",
+    "apply": "Als Verkäufer bewerben",
+    "loadError": "Verkäuferstatus konnte nicht geladen werden",
+    "notFound": "Verkäuferprofil nicht gefunden",
+    "eyebrow": "Verkäuferstatus",
+    "noDescription": "Noch keine Shopbeschreibung.",
+    "businessEmail": "Geschäftliche E-Mail",
+    "businessPhone": "Geschäftliche Telefonnummer",
+    "appliedAt": "Beworben am",
+    "verifiedAt": "Verifiziert am",
+    "notAvailable": "Nicht verfügbar",
+    "openDashboard": "Dashboard öffnen",
+    "backToProducts": "Zurück zu den Produkten",
+    "meaningTitle": "Bedeutung der Status",
+    "meaning": {
+      "pending": "<strong>Prüfung ausstehend:</strong> Die Bewerbung wartet auf die Prüfung durch einen Administrator.",
+      "approved": "<strong>Genehmigt:</strong> Das Verkaufskonto ist aktiv.",
+      "rejected": "<strong>Abgelehnt:</strong> Die Bewerbung wurde von einem Administrator abgelehnt."
+    }
+  },
+  "profileAction": {
+    "title": "Verkaufen auf MallByte",
+    "checking": "Ihr Verkäuferstatus wird geprüft…",
+    "error": "Ihr Verkäuferstatus konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
+    "retry": "Verkäuferstatus erneut prüfen",
+    "labels": {
+      "applicationStatus": "Bewerbungsstatus ansehen",
+      "dashboard": "Zum Verkäufer-Dashboard",
+      "closureHistory": "Schließungsverlauf ansehen",
+      "sellerStatus": "Verkäuferstatus ansehen",
+      "apply": "Verkäufer werden"
+    },
+    "descriptions": {
+      "pending": "Ihre Bewerbung wartet auf Prüfung.",
+      "rejected": "Sehen Sie sich die Entscheidung zu Ihrer Verkäuferbewerbung an.",
+      "approved": "Verwalten Sie Ihren Shop, Ihre Produkte und Bestellungen.",
+      "offboarded": "Ihr Shop wurde geschlossen. Den Verlauf Ihres Vorgangs finden Sie hier.",
+      "suspended": "Ihr Verkaufskonto ist gesperrt. Details finden Sie in Ihrem Status.",
+      "none": "Erstellen Sie Ihr Verkäuferprofil und reichen Sie eine Bewerbung zur Prüfung ein."
+    }
+  }
+}

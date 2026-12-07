@@ -1,1 +1,180 @@
-{}
+{
+  "labels": {
+    "new": "New",
+    "bestseller": "Bestseller",
+    "discounted": "Discounted",
+    "limited": "Limited Edition",
+    "preorder": "Pre-order"
+  },
+  "noImage": "No image",
+  "featured": "Featured",
+  "unknownBrand": "Unknown brand",
+  "brandAndCategory": "{brand} · {category}",
+  "availability": {
+    "inStock": "In stock",
+    "soldOut": "Sold out",
+    "onlyLeft": "{count, plural, one {Only # left} other {Only # left}}",
+    "available": "{count, plural, one {# available} other {# available}}",
+    "outOfStock": "Out of stock",
+    "unavailable": "Currently unavailable"
+  },
+  "detail": {
+    "loading": "Loading product...",
+    "loadError": "Could not load product",
+    "notFound": "Product not found",
+    "backToProducts": "Back to products",
+    "imagesLabel": "Product images",
+    "showImage": "Show image {index} of {total}",
+    "openImage": "Open full-size image of {name}",
+    "summaryLabel": "Product summary",
+    "noRatings": "No ratings yet",
+    "ratingWithReviews": "{rating} · {count, plural, one {# review} other {# reviews}}",
+    "noRatingsWithReviews": "No ratings yet · {count, plural, one {# review} other {# reviews}}",
+    "variants": {
+      "title": "Options offered by the seller",
+      "note": "Shown for reference. Checkout adds the product as listed.",
+      "inStock": "{price} · Stock: {stock}",
+      "soldOut": "{price} · Sold out",
+      "sku": "SKU: <code>{sku}</code>"
+    },
+    "assurances": {
+      "secureCheckout": "Secure checkout",
+      "trackedShipping": "Tracked shipping",
+      "returns": "Returns via account"
+    },
+    "facts": {
+      "seller": "Seller",
+      "sku": "SKU",
+      "rating": "Rating",
+      "ratingValue": "{rating} / 5",
+      "reviews": "Reviews",
+      "popularity": "Popularity",
+      "views": "{count, plural, one {# view} other {# views}}"
+    },
+    "recentlyViewed": "Recently viewed",
+    "contactSupport": "Questions? Contact support",
+    "description": "Description",
+    "noDescription": "No description available.",
+    "attributes": "Attributes",
+    "specifications": "Specifications",
+    "weight": "Weight",
+    "dimensions": "Dimensions (L × W × H)",
+    "dimensionsValue": "{length} × {width} × {height}"
+  },
+  "list": {
+    "eyebrow": "The marketplace",
+    "title": "Products",
+    "resultsFor": "Results for <em>“{query}”</em>",
+    "description": "Considered goods from independent sellers. Filter by category, brand, price and availability.",
+    "showFilters": "Filters",
+    "hideFilters": "Hide filters",
+    "resultCount": "{count, plural, one {# product found} other {# products found}}",
+    "sortBy": "Sort by",
+    "sort": {
+      "newestFirst": "Newest first",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "mostViewed": "Most viewed",
+      "newest": "Newest"
+    },
+    "activeFilters": "Filters are active:",
+    "chips": {
+      "search": "Search: {value}",
+      "category": "Category",
+      "brand": "Brand",
+      "minPrice": "Min price: {value}",
+      "maxPrice": "Max price: {value}",
+      "inStock": "In stock",
+      "onSale": "On sale",
+      "label": "Label: {value}",
+      "sort": "Sort: {value}",
+      "remove": "Remove {filter} filter"
+    },
+    "filters": {
+      "heading": "Filter products",
+      "search": "Search products",
+      "searchPlaceholder": "Lamp, backpack, …",
+      "priceRange": "Price range",
+      "minPrice": "Min price",
+      "maxPrice": "Max price",
+      "maxPricePlaceholder": "Any",
+      "label": "Label",
+      "anyLabel": "Any label",
+      "inStockOnly": "In stock only",
+      "hasDiscount": "Has discount",
+      "apply": "Apply filters",
+      "priceRangeInvalid": "Minimum price cannot exceed maximum price."
+    },
+    "results": {
+      "label": "Product results",
+      "loading": "Loading products...",
+      "error": "Could not load products",
+      "emptyFilteredTitle": "No products match your filters",
+      "emptyTitle": "No products yet",
+      "emptyFilteredDescription": "Try changing or clearing the current filters.",
+      "emptyDescription": "Products will appear here once they are available from the backend."
+    },
+    "pagination": {
+      "label": "Product pagination",
+      "summary": "Page {page} of {pages} · {count, plural, one {# product} other {# products}}",
+      "perPage": "Per page"
+    }
+  },
+  "referenceFields": {
+    "category": {
+      "label": "Category",
+      "filterBlank": "All categories",
+      "formBlank": "Select category",
+      "selected": "Selected category #{id}",
+      "pages": "Category pages",
+      "previous": "Previous category options",
+      "next": "Next category options",
+      "summary": "{count, plural, one {# root category} other {# root categories}} · Page {page} of {pages}"
+    },
+    "brand": {
+      "label": "Brand",
+      "filterBlank": "All brands",
+      "formBlank": "No brand",
+      "selected": "Selected brand #{id}",
+      "pages": "Brand pages",
+      "previous": "Previous brand options",
+      "next": "Next brand options",
+      "summary": "{count, plural, one {# brand} other {# brands}} · Page {page} of {pages}"
+    },
+    "retry": "Retry reference options",
+    "loading": "Loading options…",
+    "unavailable": "Options unavailable"
+  },
+  "related": {
+    "eyebrow": "Related products",
+    "title": "You may also <em>like</em>",
+    "loading": "Loading related products...",
+    "emptyTitle": "No related products yet",
+    "emptyDescription": "Related products will appear here when similar products are available."
+  },
+  "categoryIntroduction": {
+    "label": "Selected category"
+  },
+  "categoryManager": {
+    "title": "Product categories",
+    "searchLabel": "Find categories",
+    "add": "Add category",
+    "empty": "No categories found.",
+    "editLabel": "Edit {name}",
+    "pagesLabel": "Category pages",
+    "editor": {
+      "editTitle": "Edit category",
+      "addTitle": "Add category",
+      "name": "Name",
+      "description": "Description",
+      "parent": "Parent category ID",
+      "order": "Display order",
+      "active": "Active",
+      "image": "Category image",
+      "imageTooLarge": "Choose an image no larger than 8 MB.",
+      "preview": "Category preview",
+      "removeImage": "Remove image",
+      "save": "Save category"
+    }
+  }
+}

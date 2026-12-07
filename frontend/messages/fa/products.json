@@ -1,1 +1,180 @@
-{}
+{
+  "labels": {
+    "new": "جدید",
+    "bestseller": "پرفروش",
+    "discounted": "تخفیف‌دار",
+    "limited": "نسخه محدود",
+    "preorder": "پیش‌فروش"
+  },
+  "noImage": "بدون تصویر",
+  "featured": "ویژه",
+  "unknownBrand": "برند نامشخص",
+  "brandAndCategory": "{brand} · {category}",
+  "availability": {
+    "inStock": "موجود",
+    "soldOut": "ناموجود",
+    "onlyLeft": "{count, plural, one {تنها # عدد باقی مانده} other {تنها # عدد باقی مانده}}",
+    "available": "{count, plural, one {# عدد موجود} other {# عدد موجود}}",
+    "outOfStock": "ناموجود",
+    "unavailable": "در حال حاضر ناموجود"
+  },
+  "detail": {
+    "loading": "در حال بارگذاری محصول…",
+    "loadError": "بارگذاری محصول ممکن نشد",
+    "notFound": "محصول پیدا نشد",
+    "backToProducts": "بازگشت به محصولات",
+    "imagesLabel": "تصاویر محصول",
+    "showImage": "نمایش تصویر {index} از {total}",
+    "openImage": "باز کردن تصویر کامل {name}",
+    "summaryLabel": "خلاصه محصول",
+    "noRatings": "هنوز امتیازی ثبت نشده است",
+    "ratingWithReviews": "{rating} · {count, plural, one {# دیدگاه} other {# دیدگاه}}",
+    "noRatingsWithReviews": "هنوز امتیازی ثبت نشده است · {count, plural, one {# دیدگاه} other {# دیدگاه}}",
+    "variants": {
+      "title": "گزینه‌های ارائه‌شده توسط فروشنده",
+      "note": "فقط برای آگاهی نمایش داده می‌شود. هنگام تکمیل خرید، محصول به همان شکلی که درج شده افزوده می‌شود.",
+      "inStock": "{price} · موجودی: {stock}",
+      "soldOut": "{price} · ناموجود",
+      "sku": "SKU: <code>{sku}</code>"
+    },
+    "assurances": {
+      "secureCheckout": "پرداخت امن",
+      "trackedShipping": "ارسال قابل پیگیری",
+      "returns": "مرجوعی از طریق حساب کاربری"
+    },
+    "facts": {
+      "seller": "فروشنده",
+      "sku": "SKU",
+      "rating": "امتیاز",
+      "ratingValue": "{rating} از ۵",
+      "reviews": "دیدگاه‌ها",
+      "popularity": "محبوبیت",
+      "views": "{count, plural, one {# بازدید} other {# بازدید}}"
+    },
+    "recentlyViewed": "بازدیدهای اخیر",
+    "contactSupport": "پرسشی دارید؟ با پشتیبانی تماس بگیرید",
+    "description": "توضیحات",
+    "noDescription": "توضیحاتی ثبت نشده است.",
+    "attributes": "ویژگی‌ها",
+    "specifications": "مشخصات",
+    "weight": "وزن",
+    "dimensions": "ابعاد (طول × عرض × ارتفاع)",
+    "dimensionsValue": "{length} × {width} × {height}"
+  },
+  "list": {
+    "eyebrow": "بازارچه",
+    "title": "محصولات",
+    "resultsFor": "نتایج برای <em>«{query}»</em>",
+    "description": "کالاهای سنجیده از فروشندگان مستقل. بر اساس دسته‌بندی، برند، قیمت و موجودی فیلتر کنید.",
+    "showFilters": "فیلترها",
+    "hideFilters": "پنهان کردن فیلترها",
+    "resultCount": "{count, plural, one {# محصول پیدا شد} other {# محصول پیدا شد}}",
+    "sortBy": "مرتب‌سازی بر اساس",
+    "sort": {
+      "newestFirst": "جدیدترین‌ها اول",
+      "priceAsc": "قیمت: کم به زیاد",
+      "priceDesc": "قیمت: زیاد به کم",
+      "mostViewed": "پربازدیدترین",
+      "newest": "جدیدترین"
+    },
+    "activeFilters": "فیلترهای فعال:",
+    "chips": {
+      "search": "جست‌وجو: {value}",
+      "category": "دسته‌بندی",
+      "brand": "برند",
+      "minPrice": "حداقل قیمت: {value}",
+      "maxPrice": "حداکثر قیمت: {value}",
+      "inStock": "موجود",
+      "onSale": "تخفیف‌دار",
+      "label": "برچسب: {value}",
+      "sort": "مرتب‌سازی: {value}",
+      "remove": "حذف فیلتر {filter}"
+    },
+    "filters": {
+      "heading": "فیلتر محصولات",
+      "search": "جست‌وجوی محصولات",
+      "searchPlaceholder": "چراغ، کوله‌پشتی، …",
+      "priceRange": "بازه قیمت",
+      "minPrice": "حداقل قیمت",
+      "maxPrice": "حداکثر قیمت",
+      "maxPricePlaceholder": "بدون محدودیت",
+      "label": "برچسب",
+      "anyLabel": "همه برچسب‌ها",
+      "inStockOnly": "فقط کالاهای موجود",
+      "hasDiscount": "دارای تخفیف",
+      "apply": "اعمال فیلترها",
+      "priceRangeInvalid": "حداقل قیمت نمی‌تواند از حداکثر قیمت بیشتر باشد."
+    },
+    "results": {
+      "label": "نتایج محصولات",
+      "loading": "در حال بارگذاری محصولات…",
+      "error": "بارگذاری محصولات ممکن نشد",
+      "emptyFilteredTitle": "هیچ محصولی با فیلترهای شما مطابقت ندارد",
+      "emptyTitle": "هنوز محصولی وجود ندارد",
+      "emptyFilteredDescription": "فیلترهای فعلی را تغییر دهید یا پاک کنید.",
+      "emptyDescription": "محصولات به محض در دسترس قرار گرفتن، در اینجا نمایش داده می‌شوند."
+    },
+    "pagination": {
+      "label": "صفحه‌بندی محصولات",
+      "summary": "صفحه {page} از {pages} · {count, plural, one {# محصول} other {# محصول}}",
+      "perPage": "تعداد در هر صفحه"
+    }
+  },
+  "referenceFields": {
+    "category": {
+      "label": "دسته‌بندی",
+      "filterBlank": "همه دسته‌بندی‌ها",
+      "formBlank": "انتخاب دسته‌بندی",
+      "selected": "دسته‌بندی انتخاب‌شده #{id}",
+      "pages": "صفحه‌های دسته‌بندی",
+      "previous": "گزینه‌های قبلی دسته‌بندی",
+      "next": "گزینه‌های بعدی دسته‌بندی",
+      "summary": "{count, plural, one {# دسته‌بندی اصلی} other {# دسته‌بندی اصلی}} · صفحه {page} از {pages}"
+    },
+    "brand": {
+      "label": "برند",
+      "filterBlank": "همه برندها",
+      "formBlank": "بدون برند",
+      "selected": "برند انتخاب‌شده #{id}",
+      "pages": "صفحه‌های برند",
+      "previous": "گزینه‌های قبلی برند",
+      "next": "گزینه‌های بعدی برند",
+      "summary": "{count, plural, one {# برند} other {# برند}} · صفحه {page} از {pages}"
+    },
+    "retry": "تلاش دوباره برای دریافت گزینه‌ها",
+    "loading": "در حال بارگذاری گزینه‌ها…",
+    "unavailable": "گزینه‌ها در دسترس نیستند"
+  },
+  "related": {
+    "eyebrow": "محصولات مرتبط",
+    "title": "شاید این‌ها را هم <em>بپسندید</em>",
+    "loading": "در حال بارگذاری محصولات مرتبط…",
+    "emptyTitle": "هنوز محصول مرتبطی وجود ندارد",
+    "emptyDescription": "وقتی محصولات مشابه در دسترس باشند، در اینجا نمایش داده می‌شوند."
+  },
+  "categoryIntroduction": {
+    "label": "دسته‌بندی انتخاب‌شده"
+  },
+  "categoryManager": {
+    "title": "دسته‌بندی‌های محصول",
+    "searchLabel": "جست‌وجوی دسته‌بندی‌ها",
+    "add": "افزودن دسته‌بندی",
+    "empty": "هیچ دسته‌بندی‌ای پیدا نشد.",
+    "editLabel": "ویرایش {name}",
+    "pagesLabel": "صفحه‌های دسته‌بندی",
+    "editor": {
+      "editTitle": "ویرایش دسته‌بندی",
+      "addTitle": "افزودن دسته‌بندی",
+      "name": "نام",
+      "description": "توضیحات",
+      "parent": "شناسه دسته‌بندی والد",
+      "order": "ترتیب نمایش",
+      "active": "فعال",
+      "image": "تصویر دسته‌بندی",
+      "imageTooLarge": "تصویری با حجم حداکثر ۸ مگابایت انتخاب کنید.",
+      "preview": "پیش‌نمایش دسته‌بندی",
+      "removeImage": "حذف تصویر",
+      "save": "ذخیره دسته‌بندی"
+    }
+  }
+}

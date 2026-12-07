@@ -1,1 +1,127 @@
-{}
+{
+  "list": {
+    "summaryLabel": "İade özeti",
+    "refundedOnPage": "Para iadesi yapılan (bu sayfa)",
+    "filterDescription": "Durum filtreleri ve özetler yalnızca bu sayfa için geçerlidir. Tüm talepleri görmek için sayfalar arasında gezinin.",
+    "statusFilter": "Bu sayfadaki durum",
+    "allStatuses": "Tüm durumlar",
+    "loading": "İadeler yükleniyor…",
+    "retry": "İadeleri yeniden yükle",
+    "empty": "Bu sayfada seçilen durumla eşleşen iade talebi yok.",
+    "columns": {
+      "request": "Talep",
+      "customer": "Müşteri",
+      "status": "Durum",
+      "requested": "Talep edilen",
+      "created": "Oluşturulma",
+      "action": "İşlem"
+    },
+    "order": "Sipariş <ltr>{number}</ltr>",
+    "pagination": "İade sayfaları",
+    "previous": "Önceki iadeler",
+    "next": "Sonraki iadeler"
+  },
+  "detail": {
+    "loading": "İade talebi yükleniyor…",
+    "loadError": "Bu iade yüklenemedi",
+    "breadcrumbReturn": "İade",
+    "breadcrumbDetail": "İade ayrıntıları",
+    "orderCustomer": "Sipariş <ltr>{number}</ltr> · Müşteri <bdi>{customer}</bdi>",
+    "contents": "İade içeriği",
+    "itemCount": "{count, plural, one {Bu talepte # ürün var} other {Bu talepte # ürün var}}",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Adet: {quantity}",
+    "condition": "Ürün durumu",
+    "requestedRefund": "Talep edilen para iadesi",
+    "approvedRefund": "Onaylanan para iadesi",
+    "customerNote": "Müşteri notu",
+    "historyTitle": "Durum geçmişi",
+    "historyEmpty": "Henüz geçmiş kaydı yok.",
+    "transition": "{from} → {to}",
+    "historyMeta": "{date} · <bdi>{actor}</bdi>",
+    "refundSummary": "Para iadesi özeti",
+    "summary": {
+      "requested": "Talep edilen",
+      "approved": "Onaylanan",
+      "refundMethod": "Para iadesi yöntemi",
+      "reviewedBy": "İnceleyen",
+      "reviewedAt": "İnceleme tarihi"
+    }
+  },
+  "admin": {
+    "list": {
+      "eyebrow": "Yönetim",
+      "title": "İade yönetimi",
+      "description": "Müşteri iade taleplerini inceleyin, onaylayın veya reddedin, teslim alınan ürünleri onaylayın ve para iadelerini tamamlandı olarak işaretleyin.",
+      "customerReturns": "Müşteri iadeleri",
+      "total": "Toplam talep (tüm sayfalar)",
+      "open": "Açık talepler (bu sayfa)",
+      "cardTitle": "İade talepleri",
+      "review": "İncele"
+    },
+    "detail": {
+      "breadcrumbReturns": "İadeler",
+      "backToList": "İade yönetimine dön",
+      "eyebrow": "İade talebi",
+      "itemsTitle": "İade edilen ürünler",
+      "reason": "Neden",
+      "actionTitle": "Yönetici işlemi",
+      "actionDescription": "Kararlar iade geçmişine kaydedilir.",
+      "note": "Dahili not",
+      "notePlaceholder": "Bu karar için kısa bir not ekleyin.",
+      "approvedAmount": "Onaylanan para iadesi tutarı",
+      "requestedHint": "Talep edilen: {amount}",
+      "approve": "İadeyi onayla",
+      "reject": "İadeyi reddet",
+      "markReceived": "Ürünü teslim alındı olarak işaretle",
+      "markRefunded": "Para iadesi yapıldı olarak işaretle",
+      "noAction": "Mevcut durum için kullanılabilecek bir yönetici işlemi yok.",
+      "success": {
+        "approve": "İade talebi onaylandı.",
+        "reject": "İade talebi reddedildi.",
+        "received": "İade edilen ürün teslim alındı olarak işaretlendi.",
+        "refunded": "İade talebi para iadesi yapıldı olarak işaretlendi."
+      },
+      "confirm": {
+        "approve": {
+          "title": "<ltr>{number}</ltr> onaylansın mı?",
+          "descriptionWithAmount": "Onaylanan para iadesi tutarı {amount} olacak. Müşteriye ürünü geri göndermesi için bildirim gönderilir.",
+          "description": "Müşteriye ürünü geri göndermesi için bildirim gönderilir."
+        },
+        "reject": {
+          "title": "<ltr>{number}</ltr> reddedilsin mi?",
+          "description": "Müşteri kararı ve notunuzu görür. Bu işlem iade talebini sonlandırır."
+        },
+        "received": {
+          "title": "Ürün teslim alındı olarak işaretlensin mi?",
+          "description": "İade edilen ürünün depoya ulaştığını onaylar."
+        },
+        "refunded": {
+          "title": "Bu iade para iadesi yapıldı olarak işaretlensin mi?",
+          "description": "Para iadesinin tamamlandığını kaydeder. Para iadesinin ödeme sağlayıcısında yapıldığından emin olun."
+        }
+      }
+    }
+  },
+  "seller": {
+    "list": {
+      "eyebrow": "Satıcı",
+      "title": "İade talepleri",
+      "description": "Ürünlerinizle ilgili iade taleplerini görüntüleyin. Onay ve para iadesi işlemlerini MallByte destek ekibi yürütür.",
+      "sellerOrders": "Satıcı siparişleri",
+      "total": "Toplam iade (tüm sayfalar)",
+      "open": "Açık iadeler (bu sayfa)",
+      "cardTitle": "Ürün iadeleri",
+      "view": "Görüntüle"
+    },
+    "detail": {
+      "breadcrumbReturns": "Satıcı iadeleri",
+      "backToList": "Satıcı iadelerine dön",
+      "eyebrow": "Satıcı iade görünümü",
+      "notice": "Onay, ret, teslim alma ve para iadesi işlemlerini MallByte destek ekibi yürütür. Satıcılar iade ayrıntılarını görüntüleyebilir ancak para iadelerini tamamlayamaz.",
+      "itemsTitle": "İade edilen ürünler",
+      "reason": "İade nedeni",
+      "permissionsTitle": "Satıcı yetkileri",
+      "permissionsDescription": "Bu görünüm salt okunurdur. Nihai iade kararı ve para iadesinin tamamlanması platform yöneticisinin sorumluluğundadır."
+    }
+  }
+}

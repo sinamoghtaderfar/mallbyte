@@ -1,1 +1,389 @@
-{}
+{
+  "meta": {
+    "title": "Observability",
+    "workflowsTitle": "Vorfall- & Betriebszentrale"
+  },
+  "access": {
+    "checkingSession": "Ihre Sitzung wird geprüft…",
+    "signIn": "Melden Sie sich an, um Observability zu öffnen.",
+    "errorTitle": "Observability-Berechtigungen können nicht überprüft werden.",
+    "errorDescription": "Der Berechtigungsdienst ist nicht verfügbar. Es wurde nichts geändert.",
+    "retry": "Erneut versuchen",
+    "loading": "Observability-Berechtigungen werden geladen…",
+    "missingPermission": "Ihr Konto verfügt nicht über die Berechtigung {permission}."
+  },
+  "errors": {
+    "unexpected": "Ein unerwarteter Fehler ist aufgetreten.",
+    "forbidden": "Zugriff verweigert. Ihre Observability-Rolle erlaubt diesen Vorgang nicht.",
+    "sessionExpired": "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
+    "noSnapshot": "Kein aktueller Zustands-Snapshot vorhanden. Prüfen Sie den geplanten Celery-Collector.",
+    "requestFailed": "Anfrage fehlgeschlagen ({status}).",
+    "requestFailedNetwork": "Anfrage fehlgeschlagen (Netzwerkfehler)."
+  },
+  "values": {
+    "health": {
+      "healthy": "Fehlerfrei",
+      "degraded": "Beeinträchtigt",
+      "unhealthy": "Gestört",
+      "unknown": "Unbekannt"
+    },
+    "media": {
+      "healthy": "Fehlerfrei",
+      "pending": "Ausstehend",
+      "degraded": "Beeinträchtigt",
+      "disabled": "Deaktiviert"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warnung",
+      "error": "Fehler",
+      "critical": "Kritisch"
+    },
+    "alertStatus": {
+      "open": "Offen",
+      "acknowledged": "Bestätigt",
+      "resolved": "Behoben"
+    },
+    "taskStatus": {
+      "started": "Gestartet",
+      "success": "Erfolgreich",
+      "failure": "Fehlgeschlagen",
+      "retry": "Wiederholung",
+      "revoked": "Widerrufen",
+      "unknown": "Unbekannt"
+    },
+    "auditAction": {
+      "create": "Erstellen",
+      "update": "Aktualisieren",
+      "delete": "Löschen",
+      "login": "Anmeldung",
+      "logout": "Abmeldung",
+      "export": "Export",
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "assign": "Zuweisen",
+      "system": "System"
+    }
+  },
+  "dashboard": {
+    "eyebrow": "Engineering-Kontrollzentrum",
+    "title": "Observability",
+    "description": "Produktionssignale, API-Latenz, Zuverlässigkeit und Reaktion auf Vorfälle. Echte Daten aus dem Django-Backend.",
+    "incidentCenter": "Vorfallzentrale",
+    "staleSnapshot": "Veralteter Snapshot",
+    "unknownHealth": "Zustand unbekannt",
+    "snapshotAt": "Snapshot: {time}",
+    "sectionsLabel": "Observability-Bereiche",
+    "tabs": {
+      "overview": "Übersicht",
+      "requests": "Anfragen",
+      "errors": "Fehler",
+      "alerts": "Alarme",
+      "tasks": "Celery-Tasks",
+      "audit": "Audit"
+    },
+    "overview": {
+      "title": "Leistung auf einen Blick",
+      "description": "Die Kennzahlen beziehen sich auf das gewählte Zeitfenster, der Systemzustand auf den neuesten Snapshot.",
+      "windowLabel": "Zeitfenster für Kennzahlen",
+      "unavailable": "Einige Bereiche sind nicht verfügbar: {errors}",
+      "loading": "Live-Kennzahlen werden geladen…",
+      "keyMetrics": "Wichtige Kennzahlen"
+    },
+    "windows": {
+      "1h": "1 Std.",
+      "6h": "6 Std.",
+      "24h": "24 Std.",
+      "7d": "7 Tage"
+    },
+    "stats": {
+      "requests": "API-Anfragen",
+      "errorRate": "5xx-Fehlerquote",
+      "averageResponse": "Durchschnittliche Antwortzeit",
+      "p95Response": "P95-Antwortzeit"
+    },
+    "units": {
+      "percent": "{value}<unit>%</unit>",
+      "milliseconds": "{value}<unit>ms</unit>"
+    },
+    "traffic": {
+      "title": "API-Traffic",
+      "description": "Anfragevolumen im gewählten Zeitraum",
+      "chartLabel": "Anfragen pro Zeitintervall",
+      "series": "Anfragen",
+      "empty": "In diesem Zeitfenster wurde kein Anfrage-Traffic erfasst."
+    },
+    "services": {
+      "title": "Dienststatus",
+      "stale": "Warnung: Der neueste Snapshot ist veraltet",
+      "latest": "Neuester periodischer Zustands-Snapshot",
+      "host": "Host: <code>{host}</code> · {time}",
+      "empty": "Es ist noch kein Zustands-Snapshot verfügbar."
+    },
+    "media": {
+      "title": "Optimierung öffentlicher Bilder",
+      "historicalDiscovery": "Erfassung des Bestands",
+      "pausedAtLimit": "Am Limit pausiert",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "outstanding": "Ausstehend / Limit",
+      "outstandingValue": "{outstanding} / {limit}",
+      "worker": "Worker-Snapshot",
+      "pending": "Ausstehend",
+      "processing": "In Bearbeitung",
+      "retry": "Wartet auf Wiederholung",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "lastDiscovery": "Letzte Erfassung",
+      "never": "Nie",
+      "lastRegistered": "Beim letzten Scan registriert"
+    },
+    "host": {
+      "title": "Host-Auslastung",
+      "description": "CPU, Arbeitsspeicher und Festplatte aus aktuellen geplanten Snapshots",
+      "chartLabel": "CPU-, Arbeitsspeicher- und Festplattenauslastung des Hosts",
+      "cpu": "CPU",
+      "memory": "RAM",
+      "disk": "Festplatte",
+      "empty": "Kein Snapshot-Verlauf verfügbar."
+    },
+    "operations": {
+      "title": "Betriebsübersicht",
+      "description": "Die Zahlen werden vom Backend gemeldet",
+      "openAlerts": "Offene Alarme",
+      "errorLogs": "Fehlerprotokolle im Zeitfenster",
+      "slowRequests": "Langsame Anfragen",
+      "reviewAlerts": "Alarme prüfen"
+    },
+    "paths": {
+      "title": "Meistaufgerufene Pfade",
+      "description": "Top-Endpunkte nach Anzahl der Anfragen",
+      "series": "Anfragen",
+      "empty": "Keine Endpunkte vorhanden."
+    },
+    "lists": {
+      "description": "Serverseitig paginierte Ergebnisse; der Zugriff wird durch Django-RBAC durchgesetzt",
+      "loading": "Einträge werden geladen…",
+      "emptyTitle": "Keine Einträge gefunden.",
+      "emptyDescription": "Versuchen Sie einen anderen Filter oder ein anderes Zeitfenster.",
+      "summary": "{count, plural, one {{total} Eintrag} other {{total} Einträge}} · Seite {page}",
+      "titles": {
+        "requests": "HTTP-Anfrageprotokolle",
+        "errors": "Fehlerverfolgung",
+        "alerts": "Observability-Alarme",
+        "tasks": "Celery-Task-Protokolle",
+        "audit": "Prüfprotokoll"
+      },
+      "pagination": {
+        "requests": "Seitennavigation für HTTP-Anfrageprotokolle",
+        "errors": "Seitennavigation für Fehlerverfolgung",
+        "alerts": "Seitennavigation für Observability-Alarme",
+        "tasks": "Seitennavigation für Celery-Task-Protokolle",
+        "audit": "Seitennavigation für Prüfprotokoll"
+      }
+    },
+    "filters": {
+      "pathPlaceholder": "Endpunktpfad filtern",
+      "pathLabel": "Anfragepfad filtern",
+      "methodLabel": "HTTP-Methode",
+      "allMethods": "Alle Methoden",
+      "apply": "Filter anwenden",
+      "severityLabel": "Fehlerschweregrad",
+      "allSeverities": "Alle Schweregrade",
+      "unresolvedOnly": "Nur ungelöste",
+      "alertStatusLabel": "Alarmstatus",
+      "allAlerts": "Alle Alarme",
+      "taskStatusLabel": "Task-Status",
+      "allTasks": "Alle Tasks"
+    },
+    "columns": {
+      "time": "Zeit",
+      "method": "Methode",
+      "path": "Pfad",
+      "status": "Status",
+      "latency": "Latenz",
+      "exception": "Ausnahme / Endpunkt",
+      "severity": "Schweregrad",
+      "state": "Zustand",
+      "action": "Aktion",
+      "alert": "Alarm",
+      "created": "Erstellt",
+      "task": "Task",
+      "duration": "Dauer",
+      "actor": "Akteur",
+      "object": "Objekt / Beschreibung"
+    },
+    "actions": {
+      "createIncident": "Vorfall erstellen",
+      "resolveError": "Fehler beheben",
+      "acknowledge": "Bestätigen",
+      "resolve": "Beheben"
+    },
+    "systemActor": "System",
+    "confirm": {
+      "acknowledgeAlert": "Alarm bestätigen: {title}?",
+      "resolveAlert": "Alarm als behoben markieren: {title}?",
+      "resolveError": "Fehler {type} als behoben markieren?"
+    },
+    "notices": {
+      "alertAcknowledged": "Alarm bestätigt.",
+      "alertResolved": "Alarm behoben.",
+      "errorResolved": "Fehler als behoben markiert.",
+      "incidentCreated": "Aus diesem Fehler wurde ein Vorfall erstellt. Öffnen Sie die Vorfallzentrale, um ihn zu verwalten."
+    },
+    "footer": "Es werden nur autorisierte Daten angefordert; maßgeblich ist das RBAC des Backends. KI-Empfehlungen erfordern eine menschliche Überprüfung. Der Host Runner führt separat genehmigte Neustarts aus."
+  },
+  "workflows": {
+    "back": "Zurück zum Monitoring",
+    "eyebrow": "Observability",
+    "title": "Vorfall- & Betriebszentrale",
+    "crumbRoot": "Observability",
+    "crumbCurrent": "Betriebs-Workflows",
+    "description": "Verfolgen Sie Vorfälle, fordern Sie KI-gestützte Diagnosen an und prüfen Sie streng kontrollierte Infrastrukturvorgänge.",
+    "refreshed": "Daten aktualisiert.",
+    "summaryLabel": "Workflow-Übersicht",
+    "stats": {
+      "openIncidents": "Offene Vorfälle",
+      "criticalIncidents": "Kritische Vorfälle",
+      "pendingApprovals": "Ausstehende Genehmigungen"
+    },
+    "sectionsLabel": "Workflow-Bereiche",
+    "tabs": {
+      "incidents": "Vorfälle",
+      "operations": "Vorgänge"
+    },
+    "loading": "Live-Einträge werden geladen…",
+    "create": {
+      "title": "Vorfall erstellen",
+      "titlePlaceholder": "Kurzer Vorfalltitel",
+      "titleLabel": "Vorfalltitel",
+      "descriptionPlaceholder": "Was ist passiert? Vermeiden Sie personenbezogene oder geheime Daten.",
+      "descriptionLabel": "Vorfallbeschreibung",
+      "severityLabel": "Schweregrad",
+      "sourceErrorPlaceholder": "Zugehörige ErrorLog-UUID (optional)",
+      "sourceErrorLabel": "Zugehörige ErrorLog-UUID",
+      "sourceAlertPlaceholder": "Zugehörige Alarm-UUID (optional)",
+      "sourceAlertLabel": "Zugehörige Alarm-UUID",
+      "submit": "Vorfall erstellen",
+      "created": "Vorfall erstellt."
+    },
+    "list": {
+      "title": "Aktuelle Vorfälle",
+      "emptyTitle": "Noch keine Vorfälle",
+      "emptyDescription": "Hier oder über die Fehlerverfolgung erstellte Vorfälle werden in dieser Liste angezeigt.",
+      "fallbackTitle": "Vorfall <code>{id}</code>",
+      "summary": "{count, plural, one {{total} Vorfall} other {{total} Vorfälle}} · Seite {page}"
+    },
+    "detail": {
+      "label": "Ausgewählter Vorfall",
+      "emptyTitle": "Kein Vorfall ausgewählt",
+      "emptyDescription": "Wählen Sie einen Vorfall aus, um ihn einzusehen und zu verwalten.",
+      "restricted": "Für detaillierte Vorfallnotizen ist Operator-Zugriff erforderlich.",
+      "assignedTo": "Zugewiesene Benutzer-ID: {id}",
+      "unassigned": "Zugewiesene Benutzer-ID: Nicht zugewiesen",
+      "assigneePlaceholder": "Benutzer-ID des Mitarbeiters",
+      "assigneeLabel": "Benutzer-ID der zuständigen Person",
+      "assign": "Zuweisen",
+      "assigned": "Vorfall zugewiesen.",
+      "updateStatus": "Status aktualisieren",
+      "nextStatusLabel": "Nächster Vorfallstatus",
+      "notePlaceholder": "Begründung oder Lösungsnotiz (mind. 10 Zeichen für „Behoben“)",
+      "saveStatus": "Status speichern",
+      "statusUpdated": "Vorfallstatus aktualisiert.",
+      "timeline": "Zeitverlauf",
+      "noEvents": "Noch keine Ereignisse erfasst.",
+      "addComment": "Notiz als Kommentar hinzufügen",
+      "commentSaved": "Kommentar gespeichert."
+    },
+    "ai": {
+      "title": "KI-gestützte Diagnose",
+      "disclaimer": "Die KI liefert ungeprüfte Hypothesen, keine bestätigte Grundursache. Nur ausdrücklich freigegebene, datenschutzgeprüfte Nachweise werden an den externen Anbieter gesendet. Die Ausführung erfolgt asynchron in Celery.",
+      "noEvidence": "Dieser Vorfall ist mit keinem Error Log verknüpft. Um eine KI-Analyse anzufordern, stellen Sie zunächst sicher, dass Titel und Beschreibung des Vorfalls keine Geheimnisse oder personenbezogenen Daten enthalten, und aktivieren Sie dann unten ausdrücklich das Senden der Beschreibung. Ohne echte Nachweise lehnt der Server die Anfrage ab, statt zu raten.",
+      "consent": "Ich willige ein, dass für diese Anfrage bereinigte technische Vorfallmetadaten an den externen KI-Anbieter gesendet werden.",
+      "includeDescription": "Ich stimme ausdrücklich zu, dass Titel und Beschreibung des Vorfalls an den konfigurierten externen KI-Anbieter gesendet werden (geschwärzt, können aber dennoch personenbezogene Daten enthalten).",
+      "request": "Diagnose anfordern",
+      "queued": "KI-Diagnose wurde in die Warteschlange gestellt. Aktualisieren Sie die Seite, um das Ergebnis zu sehen; prüfen Sie die Vorschläge, bevor Sie handeln.",
+      "waiting": "Warten auf den Celery-Worker…"
+    },
+    "operations": {
+      "requestTitle": "Kontrollierten Neustart anfordern",
+      "requestDescription": "Beim Absenden dieses Formulars erfolgt kein Neustart. Eine zweite Person muss ihn genehmigen, anschließend führt ihn ein vertrauenswürdiger Host Runner aus.",
+      "targetLabel": "Zieldienst",
+      "reasonPlaceholder": "Beschreiben Sie fehlgeschlagene Prüfungen und den betrieblichen Grund (mind. 15 Zeichen).",
+      "submit": "Anfrage senden",
+      "submitted": "Neustartanfrage gesendet. Ein anderer Administrator muss sie genehmigen.",
+      "listTitle": "Anfragen für Infrastrukturvorgänge",
+      "emptyTitle": "Keine Anfragen",
+      "emptyDescription": "Anfragen für kontrollierte Neustarts erscheinen hier zur Genehmigung durch eine zweite Person.",
+      "meta": "Antragsteller: {requester} · Genehmiger: {approver} · Läuft ab: {expires}",
+      "separateApprover": "Diese Anfrage muss von einem anderen Administrator genehmigt werden.",
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "cancel": "Abbrechen",
+      "approved": "Vorgang genehmigt. Der Host-Timer führt ihn aus, sofern er installiert und aktiviert ist.",
+      "rejected": "Vorgang abgelehnt.",
+      "cancelled": "Anfrage abgebrochen.",
+      "summary": "{count, plural, one {{total} Vorgang} other {{total} Vorgänge}} · Seite {page}",
+      "audited": "Vorgänge werden protokolliert, sind auf bestimmte Ziele beschränkt und werden nie im Webprozess ausgeführt."
+    },
+    "footer": "Der Zugriff wird bei jeder API-Anfrage durch Django-RBAC durchgesetzt. KI-Ausgaben sind Empfehlungen, keine automatische Korrektur. Celery-Neustarts werden nach Genehmigung durch eine zweite Person vom unabhängig installierten Host-Timer ausgelöst. Für Redis sind manuelle Runbook-Schritte erforderlich.",
+    "values": {
+      "severity": {
+        "low": "Niedrig",
+        "medium": "Mittel",
+        "high": "Hoch",
+        "critical": "Kritisch"
+      },
+      "incidentStatus": {
+        "open": "Offen",
+        "investigating": "In Untersuchung",
+        "mitigated": "Eingedämmt",
+        "resolved": "Behoben",
+        "closed": "Geschlossen"
+      },
+      "operationStatus": {
+        "pending": "Ausstehend",
+        "approved": "Genehmigt",
+        "rejected": "Abgelehnt",
+        "cancelled": "Abgebrochen",
+        "running": "Läuft",
+        "succeeded": "Erfolgreich",
+        "failed": "Fehlgeschlagen",
+        "expired": "Abgelaufen"
+      },
+      "diagnosisStatus": {
+        "queued": "In Warteschlange",
+        "running": "Läuft",
+        "succeeded": "Erfolgreich",
+        "failed": "Fehlgeschlagen"
+      },
+      "eventType": {
+        "created": "Erstellt",
+        "assigned": "Zugewiesen",
+        "status": "Statusänderung",
+        "comment": "Kommentar",
+        "ai": "KI-Diagnose"
+      },
+      "target": {
+        "celery_worker": "Celery Worker",
+        "celery_beat": "Celery Beat",
+        "redis": "Redis"
+      }
+    },
+    "route": {
+      "checking": "Zugriff wird geprüft…",
+      "signIn": "Melden Sie sich an, um auf die Observability-Workflows zuzugreifen.",
+      "errorTitle": "Zugriff konnte nicht überprüft werden.",
+      "errorDescription": "Der Berechtigungsdienst ist nicht verfügbar. Es wurde nichts geändert.",
+      "retry": "Erneut versuchen",
+      "loading": "Berechtigungen werden geladen…",
+      "noRole": "Bitten Sie einen Administrator, Ihnen eine Observability-Rolle zuzuweisen."
+    },
+    "errors": {
+      "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+      "requestFailed": "Anfrage fehlgeschlagen (HTTP {status}).",
+      "requestFailedNetwork": "Anfrage fehlgeschlagen (HTTP-Netzwerkfehler).",
+      "unexpected": "Ein unerwarteter Fehler ist aufgetreten."
+    }
+  }
+}

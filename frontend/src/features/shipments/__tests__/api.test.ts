@@ -8,9 +8,7 @@ import {
   getEligibleShipmentOrders,
   getOrderShipment,
   getShipment,
-  getShipmentCarrierLabel,
   getShipments,
-  getShipmentStatusLabel,
   markShipmentDelivered,
   markShipmentReady,
   markShipmentShipped,
@@ -297,12 +295,5 @@ describe("shipments api", () => {
     expect(mockedPost).toHaveBeenCalledWith(API_ENDPOINTS.shipping.cancel(1), {
       note: "Cancelled by admin",
     });
-  });
-
-  it("formats known and unknown status and carrier labels", () => {
-    expect(getShipmentStatusLabel("ready_to_ship")).toBe("Ready to ship");
-    expect(getShipmentStatusLabel("custom_status")).toBe("custom status");
-    expect(getShipmentCarrierLabel("tipax")).toBe("Tipax");
-    expect(getShipmentCarrierLabel("custom-carrier")).toBe("custom-carrier");
   });
 });

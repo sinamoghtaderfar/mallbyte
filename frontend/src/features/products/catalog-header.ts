@@ -10,9 +10,11 @@ export type CatalogHeader = {
 };
 
 /** Anonymous, request-scoped reads. Only media URLs owned by the internal
- * API need translating for hydration in a customer's browser. */
+ * API need translating for hydration in a customer's browser. The route locale
+ * is sent as Accept-Language so the API can return localized content. */
 export async function getCatalogHeader(
   target: string,
+  locale: string,
 ): Promise<CatalogHeader | undefined> {
   if (!/^[1-9]\d{0,18}$/.test(target)) return;
   const root =
@@ -23,6 +25,7 @@ export async function getCatalogHeader(
     try {
       const response = await fetch(root + path, {
         cache: "no-store",
+        headers: { "Accept-Language": locale },
         redirect: "error",
         signal: AbortSignal.timeout(2000),
       });

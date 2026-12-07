@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /**
  * Reached only by requests the locale proxy does not handle, such as a missing file-like path.
  * Localized "page not found" screens live in `app/[locale]/not-found.tsx`.
@@ -9,7 +11,7 @@ export default function GlobalNotFound() {
         <main style={{ textAlign: "center", padding: "2rem" }}>
           <p style={{ fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#6b675f" }}>404</p>
           <h1 style={{ fontWeight: 500 }}>Page not found</h1>
-          <a href="/" style={{ color: "#a8340d" }}>MallByte home</a>
+          <Link href="/" style={{ color: "#a8340d" }}>MallByte home</Link>
         </main>
       </body>
     </html>

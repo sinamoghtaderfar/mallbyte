@@ -1,17 +1,21 @@
 import axios from "axios";
+import type { useTranslations } from "next-intl";
 import { apiClient } from "@/lib/api/client";
 import type { AIDiagnosis, Incident, IncidentEvent, InfrastructureOperation, Page } from "./types";
 
 const prefix = "/api/observability";
 
-export function errorText(error: unknown): string {
+export type WorkflowTranslator = ReturnType<typeof useTranslations<"observability">>;
+/** Safe, translated error text; server `detail` strings are shown truncated, other bodies never. */
+export function errorText(error: unknown, t: WorkflowTranslator): string {
   if (axios.isAxiosError(error)) {
     const detail: unknown = error.response?.data?.detail;
     if (typeof detail === "string") return detail.slice(0, 300);
-    if (error.response?.status === 403) return "You do not have permission for this action.";
-    return `Request failed (HTTP ${error.response?.status ?? "network"}).`;
+    if (error.response?.status === 403) return t("workflows.errors.forbidden");
+    const status = error.response?.status;
+    return status == null ? t("workflows.errors.requestFailedNetwork") : t("workflows.errors.requestFailed", { status: String(status) });
   }
-  return "An unexpected error occurred.";
+  return t("workflows.errors.unexpected");
 }
 
 export const workflowAPI = {

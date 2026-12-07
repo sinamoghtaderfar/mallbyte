@@ -1,1 +1,71 @@
-{}
+{
+  "meta": {
+    "title": "Zahlung"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "success": "Erfolgreich",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Storniert",
+    "refunded": "Erstattet"
+  },
+  "providers": {
+    "mock": "Testzahlung",
+    "cash_on_delivery": "Nachnahme",
+    "zarinpal": "Zarinpal",
+    "stripe": "Stripe"
+  },
+  "simulator": {
+    "loading": "Zahlung wird geladen…",
+    "loadErrorTitle": "Zahlungsseite konnte nicht geladen werden",
+    "notFound": "Bestellung nicht gefunden",
+    "eyebrow": "Testzahlung",
+    "title": "Bestellung <ltr>{number}</ltr> bezahlen",
+    "description": "Dies ist eine Demo-Zahlungsseite. Sie erstellt einen Test-Zahlungsversuch und lässt Sie Erfolg, Fehlschlag oder Abbruch simulieren.",
+    "messages": {
+      "created": "Zahlungsversuch erstellt.",
+      "succeeded": "Zahlung erfolgreich abgeschlossen.",
+      "failed": "Zahlung als fehlgeschlagen markiert.",
+      "cancelled": "Zahlungsversuch abgebrochen."
+    },
+    "paid": {
+      "title": "Diese Bestellung ist bereits bezahlt",
+      "description": "Sie können zur Bestellseite zurückkehren und die Bestellung weiter verfolgen."
+    },
+    "cancelled": {
+      "title": "Diese Bestellung ist storniert",
+      "description": "Stornierte Bestellungen können nicht bezahlt werden."
+    },
+    "attempt": {
+      "title": "Zahlungsversuch",
+      "empty": "In dieser Sitzung wurde noch kein Zahlungsversuch erstellt.",
+      "provider": "Anbieter: {provider}",
+      "created": "Erstellt: {date}",
+      "gatewayReference": "Gateway-Referenz: <ltr>{reference}</ltr>",
+      "failureReason": "Fehlergrund: {reason}"
+    },
+    "actions": {
+      "create": "Testzahlung erstellen",
+      "creating": "Wird erstellt…",
+      "markPaid": "Als bezahlt markieren",
+      "processing": "Wird verarbeitet…",
+      "markFailed": "Als fehlgeschlagen markieren",
+      "cancel": "Zahlung abbrechen",
+      "backToOrder": "Zurück zur Bestellung",
+      "backToOrders": "Zurück zu den Bestellungen"
+    },
+    "events": {
+      "title": "Zahlungsereignisse",
+      "transition": "{from} → {to}",
+      "created": "Erstellt → {to}"
+    },
+    "summary": {
+      "title": "Zahlungsübersicht",
+      "orderStatus": "Bestellstatus",
+      "paymentStatus": "Zahlungsstatus",
+      "total": "Gesamtsumme",
+      "amount": "{amount} {currency}",
+      "currentAttempt": "Aktueller Versuch"
+    }
+  }
+}

@@ -3,5 +3,130 @@
     "title": "MallByte — Unabhängige Hersteller, ein durchdachter Marktplatz",
     "titleTemplate": "%s · MallByte",
     "description": "Kaufen Sie durchdachte Produkte unabhängiger Verkäufer – mit sicherem Bezahlvorgang, Sendungsverfolgung und einfacher Rückgabe."
+  },
+  "learnMore": "Mehr erfahren",
+  "home": {
+    "announcements": "Ankündigungen",
+    "hero": {
+      "eyebrow": "Willkommen bei MallByte",
+      "title": "Entdecken Sie <em>Besseres – von unabhängigen Verkäufern.</em>",
+      "subtitle": "Kaufen Sie durchdachte Produkte aus den Shops unseres Marktplatzes. Einfaches Stöbern, sicherer Bezahlvorgang und ein besseres Einkaufserlebnis.",
+      "cta": "Produkte entdecken",
+      "categories": "Nach Kategorie einkaufen",
+      "highlights": {
+        "checkout": {
+          "term": "Sicher",
+          "detail": "bezahlen"
+        },
+        "deliveries": {
+          "term": "Verfolgbare",
+          "detail": "Lieferungen"
+        },
+        "returns": {
+          "term": "Einfache",
+          "detail": "Rücksendungen"
+        }
+      }
+    },
+    "features": {
+      "label": "Warum bei MallByte einkaufen",
+      "checkout": {
+        "title": "Sicherer Bezahlvorgang",
+        "text": "Zahlungen werden bestätigt, bevor eine Bestellung bearbeitet wird."
+      },
+      "tracking": {
+        "title": "Sendungsverfolgung",
+        "text": "Verfolgen Sie jede Sendung in Ihrer Bestellhistorie."
+      },
+      "returns": {
+        "title": "Unkomplizierte Rücksendungen",
+        "text": "Beantragen Sie Rücksendungen für berechtigte Bestellungen direkt in Ihrem Konto."
+      },
+      "support": {
+        "title": "Echter Support",
+        "text": "Eröffnen Sie eine Supportanfrage und verfolgen Sie die gesamte Kommunikation an einem Ort."
+      }
+    },
+    "categories": {
+      "eyebrow": "Stöbern",
+      "title": "Nach <em>Kategorie</em> einkaufen",
+      "action": "Alle Produkte"
+    },
+    "featured": {
+      "eyebrow": "Ausgewählt",
+      "title": "Empfohlen <em>diese Woche</em>",
+      "action": "Alle ansehen"
+    },
+    "arrivals": {
+      "eyebrow": "Frisch eingetroffen",
+      "title": "Neu <em>im Sortiment</em>",
+      "action": "Neuheiten entdecken"
+    },
+    "deals": {
+      "eyebrow": "Preissenkungen",
+      "title": "Still und leise <em>reduziert</em>",
+      "action": "Alle Angebote"
+    },
+    "sell": {
+      "eyebrow": "Verkaufen bei MallByte",
+      "title": "Öffnen Sie Ihren Shop für <em>anspruchsvolle</em> Kundschaft.",
+      "description": "Bewerben Sie sich als Verkäufer, stellen Sie Ihre Produkte ein und verwalten Sie Bestellungen, Rücksendungen und Auszahlungen in einem Arbeitsbereich.",
+      "apply": "Verkäufer werden"
+    },
+    "about": {
+      "eyebrow": "Über uns",
+      "title": "Der <em>MallByte</em>-Weg"
+    },
+    "help": {
+      "eyebrow": "Hilfe",
+      "title": "Gut zu <em>wissen</em>",
+      "action": "Alle FAQ"
+    },
+    "rail": {
+      "loading": "Produkte werden geladen…",
+      "unavailable": "Diese Produkte sind vorübergehend nicht verfügbar. <link>Den gesamten Katalog durchsuchen</link>."
+    },
+    "extrasUnavailable": "Zusätzliche Shop-Inhalte sind vorübergehend nicht verfügbar. Sie können weiterhin Produkte durchsuchen und Ihre Bestellungen verwalten."
+  },
+  "banners": {
+    "placements": {
+      "home_hero": "Startseiten-Highlight",
+      "home_top": "Highlights auf der Startseite",
+      "home_middle": "Marktplatz-Kollektionen",
+      "category_top": "Kategorie-Highlights",
+      "product_detail": "Produkt-Highlights",
+      "checkout": "Informationen zur Kasse",
+      "global": "Shop-Aktionen"
+    }
+  },
+  "faq": {
+    "meta": {
+      "title": "Häufig gestellte Fragen",
+      "description": "Hilfe zu Bestellungen, Lieferungen und zum Einkaufen bei MallByte."
+    },
+    "title": "Wie können wir helfen?",
+    "description": "Durchsuchen Sie Antworten auf häufige Fragen zum Marktplatz.",
+    "searchLabel": "FAQ durchsuchen",
+    "searchPlaceholder": "Fragen durchsuchen…",
+    "categoryLabel": "FAQ-Kategorie filtern",
+    "allTopics": "Alle Themen",
+    "loading": "Antworten werden geladen…",
+    "error": "Der FAQ-Dienst ist nicht verfügbar.",
+    "empty": "Keine passenden Antworten gefunden. Versuchen Sie eine andere Suche oder <link>kontaktieren Sie den Support</link>."
+  },
+  "contentPage": {
+    "types": {
+      "about": "Über uns",
+      "terms": "Nutzungsbedingungen",
+      "privacy": "Datenschutz",
+      "help": "Hilfe",
+      "landing": "Aktionsseite",
+      "custom": "Seite"
+    },
+    "loading": "Inhalt wird geladen…",
+    "error": {
+      "title": "Diese Seite ist vorübergehend nicht verfügbar",
+      "description": "Bitte versuchen Sie es erneut. Sie können weiterhin Produkte durchsuchen."
+    }
   }
 }

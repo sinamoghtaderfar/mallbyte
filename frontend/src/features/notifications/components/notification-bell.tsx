@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   useEffect,
@@ -15,16 +16,14 @@ import {
 } from "@/features/notifications/api";
 import { useNotificationStore } from "@/features/notifications/notification-store";
 import type { Notification } from "@/features/notifications/types";
+import { useFormat } from "@/i18n/use-format";
 import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 
-function formatNotificationTime(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
+type BellError = "load" | "update" | "markAllRead";
 
 export function NotificationBell() {
+  const t = useTranslations("notifications.bell");
+  const format = useFormat();
   const router = useRouter();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +51,7 @@ export function NotificationBell() {
     setIsMarkingAllRead,
   ] = useState(false);
 
-  const [error, setError] = useState("");
+  const [error, setError] = useState<BellError | "">("");
 
   useEffect(() => {
     mounted.current = true;
@@ -173,7 +172,7 @@ export function NotificationBell() {
 
       await refreshUnreadCount();
     } catch {
-      if (current()) setError("Could not load notifications.");
+      if (current()) setError("load");
     } finally {
       if (current()) setIsLoading(false);
     }
@@ -197,7 +196,7 @@ export function NotificationBell() {
       if (notification.action_url.startsWith("/")) router.push(notification.action_url);
     } catch {
       if (mounted.current && isCurrentSession(session) && query === pageVersion.current) {
-        setError("Could not update notification.");
+        setError("update");
       }
     } finally {
       if (mounted.current && isCurrentSession(session)) setIsUpdating(false);
@@ -222,7 +221,7 @@ export function NotificationBell() {
       const page = await getNotificationsPage({}, 1, 6);
       if (current()) setNotifications(page.results);
     } catch {
-      if (current()) setError("Could not mark notifications as read.");
+      if (current()) setError("markAllRead");
     } finally {
       if (current()) setIsLoading(false);
       if (mounted.current && isCurrentSession(session)) setIsMarkingAllRead(false);
@@ -237,7 +236,7 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => void handleToggle()}
-        aria-label="Notifications"
+        aria-label={t("label")}
         aria-expanded={isOpen}
         className="relative flex size-11 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 hover:text-ink"
       >
@@ -246,8 +245,8 @@ export function NotificationBell() {
         {unreadCount > 0 ? (
           <span className="absolute end-0.5 top-0.5 flex min-h-[1.15rem] min-w-[1.15rem] items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-on-brand ring-2 ring-background">
             {unreadCount > 99
-              ? "99+"
-              : unreadCount}
+              ? t("badgeOverflow", { count: format.number(99) })
+              : format.number(unreadCount)}
           </span>
         ) : null}
       </button>
@@ -257,11 +256,11 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
               <h2 className="font-semibold text-foreground">
-                Notifications
+                {t("title")}
               </h2>
 
               <p className="mt-1 text-xs text-slate-500">
-                {unreadCount} unread
+                {t("unread", { count: unreadCount })}
               </p>
             </div>
 
@@ -277,21 +276,21 @@ export function NotificationBell() {
                 className="text-xs font-semibold text-ember-700 underline-offset-4 transition hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isMarkingAllRead
-                  ? "Updating..."
-                  : "Mark all read"}
+                  ? t("markingAllRead")
+                  : t("markAllRead")}
               </button>
             ) : null}
           </div>
 
           {isLoading ? (
             <div className="p-6 text-sm text-slate-500">
-              Loading notifications...
+              {t("loading")}
             </div>
           ) : null}
 
           {!isLoading && error ? (
             <div className="p-6 text-sm text-danger">
-              {error}
+              {t(`errors.${error}`)}
             </div>
           ) : null}
 
@@ -299,7 +298,7 @@ export function NotificationBell() {
           !error &&
           notifications.length === 0 ? (
             <div className="p-6 text-sm text-slate-500">
-              No notifications yet.
+              {t("empty")}
             </div>
           ) : null}
 
@@ -337,20 +336,20 @@ export function NotificationBell() {
                       />
 
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-foreground">
+                        <p dir="auto" className="text-sm font-semibold text-foreground">
                           {
                             notification.title
                           }
                         </p>
 
-                        <p className="mt-1 line-clamp-2 text-sm text-slate-600">
+                        <p dir="auto" className="mt-1 line-clamp-2 text-sm text-slate-600">
                           {
                             notification.message
                           }
                         </p>
 
                         <p className="mt-2 text-xs text-slate-400">
-                          {formatNotificationTime(
+                          {format.dateTime(
                             notification.created_at,
                           )}
                         </p>
@@ -371,7 +370,7 @@ export function NotificationBell() {
               }}
               className="flex h-11 items-center justify-center rounded-xl text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-foreground"
             >
-              View all notifications
+              {t("viewAll")}
             </Link>
           </div>
         </div>

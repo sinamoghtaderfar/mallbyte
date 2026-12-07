@@ -1,11 +1,13 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Link, useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { addToWishlist, getWishlistPage, removeWishlistItem } from "../api";
@@ -13,6 +15,14 @@ import type { WishlistItem } from "../types";
 
 type WishlistButtonProps = { productId: number };
 type Membership = "unknown" | "saved" | "unsaved";
+
+function wishlistLink(chunks: React.ReactNode) {
+  return (
+    <Link href="/wishlist" className="underline">
+      {chunks}
+    </Link>
+  );
+}
 
 export function WishlistButton({ productId }: WishlistButtonProps) {
   const userId = useAuthStore((state) => state.user?.id);
@@ -25,6 +35,8 @@ export function WishlistButton({ productId }: WishlistButtonProps) {
 }
 
 function WishlistMembershipButton({ productId }: WishlistButtonProps) {
+  const t = useTranslations("account.wishlist.button");
+  const format = useFormat();
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isBootstrapped = useAuthStore((state) => state.isBootstrapped);
@@ -127,16 +139,16 @@ function WishlistMembershipButton({ productId }: WishlistButtonProps) {
       >
         <Heart size={18} aria-hidden="true" className={membership === "saved" && isAuthenticated ? "fill-current" : ""} />
         {!isAuthenticated
-          ? "Add to wishlist"
+          ? t("add")
           : isLoading || loadedContext !== context
-            ? "Checking wishlist…"
+            ? t("checking")
             : membership === "saved"
-              ? "Remove from wishlist"
+              ? t("remove")
               : membership === "unsaved"
-                ? "Add to wishlist"
+                ? t("add")
                 : error
-                  ? "Retry saved status"
-                  : "Check more saved items"}
+                  ? t("retry")
+                  : t("checkMore")}
       </button>
       {isAuthenticated &&
       membership === "unknown" &&
@@ -144,11 +156,12 @@ function WishlistMembershipButton({ productId }: WishlistButtonProps) {
       loadedContext === context ? (
         <p className="mt-2 text-xs leading-5 text-slate-600">
           {checked
-            ? `Checked ${checked} of ${count} saved products. This product may be in your other saved items. `
-            : "Saved status has not been confirmed. "}
-          <Link href="/wishlist" className="underline">
-            View wishlist
-          </Link>
+            ? t.rich("checkedProgress", {
+                checked: format.number(checked),
+                count,
+                link: wishlistLink,
+              })
+            : t.rich("unconfirmed", { link: wishlistLink })}
         </p>
       ) : null}
       {error && loadedContext === context ? (

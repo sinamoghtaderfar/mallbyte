@@ -1,7 +1,10 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { ChangeEvent, FormEvent, useEffect, useState, type ReactNode } from "react";
 
+import { Ltr } from "@/components/ui/ltr";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import {
@@ -11,7 +14,10 @@ import {
   setDefaultAddress,
 } from "../api";
 import type { Address, AddressPayload } from "../types";
+import { useAddressFormatter } from "../use-address-formatter";
 import type { PaginatedResponse } from "@/types/api";
+
+const ltr = (chunks: ReactNode) => <Ltr>{chunks}</Ltr>;
 
 const initialForm: AddressPayload = {
   title: "",
@@ -29,6 +35,10 @@ const initialForm: AddressPayload = {
 };
 
 export function AddressManager() {
+  const t = useTranslations("shipping.addresses");
+  const tPagination = useTranslations("common.pagination");
+  const format = useFormat();
+  const formatAddressLine = useAddressFormatter();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [page, setPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
@@ -146,10 +156,10 @@ export function AddressManager() {
         onSubmit={handleSubmit}
         className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm"
       >
-        <h1 className="text-2xl font-semibold text-slate-950">Add address</h1>
+        <h1 className="text-2xl font-semibold text-slate-950">{t("form.title")}</h1>
 
         <p className="mt-2 text-sm text-slate-500">
-          Save a delivery address for future checkout.
+          {t("form.description")}
         </p>
 
         {error ? (
@@ -161,14 +171,14 @@ export function AddressManager() {
         <div className="mt-6 grid gap-4">
           <label>
             <span className="text-sm font-medium text-slate-700">
-              Title <span className="text-danger">*</span>
+              {t("fields.title")} <span className="text-danger" aria-hidden="true">*</span>
             </span>
             <input
               name="title"
               value={form.title}
               onChange={handleChange}
               required
-              placeholder="Home"
+              placeholder={t("form.titlePlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
@@ -176,7 +186,7 @@ export function AddressManager() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Province <span className="text-danger">*</span>
+                {t("fields.province")} <span className="text-danger" aria-hidden="true">*</span>
               </span>
               <input
                 name="province"
@@ -186,14 +196,14 @@ export function AddressManager() {
                 minLength={2}
                 maxLength={100}
                 pattern="[^0-9]*"
-                title="Use letters only. Numbers are not allowed."
+                title={t("form.lettersOnly")}
                 className="mt-2 w-full mb-control"
               />
             </label>
 
             <label>
               <span className="text-sm font-medium text-slate-700">
-                City <span className="text-danger">*</span>
+                {t("fields.city")} <span className="text-danger" aria-hidden="true">*</span>
               </span>
               <input
                 name="city"
@@ -203,7 +213,7 @@ export function AddressManager() {
                 minLength={2}
                 maxLength={100}
                 pattern="[^0-9]*"
-                title="Use letters only. Numbers are not allowed."
+                title={t("form.lettersOnly")}
                 className="mt-2 w-full mb-control"
               />
             </label>
@@ -211,7 +221,7 @@ export function AddressManager() {
 
           <label>
             <span className="text-sm font-medium text-slate-700">
-              Street <span className="text-danger">*</span>
+              {t("fields.street")} <span className="text-danger" aria-hidden="true">*</span>
             </span>
             <input
               name="street"
@@ -224,7 +234,7 @@ export function AddressManager() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
-              <span className="text-sm font-medium text-slate-700">Alley</span>
+              <span className="text-sm font-medium text-slate-700">{t("fields.alley")}</span>
               <input
                 name="alley"
                 value={form.alley}
@@ -235,7 +245,7 @@ export function AddressManager() {
 
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Building / Plate number <span className="text-danger">*</span>
+                {t("fields.buildingNumber")} <span className="text-danger" aria-hidden="true">*</span>
               </span>
               <input
                 name="building_number"
@@ -249,7 +259,7 @@ export function AddressManager() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
-              <span className="text-sm font-medium text-slate-700">Floor</span>
+              <span className="text-sm font-medium text-slate-700">{t("fields.floor")}</span>
               <input
                 name="floor"
                 value={form.floor}
@@ -259,7 +269,7 @@ export function AddressManager() {
             </label>
 
             <label>
-              <span className="text-sm font-medium text-slate-700">Unit</span>
+              <span className="text-sm font-medium text-slate-700">{t("fields.unit")}</span>
               <input
                 name="unit"
                 value={form.unit}
@@ -271,7 +281,7 @@ export function AddressManager() {
 
           <label>
             <span className="text-sm font-medium text-slate-700">
-              Postal code <span className="text-danger">*</span>
+              {t("fields.postalCode")} <span className="text-danger" aria-hidden="true">*</span>
             </span>
             <input
               name="postal_code"
@@ -281,6 +291,7 @@ export function AddressManager() {
               inputMode="numeric"
               pattern="[0-9]{4,10}"
               placeholder="1234567890"
+              data-ltr
               className="mt-2 w-full mb-control"
             />
           </label>
@@ -288,7 +299,7 @@ export function AddressManager() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Receiver name <span className="text-danger">*</span>
+                {t("fields.receiverName")} <span className="text-danger" aria-hidden="true">*</span>
               </span>
               <input
                 name="receiver_name"
@@ -301,7 +312,7 @@ export function AddressManager() {
 
             <label>
               <span className="text-sm font-medium text-slate-700">
-                Receiver phone <span className="text-danger">*</span>
+                {t("fields.receiverPhone")} <span className="text-danger" aria-hidden="true">*</span>
               </span>
               <input
                 name="receiver_phone"
@@ -309,6 +320,7 @@ export function AddressManager() {
                 onChange={handleChange}
                 required
                 placeholder="09123456789"
+                data-ltr
                 className="mt-2 w-full mb-control"
               />
             </label>
@@ -323,7 +335,7 @@ export function AddressManager() {
               className="h-4 w-4"
             />
             <span className="text-sm font-medium text-slate-700">
-              Set as default address
+              {t("form.makeDefault")}
             </span>
           </label>
         </div>
@@ -333,18 +345,18 @@ export function AddressManager() {
           disabled={isSubmitting || activeAddressId !== null}
           className="mt-6 w-full mb-btn mb-btn-primary"
         >
-          {isSubmitting ? "Saving..." : "Save address"}
+          {isSubmitting ? t("form.saving") : t("form.save")}
         </button>
       </form>
 
       <section className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <h2 className="text-2xl font-semibold text-slate-950">Addresses</h2>
+        <h2 className="text-2xl font-semibold text-slate-950">{t("list.title")}</h2>
 
         <p className="mt-2 text-sm text-slate-500">
-          Manage saved delivery addresses.
+          {t("list.description")}
         </p>
         <p className="mt-3 text-sm text-slate-600">
-          {pagination.count} saved addresses
+          {t("list.count", { count: pagination.count })}
         </p>
         {loadError ? (
           <div role="alert" className="mt-4 text-sm text-danger">
@@ -354,22 +366,22 @@ export function AddressManager() {
               onClick={() => setRefresh((value) => value + 1)}
               className="mt-2 underline"
             >
-              Retry addresses
+              {t("list.retry")}
             </button>
           </div>
         ) : null}
 
         {isLoading ? (
-          <p className="mt-8 text-sm text-slate-500">Loading addresses...</p>
+          <p className="mt-8 text-sm text-slate-500">{t("list.loading")}</p>
         ) : null}
 
         {!isLoading && !loadError && !addresses.length ? (
           <div className="mt-8 rounded-3xl border border-dashed border-slate-200 p-5 sm:p-8 text-center">
             <h3 className="text-lg font-semibold text-slate-950">
-              No saved addresses
+              {t("list.emptyTitle")}
             </h3>
             <p className="mt-2 text-sm text-slate-500">
-              Add your first address using the form.
+              {t("list.emptyDescription")}
             </p>
           </div>
         ) : null}
@@ -384,34 +396,27 @@ export function AddressManager() {
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-semibold text-slate-950">
+                        <h3 dir="auto" className="text-base font-semibold text-slate-950">
                           {address.title}
                         </h3>
 
                         {address.is_default ? (
                           <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-on-action">
-                            Default
+                            {t("list.default")}
                           </span>
                         ) : null}
                       </div>
 
                       <p className="mt-3 text-sm leading-6 text-slate-600">
-                        {address.province}, {address.city}, {address.street}
-                        {address.alley ? `, ${address.alley}` : ""}
-                        {address.building_number
-                          ? `, Building ${address.building_number}`
-                          : ""}
-                        {address.floor ? `, Floor ${address.floor}` : ""}
-                        {address.unit ? `, Unit ${address.unit}` : ""}
+                        {formatAddressLine(address, { withRegion: true })}
                       </p>
 
                       <p className="mt-2 text-sm text-slate-500">
-                        Postal code: {address.postal_code}
+                        {t.rich("list.postalCode", { code: address.postal_code, ltr })}
                       </p>
 
                       <p className="mt-2 text-sm text-slate-500">
-                        Receiver: {address.receiver_name} ·{" "}
-                        {address.receiver_phone}
+                        {t.rich("list.receiver", { name: address.receiver_name, phone: address.receiver_phone, ltr })}
                       </p>
                     </div>
 
@@ -423,7 +428,7 @@ export function AddressManager() {
                           disabled={activeAddressId !== null || isSubmitting}
                           className="mb-btn mb-btn-secondary"
                         >
-                          Set default
+                          {t("list.setDefault")}
                         </button>
                       ) : null}
 
@@ -433,7 +438,7 @@ export function AddressManager() {
                         disabled={activeAddressId !== null || isSubmitting}
                         className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Delete
+                        {t("list.delete")}
                       </button>
                     </div>
                   </div>
@@ -442,7 +447,7 @@ export function AddressManager() {
             : null}
         </div>
         <nav
-          aria-label="Address pages"
+          aria-label={t("list.pagesLabel")}
           className="mt-6 flex items-center justify-between gap-3 text-sm text-slate-700"
         >
           <button
@@ -456,10 +461,13 @@ export function AddressManager() {
             }
             className="rounded-xl border px-4 py-2 disabled:opacity-50"
           >
-            Previous
+            {tPagination("previous")}
           </button>
           <span>
-            Page {page} of {Math.max(1, Math.ceil(pagination.count / 20))}
+            {tPagination("pageOf", {
+              page: format.number(page),
+              pages: format.number(Math.max(1, Math.ceil(pagination.count / 20))),
+            })}
           </span>
           <button
             type="button"
@@ -473,7 +481,7 @@ export function AddressManager() {
             }
             className="rounded-xl border px-4 py-2 disabled:opacity-50"
           >
-            Next
+            {tPagination("next")}
           </button>
         </nav>
       </section>

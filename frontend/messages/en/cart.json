@@ -1,1 +1,44 @@
-{}
+{
+  "meta": {
+    "title": "Shopping cart"
+  },
+  "addToCart": {
+    "add": "Add to cart",
+    "adding": "Adding..."
+  },
+  "link": {
+    "label": "Cart"
+  },
+  "panel": {
+    "loading": "Loading cart...",
+    "loadErrorTitle": "Could not load cart",
+    "reload": "Reload cart",
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Add products to your cart and they will appear here.",
+    "browseProducts": "Browse products",
+    "step": "Checkout · Step 1 of 2",
+    "title": "Shopping cart",
+    "itemCount": "{count, plural, one {# item} other {# items}} in cart",
+    "clear": "Clear cart",
+    "clearing": "Clearing…",
+    "itemsLabel": "Cart items",
+    "syncError": "Cart changes could not be synchronized. Reload before checkout.",
+    "sku": "SKU: <ltr>{sku}</ltr>",
+    "unitPrice": "{price} each",
+    "lowStock": "Only {count} available",
+    "quantity": "Quantity {quantity}",
+    "remove": "Remove"
+  },
+  "summary": {
+    "title": "Order summary",
+    "items": "Items",
+    "shippingAndDiscounts": "Shipping & discounts",
+    "calculatedAtCheckout": "Calculated at checkout",
+    "subtotal": "Subtotal",
+    "checkout": "Continue to checkout",
+    "continueShopping": "Continue shopping",
+    "paymentAssurance": "Payment is confirmed before fulfilment",
+    "trackingAssurance": "Track shipments from your orders",
+    "returnsAssurance": "Request returns for eligible orders"
+  }
+}

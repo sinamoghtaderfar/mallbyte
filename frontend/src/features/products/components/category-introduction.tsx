@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { apiClient } from "@/lib/api/client";
@@ -8,6 +9,7 @@ import { navigateCatalog } from "../url-state";
 import { CategoryArtwork } from "./category-artwork";
 
 export function CategoryIntroduction({ target, initial }: { target?: string; initial?: ProductCategory }) {
+  const t = useTranslations("products.categoryIntroduction");
   const [fetched, setCategory] = useState<ProductCategory>();
   const category = initial && String(initial.id) === target ? initial : fetched;
   useEffect(() => {
@@ -19,7 +21,7 @@ export function CategoryIntroduction({ target, initial }: { target?: string; ini
     return () => { current = false; };
   }, [target, initial]);
   if (!category || String(category.id) !== target) return null;
-  return <section aria-label="Selected category" className="mb-6 flex items-center gap-4 rounded-2xl border border-line p-3">
+  return <section aria-label={t("label")} className="mb-6 flex items-center gap-4 rounded-2xl border border-line p-3">
     <div className="relative isolate aspect-[5/4] w-20 shrink-0 overflow-hidden rounded-xl sm:w-28">
       <CategoryArtwork image={category.image} variants={category.image_variants} />
     </div>

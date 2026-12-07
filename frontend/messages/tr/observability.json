@@ -1,1 +1,389 @@
-{}
+{
+  "meta": {
+    "title": "Gözlemlenebilirlik",
+    "workflowsTitle": "Olay ve Operasyon Merkezi"
+  },
+  "access": {
+    "checkingSession": "Oturumunuz kontrol ediliyor…",
+    "signIn": "Gözlemlenebilirlik panelini açmak için giriş yapın.",
+    "errorTitle": "Gözlemlenebilirlik izinleri doğrulanamıyor.",
+    "errorDescription": "İzin hizmeti kullanılamıyor. Hiçbir şey değiştirilmedi.",
+    "retry": "Tekrar dene",
+    "loading": "Gözlemlenebilirlik izinleri yükleniyor…",
+    "missingPermission": "Hesabınızın {permission} izni yok."
+  },
+  "errors": {
+    "unexpected": "Beklenmeyen bir hata oluştu.",
+    "forbidden": "Erişim reddedildi. Gözlemlenebilirlik rolünüz bu işleme izin vermiyor.",
+    "sessionExpired": "Oturumun süresi doldu. Lütfen tekrar giriş yapın.",
+    "noSnapshot": "Güncel bir sağlık anlık görüntüsü yok. Zamanlanmış Celery toplayıcısını kontrol edin.",
+    "requestFailed": "İstek başarısız oldu ({status}).",
+    "requestFailedNetwork": "İstek başarısız oldu (ağ hatası)."
+  },
+  "values": {
+    "health": {
+      "healthy": "Sağlıklı",
+      "degraded": "Düşük performans",
+      "unhealthy": "Sağlıksız",
+      "unknown": "Bilinmiyor"
+    },
+    "media": {
+      "healthy": "Sağlıklı",
+      "pending": "Beklemede",
+      "degraded": "Düşük performans",
+      "disabled": "Devre dışı"
+    },
+    "severity": {
+      "info": "Bilgi",
+      "warning": "Uyarı",
+      "error": "Hata",
+      "critical": "Kritik"
+    },
+    "alertStatus": {
+      "open": "Açık",
+      "acknowledged": "Kabul edildi",
+      "resolved": "Çözüldü"
+    },
+    "taskStatus": {
+      "started": "Başladı",
+      "success": "Başarılı",
+      "failure": "Başarısız",
+      "retry": "Yeniden deneme",
+      "revoked": "İptal edildi",
+      "unknown": "Bilinmiyor"
+    },
+    "auditAction": {
+      "create": "Oluşturma",
+      "update": "Güncelleme",
+      "delete": "Silme",
+      "login": "Giriş",
+      "logout": "Çıkış",
+      "export": "Dışa aktarma",
+      "approve": "Onaylama",
+      "reject": "Reddetme",
+      "assign": "Atama",
+      "system": "Sistem"
+    }
+  },
+  "dashboard": {
+    "eyebrow": "Mühendislik kontrol merkezi",
+    "title": "Gözlemlenebilirlik",
+    "description": "Üretim sinyalleri, API gecikmesi, güvenilirlik ve olay müdahalesi. Django arka ucundan gerçek veriler.",
+    "incidentCenter": "Olay Merkezi",
+    "staleSnapshot": "Eski anlık görüntü",
+    "unknownHealth": "Sağlık durumu bilinmiyor",
+    "snapshotAt": "Anlık görüntü: {time}",
+    "sectionsLabel": "Gözlemlenebilirlik bölümleri",
+    "tabs": {
+      "overview": "Genel bakış",
+      "requests": "İstekler",
+      "errors": "Hatalar",
+      "alerts": "Alarmlar",
+      "tasks": "Celery Görevleri",
+      "audit": "Denetim"
+    },
+    "overview": {
+      "title": "Bir bakışta performans",
+      "description": "İstatistikler seçilen zaman aralığını, sistem sağlığı ise en son anlık görüntüyü yansıtır.",
+      "windowLabel": "Metrik zaman aralığı",
+      "unavailable": "Bazı paneller kullanılamıyor: {errors}",
+      "loading": "Canlı metrikler yükleniyor…",
+      "keyMetrics": "Temel metrikler"
+    },
+    "windows": {
+      "1h": "1 saat",
+      "6h": "6 saat",
+      "24h": "24 saat",
+      "7d": "7 gün"
+    },
+    "stats": {
+      "requests": "API istekleri",
+      "errorRate": "5xx hata oranı",
+      "averageResponse": "Ortalama yanıt süresi",
+      "p95Response": "P95 yanıt süresi"
+    },
+    "units": {
+      "percent": "<unit>%</unit>{value}",
+      "milliseconds": "{value}<unit>ms</unit>"
+    },
+    "traffic": {
+      "title": "API trafiği",
+      "description": "Seçilen dönemdeki istek hacmi",
+      "chartLabel": "Zaman dilimi başına istekler",
+      "series": "İstekler",
+      "empty": "Bu aralıkta istek trafiği kaydedilmedi."
+    },
+    "services": {
+      "title": "Hizmet sağlığı",
+      "stale": "Uyarı: en son anlık görüntü eski",
+      "latest": "En son periyodik sağlık anlık görüntüsü",
+      "host": "Sunucu: <code>{host}</code> · {time}",
+      "empty": "Henüz sağlık anlık görüntüsü yok."
+    },
+    "media": {
+      "title": "Herkese açık görsel optimizasyonu",
+      "historicalDiscovery": "Geçmiş görsel taraması",
+      "pausedAtLimit": "Sınırda duraklatıldı",
+      "enabled": "Etkin",
+      "disabled": "Devre dışı",
+      "outstanding": "Bekleyen / sınır",
+      "outstandingValue": "{outstanding} / {limit}",
+      "worker": "Worker anlık görüntüsü",
+      "pending": "Beklemede",
+      "processing": "İşleniyor",
+      "retry": "Yeniden deneme bekleniyor",
+      "completed": "Tamamlandı",
+      "failed": "Başarısız",
+      "lastDiscovery": "Son tarama",
+      "never": "Hiçbir zaman",
+      "lastRegistered": "Son taramada kaydedilen"
+    },
+    "host": {
+      "title": "Sunucu kullanımı",
+      "description": "Son zamanlanmış anlık görüntülerden CPU, bellek ve disk",
+      "chartLabel": "Sunucu CPU, bellek ve disk kullanımı",
+      "cpu": "CPU",
+      "memory": "RAM",
+      "disk": "Disk",
+      "empty": "Anlık görüntü geçmişi yok."
+    },
+    "operations": {
+      "title": "Operasyon özeti",
+      "description": "Sayılar arka uç tarafından raporlanır",
+      "openAlerts": "Açık alarmlar",
+      "errorLogs": "Aralıktaki hata kayıtları",
+      "slowRequests": "Yavaş istekler",
+      "reviewAlerts": "Alarmları incele"
+    },
+    "paths": {
+      "title": "En çok istenen yollar",
+      "description": "İstek sayısına göre en çok kullanılan uç noktalar",
+      "series": "İstekler",
+      "empty": "Gösterilecek uç nokta yok."
+    },
+    "lists": {
+      "description": "Sunucu tarafında sayfalandırılmış sonuçlar; erişim Django RBAC ile denetlenir",
+      "loading": "Kayıtlar yükleniyor…",
+      "emptyTitle": "Kayıt bulunamadı.",
+      "emptyDescription": "Farklı bir filtre veya zaman aralığı deneyin.",
+      "summary": "{count, plural, one {{total} kayıt} other {{total} kayıt}} · Sayfa {page}",
+      "titles": {
+        "requests": "HTTP İstek Kayıtları",
+        "errors": "Hata Takibi",
+        "alerts": "Gözlemlenebilirlik Alarmları",
+        "tasks": "Celery Görev Kayıtları",
+        "audit": "Denetim İzi"
+      },
+      "pagination": {
+        "requests": "HTTP İstek Kayıtları sayfalandırması",
+        "errors": "Hata Takibi sayfalandırması",
+        "alerts": "Gözlemlenebilirlik Alarmları sayfalandırması",
+        "tasks": "Celery Görev Kayıtları sayfalandırması",
+        "audit": "Denetim İzi sayfalandırması"
+      }
+    },
+    "filters": {
+      "pathPlaceholder": "Uç nokta yolunu filtrele",
+      "pathLabel": "İstek yolunu filtrele",
+      "methodLabel": "HTTP yöntemi",
+      "allMethods": "Tüm yöntemler",
+      "apply": "Filtreyi uygula",
+      "severityLabel": "Hata önem derecesi",
+      "allSeverities": "Tüm önem dereceleri",
+      "unresolvedOnly": "Yalnızca çözülmemişler",
+      "alertStatusLabel": "Alarm durumu",
+      "allAlerts": "Tüm alarmlar",
+      "taskStatusLabel": "Görev durumu",
+      "allTasks": "Tüm görevler"
+    },
+    "columns": {
+      "time": "Zaman",
+      "method": "Yöntem",
+      "path": "Yol",
+      "status": "Durum",
+      "latency": "Gecikme",
+      "exception": "İstisna / Uç nokta",
+      "severity": "Önem derecesi",
+      "state": "Durum",
+      "action": "Eylem",
+      "alert": "Alarm",
+      "created": "Oluşturulma",
+      "task": "Görev",
+      "duration": "Süre",
+      "actor": "İşlemi yapan",
+      "object": "Nesne / Açıklama"
+    },
+    "actions": {
+      "createIncident": "Olay oluştur",
+      "resolveError": "Hatayı çöz",
+      "acknowledge": "Kabul et",
+      "resolve": "Çöz"
+    },
+    "systemActor": "Sistem",
+    "confirm": {
+      "acknowledgeAlert": "Alarm kabul edilsin mi: {title}?",
+      "resolveAlert": "Alarm çözüldü olarak işaretlensin mi: {title}?",
+      "resolveError": "{type} hatası çözüldü olarak işaretlensin mi?"
+    },
+    "notices": {
+      "alertAcknowledged": "Alarm kabul edildi.",
+      "alertResolved": "Alarm çözüldü.",
+      "errorResolved": "Hata çözüldü olarak işaretlendi.",
+      "incidentCreated": "Bu hatadan bir olay oluşturuldu. Yönetmek için Olay Merkezi sayfasını açın."
+    },
+    "footer": "Yalnızca yetkili veriler istenir; belirleyici olan arka uçtaki RBAC denetimidir. Yapay zekâ önerileri insan doğrulaması gerektirir. Ayrıca onaylanan yeniden başlatmaları Host Runner yürütür."
+  },
+  "workflows": {
+    "back": "İzlemeye dön",
+    "eyebrow": "Gözlemlenebilirlik",
+    "title": "Olay ve Operasyon Merkezi",
+    "crumbRoot": "Gözlemlenebilirlik",
+    "crumbCurrent": "Operasyon iş akışları",
+    "description": "Olayları takip edin, yapay zekâ destekli tanı isteyin ve sıkı denetlenen altyapı işlemlerini inceleyin.",
+    "refreshed": "Veriler yenilendi.",
+    "summaryLabel": "İş akışı özeti",
+    "stats": {
+      "openIncidents": "Açık olaylar",
+      "criticalIncidents": "Kritik olaylar",
+      "pendingApprovals": "Bekleyen onaylar"
+    },
+    "sectionsLabel": "İş akışı bölümleri",
+    "tabs": {
+      "incidents": "Olaylar",
+      "operations": "Operasyonlar"
+    },
+    "loading": "Canlı kayıtlar yükleniyor…",
+    "create": {
+      "title": "Olay oluştur",
+      "titlePlaceholder": "Kısa olay başlığı",
+      "titleLabel": "Olay başlığı",
+      "descriptionPlaceholder": "Ne oldu? Kişisel veya gizli veri girmekten kaçının.",
+      "descriptionLabel": "Olay açıklaması",
+      "severityLabel": "Önem derecesi",
+      "sourceErrorPlaceholder": "İlgili ErrorLog UUID (isteğe bağlı)",
+      "sourceErrorLabel": "İlgili ErrorLog UUID",
+      "sourceAlertPlaceholder": "İlgili alarm UUID (isteğe bağlı)",
+      "sourceAlertLabel": "İlgili alarm UUID",
+      "submit": "Olay oluştur",
+      "created": "Olay oluşturuldu."
+    },
+    "list": {
+      "title": "Son olaylar",
+      "emptyTitle": "Henüz olay yok",
+      "emptyDescription": "Burada veya hata takibinden oluşturulan olaylar bu listede görünür.",
+      "fallbackTitle": "Olay <code>{id}</code>",
+      "summary": "{count, plural, one {{total} olay} other {{total} olay}} · Sayfa {page}"
+    },
+    "detail": {
+      "label": "Seçili olay",
+      "emptyTitle": "Olay seçilmedi",
+      "emptyDescription": "İncelemek ve yönetmek için bir olay seçin.",
+      "restricted": "Ayrıntılı olay notları operatör erişimi gerektirir.",
+      "assignedTo": "Atanan kullanıcı kimliği: {id}",
+      "unassigned": "Atanan kullanıcı kimliği: Atanmadı",
+      "assigneePlaceholder": "Personel kullanıcı kimliği",
+      "assigneeLabel": "Atanan kullanıcı kimliği",
+      "assign": "Ata",
+      "assigned": "Olay atandı.",
+      "updateStatus": "Durumu güncelle",
+      "nextStatusLabel": "Sonraki olay durumu",
+      "notePlaceholder": "Gerekçe veya çözüm notu (Çözüldü için en az 10 karakter)",
+      "saveStatus": "Durumu kaydet",
+      "statusUpdated": "Olay durumu güncellendi.",
+      "timeline": "Zaman çizelgesi",
+      "noEvents": "Henüz kaydedilmiş etkinlik yok.",
+      "addComment": "Notu yorum olarak ekle",
+      "commentSaved": "Yorum kaydedildi."
+    },
+    "ai": {
+      "title": "Yapay zekâ destekli tanı",
+      "disclaimer": "Yapay zekâ kesinleşmiş bir kök neden değil, doğrulanmamış hipotezler sunar. Harici sağlayıcıya yalnızca açıkça belirtilmiş ve gizlilik açısından incelenmiş kanıtlar gönderilir. Celery içinde eşzamansız çalışır.",
+      "noEvidence": "Bu olaya bağlı bir Error Log yok. Yapay zekâ analizi istemek için önce olay başlığının ve açıklamasının gizli bilgi veya kişisel veri içermediğini doğrulayın, ardından aşağıdan açıklamanın gönderilmesini açıkça etkinleştirin. Gerçek kanıt olmadan sunucu tahmin yürütmek yerine isteği reddeder.",
+      "consent": "Bu istek için arındırılmış teknik olay meta verilerinin harici yapay zekâ sağlayıcısına gönderilmesine onay veriyorum.",
+      "includeDescription": "Olay başlığının ve açıklamasının yapılandırılmış harici yapay zekâ sağlayıcısına gönderilmesini açıkça kabul ediyorum (hassas bilgiler maskelenir ancak yine de kişisel veri içerebilir).",
+      "request": "Tanı iste",
+      "queued": "Yapay zekâ tanısı kuyruğa alındı. Sonucu görmek için yenileyin; harekete geçmeden önce önerileri inceleyin.",
+      "waiting": "Celery worker bekleniyor…"
+    },
+    "operations": {
+      "requestTitle": "Kontrollü yeniden başlatma iste",
+      "requestDescription": "Bu form gönderildiğinde yeniden başlatma yapılmaz. İkinci bir kişinin onaylaması gerekir; ardından güvenilir bir sunucu yürütücüsü işlemi gerçekleştirir.",
+      "targetLabel": "Hedef hizmet",
+      "reasonPlaceholder": "Başarısız kontrolleri ve operasyonel gerekçeyi açıklayın (en az 15 karakter).",
+      "submit": "İsteği gönder",
+      "submitted": "Yeniden başlatma isteği gönderildi. Farklı bir yöneticinin onaylaması gerekir.",
+      "listTitle": "Altyapı işlem istekleri",
+      "emptyTitle": "İstek yok",
+      "emptyDescription": "Kontrollü yeniden başlatma istekleri ikinci kişi onayı için burada görünür.",
+      "meta": "İsteyen: {requester} · Onaylayan: {approver} · Bitiş: {expires}",
+      "separateApprover": "Bu isteği farklı bir yöneticinin onaylaması gerekir.",
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "cancel": "İptal et",
+      "approved": "İşlem onaylandı. Kurulu ve etkinse sunucu zamanlayıcısı işlemi yürütür.",
+      "rejected": "İşlem reddedildi.",
+      "cancelled": "İstek iptal edildi.",
+      "summary": "{count, plural, one {{total} işlem} other {{total} işlem}} · Sayfa {page}",
+      "audited": "İşlemler denetlenir, hedefe göre sınırlandırılır ve asla web süreci içinde yürütülmez."
+    },
+    "footer": "Erişim, her API isteğinde Django RBAC ile denetlenir. Yapay zekâ çıktısı tavsiye niteliğindedir, otomatik bir düzeltme değildir. Celery yeniden başlatmaları, ikinci kişi onayından sonra bağımsız olarak kurulan sunucu zamanlayıcısı tarafından tetiklenir. Redis için manuel runbook adımları gerekir.",
+    "values": {
+      "severity": {
+        "low": "Düşük",
+        "medium": "Orta",
+        "high": "Yüksek",
+        "critical": "Kritik"
+      },
+      "incidentStatus": {
+        "open": "Açık",
+        "investigating": "İnceleniyor",
+        "mitigated": "Etkisi azaltıldı",
+        "resolved": "Çözüldü",
+        "closed": "Kapatıldı"
+      },
+      "operationStatus": {
+        "pending": "Beklemede",
+        "approved": "Onaylandı",
+        "rejected": "Reddedildi",
+        "cancelled": "İptal edildi",
+        "running": "Çalışıyor",
+        "succeeded": "Başarılı",
+        "failed": "Başarısız",
+        "expired": "Süresi doldu"
+      },
+      "diagnosisStatus": {
+        "queued": "Kuyrukta",
+        "running": "Çalışıyor",
+        "succeeded": "Başarılı",
+        "failed": "Başarısız"
+      },
+      "eventType": {
+        "created": "Oluşturuldu",
+        "assigned": "Atandı",
+        "status": "Durum değişikliği",
+        "comment": "Yorum",
+        "ai": "Yapay zekâ tanısı"
+      },
+      "target": {
+        "celery_worker": "Celery Worker",
+        "celery_beat": "Celery Beat",
+        "redis": "Redis"
+      }
+    },
+    "route": {
+      "checking": "Erişim kontrol ediliyor…",
+      "signIn": "Gözlemlenebilirlik iş akışlarına erişmek için giriş yapın.",
+      "errorTitle": "Erişim doğrulanamadı.",
+      "errorDescription": "İzin hizmeti kullanılamıyor. Hiçbir şey değiştirilmedi.",
+      "retry": "Tekrar dene",
+      "loading": "İzinler yükleniyor…",
+      "noRole": "Bir yöneticiden size Gözlemlenebilirlik rolü atamasını isteyin."
+    },
+    "errors": {
+      "forbidden": "Bu işlem için izniniz yok.",
+      "requestFailed": "İstek başarısız oldu (HTTP {status}).",
+      "requestFailedNetwork": "İstek başarısız oldu (HTTP ağ hatası).",
+      "unexpected": "Beklenmeyen bir hata oluştu."
+    }
+  }
+}

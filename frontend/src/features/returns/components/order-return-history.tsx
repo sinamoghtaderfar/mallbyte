@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuthStore } from "@/features/auth/auth-store";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getSessionGeneration, isCurrentSession, subscribeToSessionInvalidation } from "@/lib/auth/session-storage";
 import { getReturnsPage } from "../api";
@@ -20,6 +22,8 @@ export function OrderReturnHistory({ children }: { children: ReactNode }) {
 }
 
 function HistoryProvider({ children }: { children: ReactNode }) {
+  const t = useTranslations("returns.history");
+  const format = useFormat();
   const [history, setHistory] = useState<History>(initial);
   const snapshot = useRef(initial);
   const nextPage = useRef<number | null>(1);
@@ -73,9 +77,9 @@ function HistoryProvider({ children }: { children: ReactNode }) {
   }, [publish]);
   return <Context.Provider value={{ ...history, ensureLoaded }}>
     {children}
-    {history.attempted && (!history.complete || history.loading || history.error) && <aside aria-label="Order return history" className="mt-4 rounded-2xl border border-slate-200 bg-surface p-4 text-sm text-slate-600">
-      {history.loading ? <p role="status">Checking return history…</p> : history.error ? <p role="alert">Return history could not be checked: {history.error}</p> : !history.complete ? <p>Return statuses reflect {history.returns.length} of {history.count} checked requests. More return history has not been checked.</p> : null}
-      {!history.complete && <button type="button" disabled={history.loading} onClick={loadPage} className="mt-2 rounded-xl border border-slate-300 px-3 py-2 disabled:opacity-50">{history.error ? "Retry return history" : "Check more return history"}</button>}
+    {history.attempted && (!history.complete || history.loading || history.error) && <aside aria-label={t("landmark")} className="mt-4 rounded-2xl border border-slate-200 bg-surface p-4 text-sm text-slate-600">
+      {history.loading ? <p role="status">{t("loading")}</p> : history.error ? <p role="alert">{t("error", { error: history.error })}</p> : !history.complete ? <p>{t("partial", { checked: format.number(history.returns.length), total: history.count })}</p> : null}
+      {!history.complete && <button type="button" disabled={history.loading} onClick={loadPage} className="mt-2 rounded-xl border border-slate-300 px-3 py-2 disabled:opacity-50">{history.error ? t("retry") : t("loadMore")}</button>}
     </aside>}
   </Context.Provider>;
 }

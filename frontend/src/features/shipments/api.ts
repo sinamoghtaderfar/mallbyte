@@ -24,36 +24,8 @@ export type SellerFulfillmentStatus =
   | "cancelled"
   | "refunded";
 
-export const SHIPMENT_STATUS_LABELS: Record<ShipmentStatus, string> = {
-  pending: "Pending",
-  ready_to_ship: "Ready to ship",
-  shipped: "Shipped",
-  in_transit: "In transit",
-  out_for_delivery: "Out for delivery",
-  delivered: "Delivered",
-  failed: "Failed",
-  returned: "Returned",
-  cancelled: "Cancelled",
-};
-
-export const SHIPMENT_CARRIER_LABELS: Record<ShipmentCarrier, string> = {
-  post: "Post",
-  dhl: "DHL",
-  tipax: "Tipax",
-  snapbox: "Snapbox",
-  other: "Other",
-};
-
-export function getShipmentStatusLabel(status: string) {
-  return (
-    SHIPMENT_STATUS_LABELS[status as ShipmentStatus] ??
-    status.replaceAll("_", " ")
-  );
-}
-
-export function getShipmentCarrierLabel(carrier: string) {
-  return SHIPMENT_CARRIER_LABELS[carrier as ShipmentCarrier] ?? carrier;
-}
+/** Carriers an admin can choose when creating a shipment; labels live in `shipping.carriers.*`. */
+export const SHIPMENT_CARRIERS: readonly ShipmentCarrier[] = ["post", "dhl", "tipax", "snapbox", "other"];
 
 export type ShipmentListItem = {
   id: number;

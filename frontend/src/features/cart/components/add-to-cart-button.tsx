@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
 
@@ -17,6 +18,7 @@ type AddToCartButtonProps = {
 };
 
 export function AddToCartButton({ productId, disabled }: AddToCartButtonProps) {
+  const t = useTranslations("cart.addToCart");
   const router = useRouter();
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -59,7 +61,7 @@ export function AddToCartButton({ productId, disabled }: AddToCartButtonProps) {
         className="w-full rounded-full"
       >
         {!isAdding && <ShoppingBag size={18} aria-hidden="true" />}
-        {isAdding ? "Adding..." : "Add to cart"}
+        {isAdding ? t("adding") : t("add")}
       </Button>
 
       {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -8,32 +9,19 @@ import {
   type AdminSellerStatus,
   getAdminSellers,
 } from "@/features/admin-sellers/api";
+import { isSellerStatus, SELLER_STATUSES } from "@/features/admin-sellers/status";
 import { BadgeCheck, Clock3, Store } from "lucide-react";
 
 import { StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader, StatCard } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
+import { Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Notice, Skeleton } from "@/components/ui/states";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
-
-const statusLabels: Record<AdminSellerStatus, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  rejected: "Rejected",
-  suspended: "Suspended",
-  offboarded: "Offboarded",
-};
-
-function formatMoney(value: string) {
-  return `${Number(value).toLocaleString()} IRR`;
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString();
-}
 
 function getSellerStoreLabel(seller: AdminSeller) {
   return (
@@ -57,6 +45,9 @@ function getSellerOwnerLabel(seller: AdminSeller) {
 }
 
 export function AdminSellersList() {
+  const t = useTranslations("adminSellers");
+  const tc = useTranslations("common");
+  const format = useFormat();
   const [sellers, setSellers] = useState<AdminSeller[]>([]);
   const [query, setQuery] = useState<{
     page: number;
@@ -126,56 +117,58 @@ export function AdminSellersList() {
     (seller) => seller.status === "approved",
   ).length;
 
+  const pageCount = Math.max(1, Math.ceil(pagination.count / 20));
+
   return (
     <main className="grid gap-6">
-      <PageHeader eyebrow="Admin" title="Seller management"
-        description="Review seller applications, approve verified stores, and keep track of rejected or suspended sellers."
-        actions={<Link href="/admin/returns" className={buttonStyles({ variant: "secondary" })}>Return management</Link>} />
+      <PageHeader eyebrow={t("list.eyebrow")} title={t("list.title")}
+        description={t("list.description")}
+        actions={<Link href="/admin/returns" className={buttonStyles({ variant: "secondary" })}>{t("list.returnManagement")}</Link>} />
 
-      <section aria-label="Seller summary" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
-        <StatCard label="Matching sellers (all pages)" value={pagination.count} icon={<Store size={16} />} />
-        <StatCard label="Pending review (this page)" value={pendingCount} icon={<Clock3 size={16} />} tone={pendingCount ? "brand" : "default"} />
-        <StatCard label="Approved sellers (this page)" value={approvedCount} icon={<BadgeCheck size={16} />} />
+      <section aria-label={t("list.summaryLabel")} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
+        <StatCard label={t("list.matchingSellers")} value={format.number(pagination.count)} icon={<Store size={16} />} />
+        <StatCard label={t("list.pendingOnPage")} value={format.number(pendingCount)} icon={<Clock3 size={16} />} tone={pendingCount ? "brand" : "default"} />
+        <StatCard label={t("list.approvedOnPage")} value={format.number(approvedCount)} icon={<BadgeCheck size={16} />} />
       </section>
 
       <Card padded={false} className="overflow-hidden">
         <div className="p-5 sm:p-6">
-          <CardHeader title="Seller applications" description="Open an application to verify documents and decide."
-            action={<Select aria-label="Seller status" value={statusFilter} className="w-48"
+          <CardHeader title={t("list.applicationsTitle")} description={t("list.applicationsDescription")}
+            action={<Select aria-label={t("list.statusFilter")} value={statusFilter} className="w-48"
               onChange={(event) => changeQuery({ page: 1, status: event.target.value as "all" | AdminSellerStatus })}>
-              <option value="all">All statuses</option>
-              {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              <option value="all">{t("list.allStatuses")}</option>
+              {SELLER_STATUSES.map((value) => <option key={value} value={value}>{t(`status.${value}`)}</option>)}
             </Select>} />
         </div>
 
         {isLoading ? (
           <div role="status" className="grid gap-2 border-t border-line p-5">
-            <span className="sr-only">Loading sellers...</span>
+            <span className="sr-only">{t("list.loading")}</span>
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
           </div>
         ) : error ? (
           <div className="border-t border-line p-5">
-            <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={() => setRetry((value) => value + 1)}>Retry sellers</Button>}>{error}</Notice>
+            <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={() => setRetry((value) => value + 1)}>{t("list.retry")}</Button>}>{error}</Notice>
           </div>
         ) : sellers.length === 0 ? (
-          <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">No seller applications found.</p>
+          <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">{t("list.empty")}</p>
         ) : (
           <div className="overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[46rem]">
-              <thead><tr><th scope="col">Store</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col" className="text-end">Sales</th><th scope="col">Created</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+              <thead><tr><th scope="col">{t("list.columns.store")}</th><th scope="col">{t("list.columns.owner")}</th><th scope="col">{t("list.columns.status")}</th><th scope="col" className="text-end">{t("list.columns.sales")}</th><th scope="col">{t("list.columns.created")}</th><th scope="col"><span className="sr-only">{t("list.columns.action")}</span></th></tr></thead>
               <tbody>
                 {sellers.map((seller) => (
                   <tr key={seller.id}>
                     <td>
                       <Link href={`/admin/sellers/${seller.id}`} className="font-medium text-foreground underline-offset-4 hover:underline">{getSellerStoreLabel(seller)}</Link>
-                      <p className="mt-0.5 text-xs text-muted">{seller.business_email}</p>
+                      <p className="mt-0.5 text-xs text-muted"><Ltr>{seller.business_email}</Ltr></p>
                     </td>
                     <td className="text-slate-700">{getSellerOwnerLabel(seller)}</td>
-                    <td><StatusBadge status={seller.status} label={statusLabels[seller.status] ?? seller.status} /></td>
-                    <td className="text-end font-medium text-foreground">{formatMoney(seller.total_sales)}</td>
-                    <td className="whitespace-nowrap text-muted">{formatDate(seller.created_at)}</td>
+                    <td><StatusBadge status={seller.status} label={isSellerStatus(seller.status) ? t(`status.${seller.status}`) : undefined} /></td>
+                    <td className="text-end font-medium text-foreground">{t("amount", { amount: format.amount(seller.total_sales) })}</td>
+                    <td className="whitespace-nowrap text-muted">{format.date(seller.created_at)}</td>
                     <td className="text-end">
-                      <Link href={`/admin/sellers/${seller.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>Review</Link>
+                      <Link href={`/admin/sellers/${seller.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>{t("list.review")}</Link>
                     </td>
                   </tr>
                 ))}
@@ -183,10 +176,10 @@ export function AdminSellersList() {
             </table>
           </div>
         )}
-        <Pagination className="border-t border-line px-5 py-3" label="Seller pages"
-          summary={`Page ${query.page} of ${Math.max(1, Math.ceil(pagination.count / 20))}`}
+        <Pagination className="border-t border-line px-5 py-3" label={t("list.pagination")}
+          summary={tc("pagination.pageOf", { page: format.number(query.page), pages: format.number(pageCount) })}
           canPrevious={query.page !== 1 && !isLoading} canNext={Boolean(pagination.next) && !isLoading && !error}
-          previousLabel="Previous sellers" nextLabel="Next sellers"
+          previousLabel={t("list.previous")} nextLabel={t("list.next")}
           onPrevious={() => changeQuery({ ...query, page: query.page - 1 })}
           onNext={() => changeQuery({ ...query, page: query.page + 1 })} />
       </Card>

@@ -1,1 +1,389 @@
-{}
+{
+  "meta": {
+    "title": "Observability",
+    "workflowsTitle": "Incident & Operations Center"
+  },
+  "access": {
+    "checkingSession": "Checking your session…",
+    "signIn": "Sign in to open Observability.",
+    "errorTitle": "Cannot verify Observability permissions.",
+    "errorDescription": "The permission service is unavailable. Nothing was changed.",
+    "retry": "Retry",
+    "loading": "Loading Observability permissions…",
+    "missingPermission": "Your account does not have {permission} permission."
+  },
+  "errors": {
+    "unexpected": "An unexpected error occurred.",
+    "forbidden": "Access denied. Your Observability role does not allow this operation.",
+    "sessionExpired": "Session expired. Please sign in again.",
+    "noSnapshot": "No current health snapshot. Check the scheduled Celery collector.",
+    "requestFailed": "Request failed ({status}).",
+    "requestFailedNetwork": "Request failed (network error)."
+  },
+  "values": {
+    "health": {
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "unhealthy": "Unhealthy",
+      "unknown": "Unknown"
+    },
+    "media": {
+      "healthy": "Healthy",
+      "pending": "Pending",
+      "degraded": "Degraded",
+      "disabled": "Disabled"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error",
+      "critical": "Critical"
+    },
+    "alertStatus": {
+      "open": "Open",
+      "acknowledged": "Acknowledged",
+      "resolved": "Resolved"
+    },
+    "taskStatus": {
+      "started": "Started",
+      "success": "Success",
+      "failure": "Failure",
+      "retry": "Retry",
+      "revoked": "Revoked",
+      "unknown": "Unknown"
+    },
+    "auditAction": {
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "login": "Login",
+      "logout": "Logout",
+      "export": "Export",
+      "approve": "Approve",
+      "reject": "Reject",
+      "assign": "Assign",
+      "system": "System"
+    }
+  },
+  "dashboard": {
+    "eyebrow": "Engineering control center",
+    "title": "Observability",
+    "description": "Production signals, API latency, reliability and incident response. Real data from the Django backend.",
+    "incidentCenter": "Incident Center",
+    "staleSnapshot": "Stale snapshot",
+    "unknownHealth": "Unknown health",
+    "snapshotAt": "Snapshot: {time}",
+    "sectionsLabel": "Observability sections",
+    "tabs": {
+      "overview": "Overview",
+      "requests": "Requests",
+      "errors": "Errors",
+      "alerts": "Alerts",
+      "tasks": "Celery Tasks",
+      "audit": "Audit"
+    },
+    "overview": {
+      "title": "Performance at a glance",
+      "description": "Stats reflect the selected window; system health reflects the latest snapshot.",
+      "windowLabel": "Metrics time window",
+      "unavailable": "Some panels are unavailable: {errors}",
+      "loading": "Loading live metrics…",
+      "keyMetrics": "Key metrics"
+    },
+    "windows": {
+      "1h": "1h",
+      "6h": "6h",
+      "24h": "24h",
+      "7d": "7d"
+    },
+    "stats": {
+      "requests": "API requests",
+      "errorRate": "5xx error rate",
+      "averageResponse": "Average response",
+      "p95Response": "P95 response"
+    },
+    "units": {
+      "percent": "{value}<unit>%</unit>",
+      "milliseconds": "{value}<unit>ms</unit>"
+    },
+    "traffic": {
+      "title": "API traffic",
+      "description": "Request volume over the selected period",
+      "chartLabel": "Requests per time bucket",
+      "series": "Requests",
+      "empty": "No request traffic recorded in this window."
+    },
+    "services": {
+      "title": "Service health",
+      "stale": "Warning: latest snapshot is stale",
+      "latest": "Latest periodic health snapshot",
+      "host": "Host: <code>{host}</code> · {time}",
+      "empty": "No health snapshot is available yet."
+    },
+    "media": {
+      "title": "Public image optimization",
+      "historicalDiscovery": "Historical discovery",
+      "pausedAtLimit": "Paused at limit",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "outstanding": "Outstanding / limit",
+      "outstandingValue": "{outstanding} / {limit}",
+      "worker": "Worker snapshot",
+      "pending": "Pending",
+      "processing": "Processing",
+      "retry": "Awaiting retry",
+      "completed": "Completed",
+      "failed": "Failed",
+      "lastDiscovery": "Last discovery",
+      "never": "Never",
+      "lastRegistered": "Registered in last scan"
+    },
+    "host": {
+      "title": "Host utilization",
+      "description": "CPU, memory and disk from recent scheduled snapshots",
+      "chartLabel": "Host CPU memory and disk utilization",
+      "cpu": "CPU",
+      "memory": "RAM",
+      "disk": "Disk",
+      "empty": "No snapshot history available."
+    },
+    "operations": {
+      "title": "Operations summary",
+      "description": "Counts are reported by the backend",
+      "openAlerts": "Open alerts",
+      "errorLogs": "Error logs in window",
+      "slowRequests": "Slow requests",
+      "reviewAlerts": "Review alerts"
+    },
+    "paths": {
+      "title": "Most requested paths",
+      "description": "Top endpoints by request count",
+      "series": "Requests",
+      "empty": "No endpoints to display."
+    },
+    "lists": {
+      "description": "Server-paginated results; access enforced by Django RBAC",
+      "loading": "Loading records…",
+      "emptyTitle": "No records found.",
+      "emptyDescription": "Try a different filter or time window.",
+      "summary": "{count, plural, one {{total} record} other {{total} records}} · Page {page}",
+      "titles": {
+        "requests": "HTTP Request Logs",
+        "errors": "Error Tracking",
+        "alerts": "Observability Alerts",
+        "tasks": "Celery Task Logs",
+        "audit": "Audit Trail"
+      },
+      "pagination": {
+        "requests": "HTTP Request Logs pages",
+        "errors": "Error Tracking pages",
+        "alerts": "Observability Alerts pages",
+        "tasks": "Celery Task Logs pages",
+        "audit": "Audit Trail pages"
+      }
+    },
+    "filters": {
+      "pathPlaceholder": "Filter endpoint path",
+      "pathLabel": "Filter request path",
+      "methodLabel": "HTTP method",
+      "allMethods": "All methods",
+      "apply": "Apply filter",
+      "severityLabel": "Error severity",
+      "allSeverities": "All severities",
+      "unresolvedOnly": "Unresolved only",
+      "alertStatusLabel": "Alert status",
+      "allAlerts": "All alerts",
+      "taskStatusLabel": "Task status",
+      "allTasks": "All tasks"
+    },
+    "columns": {
+      "time": "Time",
+      "method": "Method",
+      "path": "Path",
+      "status": "Status",
+      "latency": "Latency",
+      "exception": "Exception / Endpoint",
+      "severity": "Severity",
+      "state": "State",
+      "action": "Action",
+      "alert": "Alert",
+      "created": "Created",
+      "task": "Task",
+      "duration": "Duration",
+      "actor": "Actor",
+      "object": "Object / Description"
+    },
+    "actions": {
+      "createIncident": "Create incident",
+      "resolveError": "Resolve error",
+      "acknowledge": "Acknowledge",
+      "resolve": "Resolve"
+    },
+    "systemActor": "System",
+    "confirm": {
+      "acknowledgeAlert": "Acknowledge alert: {title}?",
+      "resolveAlert": "Resolve alert: {title}?",
+      "resolveError": "Mark error {type} as resolved?"
+    },
+    "notices": {
+      "alertAcknowledged": "Alert acknowledged.",
+      "alertResolved": "Alert resolved.",
+      "errorResolved": "Error marked resolved.",
+      "incidentCreated": "Incident created from this error. Open Incident Center to manage it."
+    },
+    "footer": "Only authorized data is requested; Backend RBAC is authoritative. AI recommendations require human verification. The Host Runner handles separately approved restarts."
+  },
+  "workflows": {
+    "back": "Back to monitoring",
+    "eyebrow": "Observability",
+    "title": "Incident & Operations Center",
+    "crumbRoot": "Observability",
+    "crumbCurrent": "Ops workflows",
+    "description": "Track incidents, request AI-assisted diagnosis and review tightly controlled infrastructure operations.",
+    "refreshed": "Data refreshed.",
+    "summaryLabel": "Workflow summary",
+    "stats": {
+      "openIncidents": "Open incidents",
+      "criticalIncidents": "Critical incidents",
+      "pendingApprovals": "Pending approvals"
+    },
+    "sectionsLabel": "Workflow sections",
+    "tabs": {
+      "incidents": "Incidents",
+      "operations": "Operations"
+    },
+    "loading": "Loading live records…",
+    "create": {
+      "title": "Create incident",
+      "titlePlaceholder": "Short incident title",
+      "titleLabel": "Incident title",
+      "descriptionPlaceholder": "What happened? Avoid personal or secret data.",
+      "descriptionLabel": "Incident description",
+      "severityLabel": "Severity",
+      "sourceErrorPlaceholder": "Related ErrorLog UUID (optional)",
+      "sourceErrorLabel": "Related ErrorLog UUID",
+      "sourceAlertPlaceholder": "Related Alert UUID (optional)",
+      "sourceAlertLabel": "Related Alert UUID",
+      "submit": "Create incident",
+      "created": "Incident created."
+    },
+    "list": {
+      "title": "Recent incidents",
+      "emptyTitle": "No incidents yet",
+      "emptyDescription": "Incidents created here or from error tracking appear in this list.",
+      "fallbackTitle": "Incident <code>{id}</code>",
+      "summary": "{count, plural, one {{total} incident} other {{total} incidents}} · Page {page}"
+    },
+    "detail": {
+      "label": "Selected incident",
+      "emptyTitle": "No incident selected",
+      "emptyDescription": "Select an incident to inspect and manage it.",
+      "restricted": "Detailed incident notes require operator access.",
+      "assignedTo": "Assigned user ID: {id}",
+      "unassigned": "Assigned user ID: Unassigned",
+      "assigneePlaceholder": "Staff user ID",
+      "assigneeLabel": "Assignee user ID",
+      "assign": "Assign",
+      "assigned": "Incident assigned.",
+      "updateStatus": "Update status",
+      "nextStatusLabel": "Next incident status",
+      "notePlaceholder": "Reason or resolution note (10+ chars for Resolve)",
+      "saveStatus": "Save status",
+      "statusUpdated": "Incident status updated.",
+      "timeline": "Timeline",
+      "noEvents": "No events recorded yet.",
+      "addComment": "Add note as comment",
+      "commentSaved": "Comment saved."
+    },
+    "ai": {
+      "title": "AI-assisted diagnosis",
+      "disclaimer": "AI provides unverified hypotheses, not a confirmed root cause. Only explicit, privacy-reviewed evidence is sent to the external provider. Runs asynchronously in Celery.",
+      "noEvidence": "This incident has no linked Error Log. To request AI analysis, first verify the incident title and description contain no secrets or personal data, then explicitly enable sending the description below. Without real evidence, the server rejects the request rather than guessing.",
+      "consent": "I consent to sending sanitized technical incident metadata to the external AI provider for this request.",
+      "includeDescription": "I explicitly agree to send the incident title and description to the configured external AI provider (redacted, but may still contain personal data).",
+      "request": "Request diagnosis",
+      "queued": "AI diagnosis queued. Refresh to see the result; review suggestions before acting.",
+      "waiting": "Waiting for the Celery worker…"
+    },
+    "operations": {
+      "requestTitle": "Request a controlled restart",
+      "requestDescription": "No restart occurs when this form is submitted. A second person must approve it, then a trusted host runner executes it.",
+      "targetLabel": "Service target",
+      "reasonPlaceholder": "Describe failed checks and the operational reason (15+ chars).",
+      "submit": "Submit request",
+      "submitted": "Restart request submitted. A different administrator must approve it.",
+      "listTitle": "Infrastructure operation requests",
+      "emptyTitle": "No requests",
+      "emptyDescription": "Controlled restart requests appear here for second-person approval.",
+      "meta": "Requester: {requester} · Approver: {approver} · Expires: {expires}",
+      "separateApprover": "A separate administrator must approve this request.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "cancel": "Cancel",
+      "approved": "Operation approved. The host timer will execute it if installed and enabled.",
+      "rejected": "Operation rejected.",
+      "cancelled": "Request cancelled.",
+      "summary": "{count, plural, one {{total} operation} other {{total} operations}} · Page {page}",
+      "audited": "Operations are audited, limited by target and never execute inside the web process."
+    },
+    "footer": "Access is enforced by Django RBAC on every API request. AI output is advisory, not an automated fix. Celery restarts are dispatched by the independently installed host timer after second-person approval. Redis requires manual runbook steps.",
+    "values": {
+      "severity": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "incidentStatus": {
+        "open": "Open",
+        "investigating": "Investigating",
+        "mitigated": "Mitigated",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "operationStatus": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "running": "Running",
+        "succeeded": "Succeeded",
+        "failed": "Failed",
+        "expired": "Expired"
+      },
+      "diagnosisStatus": {
+        "queued": "Queued",
+        "running": "Running",
+        "succeeded": "Succeeded",
+        "failed": "Failed"
+      },
+      "eventType": {
+        "created": "Created",
+        "assigned": "Assigned",
+        "status": "Status change",
+        "comment": "Comment",
+        "ai": "AI diagnosis"
+      },
+      "target": {
+        "celery_worker": "Celery Worker",
+        "celery_beat": "Celery Beat",
+        "redis": "Redis"
+      }
+    },
+    "route": {
+      "checking": "Checking access…",
+      "signIn": "Sign in to access Observability workflows.",
+      "errorTitle": "Could not verify access.",
+      "errorDescription": "The permission service is unavailable. Nothing was changed.",
+      "retry": "Retry",
+      "loading": "Loading permissions…",
+      "noRole": "Ask an admin to assign an Observability role."
+    },
+    "errors": {
+      "forbidden": "You do not have permission for this action.",
+      "requestFailed": "Request failed (HTTP {status}).",
+      "requestFailedNetwork": "Request failed (HTTP network).",
+      "unexpected": "An unexpected error occurred."
+    }
+  }
+}

@@ -1,1 +1,25 @@
-{}
+{
+  "roleOption": "{label} ({code})",
+  "roles": {
+    "super_admin": "Super administrator",
+    "vendor_manager": "Vendor manager",
+    "content_admin": "Content admin",
+    "product_admin": "Product admin",
+    "vendor": "Vendor",
+    "customer": "Customer",
+    "support_agent": "Support agent",
+    "support_manager": "Support manager",
+    "inventory_manager": "Inventory manager",
+    "inventory_supervisor": "Inventory supervisor",
+    "warehouse_operator": "Warehouse operator",
+    "analytics_manager": "Analytics manager",
+    "analytics_viewer": "Analytics viewer",
+    "content_viewer": "Content viewer",
+    "content_editor": "Content editor",
+    "content_publisher": "Content publisher",
+    "content_manager": "Content manager",
+    "observability_viewer": "Observability viewer",
+    "observability_operator": "Observability operator",
+    "observability_admin": "Observability admin"
+  }
+}

@@ -36,7 +36,7 @@ export const sessionClient = axios.create(options);
  * The API localizes messages from Accept-Language. Send the route locale explicitly so the
  * browser's own language list never overrides the language the visitor chose.
  */
-function withLanguage<T extends InternalAxiosRequestConfig>(request: T) {
+export function withLanguage<T extends InternalAxiosRequestConfig>(request: T) {
   request.headers["Accept-Language"] = apiLocale();
   return request;
 }

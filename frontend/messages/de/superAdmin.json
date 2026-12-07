@@ -1,1 +1,312 @@
-{}
+{
+  "sections": {
+    "label": "Superadmin-Bereiche",
+    "overview": "Übersicht",
+    "users": "Benutzer",
+    "roles": "Rollen & Berechtigungen",
+    "products": "Produktprüfung",
+    "audit": "Prüfprotokoll",
+    "settings": "Betrieb"
+  },
+  "workspaces": {
+    "categories": {
+      "title": "Produktkategorien",
+      "description": "Kategorien und ihre Bilder verwalten"
+    },
+    "sellers": {
+      "title": "Verkäufer",
+      "description": "Anträge und Verkäuferverifizierung"
+    },
+    "support": {
+      "title": "Support",
+      "description": "Anfragen und Mitarbeiter-Workflows"
+    },
+    "orders": {
+      "title": "Bestellungen",
+      "description": "Kundenbestellungen und Auftragsabwicklung"
+    },
+    "returns": {
+      "title": "Rücksendungen",
+      "description": "Rücksendungen und Rückerstattungen"
+    },
+    "shipments": {
+      "title": "Sendungen",
+      "description": "Sendungsverfolgung"
+    },
+    "financial": {
+      "title": "Finanzen",
+      "description": "Berichte, Guthaben und Abgleich"
+    },
+    "analytics": {
+      "title": "Analysen",
+      "description": "Finanzanalysen"
+    },
+    "content": {
+      "title": "Inhalte & Einstellungen",
+      "description": "Seiten, Navigation und Banner"
+    },
+    "observability": {
+      "title": "Systemüberwachung",
+      "description": "Zustand, Warnungen und Vorfall-Workflows"
+    },
+    "inventory": {
+      "title": "Bestand",
+      "description": "Lagerbestand und Lagerbetrieb"
+    }
+  },
+  "pagination": {
+    "loading": "Seite wird geladen…",
+    "page": "Seite {page}"
+  },
+  "console": {
+    "checkingAccess": "Superadmin-Zugriff wird geprüft…",
+    "deniedTitle": "Nur für Superadmins",
+    "deniedDescription": "Diese Konsole erfordert ein angemeldetes Superuser-Konto. Die Django-API erzwingt den Zugriff unabhängig davon.",
+    "eyebrow": "Plattformsteuerung",
+    "title": "Superadmin-Konsole",
+    "usersTitle": "Benutzerverwaltung",
+    "description": "Verwalten Sie Identitäten, Zugriffe, Moderation, Prüfungen und Plattformbetrieb. Jede Änderung wird von der API durchgesetzt und protokolliert.",
+    "usersDescription": "Prüfen Sie Konten und verwalten Sie autorisierte Schließungen.",
+    "signedInAs": "Angemeldet als <ltr>{email}</ltr>",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "retry": "Erneut versuchen",
+    "saving": "Änderungen werden gespeichert…"
+  },
+  "roles": {
+    "createTitle": "Rolle erstellen",
+    "createDescription": "Rollen beginnen auf Stufe 10 ohne Berechtigungen; erteilen Sie Berechtigungen weiter unten.",
+    "created": "Rolle erstellt.",
+    "code": "Rollencode",
+    "codeHint": "Code in Kleinbuchstaben, z. B. support_lead.",
+    "codePlaceholder": "Rollencode (z. B. support_lead)",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Rollenbeschreibung",
+    "create": "Rolle erstellen",
+    "assignTitle": "Rolle zuweisen",
+    "assignDescription": "Verwenden Sie eine Benutzer-ID aus dem Bereich Benutzer. Berechtigungen werden von der API geprüft.",
+    "userId": "Benutzer-ID",
+    "role": "Rolle",
+    "selectRole": "Rolle auswählen",
+    "assign": "Rolle zuweisen",
+    "editTitle": "Rollenberechtigung bearbeiten",
+    "editDescription": "Systemrollen können hier nicht geändert werden. Änderungen invalidieren den Berechtigungscache und werden protokolliert.",
+    "permissionUpdated": "Rollenberechtigung aktualisiert und protokolliert.",
+    "chooseRole": "Nicht-System-Rolle auswählen",
+    "permission": "Berechtigung",
+    "choosePermission": "Berechtigung auswählen",
+    "change": "Änderung",
+    "grant": "Berechtigung erteilen",
+    "revoke": "Berechtigung entziehen",
+    "update": "Berechtigung aktualisieren",
+    "catalog": "Rollenkatalog",
+    "catalogSummary": "{roles, plural, one {# Rolle} other {# Rollen}} · {permissions, plural, one {# Berechtigung} other {# Berechtigungen}}",
+    "loading": "Rollen werden geladen…",
+    "emptyTitle": "Noch keine Rollen",
+    "emptyDescription": "Erstellen Sie oben die erste Rolle und erteilen Sie ihr dann Berechtigungen.",
+    "systemRole": "Systemrolle",
+    "noDescription": "Keine Beschreibung",
+    "cardSummary": "{count, plural, one {# Berechtigung} other {# Berechtigungen}} · Stufe {level}",
+    "showMore": "{count} weitere anzeigen",
+    "assignConfirmTitle": "<ltr>{role}</ltr> Benutzer #{userId} zuweisen?",
+    "assignConfirmDescription": "Das Erteilen privilegierter Berechtigungen widerruft bestehende Sitzungen. Der Benutzer muss sich erneut anmelden und die genehmigte Registrierung sowie die Zwei-Faktor-Authentifizierung abschließen, bevor der administrative Zugriff verfügbar wird.",
+    "assignConfirm": "Zuweisung bestätigen",
+    "assigned": "Rolle zugewiesen und protokolliert.",
+    "removeTitle": "Rolle <ltr>{role}</ltr> entfernen?",
+    "removeDescription": "Die Rolle wird von <strong>{email}</strong> entfernt. Diese Änderung wird protokolliert.",
+    "remove": "Rolle entfernen",
+    "removed": "Rolle entfernt und protokolliert."
+  },
+  "operations": {
+    "title": "Plattformbetrieb",
+    "body": "Nutzen Sie die berechtigungsgeschützten Arbeitsbereiche unten für Inhalte, Finanzen und Überwachung. Infrastrukturgeheimnisse, Tokens, Datenbankeinstellungen und Sicherheitskontrollen sind bewusst nicht im Browser bearbeitbar."
+  },
+  "overview": {
+    "emptyTitle": "Keine Übersicht verfügbar",
+    "emptyDescription": "Die Plattformübersicht konnte nicht geladen werden. Versuchen Sie es oben erneut oder öffnen Sie direkt einen Arbeitsbereich.",
+    "loading": "Plattformübersicht wird geladen…",
+    "groups": {
+      "people": "Personen",
+      "commerce": "Katalog & Handel",
+      "access": "Zugriff & Prüfung"
+    },
+    "items": {
+      "users": "Benutzer",
+      "activeUsers": "Aktive Benutzer",
+      "sellers": "Verkäufer",
+      "pendingSellers": "Ausstehende Verkäufer",
+      "products": "Produkte",
+      "pendingProducts": "Zu prüfende Produkte",
+      "orders": "Bestellungen",
+      "openTickets": "Offene Anfragen",
+      "roles": "Rollen",
+      "adminActions": "Admin-Aktionen"
+    },
+    "activeHint": "{count} aktiv",
+    "adminActionsHint": "Kürzlich protokollierte Änderungen",
+    "openWorkspace": {
+      "sellers": "Arbeitsbereich Verkäufer öffnen",
+      "pendingSellers": "Arbeitsbereich ausstehende Verkäufer öffnen",
+      "orders": "Arbeitsbereich Bestellungen öffnen",
+      "openTickets": "Arbeitsbereich offene Anfragen öffnen"
+    },
+    "attentionEyebrow": "Handlungsbedarf",
+    "attentionTitle": "Warteschlangen mit ausstehender Entscheidung",
+    "pendingSellers": "{count, plural, one {# Verkäuferantrag wartet} other {# Verkäuferanträge warten}} auf Verifizierung",
+    "reviewSellers": "Verkäufer prüfen",
+    "pendingProducts": "{count, plural, one {# Produkt wartet} other {# Produkte warten}} auf Moderation",
+    "openProductReview": "Produktprüfung öffnen",
+    "openTickets": "{count, plural, one {# offene Supportanfrage} other {# offene Supportanfragen}}",
+    "openSupport": "Support öffnen",
+    "existingWorkspaces": "Bestehende Admin-Arbeitsbereiche"
+  },
+  "users": {
+    "searchLabel": "Benutzer suchen",
+    "searchPlaceholder": "Nach E-Mail oder Name suchen",
+    "statusFilter": "Kontostatus",
+    "statuses": {
+      "all": "Alle",
+      "active": "Aktiv",
+      "suspended": "Gesperrt",
+      "deleted": "Gelöscht"
+    },
+    "loading": "Benutzer werden geladen…",
+    "emptyTitle": "Keine passenden Benutzer",
+    "emptyDescription": "Versuchen Sie eine andere E-Mail-Adresse oder einen anderen Namen, oder leeren Sie die Suche.",
+    "columns": {
+      "user": "Benutzer",
+      "typeRoles": "Typ / Rollen",
+      "status": "Status",
+      "joined": "Registriert",
+      "action": "Aktion"
+    },
+    "rolesFor": "Rollen von {email}",
+    "removeRoleTitle": "Diese Rolle entfernen",
+    "removeRoleLabel": "Rolle {role} von {email} entfernen",
+    "emailVerified": "E-Mail bestätigt",
+    "emailUnverified": "E-Mail nicht bestätigt",
+    "approveEnrollment": "Registrierung genehmigen",
+    "view": "Benutzer anzeigen",
+    "viewLabel": "Benutzer {email} anzeigen",
+    "delete": "Benutzer löschen",
+    "deleteLabel": "Benutzer {email} löschen",
+    "assignRole": "Rolle zuweisen",
+    "assignRoleLabel": "{email} eine Rolle zuweisen",
+    "protected": "Geschützt",
+    "protectedTitle": "Privilegierte oder eigene Konten können hier nicht geändert werden",
+    "statusAction": "{action, select, suspend {Benutzer sperren} other {Benutzer aktivieren}}",
+    "statusActionLabel": "{action, select, suspend {Benutzer {email} sperren} other {Benutzer {email} aktivieren}}",
+    "pagination": "Benutzerseiten",
+    "summary": "{count, plural, one {# Benutzer} other {# Benutzer}} • Seite {page}"
+  },
+  "mfa": {
+    "privilegedSession": "Authenticator registriert · Privilegierte Sitzung aktiv",
+    "enrolled": "Authenticator registriert",
+    "enrollmentPending": "Registrierung ausstehend",
+    "enrollmentRequired": "Registrierung erforderlich",
+    "standard": "Standardkonto"
+  },
+  "enrollment": {
+    "title": "Registrierung für <ltr>{email}</ltr> genehmigen?",
+    "description": "Überprüfen Sie die Identität der Person persönlich oder durch einen Anruf unter einer zuvor hinterlegten Nummer. Fragen Sie nach der Registrierungsreferenz, die auf dem Bildschirm der Person angezeigt wird. Eine E-Mail allein reicht nicht aus.",
+    "reference": "Unabhängig überprüfte Registrierungsreferenz",
+    "confirm": "Überprüfte Registrierung genehmigen",
+    "approved": "Registrierung genehmigt. Der Benutzer kann jetzt eine Authenticator-App einrichten."
+  },
+  "status": {
+    "title": "{action, select, suspend {<ltr>{email}</ltr> sperren?} other {<ltr>{email}</ltr> aktivieren?}}",
+    "description": "Diese Aktion wird im Prüfprotokoll erfasst. Privilegierte Konten können hier nicht geändert werden.",
+    "reason": "Grund (erforderlich, mindestens 5 Zeichen)",
+    "suspend": "Benutzer sperren",
+    "activate": "Benutzer aktivieren",
+    "updated": "Benutzerstatus aktualisiert und protokolliert."
+  },
+  "account": {
+    "types": {
+      "superuser": "Superuser",
+      "staff": "Mitarbeiter",
+      "seller": "Verkäufer",
+      "customer": "Kunde"
+    },
+    "details": {
+      "userId": "Benutzer-ID",
+      "fullName": "Vollständiger Name",
+      "email": "E-Mail",
+      "type": "Kontotyp",
+      "roles": "Rollen",
+      "status": "Status",
+      "deletedAt": "Gelöscht am",
+      "deletionReason": "Löschgrund"
+    },
+    "unnamed": "Ohne Namen",
+    "viewTitle": "Benutzerdetails",
+    "sellerHistory": "Die Geschäftshistorie erfordert eine Prüfung im Verkäufer-Offboarding. Die Kontolöschung ist nicht verfügbar.",
+    "openOffboarding": "Verkäufer-Offboarding öffnen",
+    "errors": {
+      "expired": "Ihre verifizierte Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+      "forbidden": "Ihr Konto hat keine Berechtigung mehr, diesen Benutzer zu löschen.",
+      "notFound": "Dieser Benutzer wurde nicht gefunden. Aktualisieren Sie die Benutzerliste.",
+      "rateLimited": "Zu viele Anfragen. Warten Sie, bevor Sie es erneut versuchen.",
+      "server": "Der Server konnte die Löschung nicht bestätigen. Aktualisieren Sie die Benutzerliste, bevor Sie es erneut versuchen."
+    },
+    "deleteTitle": "Benutzerkonto löschen?",
+    "deleteConfirm": "Konto löschen",
+    "deleteDescription": "Der Benutzer verliert sofort den Zugriff und seine Sitzungen werden widerrufen. Bestellungen, Zahlungen und Prüfprotokoll bleiben erhalten.",
+    "deletionReason": "Löschgrund",
+    "deletionHint": "Erfassen Sie den geschäftlichen Grund. Geben Sie keine Passwörter oder Authentifizierungscodes an.",
+    "confirmEmail": "E-Mail-Adresse des Benutzers bestätigen",
+    "deleteFailed": "Löschung konnte nicht bestätigt werden",
+    "deleted": "Konto gelöscht und Sitzungen widerrufen."
+  },
+  "audit": {
+    "title": "Prüfprotokoll",
+    "description": "Von der API erfasste privilegierte Änderungen, neueste zuerst. Einträge sind schreibgeschützt.",
+    "errorTitle": "Prüfprotokoll nicht verfügbar",
+    "retry": "Prüfprotokollseite erneut laden",
+    "loading": "Protokollierte Aktionen werden geladen…",
+    "emptyTitle": "Keine protokollierten Aktionen gefunden",
+    "emptyDescription": "Privilegierte Änderungen in dieser Konsole werden hier angezeigt.",
+    "unknownActor": "Unbekannter Akteur",
+    "target": "Ziel",
+    "platform": "Plattform",
+    "details": "Details",
+    "pagination": "Prüfprotokollseiten",
+    "summary": "{count, plural, one {# protokollierte Aktion} other {# protokollierte Aktionen}} · Seite {page} von {pages}",
+    "previous": "Vorherige protokollierte Aktionen",
+    "next": "Nächste protokollierte Aktionen",
+    "actions": {
+      "assign_role": "Rolle zuweisen",
+      "remove_role": "Rolle entfernen",
+      "approve_seller": "Verkäufer genehmigen",
+      "reject_seller": "Verkäufer ablehnen",
+      "suspend_user": "Benutzer sperren",
+      "activate_user": "Benutzer aktivieren",
+      "change_permission": "Berechtigung ändern",
+      "create_role": "Rolle erstellen",
+      "delete_role": "Rolle löschen",
+      "delete_user": "Benutzer löschen",
+      "update_role": "Rolle aktualisieren"
+    }
+  },
+  "products": {
+    "statusLabel": "Status",
+    "hint": "Eine Genehmigung veröffentlicht das Produkt im Shop; eine Ablehnung gibt es mit Ihrer Begründung an den Verkäufer zurück.",
+    "errorTitle": "Produktprüfung nicht verfügbar",
+    "retry": "Produkte erneut laden",
+    "approved": "Produkt genehmigt.",
+    "rejected": "Produkt abgelehnt.",
+    "loading": "Produkte werden geladen…",
+    "emptyTitle": "{status, select, pending {Keine ausstehenden Produkte} approved {Keine genehmigten Produkte} rejected {Keine abgelehnten Produkte} draft {Keine Produktentwürfe} other {Keine passenden Produkte}}",
+    "emptyDescription": "Für diesen Filter wurden keine Produkte gefunden. Wählen Sie einen anderen Status, um frühere Entscheidungen zu prüfen.",
+    "listLabel": "Produkte",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "pagination": "Seiten der Produktmoderation",
+    "summary": "{count, plural, one {# passendes Produkt} other {# passende Produkte}} · Seite {page} von {pages}",
+    "previous": "Vorherige passende Produkte",
+    "next": "Nächste passende Produkte",
+    "rejectTitle": "{name} ablehnen?",
+    "rejectDescription": "Der Verkäufer sieht diese Begründung und kann das Produkt vor dem erneuten Einreichen überarbeiten.",
+    "rejectReason": "Ablehnungsgrund",
+    "rejectConfirm": "Produkt ablehnen"
+  }
+}

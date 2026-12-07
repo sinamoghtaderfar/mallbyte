@@ -1,8 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { getImageUrl } from "@/lib/media/image-url";
 
 import { Link } from "@/i18n/navigation";
+import { useFormat } from "@/i18n/use-format";
 import { useEffect, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
@@ -11,23 +14,10 @@ import { getWishlistPage, removeWishlistItem } from "../api";
 import type { PaginatedResponse } from "@/types/api";
 import type { WishlistItem } from "../types";
 
-function formatPrice(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
-
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
 export function WishlistList() {
+  const t = useTranslations("account.wishlist");
+  const tp = useTranslations("common.pagination");
+  const format = useFormat();
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
@@ -100,7 +90,7 @@ export function WishlistList() {
   if (isLoading) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
-        <p className="text-sm text-slate-500">Loading wishlist...</p>
+        <p className="text-sm text-slate-500">{t("loading")}</p>
       </div>
     );
   }
@@ -109,7 +99,7 @@ export function WishlistList() {
     return (
       <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load wishlist
+          {t("loadError")}
         </h1>
         <p className="mt-2 text-sm text-danger">{error}</p>
         <button
@@ -117,7 +107,7 @@ export function WishlistList() {
           onClick={() => setReload((value) => value + 1)}
           className="mt-4 text-sm underline"
         >
-          Retry wishlist
+          {t("retry")}
         </button>
       </div>
     );
@@ -127,15 +117,15 @@ export function WishlistList() {
     <section className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
       <div>
         <p className="mb-eyebrow">
-          Wishlist
+          {t("eyebrow")}
         </p>
 
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-          Saved products
+          {t("title")}
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          Products you saved for later.
+          {t("description")}
         </p>
       </div>
 
@@ -146,7 +136,7 @@ export function WishlistList() {
       ) : null}
 
       <p className="mt-4 text-sm text-slate-600">
-        {pagination.count} saved products
+        {t("count", { count: pagination.count })}
       </p>
 
       {error ? (
@@ -155,24 +145,24 @@ export function WishlistList() {
           onClick={() => setReload((value) => value + 1)}
           className="mt-4 text-sm underline"
         >
-          Retry wishlist
+          {t("retry")}
         </button>
       ) : null}
 
       {!error && !items.length ? (
         <div className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center sm:p-12">
           <h2 className="text-xl font-semibold text-slate-950">
-            Your wishlist is empty
+            {t("emptyTitle")}
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Save products from the product detail page.
+            {t("emptyDescription")}
           </p>
 
           <Link
             href="/products"
             className="mt-6 mb-btn mb-btn-primary"
           >
-            Browse products
+            {t("browseProducts")}
           </Link>
         </div>
       ) : !error ? (
@@ -187,7 +177,7 @@ export function WishlistList() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                   ) : (
-                    <span className="flex size-full items-center justify-center text-xs text-slate-500">No image</span>
+                    <span className="flex size-full items-center justify-center text-xs text-slate-500">{t("noImage")}</span>
                   )}
                 </Link>
 
@@ -197,11 +187,11 @@ export function WishlistList() {
                       href={`/products/${item.product}`}
                       className="line-clamp-2 text-[0.9375rem] font-medium leading-snug text-slate-950 underline-offset-4 hover:underline"
                     >
-                      {item.product_name}
+                      <bdi>{item.product_name}</bdi>
                     </Link>
 
                     <p data-numeric className="mt-1 text-sm font-semibold text-slate-900">
-                      {formatPrice(item.product_price)}
+                      {format.amount(item.product_price)}
                     </p>
                   </div>
                 </div>
@@ -211,7 +201,7 @@ export function WishlistList() {
                   disabled={removingItemId !== null}
                   className="mt-3 w-full mb-btn mb-btn-secondary mb-btn-sm rounded-full hover:text-danger"
                 >
-                  {removingItemId === item.id ? "Removing..." : "Remove"}
+                  {removingItemId === item.id ? t("removing") : t("remove")}
                 </button>
               </li>
             );
@@ -220,7 +210,7 @@ export function WishlistList() {
       ) : null}
 
       <nav
-        aria-label="Wishlist pages"
+        aria-label={t("paginationLabel")}
         className="mt-6 flex items-center justify-between gap-3 text-sm text-slate-700"
       >
         <button
@@ -229,10 +219,13 @@ export function WishlistList() {
           disabled={page === 1 || removingItemId !== null}
           className="mb-btn mb-btn-secondary mb-btn-sm"
         >
-          Previous
+          {tp("previous")}
         </button>
         <span>
-          Page {page} of {Math.max(1, Math.ceil(pagination.count / 20))}
+          {tp("pageOf", {
+            page: format.number(page),
+            pages: format.number(Math.max(1, Math.ceil(pagination.count / 20))),
+          })}
         </span>
         <button
           type="button"
@@ -242,7 +235,7 @@ export function WishlistList() {
           }
           className="mb-btn mb-btn-secondary mb-btn-sm"
         >
-          Next
+          {tp("next")}
         </button>
       </nav>
     </section>

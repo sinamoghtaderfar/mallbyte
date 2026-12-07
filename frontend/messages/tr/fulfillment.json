@@ -1,1 +1,152 @@
-{}
+{
+  "meta": {
+    "shipmentsTitle": "Kargo yönetimi",
+    "shipmentTitle": "Gönderi"
+  },
+  "eyebrow": "Yönetim",
+  "amount": "{amount} {currency}",
+  "legacyShipment": "Eski sipariş gönderisi",
+  "orders": {
+    "title": "Sipariş yönetimi",
+    "description": "Siparişleri inceleyin ve süreçlerini kargo ve iadeler üzerinden yönetin.",
+    "manageShipments": "Gönderileri yönet",
+    "manageReturns": "İadeleri yönet",
+    "listTitle": "Siparişler",
+    "listDescription": "Filtre, yüklenen siparişlere uygulanır.",
+    "statusFilter": "Sipariş durumu",
+    "allOrders": "Tüm siparişler",
+    "loading": "Siparişler yükleniyor…",
+    "empty": "Sipariş bulunamadı.",
+    "columns": {
+      "order": "Sipariş",
+      "status": "Durum",
+      "payment": "Ödeme",
+      "total": "Toplam",
+      "date": "Tarih",
+      "actions": "İşlemler"
+    },
+    "view": "Siparişi görüntüle"
+  },
+  "shipments": {
+    "title": "Kargo yönetimi",
+    "description": "Ödenmiş siparişler için gönderi oluşturun ve süreci hazırlıktan teslimata kadar yönetin.",
+    "dashboard": "Yönetim paneli",
+    "summaryLabel": "Gönderi özeti",
+    "stats": {
+      "total": "Toplam gönderi",
+      "pending": "Beklemede",
+      "inTransit": "Yolda",
+      "delivered": "Teslim edildi"
+    },
+    "eligible": {
+      "title": "Uygun ödenmiş siparişler",
+      "description": "Uygun her satıcı için ayrı bir gönderi oluşturun. Başka bir satıcının hâlâ gönderiye ihtiyacı varsa sipariş burada kalır.",
+      "carrier": "Kargo firması",
+      "loading": "Uygun siparişler yükleniyor…",
+      "retry": "Uygun siparişleri yeniden dene",
+      "emptyTitle": "Uygun ödenmiş sipariş yok.",
+      "emptyDescription": "Ödenmiş siparişler, gönderi oluşturmaya hazır olduğunda burada görünür.",
+      "columns": {
+        "order": "Sipariş",
+        "customer": "Müşteri",
+        "total": "Toplam",
+        "destination": "Varış yeri",
+        "paid": "Ödeme",
+        "action": "İşlem"
+      },
+      "orderId": "Sipariş kimliği: <ltr>{id}</ltr>",
+      "sellerFor": "<ltr>{order}</ltr> için satıcı",
+      "selectSeller": "Satıcı seçin",
+      "sellerOption": "{name} ({status})",
+      "seller": "Satıcı: {name}",
+      "shippingCost": "Kargo {amount}",
+      "destination": "{city}, {province}",
+      "create": "{carrier} gönderisi oluştur",
+      "creating": "Oluşturuluyor…",
+      "pagesLabel": "Uygun sipariş sayfaları",
+      "pageSummary": "{count, plural, one {# uygun sipariş} other {# uygun sipariş}} · Sayfa {page}/{pages}",
+      "previous": "Önceki uygun siparişler",
+      "next": "Sonraki uygun siparişler",
+      "selectSellerError": "Gönderi oluşturmadan önce lütfen satıcıyı seçin.",
+      "created": "<ltr>{order}</ltr> siparişi için <ltr>{shipment}</ltr> gönderisi oluşturuldu.",
+      "createdWithSeller": "<ltr>{order}</ltr> siparişi için <ltr>{shipment}</ltr> gönderisi oluşturuldu ({seller})."
+    },
+    "list": {
+      "title": "Gönderiler",
+      "description": "Ödenmiş siparişlerden oluşturulan tüm gönderiler, en yenisi önce.",
+      "statusFilter": "Gönderi durumu",
+      "allStatuses": "Tüm durumlar",
+      "loading": "Gönderiler yükleniyor…",
+      "empty": "Gönderi bulunamadı.",
+      "columns": {
+        "shipment": "Gönderi",
+        "order": "Sipariş",
+        "status": "Durum",
+        "carrier": "Kargo firması",
+        "created": "Oluşturulma",
+        "action": "İşlem"
+      },
+      "manage": "Yönet"
+    }
+  },
+  "shipment": {
+    "loading": "Gönderi yükleniyor…",
+    "loadErrorTitle": "Bu gönderi yüklenemedi",
+    "back": "Gönderilere dön",
+    "eyebrow": "Gönderi",
+    "orderLine": "Sipariş <mono>{order}</mono> · <ltr>{email}</ltr>",
+    "seller": "Satıcı: {name}",
+    "fulfillmentStatus": "Hazırlık durumu: {status}",
+    "messages": {
+      "ready": "Gönderi hazır olarak işaretlendi.",
+      "shipped": "Gönderi kargoya verildi olarak işaretlendi.",
+      "delivered": "Gönderi teslim edildi olarak işaretlendi.",
+      "cancelled": "Gönderi iptal edildi."
+    },
+    "detailsLabel": "Gönderi ayrıntıları",
+    "events": {
+      "title": "Gönderi olayları",
+      "description": "Bu gönderi için kaydedilen durum değişiklikleri, en eskisi önce.",
+      "empty": "Henüz gönderi olayı yok.",
+      "meta": "{date} · {name}"
+    },
+    "address": {
+      "title": "Teslimat adresi",
+      "receiver": "Alıcı",
+      "phone": "Telefon",
+      "city": "Şehir",
+      "cityValue": "{city}, {province}",
+      "postalCode": "Posta kodu",
+      "address": "Adres"
+    },
+    "action": {
+      "title": "Yönetici işlemi",
+      "description": "Her değişiklik bir gönderi olayı olarak kaydedilir.",
+      "note": "Not",
+      "notePlaceholder": "Kısa bir gönderi notu ekleyin.",
+      "trackingNumber": "Takip numarası",
+      "trackingUrl": "Takip bağlantısı",
+      "markReady": "Hazır olarak işaretle",
+      "markShipped": "Kargoya verildi olarak işaretle",
+      "markDelivered": "Teslim edildi olarak işaretle",
+      "cancel": "Gönderiyi iptal et",
+      "none": "Mevcut durum için kullanılabilir bir gönderi işlemi yok."
+    },
+    "summary": {
+      "title": "Gönderi özeti",
+      "carrier": "Kargo firması",
+      "shippingCost": "Kargo ücreti",
+      "tracking": "Takip",
+      "openTracking": "Takibi aç",
+      "shippedAt": "Kargoya verilme",
+      "deliveredAt": "Teslim tarihi",
+      "cancelledAt": "İptal tarihi"
+    },
+    "cancelDialog": {
+      "title": "<ltr>{number}</ltr> gönderisi iptal edilsin mi?",
+      "description": "Gönderi burada durdurulur ve iptal, notunuzla birlikte kaydedilir. Bu işlem bu sayfadan geri alınamaz.",
+      "confirm": "Evet, gönderiyi iptal et",
+      "keep": "Gönderiyi koru"
+    }
+  }
+}

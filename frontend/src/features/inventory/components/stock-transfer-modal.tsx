@@ -2,6 +2,7 @@
 
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 
+import { useTranslations } from "next-intl";
 import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
 
@@ -11,6 +12,7 @@ import {
   type StockTransferDetail,
   type WarehouseListItem,
 } from "@/features/inventory/api";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 type StockTransferModalProps = {
@@ -26,6 +28,9 @@ export function StockTransferModal({
   onClose,
   onCreated,
 }: StockTransferModalProps) {
+  const t = useTranslations("inventory");
+  const tc = useTranslations("common");
+  const format = useFormat();
   const [fromWarehouse, setFromWarehouse] = useState("");
   const [toWarehouse, setToWarehouse] = useState("");
   const [stockId, setStockId] = useState("");
@@ -58,22 +63,22 @@ export function StockTransferModal({
     event.preventDefault();
 
     if (!fromWarehouse || !toWarehouse || !selectedStock) {
-      setError(
-        "Select a source warehouse, product, and destination warehouse.",
-      );
+      setError(t("transferModal.selectionRequired"));
       return;
     }
 
     const parsedQuantity = Number(quantity);
 
     if (!Number.isInteger(parsedQuantity) || parsedQuantity <= 0) {
-      setError("Quantity must be a positive whole number.");
+      setError(t("positiveWholeNumber"));
       return;
     }
 
     if (parsedQuantity > selectedStock.available_quantity) {
       setError(
-        `Only ${selectedStock.available_quantity} units are available in the source warehouse.`,
+        t("transferModal.insufficient", {
+          available: selectedStock.available_quantity,
+        }),
       );
       return;
     }
@@ -109,18 +114,18 @@ export function StockTransferModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="mb-eyebrow">
-              Inventory
+              {t("eyebrow")}
             </p>
 
             <h2
               id="create-transfer-title"
               className="mt-1 text-2xl font-semibold text-foreground"
             >
-              Create stock transfer
+              {t("transferModal.title")}
             </h2>
 
             <p className="mt-2 text-sm text-slate-600">
-              Move product inventory between active warehouses.
+              {t("transferModal.description")}
             </p>
           </div>
 
@@ -130,7 +135,7 @@ export function StockTransferModal({
             disabled={isSubmitting}
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Close
+            {tc("actions.close")}
           </button>
         </div>
 
@@ -143,7 +148,7 @@ export function StockTransferModal({
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Source warehouse
+              {t("transferModal.source")}
             </span>
 
             <select
@@ -156,7 +161,7 @@ export function StockTransferModal({
               className="mt-2 w-full mb-control mb-select"
               required
             >
-              <option value="">Select source warehouse</option>
+              <option value="">{t("transferModal.selectSource")}</option>
 
               {warehouses.map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
@@ -167,7 +172,7 @@ export function StockTransferModal({
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Product</span>
+            <span className="text-sm font-medium text-slate-700">{t("transferModal.product")}</span>
 
             <select
               value={stockId}
@@ -176,11 +181,14 @@ export function StockTransferModal({
               className="mt-2 w-full disabled:bg-slate-50 mb-control mb-select"
               required
             >
-              <option value="">Select product</option>
+              <option value="">{t("transferModal.selectProduct")}</option>
 
               {sourceStocks.map((stock) => (
                 <option key={stock.id} value={stock.id}>
-                  {stock.product_name} — {stock.available_quantity} available
+                  {t("transferModal.productOption", {
+                    product: stock.product_name,
+                    available: format.number(stock.available_quantity),
+                  })}
                 </option>
               ))}
             </select>
@@ -189,23 +197,23 @@ export function StockTransferModal({
           {selectedStock ? (
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-line bg-sunken/60 p-4">
-                <p className="text-xs text-muted">Total</p>
+                <p className="text-xs text-muted">{t("quantities.total")}</p>
                 <p className="mt-1 text-xl font-semibold text-foreground">
-                  {selectedStock.quantity}
+                  {format.number(selectedStock.quantity)}
                 </p>
               </div>
 
               <div className="rounded-xl border border-line bg-sunken/60 p-4">
-                <p className="text-xs text-muted">Reserved</p>
+                <p className="text-xs text-muted">{t("quantities.reserved")}</p>
                 <p className="mt-1 text-xl font-semibold text-foreground">
-                  {selectedStock.reserved_quantity}
+                  {format.number(selectedStock.reserved_quantity)}
                 </p>
               </div>
 
               <div className="rounded-xl border border-line bg-sunken/60 p-4">
-                <p className="text-xs text-muted">Available</p>
+                <p className="text-xs text-muted">{t("quantities.available")}</p>
                 <p className="mt-1 text-xl font-semibold text-foreground">
-                  {selectedStock.available_quantity}
+                  {format.number(selectedStock.available_quantity)}
                 </p>
               </div>
             </div>
@@ -213,7 +221,7 @@ export function StockTransferModal({
 
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Destination warehouse
+              {t("transferModal.destination")}
             </span>
 
             <select
@@ -223,7 +231,7 @@ export function StockTransferModal({
               className="mt-2 w-full disabled:bg-slate-50 mb-control mb-select"
               required
             >
-              <option value="">Select destination warehouse</option>
+              <option value="">{t("transferModal.selectDestination")}</option>
 
               {destinationWarehouses.map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
@@ -234,7 +242,7 @@ export function StockTransferModal({
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Quantity</span>
+            <span className="text-sm font-medium text-slate-700">{t("transferModal.quantity")}</span>
 
             <input
               type="number"
@@ -249,13 +257,13 @@ export function StockTransferModal({
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">Reason</span>
+            <span className="text-sm font-medium text-slate-700">{t("transferModal.reason")}</span>
 
             <textarea
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               rows={3}
-              placeholder="Why is this stock being transferred?"
+              placeholder={t("transferModal.reasonPlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
@@ -267,7 +275,7 @@ export function StockTransferModal({
               disabled={isSubmitting}
               className="mb-btn mb-btn-secondary"
             >
-              Cancel
+              {tc("actions.cancel")}
             </button>
 
             <button
@@ -275,7 +283,7 @@ export function StockTransferModal({
               disabled={isSubmitting}
               className="mb-btn mb-btn-primary"
             >
-              {isSubmitting ? "Creating transfer..." : "Create transfer"}
+              {isSubmitting ? t("transferModal.creating") : t("transferModal.create")}
             </button>
           </div>
         </form>

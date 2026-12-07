@@ -1,9 +1,12 @@
 import { apiClient } from "@/lib/api/client";
 import { AxiosError } from "axios";
+import { createTranslator } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import messages from "../../../../messages/en";
 import { errorText, workflowAPI } from "../api";
 import { diagnosis, incident, incidentEvent, operation, page } from "../fixtures";
 vi.mock("@/lib/api/client",()=>({apiClient:{get:vi.fn(),post:vi.fn()}}));
+const t = createTranslator({ locale: "en", messages, namespace: "observability", onError: (error) => { throw error; } });
 const ok=(data:unknown)=>({data} as never);
 const get=vi.mocked(apiClient.get), post=vi.mocked(apiClient.post);
 beforeEach(()=>{get.mockReset();post.mockReset();get.mockResolvedValue(ok(page([])));post.mockResolvedValue(ok({}));});
@@ -60,8 +63,8 @@ describe("Incident, AI and infrastructure operation API contract",()=>{
   it("redacts arbitrary server messages",()=>{
     const e = new AxiosError("SECRET");
     e.response = {data:{message:"secret backend details"},status:500,statusText:"Error",headers:{},config:{} as never};
-    expect(errorText(e)).toBe("Request failed (HTTP 500).");
+    expect(errorText(e, t)).toBe("Request failed (HTTP 500).");
     e.response.status=403;
-    expect(errorText(e)).toMatch(/permission/);
+    expect(errorText(e, t)).toMatch(/permission/);
   });
 });

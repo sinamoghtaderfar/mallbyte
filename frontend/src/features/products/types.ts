@@ -1,5 +1,6 @@
+import type { LocalizedContent } from "@/i18n/content-language";
 import type { ImageVariant } from "@/lib/media/responsive-image";
-export type ProductListItem = {
+export type ProductListItem = LocalizedContent & {
   id: number;
   name: string;
   slug: string;
@@ -50,12 +51,14 @@ export type ProductAttribute = {
   value_slug: string;
 };
 
-export type ProductDetail = {
+export type ProductDetail = LocalizedContent & {
   id: number;
   name: string;
   slug: string;
   description: string;
   short_description: string;
+  meta_title?: string;
+  meta_description?: string;
   price: string;
   compare_price: string | null;
   final_price: string;

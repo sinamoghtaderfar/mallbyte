@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { SiteShell } from "@/components/layout/site-shell";
@@ -32,6 +33,7 @@ type AccessResult =
     };
 
 export default function WarehouseTransfersPage() {
+  const t = useTranslations("inventory.workspace");
   const user = useAuthStore((state) => state.user);
   const authenticated = useAuthStore((state) => state.isAuthenticated);
   const bootstrapped = useAuthStore((state) => state.isBootstrapped);
@@ -158,7 +160,7 @@ export default function WarehouseTransfersPage() {
     <SiteShell>
       {!bootstrapped || authLoading || access === "loading" ? (
         <main className="mx-auto max-w-7xl px-4 py-10 text-sm text-slate-500">
-          Checking warehouse access...
+          {t("checking")}
         </main>
       ) : access === "denied" ? (
         <>
@@ -173,25 +175,23 @@ export default function WarehouseTransfersPage() {
 
           <AccessDenied
             title={
-              authenticated ? "Inventory access required" : "Sign in required"
+              authenticated ? t("accessRequired") : t("signInRequired")
             }
-            description="You need an active inventory role to open the warehouse transfer workspace."
+            description={t("accessDescription")}
           />
         </>
       ) : (
         <main className="mx-auto max-w-7xl px-4 py-10">
           <p className="mb-eyebrow">
-            Warehouse operations
+            {t("eyebrow")}
           </p>
 
           <h1 className="mt-2 text-3xl font-semibold text-slate-950">
-            Transfer workspace
+            {t("title")}
           </h1>
 
           <p className="mt-2 max-w-3xl text-sm text-slate-600">
-            Request, approve, ship and receive stock transfers. Actions depend
-            on your permissions and assigned warehouses; the server verifies
-            each operation.
+            {t("description")}
           </p>
 
           <StockTransfersPanel

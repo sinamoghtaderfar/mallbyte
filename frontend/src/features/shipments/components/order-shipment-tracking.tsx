@@ -1,23 +1,21 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { Ltr } from "@/components/ui/ltr";
 import {
   getOrderShipments,
-  getShipmentCarrierLabel,
-  getShipmentStatusLabel,
   type ShipmentDetail,
 } from "@/features/shipments/api";
+import { useShipmentLabels } from "@/features/shipments/labels";
+import { useFormat } from "@/i18n/use-format";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 type OrderShipmentTrackingProps = {
   orderId: number;
 };
-
-function formatDate(value: string | null | undefined) {
-  return value ? new Date(value).toLocaleString() : "Not available";
-}
 
 function getStatusClass(status: string) {
   if (status === "delivered") {
@@ -36,6 +34,10 @@ function getStatusClass(status: string) {
 }
 
 export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
+  const t = useTranslations("shipping");
+  const tCommon = useTranslations("common");
+  const format = useFormat();
+  const labels = useShipmentLabels();
   const [shipments, setShipments] = useState<ShipmentDetail[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -68,15 +70,19 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
     };
   }, [orderId]);
 
+  const notAvailable = tCommon("states.notAvailable");
+  const formatDate = (value: string | null | undefined) =>
+    value ? format.dateTime(value) : notAvailable;
+
   if (isLoading) {
     return (
       <section className="mt-8 rounded-3xl border border-line p-5">
         <h2 className="text-lg font-semibold text-foreground">
-          Shipment tracking
+          {t("tracking.title")}
         </h2>
 
         <p className="mt-4 text-sm text-muted">
-          Loading shipment information...
+          {t("tracking.loading")}
         </p>
       </section>
     );
@@ -86,11 +92,11 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
     return (
       <section className="mt-8 rounded-3xl border border-danger-line bg-danger-soft p-5">
         <h2 className="text-lg font-semibold text-danger">
-          Shipment tracking
+          {t("tracking.title")}
         </h2>
 
         <p className="mt-2 text-sm text-danger">
-          Could not load shipment information.
+          {t("tracking.loadError")}
         </p>
 
         <p className="mt-1 text-sm text-danger">{error}</p>
@@ -102,17 +108,16 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
     return (
       <section className="mt-8 rounded-3xl border border-line p-5">
         <h2 className="text-lg font-semibold text-foreground">
-          Shipment tracking
+          {t("tracking.title")}
         </h2>
 
         <div className="mt-4 rounded-xl border border-line bg-sunken/60 p-4">
           <p className="text-sm font-medium text-slate-700">
-            No shipment has been created yet.
+            {t("tracking.emptyTitle")}
           </p>
 
           <p className="mt-1 text-xs leading-5 text-muted">
-            Tracking information will appear here after your order is prepared
-            for shipping.
+            {t("tracking.emptyDescription")}
           </p>
         </div>
       </section>
@@ -123,12 +128,11 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
     <section className="mt-8 space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-foreground">
-          Shipment tracking
+          {t("tracking.title")}
         </h2>
 
         <p className="mt-1 text-sm text-muted">
-          {shipments.length} shipment
-          {shipments.length === 1 ? "" : "s"} for this order.
+          {t("tracking.count", { count: shipments.length })}
         </p>
       </div>
 
@@ -140,11 +144,11 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h3 className="text-base font-semibold text-foreground">
-                {shipment.seller_name || "Order shipment"}
+                {shipment.seller_name || t("tracking.defaultTitle")}
               </h3>
 
               <p className="mt-1 text-sm text-muted">
-                {shipment.shipment_number}
+                <Ltr>{shipment.shipment_number}</Ltr>
               </p>
             </div>
 
@@ -154,30 +158,28 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
                 getStatusClass(shipment.status),
               ].join(" ")}
             >
-              {shipment.status_display ||
-                getShipmentStatusLabel(shipment.status)}
+              {labels.status(shipment.status)}
             </span>
           </div>
 
           <div className="mt-5 grid gap-4 rounded-xl border border-line bg-sunken/60 p-4 sm:grid-cols-2">
             <div>
               <p className="text-xs font-medium text-muted">
-                Carrier
+                {t("tracking.carrier")}
               </p>
 
               <p className="mt-1 text-sm font-medium text-slate-900">
-                {shipment.carrier_display ||
-                  getShipmentCarrierLabel(shipment.carrier)}
+                {labels.carrier(shipment.carrier)}
               </p>
             </div>
 
             <div>
               <p className="text-xs font-medium text-muted">
-                Tracking number
+                {t("tracking.trackingNumber")}
               </p>
 
               <p className="mt-1 text-sm font-medium text-slate-900">
-                {shipment.tracking_number || "Not available"}
+                {shipment.tracking_number ? <Ltr>{shipment.tracking_number}</Ltr> : notAvailable}
               </p>
 
               {shipment.tracking_url ? (
@@ -187,14 +189,14 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
                   rel="noreferrer"
                   className="mt-1 inline-block text-sm font-medium text-ember-700 underline underline-offset-4"
                 >
-                  Track shipment
+                  {t("tracking.trackShipment")}
                 </a>
               ) : null}
             </div>
 
             <div>
               <p className="text-xs font-medium text-muted">
-                Shipped at
+                {t("tracking.shippedAt")}
               </p>
 
               <p className="mt-1 text-sm text-slate-700">
@@ -204,7 +206,7 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
 
             <div>
               <p className="text-xs font-medium text-muted">
-                Delivered at
+                {t("tracking.deliveredAt")}
               </p>
 
               <p className="mt-1 text-sm text-slate-700">
@@ -216,7 +218,7 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
           {shipment.events.length ? (
             <div className="mt-6">
               <h4 className="text-sm font-semibold text-foreground">
-                Delivery updates
+                {t("tracking.updates")}
               </h4>
 
               <div className="mt-3 space-y-3">
@@ -228,10 +230,11 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                       <p className="text-sm font-medium text-slate-900">
                         {event.old_status
-                          ? `${getShipmentStatusLabel(
-                              event.old_status,
-                            )} → ${getShipmentStatusLabel(event.new_status)}`
-                          : getShipmentStatusLabel(event.new_status)}
+                          ? t("transition", {
+                              from: labels.status(event.old_status),
+                              to: labels.status(event.new_status),
+                            })
+                          : labels.status(event.new_status)}
                       </p>
 
                       <p className="text-xs text-muted">
@@ -240,7 +243,7 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
                     </div>
 
                     {event.message ? (
-                      <p className="mt-2 text-sm text-slate-600">
+                      <p dir="auto" className="mt-2 text-sm text-slate-600">
                         {event.message}
                       </p>
                     ) : null}
@@ -250,7 +253,7 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
             </div>
           ) : (
             <p className="mt-5 text-sm text-muted">
-              No delivery updates yet.
+              {t("tracking.noUpdates")}
             </p>
           )}
         </article>

@@ -5,7 +5,7 @@
   "header": {
     "searchLandmark": "جست‌وجو در فروشگاه",
     "searchLabel": "جست‌وجو در بازارچه",
-    "searchPlaceholder": "جست‌وجوی کالا، برند و سازنده",
+    "searchPlaceholder": "جست‌وجوی محصول، برند و سازنده",
     "searchSubmit": "جست‌وجو",
     "wishlist": "علاقه‌مندی‌ها",
     "account": "حساب کاربری",
@@ -23,11 +23,11 @@
   },
   "links": {
     "home": "خانه",
-    "products": "کالاها",
+    "products": "محصولات",
     "orders": "سفارش‌ها",
     "support": "پشتیبانی",
     "faq": "پرسش‌های متداول",
-    "profile": "پروفایل"
+    "profile": "نمایه"
   },
   "workspaceLinks": {
     "seller": "فروشنده",
@@ -72,8 +72,8 @@
       "overview": "نمای کلی",
       "analytics": "تحلیل‌ها",
       "finance": "مالی",
-      "products": "کالاها",
-      "addProduct": "افزودن کالا",
+      "products": "محصولات",
+      "addProduct": "افزودن محصول",
       "orders": "سفارش‌ها",
       "returns": "مرجوعی‌ها",
       "storeSettings": "تنظیمات فروشگاه",
@@ -83,7 +83,7 @@
       "stockTransfers": "انتقال موجودی",
       "sellerOffboarding": "خروج فروشندگان",
       "sellers": "فروشندگان",
-      "productCategories": "دسته‌بندی کالاها",
+      "productCategories": "دسته‌بندی محصولات",
       "support": "پشتیبانی",
       "financialOverview": "نمای کلی مالی",
       "cashFlowAnalytics": "تحلیل جریان نقدی",
@@ -111,7 +111,7 @@
       "sell": "فروش"
     },
     "links": {
-      "allProducts": "همه کالاها",
+      "allProducts": "همه محصولات",
       "newArrivals": "تازه‌ها",
       "onSale": "تخفیف‌دار",
       "wishlist": "علاقه‌مندی‌ها",
@@ -124,7 +124,7 @@
       "sellerDashboard": "داشبورد فروشنده"
     },
     "fallback": {
-      "products": "کالاها",
+      "products": "محصولات",
       "faq": "پرسش‌های متداول",
       "support": "پشتیبانی"
     }

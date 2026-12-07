@@ -125,7 +125,8 @@ describe("Seller Orders - isolated fulfillment", () => {
 
     expect(screen.getByText("Processing")).toBeInTheDocument();
 
-    expect(screen.getByText("1 item(s)")).toBeInTheDocument();
+    // Counts use an ICU plural instead of the former "item(s)" wording.
+    expect(screen.getByText("1 item")).toBeInTheDocument();
 
     expect(
       screen.getByRole("link", {

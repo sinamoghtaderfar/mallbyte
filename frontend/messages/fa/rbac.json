@@ -1,1 +1,25 @@
-{}
+{
+  "roleOption": "{label} ({code})",
+  "roles": {
+    "super_admin": "مدیر ارشد",
+    "vendor_manager": "مدیر فروشندگان",
+    "content_admin": "مدیر سامانه محتوا",
+    "product_admin": "مدیر محصولات",
+    "vendor": "فروشنده",
+    "customer": "مشتری",
+    "support_agent": "کارشناس پشتیبانی",
+    "support_manager": "مدیر پشتیبانی",
+    "inventory_manager": "مدیر موجودی انبار",
+    "inventory_supervisor": "سرپرست موجودی انبار",
+    "warehouse_operator": "اپراتور انبار",
+    "analytics_manager": "مدیر تحلیل‌ها",
+    "analytics_viewer": "بیننده تحلیل‌ها",
+    "content_viewer": "بیننده محتوا",
+    "content_editor": "ویراستار محتوا",
+    "content_publisher": "ناشر محتوا",
+    "content_manager": "مدیر محتوا",
+    "observability_viewer": "بیننده پایش سامانه",
+    "observability_operator": "اپراتور پایش سامانه",
+    "observability_admin": "مدیر پایش سامانه"
+  }
+}

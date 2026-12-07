@@ -1,1 +1,81 @@
-{}
+{
+  "status": {
+    "unpaid": "Ödenmedi"
+  },
+  "list": {
+    "eyebrow": "Sipariş karşılama",
+    "title": "Satıcı Siparişleri",
+    "description": "Ürünlerinizi içeren siparişleri yönetin ve ödenmiş siparişleri karşılama sürecinde ilerletin.",
+    "loading": "Satıcı siparişleri yükleniyor…",
+    "loadErrorTitle": "Satıcı siparişleri yüklenemedi",
+    "retry": "Satıcı siparişlerini yeniden yükle",
+    "emptyTitle": "Henüz satıcı siparişi yok.",
+    "emptyDescription": "Ürünlerinizi içeren siparişler, müşteriler satın alma işlemini tamamladığında burada görünür.",
+    "columns": {
+      "order": "Sipariş",
+      "fulfillment": "Karşılama",
+      "payment": "Ödeme",
+      "sellerTotal": "Satıcı toplamı",
+      "action": "İşlem"
+    },
+    "itemCount": "{count, plural, one {# ürün} other {# ürün}}",
+    "pagesLabel": "Satıcı siparişi sayfaları",
+    "summary": "{count, plural, one {# satıcı siparişi} other {# satıcı siparişi}} · Sayfa {page}/{pages}",
+    "pageOnly": "Sayfa {page}",
+    "previous": "Önceki satıcı siparişleri",
+    "next": "Sonraki satıcı siparişleri"
+  },
+  "detail": {
+    "eyebrow": "Satıcı siparişi",
+    "breadcrumbs": {
+      "orders": "Satıcı siparişleri",
+      "detail": "Sipariş ayrıntıları"
+    },
+    "loading": "Satıcı siparişi yükleniyor…",
+    "loadErrorTitle": "Bu sipariş yüklenemedi",
+    "backToOrders": "Satıcı siparişlerine dön",
+    "notFoundTitle": "Sipariş bulunamadı.",
+    "processingDescription": "Ürünleriniz hazırlanıyor. Gönderiniz işlendiğinde kargo ekibi “Kargoya verildi” ve “Teslim edildi” durumlarını güncelleyecek.",
+    "markProcessing": "İşleniyor olarak işaretle",
+    "updating": "Güncelleniyor…",
+    "updated": "Karşılama durumunuz güncellendi.",
+    "statusListLabel": "Sipariş durumu",
+    "sellerStatus": "Karşılama durumunuz: {status}",
+    "orderStatus": "Genel sipariş: {status}",
+    "paymentStatus": "Ödeme: {status}",
+    "items": {
+      "title": "Ürünleriniz",
+      "description": "Yalnızca mağazanızın bu siparişte sattığı ürünler.",
+      "columns": {
+        "product": "Ürün",
+        "quantity": "Adet",
+        "total": "Toplam"
+      },
+      "sku": "SKU: <code>{sku}</code>",
+      "quantityLabel": "Adet:",
+      "sellerTotal": "Satıcı toplamı"
+    },
+    "history": {
+      "title": "Genel sipariş geçmişi",
+      "description": "Bu, satıcı bazındaki karşılama geçmişi değil, siparişin genel geçmişidir.",
+      "empty": "Henüz durum geçmişi yok.",
+      "transition": "{from} → {to}",
+      "created": "Oluşturuldu"
+    },
+    "address": {
+      "title": "Teslimat adresi",
+      "receiver": "Alıcı",
+      "phone": "Telefon",
+      "address": "Adres",
+      "full": "{address}, {city}, {province}, {postalCode}",
+      "customerNote": "Müşteri notu"
+    },
+    "dates": {
+      "title": "Önemli tarihler",
+      "created": "Oluşturulma",
+      "paid": "Ödeme",
+      "delivered": "Teslimat",
+      "notSet": "Belirtilmedi"
+    }
+  }
+}

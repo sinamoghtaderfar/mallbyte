@@ -14,6 +14,10 @@ import {
 import { AdminShipmentsList } from "../admin-shipments-list";
 import { invalidateSession } from "@/lib/auth/session-storage";
 
+/** Matches the element whose whole text is `text`, also when technical values are isolated in `<bdi>`. */
+const byFullText = (text: string) => (_content: string, element: Element | null) =>
+  element?.textContent === text && !Array.from(element.children).some((child) => child.textContent === text);
+
 vi.mock("next/link", () => ({
   default: ({
     href,
@@ -207,14 +211,14 @@ describe("AdminShipmentsList", () => {
 
     expect(
       await screen.findByText(
-        `Shipment ${createdShipment.shipment_number} created for order ${eligibleOrder.order_number}.`,
+        byFullText(`Shipment ${createdShipment.shipment_number} created for order ${eligibleOrder.order_number}.`),
       ),
     ).toBeInTheDocument();
     expect(
       await screen.findByText("No eligible paid orders."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(createdShipment.shipment_number),
+      screen.getByRole("link", { name: createdShipment.shipment_number }),
     ).toBeInTheDocument();
     expect(mockedGetShipments).toHaveBeenCalledTimes(2);
     expect(mockedGetEligibleShipmentOrders).toHaveBeenCalledTimes(2);
@@ -370,9 +374,11 @@ describe("AdminShipmentsList", () => {
     await screen.findByText("ELIGIBLE-1");
     fireEvent.click(screen.getByRole("button", { name: "Next eligible orders" }));
     await screen.findByText("ELIGIBLE-21");
+    expect(screen.getByRole("row", { name: /ELIGIBLE-21/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create Post" }));
     await screen.findByText("20 eligible orders · Page 1 of 1");
-    expect(screen.queryByText("ELIGIBLE-21")).not.toBeInTheDocument();
+    // The success notice names ELIGIBLE-21; the eligible table must no longer list it.
+    expect(screen.queryByRole("row", { name: /ELIGIBLE-21/ })).not.toBeInTheDocument();
     expect(mockedCreateShipment).toHaveBeenCalledWith({ order: 21, seller: 11, carrier: "post" });
     expect(mockedGetEligibleShipmentOrders).toHaveBeenNthCalledWith(3, 1, expect.any(AbortSignal));
   });
