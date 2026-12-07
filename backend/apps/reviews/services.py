@@ -2,6 +2,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
 from django.db.models import Avg, Count, Q
+from django.utils.translation import gettext as _
 
 from apps.products.models import Product
 from apps.reviews.models import ProductReview, ProductReviewVote
@@ -70,18 +71,18 @@ def update_review_vote_counts(review: ProductReview):
 
 def set_review_vote(*, review: ProductReview, user, vote):
     if review.status != ProductReview.StatusChoices.APPROVED:
-        raise ValueError("You can only vote on approved reviews.")
+        raise ValueError(_("You can only vote on approved reviews."))
 
     if review.customer_id == user.id:
-        raise ValueError("You cannot vote on your own review.")
+        raise ValueError(_("You cannot vote on your own review."))
 
     if vote not in ProductReviewVote.VoteChoices.values:
-        raise ValueError("Invalid review vote.")
+        raise ValueError(_("Invalid review vote."))
 
     with transaction.atomic():
         locked_review = ProductReview.objects.select_for_update().get(pk=review.pk)
 
-        review_vote, _ = ProductReviewVote.objects.update_or_create(
+        review_vote, _created = ProductReviewVote.objects.update_or_create(
             review=locked_review,
             user=user,
             defaults={

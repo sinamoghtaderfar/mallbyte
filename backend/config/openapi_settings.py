@@ -25,4 +25,6 @@ ENUM_NAME_OVERRIDES = {
     "HealthStatusEnum": "apps.observability.models.HealthStatusChoices",
     "HealthUnavailableStatusEnum": [("unknown", "unknown")],
     "AnalyticsReportTypeEnum": "apps.analytics.models.AnalyticsReportType",
+    "LanguageEnum": "apps.localization.languages.LANGUAGE_CHOICES",
+    "TranslationStatusEnum": "apps.localization.models.TranslationStatus",
 }

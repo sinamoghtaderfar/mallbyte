@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -23,10 +24,10 @@ class SellerAnalyticsQuerySerializer(serializers.Serializer):
         start, end = attrs.get("start_date"), attrs.get("end_date")
         if (start is None) != (end is None):
             raise serializers.ValidationError(
-                "Both start_date and end_date are required."
+                _("Both start_date and end_date are required.")
             )
         if start is not None and start > end:
-            raise serializers.ValidationError("start_date cannot exceed end_date.")
+            raise serializers.ValidationError(_("start_date cannot exceed end_date."))
         return attrs
 
 
@@ -42,11 +43,11 @@ class SellerAnalyticsBaseView(APIView):
             start, end = params.get("start_date"), params.get("end_date")
             if start is None and params.get("period", "month") == "all":
                 raise serializers.ValidationError(
-                    {"period": "Use a bounded period for time series."}
+                    {"period": _("Use a bounded period for time series.")}
                 )
             if start is not None and (end - start).days > 365:
                 raise serializers.ValidationError(
-                    {"date_range": "Maximum 366 calendar days."}
+                    {"date_range": _("Maximum 366 calendar days.")}
                 )
         return Response(
             get_seller_analytics(

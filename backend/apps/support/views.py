@@ -6,6 +6,7 @@ from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 from django.http import FileResponse, Http404
 from django.utils import timezone
 from django.utils.http import content_disposition_header
+from django.utils.translation import gettext as _
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import (
@@ -199,7 +200,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
                 if customer < 1:
                     raise ValueError
             except (TypeError, ValueError) as exc:
-                raise serializers.ValidationError({"customer": "Expected a positive integer."}) from exc
+                raise serializers.ValidationError({"customer": _("Expected a positive integer.")}) from exc
         order = self.request.query_params.get("order")
         if order:
             try:
@@ -207,7 +208,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
                 if order < 1:
                     raise ValueError
             except (TypeError, ValueError) as exc:
-                raise serializers.ValidationError({"order": "Expected a positive integer."}) from exc
+                raise serializers.ValidationError({"order": _("Expected a positive integer.")}) from exc
         product = self.request.query_params.get("product")
         if product:
             try:
@@ -215,7 +216,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
                 if product < 1:
                     raise ValueError
             except (TypeError, ValueError) as exc:
-                raise serializers.ValidationError({"product": "Expected a positive integer."}) from exc
+                raise serializers.ValidationError({"product": _("Expected a positive integer.")}) from exc
         ordering = self.request.query_params.get("ordering")
 
         if status_filter:
@@ -242,7 +243,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
                     if assigned_to < 1:
                         raise ValueError
                 except (TypeError, ValueError) as exc:
-                    raise serializers.ValidationError({"assigned_to": "Expected a positive integer or 'me'."}) from exc
+                    raise serializers.ValidationError({"assigned_to": _("Expected a positive integer or 'me'.")}) from exc
                 queryset = queryset.filter(assigned_to_id=assigned_to)
 
         if customer and is_support_staff(user):
@@ -441,10 +442,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
         if ticket.status == SupportTicket.StatusChoices.CLOSED:
             return Response(
                 {
-                    "detail": (
-                        "Cannot upload attachments to a closed "
-                        "ticket. Reopen it first."
-                    )
+                    "detail": _("Cannot upload attachments to a closed ticket. Reopen it first.")
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -611,7 +609,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
 
         if ticket.status == SupportTicket.StatusChoices.CLOSED:
             return Response(
-                {"detail": ("Cannot reply to a closed " "ticket. Reopen it first.")},
+                {"detail": _("Cannot reply to a closed ticket. Reopen it first.")},
                 status=(status.HTTP_400_BAD_REQUEST),
             )
 

@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import (
@@ -87,7 +88,7 @@ class ProductReviewViewSet(viewsets.ModelViewSet):
 
         if not product_id:
             return Response(
-                {"detail": "product query parameter is required."},
+                {"detail": _("product query parameter is required.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -95,7 +96,7 @@ class ProductReviewViewSet(viewsets.ModelViewSet):
             product = Product.objects.get(pk=product_id)
         except Product.DoesNotExist:
             return Response(
-                {"detail": "Product not found."},
+                {"detail": _("Product not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -213,7 +214,7 @@ class ProductReviewViewSet(viewsets.ModelViewSet):
         review = self.get_object()
 
         try:
-            _, updated_review = set_review_vote(
+            _vote, updated_review = set_review_vote(
                 review=review,
                 user=request.user,
                 vote=ProductReviewVote.VoteChoices.HELPFUL,
@@ -238,7 +239,7 @@ class ProductReviewViewSet(viewsets.ModelViewSet):
         review = self.get_object()
 
         try:
-            _, updated_review = set_review_vote(
+            _vote, updated_review = set_review_vote(
                 review=review,
                 user=request.user,
                 vote=ProductReviewVote.VoteChoices.NOT_HELPFUL,

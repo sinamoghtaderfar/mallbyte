@@ -1,4 +1,5 @@
 """CMS permissions: role-based editorial workflow, independent of Django staff."""
+from django.utils.translation import gettext_lazy
 from rest_framework.permissions import BasePermission
 
 from apps.rbac.utils import has_permission
@@ -17,7 +18,7 @@ def content_has(user, codename):
 
 
 class ContentPermission(BasePermission):
-    message = "Your account does not have the required CMS permission."
+    message = gettext_lazy("Your account does not have the required CMS permission.")
 
     def __init__(self, codename=EDIT):
         self.codename = codename

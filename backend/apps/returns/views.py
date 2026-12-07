@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import F, Prefetch
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -87,7 +88,7 @@ class ReturnRequestViewSet(
     @staticmethod
     def _require_seller(user):
         if not getattr(user, "is_seller", False):
-            raise PermissionDenied("Only sellers can access seller returns.")
+            raise PermissionDenied(_("Only sellers can access seller returns."))
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(
@@ -188,7 +189,7 @@ class ReturnRequestViewSet(
     def approve(self, request, pk=None):
         if not can_manage(request.user, "returns"):
             return Response(
-                {"detail": "Only admins can approve return requests."},
+                {"detail": _("Only admins can approve return requests.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -216,7 +217,7 @@ class ReturnRequestViewSet(
     def reject(self, request, pk=None):
         if not can_manage(request.user, "returns"):
             return Response(
-                {"detail": "Only admins can reject return requests."},
+                {"detail": _("Only admins can reject return requests.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -243,7 +244,7 @@ class ReturnRequestViewSet(
     def mark_received(self, request, pk=None):
         if not can_manage(request.user, "returns"):
             return Response(
-                {"detail": "Only admins can mark return requests as received."},
+                {"detail": _("Only admins can mark return requests as received.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -270,7 +271,7 @@ class ReturnRequestViewSet(
     def mark_refunded(self, request, pk=None):
         if not can_manage(request.user, "returns"):
             return Response(
-                {"detail": "Only admins can mark return requests as refunded."},
+                {"detail": _("Only admins can mark return requests as refunded.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 

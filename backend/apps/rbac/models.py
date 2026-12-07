@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db import models, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 
 User = get_user_model()
 
@@ -170,17 +171,17 @@ class UserRole(PolicyModel):
 
 class AdminLog(models.Model):
     ACTION_CHOICES = [
-        ("assign_role", "Assign Role"),
-        ("remove_role", "Remove Role"),
-        ("approve_seller", "Approve Seller"),
-        ("reject_seller", "Reject Seller"),
-        ("suspend_user", "Suspend User"),
-        ("activate_user", "Activate User"),
-        ("change_permission", "Change Permission"),
-        ("create_role", "Create Role"),
-        ("delete_role", "Delete Role"),
-        ("delete_user", "Delete User"),
-        ("update_role", "Update Role"),
+        ("assign_role", gettext_lazy("Assign Role")),
+        ("remove_role", gettext_lazy("Remove Role")),
+        ("approve_seller", gettext_lazy("Approve Seller")),
+        ("reject_seller", gettext_lazy("Reject Seller")),
+        ("suspend_user", gettext_lazy("Suspend User")),
+        ("activate_user", gettext_lazy("Activate User")),
+        ("change_permission", gettext_lazy("Change Permission")),
+        ("create_role", gettext_lazy("Create Role")),
+        ("delete_role", gettext_lazy("Delete Role")),
+        ("delete_user", gettext_lazy("Delete User")),
+        ("update_role", gettext_lazy("Update Role")),
     ]
 
     admin = models.ForeignKey(

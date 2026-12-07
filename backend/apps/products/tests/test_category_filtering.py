@@ -99,4 +99,5 @@ class CategoryFilteringTests(APITestCase):
         self.assertEqual(response["count"], 4)
         self.assertEqual(len(set(ids)), 4)
         self.assertEqual(len(narrow), len(wide))
-        self.assertLessEqual(len(wide), 6)
+        # +3: published product, brand and category translations (one query each).
+        self.assertLessEqual(len(wide), 9)

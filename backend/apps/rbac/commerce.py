@@ -1,4 +1,5 @@
 """Commerce capabilities: Django staff membership never grants business access."""
+from django.utils.translation import gettext_lazy
 from rest_framework.permissions import BasePermission
 
 from apps.rbac.utils import has_permission
@@ -13,7 +14,7 @@ def can_view_all(user, domain):
 
 
 class CanManageOrders(BasePermission):
-    message = "Order management permission is required."
+    message = gettext_lazy("Order management permission is required.")
 
     def has_permission(self, request, view):
         return can_manage(request.user, "orders")

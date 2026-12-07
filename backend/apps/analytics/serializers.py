@@ -1,4 +1,6 @@
 from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework import serializers
 
 from apps.analytics.models import (
@@ -11,11 +13,11 @@ from apps.analytics.models import (
 
 class DashboardQuerySerializer(serializers.Serializer):
     PERIOD_CHOICES = [
-        ("today", "Today"),
-        ("week", "Last 7 days"),
-        ("month", "Last 30 days"),
-        ("year", "Last 365 days"),
-        ("all", "All time"),
+        ("today", gettext_lazy("Today")),
+        ("week", gettext_lazy("Last 7 days")),
+        ("month", gettext_lazy("Last 30 days")),
+        ("year", gettext_lazy("Last 365 days")),
+        ("all", gettext_lazy("All time")),
     ]
 
     period = serializers.ChoiceField(
@@ -32,21 +34,21 @@ class DashboardQuerySerializer(serializers.Serializer):
 
         if bool(start_date) != bool(end_date):
             raise serializers.ValidationError(
-                "Both start_date and end_date are required for custom date range."
+                _("Both start_date and end_date are required for custom date range.")
             )
 
         if start_date and end_date and start_date > end_date:
             raise serializers.ValidationError(
-                "start_date cannot be after end_date."
+                _("start_date cannot be after end_date.")
             )
 
         return attrs
 class TimeSeriesQuerySerializer(serializers.Serializer):
     PERIOD_CHOICES = [
-        ("today", "Today"),
-        ("week", "Last 7 days"),
-        ("month", "Last 30 days"),
-        ("year", "Last 365 days"),
+        ("today", gettext_lazy("Today")),
+        ("week", gettext_lazy("Last 7 days")),
+        ("month", gettext_lazy("Last 30 days")),
+        ("year", gettext_lazy("Last 365 days")),
     ]
 
     period = serializers.ChoiceField(
@@ -64,22 +66,22 @@ class TimeSeriesQuerySerializer(serializers.Serializer):
 
         if bool(start_date) != bool(end_date):
             raise serializers.ValidationError(
-                "Both start_date and end_date are required for custom date range."
+                _("Both start_date and end_date are required for custom date range.")
             )
 
         if start_date and end_date and start_date > end_date:
             raise serializers.ValidationError(
-                "start_date cannot be after end_date."
+                _("start_date cannot be after end_date.")
             )
 
         return attrs
 class AnalyticsBreakdownQuerySerializer(serializers.Serializer):
     PERIOD_CHOICES = [
-        ("today", "Today"),
-        ("week", "Last 7 days"),
-        ("month", "Last 30 days"),
-        ("year", "Last 365 days"),
-        ("all", "All time"),
+        ("today", gettext_lazy("Today")),
+        ("week", gettext_lazy("Last 7 days")),
+        ("month", gettext_lazy("Last 30 days")),
+        ("year", gettext_lazy("Last 365 days")),
+        ("all", gettext_lazy("All time")),
     ]
 
     period = serializers.ChoiceField(
@@ -102,12 +104,12 @@ class AnalyticsBreakdownQuerySerializer(serializers.Serializer):
 
         if bool(start_date) != bool(end_date):
             raise serializers.ValidationError(
-                "Both start_date and end_date are required for custom date range."
+                _("Both start_date and end_date are required for custom date range.")
             )
 
         if start_date and end_date and start_date > end_date:
             raise serializers.ValidationError(
-                "start_date cannot be after end_date."
+                _("start_date cannot be after end_date.")
             )
 
         return attrs
@@ -121,21 +123,21 @@ class AnalyticsAlertsQuerySerializer(serializers.Serializer):
 
 class AnalyticsExportQuerySerializer(serializers.Serializer):
     REPORT_CHOICES = [
-        ("sales", "Sales"),
-        ("orders", "Orders"),
-        ("payments", "Payments"),
-        ("products", "Products"),
-        ("support", "Support"),
-        ("returns", "Returns"),
-        ("reviews", "Reviews"),
+        ("sales", gettext_lazy("Sales")),
+        ("orders", gettext_lazy("Orders")),
+        ("payments", gettext_lazy("Payments")),
+        ("products", gettext_lazy("Products")),
+        ("support", gettext_lazy("Support")),
+        ("returns", gettext_lazy("Returns")),
+        ("reviews", gettext_lazy("Reviews")),
     ]
 
     PERIOD_CHOICES = [
-        ("today", "Today"),
-        ("week", "Last 7 days"),
-        ("month", "Last 30 days"),
-        ("year", "Last 365 days"),
-        ("all", "All time"),
+        ("today", gettext_lazy("Today")),
+        ("week", gettext_lazy("Last 7 days")),
+        ("month", gettext_lazy("Last 30 days")),
+        ("year", gettext_lazy("Last 365 days")),
+        ("all", gettext_lazy("All time")),
     ]
 
     report = serializers.ChoiceField(
@@ -159,12 +161,12 @@ class AnalyticsExportQuerySerializer(serializers.Serializer):
 
         if bool(start_date) != bool(end_date):
             raise serializers.ValidationError(
-                "Both start_date and end_date are required for custom date range."
+                _("Both start_date and end_date are required for custom date range.")
             )
 
         if start_date and end_date and start_date > end_date:
             raise serializers.ValidationError(
-                "start_date cannot be after end_date."
+                _("start_date cannot be after end_date.")
             )
 
         return attrs
@@ -208,7 +210,7 @@ class AnalyticsReportScheduleSerializer(serializers.ModelSerializer):
     def validate_report_types(self, value):
         if not value:
             raise serializers.ValidationError(
-                "At least one report type is required."
+                _("At least one report type is required.")
             )
 
         valid_report_types = {
@@ -223,7 +225,7 @@ class AnalyticsReportScheduleSerializer(serializers.ModelSerializer):
 
         if invalid_report_types:
             raise serializers.ValidationError(
-                f"Invalid report type(s): {invalid_report_types}"
+                _("Invalid report type(s): %(types)s") % {"types": invalid_report_types}
             )
 
         return value
@@ -253,7 +255,7 @@ class AnalyticsReportScheduleSerializer(serializers.ModelSerializer):
             if day_of_week is None:
                 raise serializers.ValidationError(
                     {
-                        "day_of_week": "This field is required for weekly schedules. Use 0=Monday and 6=Sunday."
+                        "day_of_week": _("This field is required for weekly schedules. Use 0=Monday and 6=Sunday.")
                     }
                 )
 
@@ -261,7 +263,7 @@ class AnalyticsReportScheduleSerializer(serializers.ModelSerializer):
             if day_of_month is None:
                 raise serializers.ValidationError(
                     {
-                        "day_of_month": "This field is required for monthly schedules."
+                        "day_of_month": _("This field is required for monthly schedules.")
                     }
                 )
 
@@ -269,7 +271,7 @@ class AnalyticsReportScheduleSerializer(serializers.ModelSerializer):
             if not every_n_days or every_n_days < 1:
                 raise serializers.ValidationError(
                     {
-                        "every_n_days": "This field must be greater than or equal to 1."
+                        "every_n_days": _("This field must be greater than or equal to 1.")
                     }
                 )
 

@@ -1,6 +1,7 @@
 from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, serializers
@@ -119,7 +120,7 @@ class ExitDetail(generics.GenericAPIView):
             raise PermissionDenied()
         case = get_object_or_404(cases, pk=pk)
         if not self.personal and case.seller.user_id == request.user.pk:
-            raise PermissionDenied("Use your seller account history to view this case.")
+            raise PermissionDenied(_("Use your seller account history to view this case."))
         ops, finance, revision = assess(case.seller)
         result = summary(case)
         result.update(

@@ -3,6 +3,7 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -124,7 +125,7 @@ class PaymentViewSet(
 
         if not getattr(settings, "SETTLEMENTS_ALLOW_MOCK_SUCCESS", False):
             return Response(
-                {"detail": "Direct mock success is disabled. Use a verified payment integration."},
+                {"detail": _("Direct mock success is disabled. Use a verified payment integration.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 

@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.products.models import Product
 
@@ -216,14 +218,14 @@ class Stock(models.Model):
         if self.reserved_quantity > self.quantity:
             raise ValidationError(
                 {
-                    "reserved_quantity": "Reserved quantity cannot be greater than total quantity."
+                    "reserved_quantity": _("Reserved quantity cannot be greater than total quantity.")
                 }
             )
 
     def reserve(self, quantity, user=None):
         """Reserve stock for a pending order."""
         if quantity <= 0:
-            raise ValidationError("Reserve quantity must be greater than zero.")
+            raise ValidationError(_("Reserve quantity must be greater than zero."))
 
         from apps.accounts.commercial_access import require_commercial_access
         with transaction.atomic():
@@ -231,7 +233,7 @@ class Stock(models.Model):
             stock = Stock.objects.select_for_update().get(pk=self.pk)
 
             if stock.available_quantity < quantity:
-                raise ValidationError("Not enough available stock to reserve.")
+                raise ValidationError(_("Not enough available stock to reserve."))
 
             stock.reserved_quantity += quantity
             stock.updated_by = user
@@ -247,13 +249,13 @@ class Stock(models.Model):
     def release_reservation(self, quantity, user=None):
         """Release previously reserved stock."""
         if quantity <= 0:
-            raise ValidationError("Release quantity must be greater than zero.")
+            raise ValidationError(_("Release quantity must be greater than zero."))
 
         with transaction.atomic():
             stock = Stock.objects.select_for_update().get(pk=self.pk)
 
             if stock.reserved_quantity < quantity:
-                raise ValidationError("Cannot release more than reserved quantity.")
+                raise ValidationError(_("Cannot release more than reserved quantity."))
 
             stock.reserved_quantity -= quantity
             stock.updated_by = user
@@ -271,13 +273,14 @@ class StockMovement(models.Model):
     """Stock movement history - every inventory change must be recorded here."""
 
     class MovementType(models.TextChoices):
-        PURCHASE = "purchase", "Purchase Order"
-        SALE = "sale", "Customer Order"
-        RETURN = "return", "Customer Return"
-        TRANSFER_IN = "transfer_in", "Transfer In"
-        TRANSFER_OUT = "transfer_out", "Transfer Out"
-        ADJUSTMENT = "adjustment", "Stock Adjustment"
-        DAMAGED = "damaged", "Damaged Goods"
+        # Interpolated into validation messages, so the labels are translated too.
+        PURCHASE = "purchase", gettext_lazy("Purchase Order")
+        SALE = "sale", gettext_lazy("Customer Order")
+        RETURN = "return", gettext_lazy("Customer Return")
+        TRANSFER_IN = "transfer_in", gettext_lazy("Transfer In")
+        TRANSFER_OUT = "transfer_out", gettext_lazy("Transfer Out")
+        ADJUSTMENT = "adjustment", gettext_lazy("Stock Adjustment")
+        DAMAGED = "damaged", gettext_lazy("Damaged Goods")
 
     INCREASE_TYPES = {
         MovementType.PURCHASE,
@@ -364,19 +367,21 @@ class StockMovement(models.Model):
 
     def clean(self):
         if self.quantity == 0:
-            raise ValidationError({"quantity": "Quantity cannot be zero."})
+            raise ValidationError({"quantity": _("Quantity cannot be zero.")})
 
         if self.movement_type in self.INCREASE_TYPES and self.quantity < 0:
             raise ValidationError(
                 {
-                    "quantity": f"{self.get_movement_type_display()} must have a positive quantity."
+                    "quantity": _("%(movement_type)s must have a positive quantity.")
+                    % {"movement_type": self.get_movement_type_display()}
                 }
             )
 
         if self.movement_type in self.DECREASE_TYPES and self.quantity > 0:
             raise ValidationError(
                 {
-                    "quantity": f"{self.get_movement_type_display()} must have a negative quantity."
+                    "quantity": _("%(movement_type)s must have a negative quantity.")
+                    % {"movement_type": self.get_movement_type_display()}
                 }
             )
 
@@ -399,7 +404,7 @@ class StockMovement(models.Model):
         for field in immutable_fields:
             if getattr(old, field) != getattr(self, field):
                 raise ValidationError(
-                    "Stock movements are immutable. Create a new movement instead of editing this one."
+                    _("Stock movements are immutable. Create a new movement instead of editing this one.")
                 )
 
     def save(self, *args, **kwargs):
@@ -427,11 +432,11 @@ class StockMovement(models.Model):
             new_quantity = stock.quantity + self.quantity
 
             if new_quantity < 0:
-                raise ValidationError("Not enough stock for this movement.")
+                raise ValidationError(_("Not enough stock for this movement."))
 
             if stock.reserved_quantity > new_quantity:
                 raise ValidationError(
-                    "This movement would make total stock lower than reserved stock."
+                    _("This movement would make total stock lower than reserved stock.")
                 )
 
             stock.quantity = new_quantity
@@ -580,7 +585,7 @@ class StockTransfer(models.Model):
             if self.from_warehouse_id == self.to_warehouse_id:
                 raise ValidationError(
                     {
-                        "to_warehouse": (
+                        "to_warehouse": _(
                             "Source and destination warehouses " "cannot be the same."
                         )
                     }
@@ -588,7 +593,7 @@ class StockTransfer(models.Model):
 
         if self.quantity <= 0:
             raise ValidationError(
-                {"quantity": ("Transfer quantity must be greater than zero.")}
+                {"quantity": _("Transfer quantity must be greater than zero.")}
             )
 
     def save(self, *args, **kwargs):
@@ -598,16 +603,16 @@ class StockTransfer(models.Model):
     def approve(self, user):
         """Approve a pending transfer by a different authorized user."""
         if user is None:
-            raise ValidationError("An approving user is required.")
+            raise ValidationError(_("An approving user is required."))
 
         with transaction.atomic():
             transfer = StockTransfer.objects.select_for_update().get(pk=self.pk)
 
             if transfer.status != self.StatusChoices.PENDING:
-                raise ValidationError("Only pending transfers can be approved.")
+                raise ValidationError(_("Only pending transfers can be approved."))
 
             if transfer.requested_by_id == user.id:
-                raise ValidationError("You cannot approve your own stock transfer.")
+                raise ValidationError(_("You cannot approve your own stock transfer."))
 
             transfer.status = self.StatusChoices.APPROVED
             transfer.approved_by = user
@@ -636,7 +641,7 @@ class StockTransfer(models.Model):
         warehouse and becomes stock in transit.
         """
         if user is None:
-            raise ValidationError("A shipping user is required.")
+            raise ValidationError(_("A shipping user is required."))
 
         with transaction.atomic():
             transfer = (
@@ -650,7 +655,7 @@ class StockTransfer(models.Model):
             )
 
             if transfer.status != self.StatusChoices.APPROVED:
-                raise ValidationError("Only approved transfers can be shipped.")
+                raise ValidationError(_("Only approved transfers can be shipped."))
 
             if not user.is_superuser:
                 has_membership = WarehouseMembership.objects.filter(
@@ -661,7 +666,7 @@ class StockTransfer(models.Model):
 
                 if not has_membership:
                     raise ValidationError(
-                        "You are not assigned to the source warehouse."
+                        _("You are not assigned to the source warehouse.")
                     )
 
             reference = f"transfer:{transfer.id}"
@@ -709,7 +714,7 @@ class StockTransfer(models.Model):
         destination warehouse.
         """
         if user is None:
-            raise ValidationError("A receiving user is required.")
+            raise ValidationError(_("A receiving user is required."))
 
         with transaction.atomic():
             transfer = (
@@ -723,7 +728,7 @@ class StockTransfer(models.Model):
             )
 
             if transfer.status != self.StatusChoices.IN_TRANSIT:
-                raise ValidationError("Only transfers in transit can be received.")
+                raise ValidationError(_("Only transfers in transit can be received."))
 
             if not user.is_superuser:
                 has_membership = WarehouseMembership.objects.filter(
@@ -734,7 +739,7 @@ class StockTransfer(models.Model):
 
                 if not has_membership:
                     raise ValidationError(
-                        "You are not assigned to the destination warehouse."
+                        _("You are not assigned to the destination warehouse.")
                     )
 
             reference = f"transfer:{transfer.id}"
@@ -772,7 +777,7 @@ class StockTransfer(models.Model):
     def cancel(self, user):
         """Cancel a pending or approved transfer by a different user."""
         if user is None:
-            raise ValidationError("A cancelling user is required.")
+            raise ValidationError(_("A cancelling user is required."))
 
         with transaction.atomic():
             transfer = StockTransfer.objects.select_for_update().get(pk=self.pk)
@@ -782,11 +787,11 @@ class StockTransfer(models.Model):
                 self.StatusChoices.APPROVED,
             }:
                 raise ValidationError(
-                    "Only pending or approved transfers can be cancelled."
+                    _("Only pending or approved transfers can be cancelled.")
                 )
 
             if transfer.requested_by_id == user.id:
-                raise ValidationError("You cannot cancel your own stock transfer.")
+                raise ValidationError(_("You cannot cancel your own stock transfer."))
 
             transfer.status = self.StatusChoices.CANCELLED
 

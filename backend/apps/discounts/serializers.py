@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.discounts.services import validate_discount_for_cart
@@ -10,7 +11,7 @@ class DiscountValidateSerializer(serializers.Serializer):
         value = value.strip().upper()
 
         if not value:
-            raise serializers.ValidationError("Discount code is required.")
+            raise serializers.ValidationError(_("Discount code is required."))
 
         return value
 

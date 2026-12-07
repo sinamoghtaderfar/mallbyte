@@ -3,6 +3,7 @@ import logging
 from uuid import uuid4
 
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -94,7 +95,7 @@ class FinancialAuditRunNowView(APIView):
         except Exception:
             logger.exception("Failed to queue manual financial audit")
             return Response(
-                {"detail": "Audit queue is unavailable; no audit was scheduled."},
+                {"detail": _("Audit queue is unavailable; no audit was scheduled.")},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         return Response({

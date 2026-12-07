@@ -19,6 +19,7 @@ from django.core.exceptions import (
 )
 from django.db import IntegrityError
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -120,11 +121,11 @@ class SignedBridgeView(APIView):
 
     def post(self, request):
         if not getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
-            return Response({"detail": "Financial integration disabled"}, status=503)
+            return Response({"detail": _("Financial integration disabled")}, status=503)
         try:
             payload = verify_bridge_signature(request, secret_setting=self.secret_setting)
         except InvalidBridgeSignature:
-            return Response({"detail": "Invalid signed event"}, status=403)
+            return Response({"detail": _("Invalid signed event")}, status=403)
         serializer = self.serializer_class(data=payload)
         serializer.is_valid(raise_exception=True)
         try:
@@ -132,7 +133,7 @@ class SignedBridgeView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.messages}, status=409)
         except (ObjectDoesNotExist, IntegrityError):
-            return Response({"detail": "Financial event cannot be reconciled"}, status=409)
+            return Response({"detail": _("Financial event cannot be reconciled")}, status=409)
         return Response({"accepted": True, "id": event_id}, status=status.HTTP_200_OK)
 
 
@@ -151,20 +152,20 @@ class CaptureConfirmationView(SignedBridgeView):
             Order.objects.select_for_update().get(pk=order_id)
             payment = Payment.objects.select_for_update().get(pk=event["payment_id"])
             if payment.provider != event["provider"]:
-                raise DjangoValidationError("Payment provider mismatch")
+                raise DjangoValidationError(_("Payment provider mismatch"))
             if payment.provider == Payment.ProviderChoices.MOCK and not getattr(settings, "SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS", False):
-                raise DjangoValidationError("Mock captures are disabled")
+                raise DjangoValidationError(_("Mock captures are disabled"))
             if money(payment.amount) != money(event["amount"]) or payment.currency.upper() != event["currency"].upper():
-                raise DjangoValidationError("Payment currency/amount mismatch")
+                raise DjangoValidationError(_("Payment currency/amount mismatch"))
             if payment.status in (Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED):
                 if payment.gateway_reference != event["gateway_reference"]:
-                    raise DjangoValidationError("Conflicting capture reference")
+                    raise DjangoValidationError(_("Conflicting capture reference"))
                 post_captured_payment(payment)
                 return str(payment.pk)
             if payment.status != Payment.StatusChoices.PENDING:
-                raise DjangoValidationError("Payment cannot be captured from current state")
+                raise DjangoValidationError(_("Payment cannot be captured from current state"))
             if Payment.objects.filter(provider=payment.provider, gateway_reference=event["gateway_reference"], status__in=(Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED)).exclude(pk=payment.pk).exists():
-                raise DjangoValidationError("Duplicate gateway capture reference")
+                raise DjangoValidationError(_("Duplicate gateway capture reference"))
             # mark_success performs stock mutation, order transition and ledger
             # posting in ONE DB transaction (when integration enabled).
             payment.mark_success(
@@ -182,9 +183,9 @@ class RefundConfirmationView(SignedBridgeView):
     def handle_event(self, event):
         payment = Payment.objects.only("provider").get(pk=event["payment_id"])
         if payment.provider != event["provider"]:
-            raise DjangoValidationError("Payment provider mismatch")
+            raise DjangoValidationError(_("Payment provider mismatch"))
         if payment.provider == Payment.ProviderChoices.MOCK and not getattr(settings, "SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS", False):
-            raise DjangoValidationError("Mock refunds are disabled")
+            raise DjangoValidationError(_("Mock refunds are disabled"))
         refund = post_verified_refund(
             payment_id=event["payment_id"],
             return_request_id=event["return_request_id"],
@@ -204,7 +205,7 @@ class PayoutConfirmationView(SignedBridgeView):
 
     def handle_event(self, event):
         if not Seller.objects.filter(user_id=event["seller_id"], status=Seller.StatusChoices.APPROVED).exists():
-            raise DjangoValidationError("Seller is not approved")
+            raise DjangoValidationError(_("Seller is not approved"))
         payout = post_confirmed_payout(
             seller_id=event["seller_id"],
             currency=event["currency"],

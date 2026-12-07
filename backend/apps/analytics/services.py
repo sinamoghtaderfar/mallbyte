@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, F, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.analytics.financial_reporting import get_reporting_financial
 from apps.common.exports import safe_spreadsheet_value
@@ -781,7 +782,7 @@ def get_revenue_by_category_breakdown(start_at, end_at, limit=10):
     return [
         {
             "category_id": row["product__category_id"],
-            "category_name": row["product__category__name"] or "Unknown",
+            "category_name": row["product__category__name"] or _("Unknown"),
             "revenue": money(row["revenue"]),
             "quantity_sold": number(row["quantity_sold"]),
             "orders_count": number(row["orders_count"]),
@@ -822,7 +823,7 @@ def get_top_selling_products_breakdown(start_at, end_at, limit=10):
             "product_id": row["product_id"],
             "name": row["product__name"],
             "sku": row["product__sku"],
-            "category_name": row["product__category__name"] or "Unknown",
+            "category_name": row["product__category__name"] or _("Unknown"),
             "quantity_sold": number(row["quantity_sold"]),
             "revenue": money(row["revenue"]),
             "orders_count": number(row["orders_count"]),
@@ -1037,55 +1038,55 @@ def get_analytics_alerts(*, limit=10):
         "cards": [
             {
                 "key": "out_of_stock_items",
-                "label": "Out of stock items",
+                "label": _("Out of stock items"),
                 "value": out_of_stock_count,
                 "severity": "critical" if out_of_stock_count else "ok",
             },
             {
                 "key": "low_stock_items",
-                "label": "Low stock items",
+                "label": _("Low stock items"),
                 "value": low_stock_count,
                 "severity": "warning" if low_stock_count else "ok",
             },
             {
                 "key": "failed_payments",
-                "label": "Failed payments",
+                "label": _("Failed payments"),
                 "value": failed_payments_count,
                 "severity": "warning" if failed_payments_count else "ok",
             },
             {
                 "key": "pending_payment_orders",
-                "label": "Pending payment orders",
+                "label": _("Pending payment orders"),
                 "value": pending_payment_orders_count,
                 "severity": "warning" if pending_payment_orders_count else "ok",
             },
             {
                 "key": "pending_reviews",
-                "label": "Pending reviews",
+                "label": _("Pending reviews"),
                 "value": pending_reviews_count,
                 "severity": "info" if pending_reviews_count else "ok",
             },
             {
                 "key": "urgent_support_tickets",
-                "label": "Urgent support tickets",
+                "label": _("Urgent support tickets"),
                 "value": urgent_support_tickets_count,
                 "severity": "critical" if urgent_support_tickets_count else "ok",
             },
             {
                 "key": "unassigned_support_tickets",
-                "label": "Unassigned support tickets",
+                "label": _("Unassigned support tickets"),
                 "value": unassigned_support_tickets_count,
                 "severity": "warning" if unassigned_support_tickets_count else "ok",
             },
             {
                 "key": "pending_returns",
-                "label": "Pending return requests",
+                "label": _("Pending return requests"),
                 "value": pending_returns_count,
                 "severity": "warning" if pending_returns_count else "ok",
             },
             {
                 "key": "draft_content",
-                "label": "Draft content",
+                "label": _("Draft content"),
                 "value": draft_content_count,
                 "severity": "info" if draft_content_count else "ok",
             },

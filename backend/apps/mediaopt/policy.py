@@ -6,6 +6,7 @@ from pathlib import PurePosixPath
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
 from PIL import Image, ImageOps
 from rest_framework import serializers
 
@@ -48,7 +49,7 @@ def inspect_image(stream, name):
 
 def validate_upload(data):
     if getattr(data, "size", 0) > MAX_BYTES:
-        raise ValidationError("Maximum public image size is 8 MiB.")
+        raise ValidationError(_("Maximum public image size is 8 MiB."))
     if not hasattr(data, "read"):
         return
     try:
@@ -58,7 +59,7 @@ def validate_upload(data):
             raise ValueError("Content type mismatch")
         im.verify()
     except (OSError, ValueError, Image.DecompressionBombError, SyntaxError) as exc:
-        raise ValidationError("Invalid public raster image or image dimensions.") from exc
+        raise ValidationError(_("Invalid public raster image or image dimensions.")) from exc
     finally:
         data.seek(0)
 
@@ -88,7 +89,7 @@ def encode(raw, name, key):
         source = ImageOps.exif_transpose(im)
         source = source.convert("RGBA" if source.has_transparency_data else "RGB")
         source.info.clear()
-        _, widths, quality = PROFILES[key]
+        _prefix, widths, quality = PROFILES[key]
         result = []
         for width in sorted({min(w, source.width) for w in widths}):
             height = max(1, round(source.height * width / source.width))

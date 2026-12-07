@@ -1,8 +1,11 @@
 from datetime import timedelta
 
 from django.db.models import Count
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 
+from apps.localization.languages import DEFAULT_LANGUAGE
+from apps.localization.recipients import recipient_language
 from apps.notifications.models import Notification, NotificationPreference
 
 
@@ -18,11 +21,32 @@ def create_notification(
     related_object_id="",
     action_url="",
     metadata=None,
+    template_key="",
+    template_context=None,
 ):
+    """Creates an in-app notification.
+
+    With ``template_key`` the stored title and message are rendered in the
+    recipient's language (account preference, else the language of the request
+    that caused it, else English) and the key and data are kept for re-rendering.
+    """
     if metadata is None:
         metadata = {}
+    language = recipient_language(user)
+    if template_key:
+        from apps.notifications.templates import render_notification_template
 
-    preference, _ = NotificationPreference.objects.get_or_create(
+        # Only plain JSON values are kept, so stored notifications always re-render.
+        # Lazy labels are stored as their English source text, the catalog key.
+        with translation.override(DEFAULT_LANGUAGE):
+            template_context = {
+                key: value if isinstance(value, (str, int, float, bool)) or value is None else str(value)
+                for key, value in (template_context or {}).items()
+            }
+        rendered = render_notification_template(template_key, language=language, **template_context)
+        title, message = rendered["title"], rendered["message"]
+
+    preference, _created = NotificationPreference.objects.get_or_create(
         user=user,
     )
 
@@ -45,6 +69,9 @@ def create_notification(
         related_object_id=str(related_object_id) if related_object_id else "",
         action_url=action_url or "",
         metadata=metadata,
+        template_key=template_key or "",
+        template_context=template_context or {},
+        language=language,
     )
 
 
@@ -55,7 +82,7 @@ def mark_notification_as_read(*, notification, user):
     """
 
     if notification.user_id != user.id and not user.is_superuser:
-        raise PermissionError("You cannot update this notification.")
+        raise PermissionError(_("You cannot update this notification."))
 
     notification.mark_as_read()
     return notification
@@ -68,7 +95,7 @@ def mark_notification_as_unread(*, notification, user):
     """
 
     if notification.user_id != user.id and not user.is_superuser:
-        raise PermissionError("You cannot update this notification.")
+        raise PermissionError(_("You cannot update this notification."))
 
     notification.mark_as_unread()
     return notification

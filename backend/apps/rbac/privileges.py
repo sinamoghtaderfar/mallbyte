@@ -4,6 +4,7 @@ from django.contrib.auth.models import Permission as DjangoPermission
 from django.core.exceptions import ValidationError
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .models import Permission, UserRole
 
@@ -77,4 +78,4 @@ def role_requires_mfa(role):
 
 def validate_assignment(user, role):
     if role_requires_mfa(role) and not (user.email_verified and user.is_active and not user.is_deleted):
-        raise ValidationError("Privileged roles require an active user with verified email.")
+        raise ValidationError(_("Privileged roles require an active user with verified email."))

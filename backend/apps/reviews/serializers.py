@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.orders.models import Order, OrderItem
@@ -63,14 +64,14 @@ class ProductReviewSerializer(serializers.ModelSerializer):
 
         if request is None or request.user.is_anonymous:
             raise serializers.ValidationError(
-                "Authentication is required to create a review."
+                _("Authentication is required to create a review.")
             )
 
         product = attrs.get("product")
 
         if self.instance:
             if product and product.pk != self.instance.product_id:
-                raise serializers.ValidationError({"product": "A review cannot be moved to another product."})
+                raise serializers.ValidationError({"product": _("A review cannot be moved to another product.")})
             return attrs
 
         if product is None:
@@ -80,7 +81,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
             customer=request.user,
             product=product,
         ).exists():
-            raise serializers.ValidationError("You have already reviewed this product.")
+            raise serializers.ValidationError(_("You have already reviewed this product."))
 
         order_item = (
             OrderItem.objects.filter(
@@ -95,7 +96,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
 
         if order_item is None:
             raise serializers.ValidationError(
-                "You can only review products from delivered orders."
+                _("You can only review products from delivered orders.")
             )
 
         attrs["order_item"] = order_item

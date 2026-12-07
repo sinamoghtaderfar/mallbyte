@@ -100,7 +100,8 @@ class CatalogIntegrityTests(APITestCase):
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(reverse("product-compare"), {"ids": str(self.product.pk)})
         self.assertEqual(response.status_code, 200)
-        self.assertLessEqual(len(queries), 4)
+        # +3 at most: published product, brand and category translations (one query each).
+        self.assertLessEqual(len(queries), 7)
 
     def test_category_parent_filter_rejects_invalid_ids(self):
         for parent in ("invalid", "1.5", "-1", str(2 ** 63)):
@@ -118,7 +119,8 @@ class CatalogIntegrityTests(APITestCase):
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(reverse("category-list"))
         self.assertEqual(response.status_code, 200)
-        self.assertLessEqual(len(queries), 4)
+        # +4 at most: category and parent translations for the page and for the child tree.
+        self.assertLessEqual(len(queries), 8)
         root = next(row for row in response.data["results"] if row["id"] == self.category.pk)
         self.assertEqual(len(root["children"]), 3)
         self.assertTrue(all(len(row["children"]) == 1 for row in root["children"]))
@@ -185,8 +187,11 @@ class CatalogMigrationSafetyTests(TransactionTestCase):
             with self.assertRaisesRegex(RuntimeError, "Catalog constraint preflight failed"):
                 MigrationExecutor(connection).migrate(new_target)
             invalid.delete()
-            MigrationExecutor(connection).migrate(new_target)
-            self.assertTrue(Product.objects.get(pk=product.pk).tags.filter(pk=tag.pk).exists())
+            executor = MigrationExecutor(connection)
+            executor.migrate(new_target)
+            # Use the model as it is at this migration; later migrations add columns.
+            MigratedProduct = executor.loader.project_state(new_target).apps.get_model("products", "Product")
+            self.assertTrue(MigratedProduct.objects.get(pk=product.pk).tags.filter(pk=tag.pk).exists())
             self.assertNotIn("products_producttag", connection.introspection.table_names())
         finally:
             # Restore the full migration state even if an assertion fails.

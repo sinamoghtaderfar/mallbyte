@@ -1,5 +1,6 @@
 """Publicly returned workflow fields deliberately omit sensitive log payloads."""
 from django.conf import settings
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.observability.models import CeleryTaskLog, ErrorLog, RequestLog
@@ -58,7 +59,7 @@ class IncidentCreateSerializer(serializers.ModelSerializer):
     def validate_title(self, value):
         value = scrub_text(value, limit=180)
         if len(value.strip()) < 5:
-            raise serializers.ValidationError("At least five characters are required.")
+            raise serializers.ValidationError(_("At least five characters are required."))
         return value
 
     def validate_description(self, value):
@@ -69,7 +70,7 @@ class IncidentCreateSerializer(serializers.ModelSerializer):
         if data.get("source_error") and not allowed(
             self.context["request"].user, "view_observability_logs"
         ):
-            raise serializers.ValidationError({"source_error": "Error log access is required."})
+            raise serializers.ValidationError({"source_error": _("Error log access is required.")})
         return data
 
 
@@ -103,7 +104,7 @@ class InfrastructureOperationRequestSerializer(serializers.Serializer):
     def validate_target(self, value):
         allowed = getattr(settings, "OBSERVABILITY_OPS_ALLOWED_TARGETS", ["celery_worker", "celery_beat"])
         if value not in allowed:
-            raise serializers.ValidationError("This target is not enabled for operational restart requests.")
+            raise serializers.ValidationError(_("This target is not enabled for operational restart requests."))
         return value
 
     def validate_reason(self, value):

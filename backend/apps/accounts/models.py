@@ -1,8 +1,6 @@
 import secrets
 from datetime import timedelta
 
-from apps.mediaopt.fields import MediaManifestField
-
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -10,6 +8,12 @@ from django.db import IntegrityError, models, router, transaction
 from django.db.models import F
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
+
+from apps.localization.languages import LANGUAGE_CHOICES
+from apps.localization.models import original_language_field
+from apps.mediaopt.fields import MediaManifestField
 
 
 class UserManager(BaseUserManager):
@@ -96,6 +100,13 @@ class User(AbstractUser):
     # email verification fields
     email_verified = models.BooleanField(default=False, verbose_name="Email Verified")
     email_verified_at = models.DateTimeField(null=True, blank=True, verbose_name="Email Verified At")
+    # Interface language the account holder chose explicitly; blank until they choose one.
+    # Used for transactional email and notifications, and adopted at sign-in on devices
+    # without their own language choice. Never inferred from location.
+    preferred_language = models.CharField(
+        max_length=8, choices=LANGUAGE_CHOICES, blank=True, default="", db_default="",
+        verbose_name="Preferred Language",
+    )
     # JWTs issued before an ownership/security transition must not become valid later.
     auth_version = models.PositiveIntegerField(default=1, editable=False)
     operator_provisioned_password = models.BooleanField(default=False, editable=False)
@@ -138,7 +149,7 @@ class User(AbstractUser):
         if self.pk and not self.email_verified:
             prior = type(self)._base_manager.filter(pk=self.pk).values("is_staff", "is_superuser").first()
             if prior and ((self.is_staff and not prior["is_staff"]) or (self.is_superuser and not prior["is_superuser"])):
-                raise ValidationError({"email_verified": "Confirm this account's email before granting administrative access."})
+                raise ValidationError({"email_verified": _("Confirm this account's email before granting administrative access.")})
 
     @classmethod
     def from_db(cls, db, field_names, values):
@@ -201,7 +212,7 @@ class User(AbstractUser):
                 if changed_fields.intersection({"is_staff", "is_superuser", "is_active", "is_deleted", "password", "email"}):
                     OTP.objects.filter(email__in=[previous["email"], self.email], is_used=False).update(is_used=True)
                     if previous["email_verified"] and self.email_verified:
-                        queue_notice(self, "Your account credentials, access or status changed. Previous sessions were revoked.")
+                        queue_notice(self, gettext_noop("Your account credentials, access or status changed. Previous sessions were revoked."))
             self._loaded_security_state = {field: getattr(self, field) for field in security_fields if field not in self.get_deferred_fields()}
             return result
 
@@ -210,7 +221,7 @@ class User(AbstractUser):
             is_active=True, is_superuser=True, email_verified=True, admin_mfa__enabled=True,
         ).order_by("pk").values_list("pk", flat=True))
         if self.pk in enrolled and not set(enrolled).difference(removing or [self.pk]):
-            raise PermissionDenied("Another verified and enrolled Super Admin is required.")
+            raise PermissionDenied(_("Another verified and enrolled Super Admin is required."))
 
     def _get_session_auth_hash(self, secret=None):
         from django.utils.crypto import salted_hmac
@@ -379,7 +390,7 @@ class OTP(models.Model):
                     cls.objects.filter(email=normalized_email, is_used=False).update(is_used=True)
                     return cls.objects.create(
                         email=normalized_email,
-                        code="".join(str(secrets.randbelow(10)) for _ in range(6)),
+                        code="".join(str(secrets.randbelow(10)) for _digit in range(6)),
                         expires_at=timezone.now() + timedelta(seconds=getattr(settings, "OTP_CODE_EXPIRY_SECONDS", 120)),
                     )
             except IntegrityError:
@@ -409,17 +420,17 @@ class OTP(models.Model):
             ).latest("created_at")
 
             if otp.is_expired:
-                return False, "OTP has expired", None
+                return False, _("OTP has expired"), None
 
             consumed = cls.objects.filter(pk=otp.pk, is_used=False, expires_at__gt=timezone.now()).update(is_used=True)
             if not consumed:
-                return False, "Invalid OTP code", None
+                return False, _("Invalid OTP code"), None
             otp.is_used = True
 
-            return True, "OTP verified successfully", otp
+            return True, _("OTP verified successfully"), otp
 
         except cls.DoesNotExist:
-            return False, "Invalid OTP code", None
+            return False, _("Invalid OTP code"), None
 
 class Seller(models.Model):
     """Seller information for multi-vendor marketplace"""
@@ -443,6 +454,7 @@ class Seller(models.Model):
     banner = models.ImageField(upload_to="sellers/banners/", null=True, blank=True, verbose_name="Banner")
 
     description = models.TextField(max_length=500, blank=True, verbose_name="Store Description")
+    original_language = original_language_field()
 
     status = models.CharField(max_length=20, choices=StatusChoices.choices, default=StatusChoices.PENDING, verbose_name="Status")
 
@@ -509,9 +521,9 @@ class Seller(models.Model):
 
         permission = "approve_seller" if approve else "reject_seller"
         if not has_permission(admin_user, permission):
-            raise PermissionDenied("Seller decision permission required.")
+            raise PermissionDenied(_("Seller decision permission required."))
         if not approve and (not isinstance(reason, str) or len(reason.strip()) < 3 or len(reason) > 2000):
-            raise ValidationError("A rejection reason between 3 and 2000 characters is required.")
+            raise ValidationError(_("A rejection reason between 3 and 2000 characters is required."))
 
         with transaction.atomic():
             # Checkout uses the same User -> Seller order. NO KEY UPDATE permits
@@ -525,26 +537,26 @@ class Seller(models.Model):
                 last_event = current_exit.events.order_by("-pk").first()
                 if (current_exit.stage != "completed" or not last_event or last_event.action != "reapply"
                         or last_event.actor_id != user.pk or not admin_user.is_superuser or admin_user.pk == user.pk):
-                    raise PermissionDenied("A fresh application and independent Super Admin review are required.")
+                    raise PermissionDenied(_("A fresh application and independent Super Admin review are required."))
                 if not approve and len(reason.strip()) > 500:
-                    raise ValidationError("Summarize the readmission decision in 500 characters or fewer.")
+                    raise ValidationError(_("Summarize the readmission decision in 500 characters or fewer."))
                 if approve:
-                    operational, financial, _ = assess(seller)
+                    operational, financial, _revision = assess(seller)
                     if any(operational.values()) or any(financial.values()):
-                        raise ValidationError("Resolve outstanding obligations before readmission.")
+                        raise ValidationError(_("Resolve outstanding obligations before readmission."))
             if seller.status != self.StatusChoices.PENDING:
-                raise ValidationError("Only pending seller applications can be decided.")
+                raise ValidationError(_("Only pending seller applications can be decided."))
             if approve and (not user.is_active or user.is_deleted):
-                raise ValidationError("An unavailable account cannot become a seller.")
+                raise ValidationError(_("An unavailable account cannot become a seller."))
             try:
                 vendor_role = Role.objects.get(name="vendor")
             except Role.DoesNotExist as exc:
-                raise ValidationError("Vendor role is not configured; no seller state was changed.") from exc
+                raise ValidationError(_("Vendor role is not configured; no seller state was changed.")) from exc
 
             if current_exit and approve:
                 from apps.rbac.privileges import role_requires_mfa
                 if role_requires_mfa(vendor_role):
-                    raise ValidationError("The vendor role must contain only seller self-service permissions.")
+                    raise ValidationError(_("The vendor role must contain only seller self-service permissions."))
             seller.status = self.StatusChoices.APPROVED if approve else self.StatusChoices.REJECTED
             if current_exit and not approve:
                 seller.status = self.StatusChoices.OFFBOARDED
@@ -581,5 +593,5 @@ class Seller(models.Model):
 
 # Django discovers the MFA models through this module.
 from .mfa_models import AdminMFAChallenge, AdminMFADevice  # noqa: E402,F401
-
 from .offboarding_models import SellerExitCase, SellerExitEvent  # noqa: E402,F401
+from .translation_models import SellerTranslation  # noqa: E402,F401

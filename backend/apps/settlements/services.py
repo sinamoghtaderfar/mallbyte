@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.accounts.models import Seller, User
 from apps.orders.models import Order, OrderItem, OrderStatusHistory
@@ -42,9 +43,9 @@ def allocate(total, weights):
     if not weights or any(v < 0 for v in weights) or sum(weights) <= 0:
         if total == 0 and weights:
             return [ZERO] * len(weights)
-        raise ValidationError("Cannot allocate over empty/zero/negative merchandise lines.")
+        raise ValidationError(_("Cannot allocate over empty/zero/negative merchandise lines."))
     if total < 0:
-        raise ValidationError("Negative allocation total.")
+        raise ValidationError(_("Negative allocation total."))
     units = int(total / CENT)
     total_weight = sum(weights)
     shares = [(Decimal(units) * w / total_weight) for w in weights]
@@ -67,15 +68,15 @@ def build_order_allocations(order, *, currency="IRR"):
     order = Order.objects.select_for_update().get(pk=order.pk)
     items = list(OrderItem.objects.filter(order_id=order.pk).select_related("product").order_by("pk"))
     if not items:
-        raise ValidationError("Cannot create financial allocations for an empty order.")
+        raise ValidationError(_("Cannot create financial allocations for an empty order."))
     if ItemAllocation.objects.filter(order_item__order_id=order.pk).exists():
-        raise ValidationError("Order already contains financial snapshots; snapshots are immutable.")
+        raise ValidationError(_("Order already contains financial snapshots; snapshots are immutable."))
     if money(sum((i.total_price for i in items), ZERO)) != money(order.subtotal):
-        raise ValidationError("Item gross does not match order subtotal.")
+        raise ValidationError(_("Item gross does not match order subtotal."))
     if money(order.discount_amount) > money(order.subtotal):
-        raise ValidationError("Discount exceeds subtotal.")
+        raise ValidationError(_("Discount exceeds subtotal."))
     if money(order.total_amount) != money(order.subtotal - order.discount_amount + order.shipping_cost + order.tax_amount):
-        raise ValidationError("Order total does not reconcile with components.")
+        raise ValidationError(_("Order total does not reconcile with components."))
     weights = [money(i.total_price) for i in items]
     discounts = allocate(order.discount_amount, weights)
     shipping = allocate(order.shipping_cost, weights)
@@ -84,13 +85,13 @@ def build_order_allocations(order, *, currency="IRR"):
     profiles = Seller.objects.filter(user_id__in=seller_ids)
     rate_by_seller = {p.user_id: p.commission_rate for p in profiles}
     if set(rate_by_seller) != seller_ids:
-        raise ValidationError("Every seller must have a commission profile at checkout.")
+        raise ValidationError(_("Every seller must have a commission profile at checkout."))
     created = []
     for idx, item in enumerate(items):
         seller_id = item.product.seller_id
         rate = Decimal(str(rate_by_seller[seller_id]))
         if rate < 0 or rate > 100:
-            raise ValidationError("Commission rate must be between 0 and 100.")
+            raise ValidationError(_("Commission rate must be between 0 and 100."))
         merchandise_net = money(weights[idx] - discounts[idx])
         commission = money(merchandise_net * rate / Decimal("100"))
         obj = ItemAllocation.objects.create(
@@ -103,7 +104,7 @@ def build_order_allocations(order, *, currency="IRR"):
         )
         created.append(obj)
     if sum((row.charged for row in created), ZERO) != money(order.total_amount):
-        raise ValidationError("Allocations do not reconcile with paid amount.")
+        raise ValidationError(_("Allocations do not reconcile with paid amount."))
     return created
 
 
@@ -113,19 +114,19 @@ def post_captured_payment(payment):
     order = Order.objects.select_for_update().get(pk=payment.order_id)
     payment = Payment.objects.select_for_update().get(pk=payment.pk)
     if payment.status not in (Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED) or not payment.paid_at:
-        raise ValidationError("Capture has not been verified or paid_at is missing.")
+        raise ValidationError(_("Capture has not been verified or paid_at is missing."))
     allocations = list(ItemAllocation.objects.filter(order_item__order_id=order.pk).order_by("pk"))
     if len(allocations) != order.items.count():
-        raise ValidationError("Missing order-item financial snapshots; review historical order manually.")
+        raise ValidationError(_("Missing order-item financial snapshots; review historical order manually."))
     if money(payment.amount) != money(order.total_amount):
-        raise ValidationError("Payment/order mismatch.")
+        raise ValidationError(_("Payment/order mismatch."))
     if any(a.currency != payment.currency.upper() for a in allocations):
-        raise ValidationError("Order snapshot currency differs from payment currency.")
+        raise ValidationError(_("Order snapshot currency differs from payment currency."))
     entries = []
     for a in allocations:
         if a.seller_payable == 0:
             continue
-        entry, _ = SellerLedgerEntry.objects.get_or_create(
+        entry, _created = SellerLedgerEntry.objects.get_or_create(
             source_key=f"capture:{payment.pk}:{a.pk}",
             defaults={
                 "seller_id": a.seller_id, "currency": a.currency,
@@ -179,14 +180,14 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
     neither original shipping/tax credits nor a corresponding refund debit).
     """
     if not gateway_reference or not idempotency_key or not confirmed_at or timezone.is_naive(confirmed_at):
-        raise ValidationError("Verified reference, idempotency key and aware timestamp required.")
+        raise ValidationError(_("Verified reference, idempotency key and aware timestamp required."))
     amount = money(confirmed_amount)
     if amount <= 0:
-        raise ValidationError("Refund amount must be positive.")
+        raise ValidationError(_("Refund amount must be positive."))
     existing = ConfirmedRefund.objects.filter(idempotency_key=idempotency_key).first()
     if existing:
         if not _refund_replay_matches(existing, payment_id, return_request_id, amount, gateway_reference, currency, lines):
-            raise ValidationError("Conflicting refund idempotency key.")
+            raise ValidationError(_("Conflicting refund idempotency key."))
         return existing
     # Consistent lock order: Order -> Payment -> Return -> Item allocations -> Seller.
     payment_row = Payment.objects.only("order_id").get(pk=payment_id)
@@ -196,16 +197,16 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
     replay = ConfirmedRefund.objects.filter(idempotency_key=idempotency_key).first()
     if replay:
         if not _refund_replay_matches(replay, payment_id, return_request_id, amount, gateway_reference, currency, lines):
-            raise ValidationError("Conflicting refund idempotency key.")
+            raise ValidationError(_("Conflicting refund idempotency key."))
         return replay
     if ConfirmedRefund.objects.filter(payment_id=payment_id, gateway_reference=gateway_reference).exists():
-        raise ValidationError("Duplicate processor refund reference.")
+        raise ValidationError(_("Duplicate processor refund reference."))
     if request.order_id != order.pk or payment.order_id != order.pk:
-        raise ValidationError("Refund references a different order.")
+        raise ValidationError(_("Refund references a different order."))
     if payment.status not in (Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED):
-        raise ValidationError("Only captured payments can be refunded.")
+        raise ValidationError(_("Only captured payments can be refunded."))
     if payment.status == Payment.StatusChoices.REFUNDED and not ConfirmedRefund.objects.filter(payment_id=payment_id).exists():
-        raise ValidationError("Legacy refunded payment requires manual reconciliation.")
+        raise ValidationError(_("Legacy refunded payment requires manual reconciliation."))
     if request.status not in (
         ReturnRequest.Status.APPROVED,
         ReturnRequest.Status.ITEM_RECEIVED,
@@ -213,15 +214,15 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         ReturnRequest.Status.REFUND_PENDING,
         ReturnRequest.Status.REFUNDED,
     ):
-        raise ValidationError("Return request has not been approved.")
+        raise ValidationError(_("Return request has not been approved."))
     if currency.upper() != payment.currency.upper():
-        raise ValidationError("Refund currency differs from payment currency.")
+        raise ValidationError(_("Refund currency differs from payment currency."))
     if sum((money(x.get("merchandise", 0)) + money(x.get("shipping", 0)) + money(x.get("tax", 0)) for x in lines), ZERO) != amount:
-        raise ValidationError("Refund breakdown does not match verified amount.")
+        raise ValidationError(_("Refund breakdown does not match verified amount."))
     if amount + money(ConfirmedRefund.objects.filter(payment_id=payment_id).aggregate(t=Sum("amount"))["t"] or ZERO) > money(payment.amount):
-        raise ValidationError("Refund would exceed captured payment.")
+        raise ValidationError(_("Refund would exceed captured payment."))
     if not lines or len({x["order_item_id"] for x in lines}) != len(lines):
-        raise ValidationError("Unique nonempty item refund breakdown required.")
+        raise ValidationError(_("Unique nonempty item refund breakdown required."))
     existing_items = {
         a.order_item_id: a for a in ItemAllocation.objects.select_for_update()
         .filter(order_item__order_id=order.pk, order_item_id__in=[x["order_item_id"] for x in lines])
@@ -230,16 +231,16 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         item.order_item_id: item for item in request.items.select_for_update().all()
     }
     if set(existing_items) != {x["order_item_id"] for x in lines} or not set(existing_items).issubset(return_items):
-        raise ValidationError("Refund item does not belong to this approved return.")
+        raise ValidationError(_("Refund item does not belong to this approved return."))
     # If status already REFUNDED, only exactly one existing verified refund may
     # be retried with the same idempotency key (handled above).
     if request.status == ReturnRequest.Status.REFUNDED:
-        raise ValidationError("This return is already refunded.")
+        raise ValidationError(_("This return is already refunded."))
     for a in existing_items.values():
         if a.seller_payable and not SellerLedgerEntry.objects.filter(
             source_key=f"capture:{payment_id}:{a.pk}", kind=SellerLedgerEntry.Kind.SALE,
         ).exists():
-            raise ValidationError("Unposted seller capture. Reconcile order before refund.")
+            raise ValidationError(_("Unposted seller capture. Reconcile order before refund."))
     sellers = sorted({a.seller_id for a in existing_items.values()})
     list(User.objects.select_for_update().filter(pk__in=sellers).order_by("pk"))
     refund_lines = []
@@ -249,17 +250,17 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         ship = money(line.get("shipping", 0))
         tax = money(line.get("tax", 0))
         if min(merch, ship, tax) < 0 or merch + ship + tax <= 0:
-            raise ValidationError("Invalid refund line amounts.")
+            raise ValidationError(_("Invalid refund line amounts."))
         prior = RefundAllocation.objects.filter(allocation=a)
         used_merch = money(prior.aggregate(v=Sum("customer_merchandise"))["v"] or ZERO)
         used_shipping = money(prior.aggregate(v=Sum("customer_shipping"))["v"] or ZERO)
         used_tax = money(prior.aggregate(v=Sum("customer_tax"))["v"] or ZERO)
         if merch + used_merch > a.merchandise_net or ship + used_shipping > a.shipping or tax + used_tax > a.tax:
-            raise ValidationError("Refund component exceeds originally charged amount.")
+            raise ValidationError(_("Refund component exceeds originally charged amount."))
         requested = money(return_items[a.order_item_id].approved_refund_amount)
         used_on_return = money(prior.filter(refund__return_request_id=return_request_id).aggregate(v=Sum("customer_amount"))["v"] or ZERO)
         if used_on_return + merch + ship + tax > requested:
-            raise ValidationError("Refund exceeds approved return-item amount.")
+            raise ValidationError(_("Refund exceeds approved return-item amount."))
         # Reversal is proportional to merchandise consideration, never to shipping/tax.
         # Last refund of all merchandise uses remaining credit to prevent rounding drift.
         old_reversed = money(prior.aggregate(v=Sum("seller_reversal"))["v"] or ZERO)
@@ -313,34 +314,34 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
 def post_confirmed_payout(*, seller_id, currency, amount, external_reference, idempotency_key, confirmed_at):
     """Proof of completed disbursement. No money is sent by this function."""
     if not external_reference or not idempotency_key or not confirmed_at or timezone.is_naive(confirmed_at):
-        raise ValidationError("External reference, idempotency key and aware timestamp required.")
+        raise ValidationError(_("External reference, idempotency key and aware timestamp required."))
     amount = money(amount)
     if amount <= 0:
-        raise ValidationError("Payout amount must be positive.")
+        raise ValidationError(_("Payout amount must be positive."))
     existing = ConfirmedPayout.objects.filter(idempotency_key=idempotency_key).first()
     if existing:
         if existing.seller_id != seller_id or existing.currency != currency.upper() or existing.amount != amount or existing.external_reference != external_reference:
-            raise ValidationError("Conflicting payout idempotency key.")
+            raise ValidationError(_("Conflicting payout idempotency key."))
         return existing
     User.objects.select_for_update().get(pk=seller_id)
     replay = ConfirmedPayout.objects.filter(idempotency_key=idempotency_key).first()
     if replay:
         if replay.seller_id != seller_id or replay.currency != currency.upper() or replay.amount != amount or replay.external_reference != external_reference:
-            raise ValidationError("Conflicting payout idempotency key.")
+            raise ValidationError(_("Conflicting payout idempotency key."))
         return replay
     if ConfirmedPayout.objects.filter(external_reference=external_reference).exists():
-        raise ValidationError("Duplicate external payout reference.")
+        raise ValidationError(_("Duplicate external payout reference."))
     if getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
         from apps.settlements.settlement_policy import payout_eligibility
         eligible = payout_eligibility(seller_id, currency)
         if Decimal(eligible["withdrawable_amount"]) < amount:
             raise ValidationError(
-                "Payout exceeds eligible released balance. Reconcile with bank before posting."
+                _("Payout exceeds eligible released balance. Reconcile with bank before posting.")
             )
     if seller_balance(seller_id, currency) < amount:
         # A transfer might already have occurred externally. Never silently ignore
         # it; it needs manual reconciliation before recording.
-        raise ValidationError("Payout exceeds seller ledger balance; reconcile externally.")
+        raise ValidationError(_("Payout exceeds seller ledger balance; reconcile externally."))
     payout = ConfirmedPayout.objects.create(
         seller_id=seller_id, currency=currency.upper(), amount=amount,
         external_reference=external_reference, idempotency_key=idempotency_key,

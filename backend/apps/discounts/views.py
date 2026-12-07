@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -30,13 +31,13 @@ class ValidateDiscountView(APIView):
             ).get(user=request.user)
         except Cart.DoesNotExist:
             return Response(
-                {"detail": "Cart not found."},
+                {"detail": _("Cart not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
         if not cart.items.exists():
             return Response(
-                {"detail": "Cart is empty."},
+                {"detail": _("Cart is empty.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

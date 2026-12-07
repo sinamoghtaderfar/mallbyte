@@ -3,6 +3,8 @@
 from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop as N_
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
 from apps.notifications.services import create_notification
@@ -83,16 +85,17 @@ def record(case, actor, action, previous, reason, request=None):
     log_admin_action(
         actor, "change_permission", target_user=case.seller.user, details=metadata, request=request
     )
+    # English source texts; notifications and emails translate them for the recipient.
     message = {
-        "reapply": "Your request to sell again is awaiting independent Super Admin review.",
-        "readmit": "Your new seller review was approved. Existing listings require fresh moderation.",
-        "decline": "Your request to sell again was declined. Your store remains closed.",
-        "request": "Seller offboarding requested. Existing orders and customer obligations remain open.",
-        "restrict": "New sales are disabled. Complete outstanding orders, returns and support obligations.",
-        "operations": "The operational review was recorded.",
-        "finance": "The financial review was recorded.",
-        "cancel": "Offboarding cancelled. Listings require a new publication decision.",
-        "complete": "Seller offboarding completed. Historical records are retained.",
+        "reapply": N_("Your request to sell again is awaiting independent Super Admin review."),
+        "readmit": N_("Your new seller review was approved. Existing listings require fresh moderation."),
+        "decline": N_("Your request to sell again was declined. Your store remains closed."),
+        "request": N_("Seller offboarding requested. Existing orders and customer obligations remain open."),
+        "restrict": N_("New sales are disabled. Complete outstanding orders, returns and support obligations."),
+        "operations": N_("The operational review was recorded."),
+        "finance": N_("The financial review was recorded."),
+        "cancel": N_("Offboarding cancelled. Listings require a new publication decision."),
+        "complete": N_("Seller offboarding completed. Historical records are retained."),
     }[action]
     create_notification(
         user=case.seller.user,
@@ -101,6 +104,8 @@ def record(case, actor, action, previous, reason, request=None):
         related_object_type="seller_exit",
         related_object_id=case.pk,
         action_url="/seller/offboarding",
+        template_key="seller_exit_update",
+        template_context={"message_display": message},
     )
     queue_notice(case.seller.user, message)
 
@@ -114,11 +119,11 @@ def initiate(request, data, voluntary):
     elif "manage_seller_exit" not in permissions_for(request.user) or seller.user_id == request.user.pk:
         raise PermissionDenied()
     if data["confirmation"] != seller.store_slug:
-        raise ValidationError({"confirmation": "Enter the store slug to confirm."})
+        raise ValidationError({"confirmation": _("Enter the store slug to confirm.")})
     if seller.user.is_superuser or seller.status not in ("approved", "suspended"):
-        raise Conflict("This seller requires a different account review.")
+        raise Conflict(_("This seller requires a different account review."))
     if seller.exit_cases.filter(stage__in=["requested", "restricted", "completed"]).exists():
-        raise Conflict("An offboarding case already exists.")
+        raise Conflict(_("An offboarding case already exists."))
     case = SellerExitCase.objects.create(
         seller=seller,
         voluntary=voluntary,
@@ -137,7 +142,7 @@ def request_readmission(request, case_id, reason):
     seller = lock_seller(ref.seller_id)
     case = SellerExitCase.objects.select_for_update().get(pk=ref.pk)
     if case.stage != "completed" or seller.status != "offboarded":
-        raise Conflict("Only a closed store can request a new application review.")
+        raise Conflict(_("Only a closed store can request a new application review."))
     seller.status = Seller.StatusChoices.PENDING
     seller.save(update_fields=["status", "updated_at"])
     record(case, request.user, "reapply", case.stage, reason, request)
@@ -151,11 +156,11 @@ def transition(request, case_id, action, reason):
     case = SellerExitCase.objects.select_for_update().get(pk=ref.pk)
     case.seller = seller
     if case.stage in ("completed", "cancelled", "readmitted"):
-        raise Conflict("This case is closed.")
+        raise Conflict(_("This case is closed."))
     if seller.user.is_superuser and action != "cancel":
-        raise Conflict("Protected accounts require a separate review.")
+        raise Conflict(_("Protected accounts require a separate review."))
     if action not in actions(case, request.user, permissions_for(request.user)):
-        raise PermissionDenied("This action requires the appropriate stage and independent authority.")
+        raise PermissionDenied(_("This action requires the appropriate stage and independent authority."))
     previous = case.stage
     if action == "cancel":
         case.stage = "cancelled"
@@ -181,12 +186,12 @@ def transition(request, case_id, action, reason):
                     getattr(exc.__cause__, "sqlstate", None) or getattr(exc.__cause__, "pgcode", None)
                 ) != "55P03":
                     raise
-                raise Conflict("Commercial records are being updated. Refresh and retry.") from exc
+                raise Conflict(_("Commercial records are being updated. Refresh and retry.")) from exc
         ops, finance, revision = assess(seller)
         if action in ("operations", "complete") and any(ops.values()):
-            raise Conflict("Open operational obligations remain.")
+            raise Conflict(_("Open operational obligations remain."))
         if action in ("finance", "complete") and any(finance.values()):
-            raise Conflict("Open financial obligations remain.")
+            raise Conflict(_("Open financial obligations remain."))
         if action == "operations":
             if case.operations_by_id == request.user.pk:
                 return case
@@ -198,9 +203,9 @@ def transition(request, case_id, action, reason):
             case.finance_revision = revision
         else:
             if not case.operations_by_id or not case.finance_by_id or case.finance_revision != revision:
-                raise Conflict("Current independent operational and financial clearances are required.")
+                raise Conflict(_("Current independent operational and financial clearances are required."))
             if len({case.operations_by_id, case.finance_by_id, request.user.pk}) != 3:
-                raise Conflict("Independent approvers are required.")
+                raise Conflict(_("Independent approvers are required."))
             for reviewer, code in (
                 (case.operations_by, "manage_orders"),
                 (case.finance_by, "clear_seller_finances"),
@@ -210,7 +215,7 @@ def transition(request, case_id, action, reason):
                     or reviewer.is_deleted
                     or code not in permissions_for(reviewer)
                 ):
-                    raise Conflict("An approval requires renewed authority.")
+                    raise Conflict(_("An approval requires renewed authority."))
             user = seller.user
             seller.status = Seller.StatusChoices.OFFBOARDED
             seller.save(update_fields=["status", "updated_at"])

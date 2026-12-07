@@ -4,6 +4,8 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
@@ -12,10 +14,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.lifecycle import with_seller_history
-from apps.accounts.permissions import CanDeleteUser
 from apps.accounts.mfa import is_privileged, policy_digest
 from apps.accounts.mfa_models import AdminMFAChallenge, AdminMFADevice
 from apps.accounts.models import OTP, Seller
+from apps.accounts.permissions import CanDeleteUser
 from apps.accounts.security_mail import queue_notice
 from apps.orders.models import Order
 from apps.products.models import Product
@@ -97,7 +99,7 @@ class ApprovalInput(serializers.Serializer):
 
     def validate_identity_verified(self, value):
         if value is not True:
-            raise serializers.ValidationError("Independently verify the person's identity first.")
+            raise serializers.ValidationError(_("Independently verify the person's identity first."))
         return value
 
 
@@ -132,7 +134,7 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
             elif account_status in ("active", "suspended"):
                 users = users.filter(is_active=account_status == "active")
             elif account_status not in (None, "", "all"):
-                raise ValidationError({"status": "Choose active, suspended, deleted or all."})
+                raise ValidationError({"status": _("Choose active, suspended, deleted or all.")})
         queryset = with_privilege_flags(with_seller_history(users.select_related("admin_mfa"))).prefetch_related("user_roles__role__role_permissions__permission").annotate(
             session_policy=Subquery(sessions.order_by("-session_expires_at").values("policy_digest")[:1]),
             pending_enrollment=Exists(AdminMFAChallenge.objects.filter(user=OuterRef("pk"), issued_auth_version=OuterRef("auth_version"), used_at=None,
@@ -162,14 +164,14 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
         data = ApprovalInput(data=request.data)
         data.is_valid(raise_exception=True)
         if target.pk == request.user.pk:
-            return Response({"detail": "A different administrator must approve enrollment."}, status=403)
+            return Response({"detail": _("A different administrator must approve enrollment.")}, status=403)
         target = get_object_or_404(User.objects.select_for_update(), pk=target.pk)
         challenge = AdminMFAChallenge.objects.select_for_update().filter(
             user=target, issued_auth_version=target.auth_version, approval_reference=data.validated_data["reference"], used_at=None,
             expires_at__gt=timezone.now(), policy_digest=policy_digest(target), attempts__lt=5,
         ).first()
         if not (challenge and target.email_verified and target.is_active and is_privileged(target)) or AdminMFADevice.objects.filter(user=target, enabled=True).exists():
-            raise ValidationError({"reference": "No eligible pending enrollment for this account."})
+            raise ValidationError({"reference": _("No eligible pending enrollment for this account.")})
         if not challenge.approved_by_id:
             challenge.approved_by = request.user
             challenge.save(update_fields=["approved_by"])
@@ -185,14 +187,14 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
         data = RecoveryInput(data=request.data)
         data.is_valid(raise_exception=True)
         if not target or target.pk == request.user.pk:
-            return Response({"detail": "Recovery requires a different verified account."}, status=403)
+            return Response({"detail": _("Recovery requires a different verified account.")}, status=403)
         device = AdminMFADevice.objects.select_for_update().filter(user=target, enabled=True).first()
         if not device:
-            raise ValidationError({"detail": "No enrolled device."})
+            raise ValidationError({"detail": _("No enrolled device.")})
         if target.is_superuser and not AdminMFADevice.objects.filter(
             user_id=request.user.pk, user__is_superuser=True, user__is_active=True, enabled=True
         ).exists():
-            return Response({"detail": "A second enrolled Super Admin is required."}, status=403)
+            return Response({"detail": _("A second enrolled Super Admin is required.")}, status=403)
         device.delete()
         target.operator_provisioned_password = False
         target.save(update_fields=["operator_provisioned_password"])
@@ -202,7 +204,7 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
         log_admin_action(request.user, "change_permission", target_user=target, request=request,
                          details={"event": "Authenticator reset after independent identity verification",
                                   "case": data.validated_data["case_reference"]})
-        queue_notice(target, "An administrator reset your authenticator after identity verification.")
+        queue_notice(target, gettext_noop("An administrator reset your authenticator after identity verification."))
         return Response(status=204)
 
     @action(detail=True, methods=["post"], url_path="set-status")
@@ -214,7 +216,7 @@ class ConsoleUsersViewSet(viewsets.ReadOnlyModelViewSet):
         desired = payload.validated_data["is_active"]
         if target.is_superuser or target.is_staff or target.pk == request.user.pk:
             return Response(
-                {"detail": "Privileged accounts cannot be changed here."},
+                {"detail": _("Privileged accounts cannot be changed here.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         target.is_active = desired
@@ -289,14 +291,14 @@ class ConsoleRolePermissionView(APIView):
     def post(self, request, pk):
         role = Role.objects.filter(pk=pk).first()
         if not role:
-            return Response({"detail": "Role not found."}, status=404)
+            return Response({"detail": _("Role not found.")}, status=404)
         if role.is_system_role:
-            return Response({"detail": "System role permissions are protected."}, status=403)
+            return Response({"detail": _("System role permissions are protected.")}, status=403)
         payload = ConsoleRolePermissionSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         permission = Permission.objects.filter(pk=payload.validated_data["permission_id"]).first()
         if not permission:
-            raise ValidationError({"permission_id": "Invalid permission."})
+            raise ValidationError({"permission_id": _("Invalid permission.")})
         enabled = payload.validated_data["enabled"]
         with transaction.atomic():
             if enabled:

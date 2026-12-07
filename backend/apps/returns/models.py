@@ -6,6 +6,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from apps.support.storage import PrivateMediaStorage
 
@@ -184,7 +185,8 @@ class ReturnRequest(TimeStampedModel):
 
 class ReturnItem(TimeStampedModel):
     class ItemCondition(models.TextChoices):
-        NEW = "new", _("New")
+        # "New" also names new products; the context keeps the two translations apart.
+        NEW = "new", pgettext_lazy("item condition", "New")
         OPENED = "opened", _("Opened")
         USED = "used", _("Used")
         DAMAGED = "damaged", _("Damaged")

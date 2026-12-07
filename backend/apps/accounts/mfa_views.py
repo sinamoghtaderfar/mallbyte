@@ -11,6 +11,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 from rest_framework import permissions, serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,7 +20,6 @@ from rest_framework.views import APIView
 from .cookies import set_refresh_cookie
 from .mfa import (
     approval_required,
-    policy_digest,
     consume_recovery_code,
     decrypt_secret,
     encrypt_secret,
@@ -27,6 +28,7 @@ from .mfa import (
     match_totp,
     new_recovery_codes,
     new_secret,
+    policy_digest,
     provisioning_uri,
 )
 from .mfa_models import AdminMFAChallenge, AdminMFADevice
@@ -81,7 +83,7 @@ def _get_challenge(raw):
 
 
 def _invalid():
-    return Response({"detail": "Invalid or expired MFA challenge."}, status=status.HTTP_400_BAD_REQUEST)
+    return Response({"detail": _("Invalid or expired MFA challenge.")}, status=status.HTTP_400_BAD_REQUEST)
 
 
 def _authenticated_response(request, challenge, device, recovery_codes=None):
@@ -122,7 +124,7 @@ class AdminMFASetupView(APIView):
                 return _invalid()
             user = challenge.user
             if approval_required(user) and not challenge.approved_by_id:
-                return Response({"detail": "An administrator must verify your identity and approve this enrollment."}, status=403)
+                return Response({"detail": _("An administrator must verify your identity and approve this enrollment.")}, status=403)
             challenge.attempts += 1
             challenge.save(update_fields=["attempts"])
             password = serializer.validated_data["password"]
@@ -133,13 +135,13 @@ class AdminMFASetupView(APIView):
                     return Response({"password": exc.messages}, status=400)
                 challenge.pending_password = make_password(password)
             elif not user.check_password(password):
-                return Response({"detail": "Invalid credentials."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": _("Invalid credentials.")}, status=status.HTTP_400_BAD_REQUEST)
 
             device, _created = AdminMFADevice.objects.select_for_update().get_or_create(
                 user=user, defaults={"encrypted_secret": encrypt_secret(new_secret())}
             )
             if device.enabled:
-                return Response({"detail": "MFA already enrolled."}, status=status.HTTP_409_CONFLICT)
+                return Response({"detail": _("MFA already enrolled.")}, status=status.HTTP_409_CONFLICT)
             secret = new_secret()
             device.encrypted_secret = encrypt_secret(secret)
             device.save(update_fields=["encrypted_secret", "updated_at"])
@@ -155,7 +157,7 @@ class AdminMFASetupView(APIView):
             "secret": secret,
             "otpauth_uri": uri,
             "qr_png": base64.b64encode(png.getvalue()).decode("ascii"),
-            "message": "Add this secret to your authenticator, then confirm its six-digit code.",
+            "message": _("Add this secret to your authenticator, then confirm its six-digit code."),
         })
 
 
@@ -177,7 +179,7 @@ class AdminMFACompleteView(APIView):
                 return _invalid()
             counter = match_totp(decrypt_secret(device.encrypted_secret), serializer.validated_data["code"], device.last_counter)
             if counter is None:
-                return Response({"detail": "Invalid authenticator code."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": _("Invalid authenticator code.")}, status=status.HTTP_400_BAD_REQUEST)
             recovery, hashes = new_recovery_codes()
             device.last_counter = counter
             device.recovery_codes = hashes
@@ -190,7 +192,7 @@ class AdminMFACompleteView(APIView):
                 challenge.user.save(update_fields=["password"])
                 challenge.pending_password = ""
                 challenge.save(update_fields=["pending_password"])
-            queue_notice(challenge.user, "Authenticator enrollment completed.")
+            queue_notice(challenge.user, gettext_noop("Authenticator enrollment completed."))
             return _authenticated_response(request, challenge, device, recovery_codes=recovery)
 
 
@@ -219,7 +221,7 @@ class AdminMFAVerifyView(APIView):
             elif consume_recovery_code(device, code):
                 device.save(update_fields=["recovery_codes", "updated_at"])
             else:
-                return Response({"detail": "Invalid authenticator or recovery code."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": _("Invalid authenticator or recovery code.")}, status=status.HTTP_400_BAD_REQUEST)
 
             challenge.used_at = timezone.now()
             challenge.save(update_fields=["used_at"])

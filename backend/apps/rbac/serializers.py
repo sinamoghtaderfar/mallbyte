@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from .models import AdminLog, Permission, Role, RolePermission, UserRole
@@ -26,7 +27,7 @@ class SingleValueQuerySerializer(serializers.Serializer):
     def to_internal_value(self, data):
         if hasattr(data, "getlist"):
             errors = {
-                name: ["Provide exactly one value."]
+                name: [_("Provide exactly one value.")]
                 for name in self.fields
                 if len(data.getlist(name)) > 1
             }
@@ -60,7 +61,7 @@ class ConsoleRolePermissionSerializer(RolePermissionIdSerializer):
     def validate_enabled(self, value):
         # The console contract requires JSON booleans, not truthy strings/IDs.
         if not isinstance(self.initial_data.get("enabled"), bool):
-            raise serializers.ValidationError("Expected boolean.")
+            raise serializers.ValidationError(_("Expected boolean."))
         return value
 
 
@@ -208,13 +209,13 @@ class AssignRoleSerializer(serializers.Serializer):
 
     def validate_user_id(self, value):
         if not User.objects.filter(id=value).exists():
-            raise serializers.ValidationError("User does not exist")
+            raise serializers.ValidationError(_("User does not exist"))
 
         return value
 
     def validate_role_id(self, value):
         if not Role.objects.filter(id=value).exists():
-            raise serializers.ValidationError("Role does not exist")
+            raise serializers.ValidationError(_("Role does not exist"))
 
         return value
 
@@ -241,7 +242,7 @@ class BulkAssignRoleSerializer(serializers.Serializer):
 
         if missing_ids:
             raise serializers.ValidationError(
-                f"Users with IDs {sorted(missing_ids)} do not exist"
+                _("Users with IDs %(ids)s do not exist") % {"ids": sorted(missing_ids)}
             )
 
         return unique_ids
@@ -255,7 +256,7 @@ class BulkAssignRoleSerializer(serializers.Serializer):
 
         if missing_ids:
             raise serializers.ValidationError(
-                f"Roles with IDs {sorted(missing_ids)} do not exist"
+                _("Roles with IDs %(ids)s do not exist") % {"ids": sorted(missing_ids)}
             )
 
         return unique_ids
@@ -269,7 +270,7 @@ class CheckPermissionSerializer(serializers.Serializer):
 
     def validate_user_id(self, value):
         if not User.objects.filter(id=value).exists():
-            raise serializers.ValidationError("User does not exist")
+            raise serializers.ValidationError(_("User does not exist"))
 
         return value
 

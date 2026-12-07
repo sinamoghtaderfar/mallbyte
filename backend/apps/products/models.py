@@ -1,3 +1,5 @@
+from apps.localization.models import original_language_field
+from apps.localization.search import SearchFold
 from apps.mediaopt.fields import MediaManifestField
 
 from django.contrib.auth import get_user_model
@@ -23,6 +25,7 @@ class Category(models.Model):
         verbose_name="Parent Category"
     )
     description = models.TextField(blank=True, verbose_name="Description")
+    original_language = original_language_field()
     image = models.ImageField(upload_to='categories/', null=True, blank=True)
     is_active = models.BooleanField(default=True)
     order = models.IntegerField(default=0, verbose_name="Display Order")
@@ -50,6 +53,7 @@ class Brand(models.Model):
     slug = models.SlugField(unique=True)
     logo = models.ImageField(upload_to='brands/', null=True, blank=True)
     description = models.TextField(blank=True)
+    original_language = original_language_field()
     website = models.URLField(blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -162,6 +166,12 @@ class Product(models.Model):
     # SEO
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(max_length=500, blank=True)
+    original_language = original_language_field()
+    # Search copy of the description, folded once on write by PostgreSQL. Searching a
+    # stored column keeps index rechecks cheap; folding long text per row was not.
+    description_folded = models.GeneratedField(
+        expression=SearchFold("description"), output_field=models.TextField(), db_persist=True,
+    )
     
     # Timestamps
     approved_by = models.ForeignKey(
@@ -438,3 +448,7 @@ class RecentlyViewed(models.Model):
     def __str__(self):
         identifier = self.user.email or self.user.full_name or str(self.user_id)
         return f"{identifier} viewed {self.product.name}"
+
+
+# Django discovers the translation models through this module.
+from .translation_models import BrandTranslation, CategoryTranslation, ProductTranslation  # noqa: E402,F401

@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, ngettext
 from rest_framework import serializers, status
 from rest_framework.exceptions import APIException, PermissionDenied
 from rest_framework.permissions import BasePermission, IsAuthenticated
@@ -29,14 +31,14 @@ class CanRestoreInventory(BasePermission):
 
 class RestorationConflict(APIException):
     status_code = status.HTTP_409_CONFLICT
-    default_detail = "The idempotency key was already used with different restock details."
+    default_detail = gettext_lazy("The idempotency key was already used with different restock details.")
     default_code = "restock_idempotency_conflict"
 
 
 class SaleabilityConfirmation(serializers.BooleanField):
     def to_internal_value(self, data):
         if data is not True:
-            raise serializers.ValidationError("Explicit boolean true is required after confirming the item is sellable.")
+            raise serializers.ValidationError(_("Explicit boolean true is required after confirming the item is sellable."))
         return True
 
 
@@ -52,13 +54,13 @@ class RestorationInput(serializers.Serializer):
 def restore_return_inventory(*, user, request_id, item_id, warehouse_id, quantity,
                              idempotency_key, sellable_confirmed, note=""):
     if not can_restore_inventory(user):
-        raise PermissionDenied("An explicit return inventory restoration permission is required.")
+        raise PermissionDenied(_("An explicit return inventory restoration permission is required."))
     if sellable_confirmed is not True or not isinstance(quantity, int) or isinstance(quantity, bool) or not 1 <= quantity <= MAX_QUANTITY:
-        raise serializers.ValidationError("A positive quantity and explicit sellability confirmation are required.")
+        raise serializers.ValidationError(_("A positive quantity and explicit sellability confirmation are required."))
     if not isinstance(idempotency_key, str) or not 8 <= len(idempotency_key) <= 128:
-        raise serializers.ValidationError({"idempotency_key": "Use between 8 and 128 characters."})
+        raise serializers.ValidationError({"idempotency_key": _("Use between 8 and 128 characters.")})
     if not isinstance(note, str) or len(note) > 2000:
-        raise serializers.ValidationError({"note": "Use at most 2000 characters."})
+        raise serializers.ValidationError({"note": _("Use at most 2000 characters.")})
 
     order_id = get_object_or_404(ReturnRequest.objects.only("order_id"), pk=request_id).order_id
     # Financial posting and return creation use the same leading Order -> Return
@@ -74,7 +76,7 @@ def restore_return_inventory(*, user, request_id, item_id, warehouse_id, quantit
         return prior, False, item.quantity - restored
 
     if item.order_item.order_id != claim.order_id:
-        raise serializers.ValidationError("The return item does not match the order; reconcile the historical record first.")
+        raise serializers.ValidationError(_("The return item does not match the order; reconcile the historical record first."))
     physical_statuses = {ReturnRequest.Status.ITEM_RECEIVED, ReturnRequest.Status.INSPECTING,
                          ReturnRequest.Status.REFUND_PENDING, ReturnRequest.Status.REFUNDED,
                          ReturnRequest.Status.REPLACED, ReturnRequest.Status.CLOSED}
@@ -82,19 +84,24 @@ def restore_return_inventory(*, user, request_id, item_id, warehouse_id, quantit
                       ReturnItem.ItemStatus.REFUNDED, ReturnItem.ItemStatus.REPLACED}
     physically_received = ReturnShipment.objects.filter(return_request=claim, received_at__isnull=False).exists()
     if not physically_received or claim.status not in physical_statuses or item.status not in received_items:
-        raise serializers.ValidationError("Physical receipt of this return item must be recorded before restocking.")
+        raise serializers.ValidationError(_("Physical receipt of this return item must be recorded before restocking."))
     remaining = item.quantity - restored
     if quantity > remaining:
-        raise serializers.ValidationError({"quantity": f"At most {max(0, remaining)} received item(s) remain to restock."})
+        left = max(0, remaining)
+        raise serializers.ValidationError({"quantity": ngettext(
+            "At most %(count)s received item(s) remain to restock.",
+            "At most %(count)s received item(s) remain to restock.",
+            left,
+        ) % {"count": left}})
     warehouse = Warehouse.objects.select_for_update(no_key=True).filter(pk=warehouse_id, is_active=True).first()
     if warehouse is None:
-        raise serializers.ValidationError({"warehouse": "Choose an active, existing warehouse."})
-    stock, _ = Stock.objects.select_for_update().get_or_create(
+        raise serializers.ValidationError({"warehouse": _("Choose an active, existing warehouse.")})
+    stock, _created = Stock.objects.select_for_update().get_or_create(
         product_id=item.order_item.product_id, warehouse=warehouse,
         defaults={"quantity": 0, "reserved_quantity": 0, "updated_by": user},
     )
     if stock.quantity + quantity > MAX_QUANTITY:
-        raise serializers.ValidationError({"quantity": "The target stock quantity would exceed its supported limit."})
+        raise serializers.ValidationError({"quantity": _("The target stock quantity would exceed its supported limit.")})
     movement = StockMovement.objects.create(
         product_id=item.order_item.product_id, warehouse=warehouse,
         movement_type=StockMovement.MovementType.RETURN, quantity=quantity,

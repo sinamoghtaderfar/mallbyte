@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy
 from rest_framework import permissions
 
 from apps.accounts.models import Seller
@@ -20,7 +21,7 @@ def has_analytics_permission(user, codename):
 
 class AnalyticsPermission(permissions.BasePermission):
     permission_codename = None
-    message = "You do not have the required analytics permission."
+    message = gettext_lazy("You do not have the required analytics permission.")
 
     def has_permission(self, request, view):
         return bool(

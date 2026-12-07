@@ -33,7 +33,8 @@ class CMSQueryIntegrityTests(APITestCase):
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(reverse("faq-category-list"))
         self.assertEqual(response.status_code, 200)
-        self.assertLessEqual(len(queries), 5)
+        # +2: published translations of the categories and of their items (one query each).
+        self.assertLessEqual(len(queries), 7)
         self.assertEqual(len(response.data["results"]), 5)
         self.assertTrue(all(len(category["items"]) == 1 for category in response.data["results"]))
 
@@ -50,7 +51,8 @@ class CMSQueryIntegrityTests(APITestCase):
             with self.subTest(endpoint=endpoint), CaptureQueriesContext(connection) as queries:
                 response = self.client.get(reverse(endpoint))
             self.assertEqual(response.status_code, 200)
-            self.assertLessEqual(len(queries), 5)
+            # +2: published translations of the items and of their linked pages (one query each).
+            self.assertLessEqual(len(queries), 7)
             if endpoint == "navigation-menu-list":
                 for menu in response.data["results"]:
                     self.assertEqual([item["label"] for item in menu["items"]], ["Root"])
@@ -75,7 +77,8 @@ class CMSQueryIntegrityTests(APITestCase):
         with CaptureQueriesContext(connection) as queries:
             response = self.client.get(reverse("content-homepage"))
         self.assertEqual(response.status_code, 200)
-        self.assertLessEqual(len(queries), 5)
+        # +1: published translations of the featured pages (other content types are empty here).
+        self.assertLessEqual(len(queries), 6)
         self.assertEqual(len(response.data["featured_pages"]), 5)
 
     @override_settings(CMS_HOMEPAGE_ITEM_LIMIT=3)

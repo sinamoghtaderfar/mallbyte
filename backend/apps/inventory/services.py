@@ -24,6 +24,8 @@ def create_low_stock_notification_if_needed(*, stock, movement):
     return create_notification(
         user=seller,
         title=template_data["title"],
+        template_key="low_stock_alert",
+        template_context={"product_name": product.name, "available_quantity": current_available_quantity},
         message=template_data["message"],
         notification_type=template_data["notification_type"],
         priority=template_data["priority"],

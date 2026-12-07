@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .mfa_views import AdminMFACompleteView, AdminMFASetupView, AdminMFAVerifyView
+from .translation_views import SellerTranslationDetailView, SellerTranslationListView
 from .views import (
     AddressViewSet,
     AdminDeleteUserView,
@@ -56,6 +57,8 @@ urlpatterns = [
     path("seller/status/", SellerStatusView.as_view(), name="seller_status"),
     path("seller/dashboard/", SellerDashboardView.as_view(), name="seller_dashboard"),
     path("seller/store/", SellerStoreView.as_view(), name="seller_store"),
+    path("seller/store/translations/", SellerTranslationListView.as_view(), name="seller_store_translations"),
+    path("seller/store/translations/<str:language>/", SellerTranslationDetailView.as_view(), name="seller_store_translation"),
 
     # Admin seller endpoints
     path("admin/sellers/", AdminSellersListView.as_view(), name="admin_sellers_list"),

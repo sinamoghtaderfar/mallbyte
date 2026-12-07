@@ -2,18 +2,19 @@
 import uuid
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class FinancialAuditRun(models.Model):
     class Source(models.TextChoices):
-        MANUAL = "manual", "Manual"
-        SCHEDULED = "scheduled", "Scheduled"
+        MANUAL = "manual", _("Manual")
+        SCHEDULED = "scheduled", _("Scheduled")
 
     class Status(models.TextChoices):
-        RUNNING = "running", "Running"
-        CLEAN = "clean", "No findings"
-        WARNINGS = "warnings", "Warnings"
-        ERROR = "error", "Failed"
+        RUNNING = "running", _("Running")
+        CLEAN = "clean", _("No findings")
+        WARNINGS = "warnings", _("Warnings")
+        ERROR = "error", _("Failed")
 
     id = models.BigAutoField(primary_key=True)
     run_key = models.CharField(max_length=96, unique=True)

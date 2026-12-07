@@ -4,6 +4,7 @@ from functools import partial
 from django.db import transaction
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -255,7 +256,7 @@ class AnalyticsReportScheduleViewSet(
 
         return Response(
             {
-                "detail": ("Reports have been queued successfully."),
+                "detail": _("Reports have been queued successfully."),
                 "queued_reports": serializer.data,
             },
             status=status.HTTP_202_ACCEPTED,
@@ -330,7 +331,7 @@ class AnalyticsGeneratedReportViewSet(
         if not report.file:
             return Response(
                 {
-                    "detail": ("Report file is not available."),
+                    "detail": _("Report file is not available."),
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -340,7 +341,7 @@ class AnalyticsGeneratedReportViewSet(
         try:
             response = FileResponse(report.file.open("rb"), as_attachment=True, filename=filename)
         except FileNotFoundError:
-            return Response({"detail": "Report file is not available."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": _("Report file is not available.")}, status=status.HTTP_404_NOT_FOUND)
         response["Cache-Control"] = "private, no-store"
         response["X-Content-Type-Options"] = "nosniff"
         return response
@@ -385,7 +386,7 @@ class GenerateAnalyticsReportNowView(
 
         return Response(
             {
-                "detail": ("Reports have been queued successfully."),
+                "detail": _("Reports have been queued successfully."),
                 "queued_reports": output_serializer.data,
             },
             status=status.HTTP_202_ACCEPTED,

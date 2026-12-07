@@ -20,6 +20,8 @@ def create_payment_notification(
     return create_notification(
         user=payment.order.user,
         title=template_data["title"],
+        template_key=template_key,
+        template_context=context,
         message=template_data["message"],
         notification_type=template_data["notification_type"],
         priority=template_data["priority"],

@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -106,7 +107,7 @@ class ShipmentViewSet(
     @staticmethod
     def _management_required_response():
         return Response(
-            {"detail": "Shipment management permission is required."},
+            {"detail": _("Shipment management permission is required.")},
             status=status.HTTP_403_FORBIDDEN,
         )
 

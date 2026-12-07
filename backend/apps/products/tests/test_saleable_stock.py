@@ -90,4 +90,5 @@ class SaleableStockTests(APITestCase):
             data = ProductListSerializer(catalog_queryset(Product.objects.all()), many=True).data
         self.assertEqual(len(data), 5)
         self.assertTrue(all(row["available_stock"] == 7 for row in data))
-        self.assertLessEqual(len(queries), 2)
+        # +3 at most: published product, brand and category translations (one query each).
+        self.assertLessEqual(len(queries), 5)
