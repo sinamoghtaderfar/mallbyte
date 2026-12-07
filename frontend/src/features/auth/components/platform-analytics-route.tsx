@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
@@ -15,6 +16,7 @@ type PermissionState = { userId: number; allowed: boolean };
  * account's permissions are in flight.
  */
 export function PlatformAnalyticsRoute({ children }: { children: ReactNode }) {
+  const t = useTranslations("authentication.guards");
   const userId = useAuthStore((s) => s.user?.id);
   const authenticated = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.isBootstrapped);
@@ -41,16 +43,16 @@ export function PlatformAnalyticsRoute({ children }: { children: ReactNode }) {
   }, [authenticated, bootstrapped, userId]);
 
   if (!bootstrapped || authLoading) {
-    return <main role="status" className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600">Checking your session…</main>;
+    return <main role="status" className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600">{t("checkingSessionShort")}</main>;
   }
   if (!authenticated || userId == null) {
-    return <AccessDenied title="Sign in required" description="Sign in to view platform analytics." />;
+    return <AccessDenied title={t("signInRequired")} description={t("analyticsSignIn")} />;
   }
   if (state?.userId !== userId) {
-    return <main role="status" className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600">Checking analytics permissions…</main>;
+    return <main role="status" className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600">{t("checkingAnalytics")}</main>;
   }
   if (!state.allowed) {
-    return <AccessDenied description="Your account does not have platform analytics permission." />;
+    return <AccessDenied description={t("analyticsPermission")} />;
   }
   return <>{children}</>;
 }

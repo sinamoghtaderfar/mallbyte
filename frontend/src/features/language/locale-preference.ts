@@ -62,3 +62,20 @@ export function adoptAccountLocale(user: { preferred_language?: string | null },
   writeLocaleCookie(preferred);
   return preferred;
 }
+
+let postSignInLocale: AppLocale | null = null;
+
+/**
+ * Applies the account language for the redirect that follows a successful sign-in and
+ * remembers it for every component that performs that redirect (the sign-in form and
+ * `GuestOnlyRoute`). Returns the locale to navigate in, or `null` for the current one.
+ */
+export function prepareSignInLocale(user: { preferred_language?: string | null }, current: string) {
+  postSignInLocale = adoptAccountLocale(user, current);
+  return postSignInLocale;
+}
+
+/** Locale adopted by the most recent sign-in, if any. */
+export function signInLocale() {
+  return postSignInLocale;
+}

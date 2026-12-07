@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
@@ -13,6 +14,7 @@ type AdminOnlyRouteProps = {
 };
 
 export function AdminOnlyRoute({ children }: AdminOnlyRouteProps) {
+  const t = useTranslations("authentication.guards");
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -22,7 +24,7 @@ export function AdminOnlyRoute({ children }: AdminOnlyRouteProps) {
   if (!isBootstrapped || isLoading) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm text-slate-500">Checking permissions...</p>
+        <p className="text-sm text-slate-500">{t("checkingPermissions")}</p>
       </main>
     );
   }
@@ -30,15 +32,15 @@ export function AdminOnlyRoute({ children }: AdminOnlyRouteProps) {
   if (!isAuthenticated) {
     return (
       <AccessDenied
-        title="Sign in required"
-        description="You need to sign in before opening the admin panel."
+        title={t("signInRequired")}
+        description={t("adminSignIn")}
       />
     );
   }
 
   if (!mayOpenWorkspace(user, pathname === "/admin/sellers/offboarding" ? pathname : pathname?.split("/").slice(0, 3).join("/") ?? "/admin")) {
     return (
-      <AccessDenied description="Your account needs permission for this workspace." />
+      <AccessDenied description={t("workspacePermission")} />
     );
   }
 

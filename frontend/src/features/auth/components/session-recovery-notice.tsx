@@ -1,10 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Link } from "@/i18n/navigation";
 import { logout } from "../api";
 import { useAuthStore } from "../auth-store";
 
 export function SessionRecoveryNotice() {
+  const t = useTranslations("authentication.session");
   const issue = useAuthStore((state) => state.sessionIssue);
   const busy = useAuthStore((state) => state.isSigningOut);
   if (!issue) return null;
@@ -15,18 +18,14 @@ export function SessionRecoveryNotice() {
     >
       {issue === "expired" ? (
         <>
-          Your session has expired.{" "}
-          <Link href="/auth" className="font-semibold underline">
-            Sign in again
-          </Link>{" "}
-          to continue.
+          {t.rich("expired", {
+            link: (chunks) => <Link href="/auth" className="font-semibold underline">{chunks}</Link>,
+          })}
         </>
       ) : (
         <>
-          You are signed out on this browser.{" "}
-          {busy
-            ? "Confirming server sign-out…"
-            : "Server sign-out could not be confirmed."}
+          {t("signedOutLocally")}{" "}
+          {busy ? t("confirming") : t("notConfirmed")}
           <button
             type="button"
             disabled={busy}
@@ -35,7 +34,7 @@ export function SessionRecoveryNotice() {
             }}
             className="ms-3 font-semibold underline disabled:opacity-60"
           >
-            {busy ? "Signing out…" : "Retry server sign-out"}
+            {busy ? t("signingOut") : t("retry")}
           </button>
         </>
       )}

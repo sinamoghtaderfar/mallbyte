@@ -1,1 +1,104 @@
-{}
+{
+  "page": {
+    "hero": "Ein Konto zum <em>Einkaufen</em> und <em>Verkaufen</em>.",
+    "featurePasswordless": "Anmeldung ohne Passwort mit einem Einmalcode per E-Mail",
+    "featureOrders": "Bestellungen, Rücksendungen und Support an einem Ort",
+    "featureSell": "Als Verkäufer bewerben und den eigenen Shop verwalten",
+    "copyright": "© {year} MallByte",
+    "backToStore": "Zurück zum Shop",
+    "metaTitle": "Anmelden"
+  },
+  "otp": {
+    "titles": {
+      "email": "Bei MallByte anmelden",
+      "emailCode": "E-Mail-Adresse bestätigen",
+      "setupPassword": "Admin-Konto absichern",
+      "setupCode": "Authenticator einrichten",
+      "mfaCode": "Bestätigung per Authenticator",
+      "recovery": "Wiederherstellungscode verwenden",
+      "saveCodes": "Wiederherstellungscodes speichern"
+    },
+    "descriptions": {
+      "email": "Sie erhalten einen Einmalcode per E-Mail.",
+      "emailCode": "Geben Sie den sechsstelligen Code ein, der an {email} gesendet wurde.",
+      "setupPasswordNew": "Erstellen Sie ein Passwort, um Ihr privilegiertes Konto zu schützen.",
+      "setupPasswordExisting": "Bestätigen Sie Ihr bestehendes Admin-Passwort, bevor Sie MFA aktivieren.",
+      "setupCode": "Geben Sie den Kontoschlüssel manuell in Google Authenticator, Microsoft Authenticator oder einer anderen TOTP-App ein.",
+      "mfaCode": "Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein.",
+      "recovery": "Geben Sie einen Ihrer unbenutzten Wiederherstellungscodes ein.",
+      "saveCodes": "Bewahren Sie diese einmaligen Wiederherstellungscodes sicher auf. Sie werden nicht erneut angezeigt."
+    },
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "you@example.com",
+    "sending": "Wird gesendet...",
+    "sendCode": "Code senden",
+    "emailCodeLabel": "E-Mail-Bestätigungscode",
+    "checking": "Wird geprüft...",
+    "verifyEmail": "E-Mail bestätigen",
+    "enrollmentInstructions": "Wenden Sie sich persönlich oder über eine bekannte Telefonnummer an Ihren Superadmin. Bitten Sie ihn, Ihre Identität zu prüfen und diese Registrierungsreferenz innerhalb von fünf Minuten freizugeben.",
+    "enrollmentReference": "Registrierungsreferenz",
+    "newPassword": "Neues Passwort",
+    "existingPassword": "Bestehendes Admin-Passwort",
+    "verifying": "Wird überprüft...",
+    "setUpAuthenticator": "Authenticator einrichten",
+    "qrAlt": "Mit Ihrer Authenticator-App scannen",
+    "setupKey": "Einrichtungsschlüssel für den Authenticator",
+    "setupKeyHint": "Halten Sie diesen Schlüssel geheim. Die Einrichtungs-URI steht für Apps bereit, die eine manuelle URI-Eingabe unterstützen.",
+    "showUri": "Einrichtungs-URI anzeigen",
+    "recoveryCodeLabel": "Wiederherstellungscode",
+    "authenticatorCodeLabel": "Authenticator-Code",
+    "enableAndSignIn": "MFA aktivieren und anmelden",
+    "verifyAndSignIn": "Bestätigen und anmelden",
+    "useRecoveryCode": "Wiederherstellungscode verwenden",
+    "useAuthenticator": "Stattdessen Authenticator verwenden",
+    "codesShownOnce": "Diese Codes werden nur einmal angezeigt. Speichern Sie sie in einem Passwortmanager.",
+    "copyCodes": "Wiederherstellungscodes kopieren",
+    "savedCodes": "Ich habe meine Wiederherstellungscodes gespeichert",
+    "startOver": "Mit einer anderen E-Mail-Adresse neu beginnen",
+    "errors": {
+      "emailCodeFormat": "Der E-Mail-Bestätigungscode muss sechs Ziffern haben.",
+      "factorFormat": "Geben Sie einen sechsstelligen Authenticator-Code oder einen gültigen Wiederherstellungscode ein."
+    },
+    "messages": {
+      "emailVerifiedMfa": "E-Mail-Adresse bestätigt. Für privilegierte Konten ist ein zusätzlicher Faktor erforderlich.",
+      "addSecret": "Fügen Sie den Schlüssel einer Authenticator-App hinzu und bestätigen Sie anschließend den erzeugten Code."
+    }
+  },
+  "guards": {
+    "checkingSession": "Ihre Sitzung wird geprüft...",
+    "checkingSessionShort": "Ihre Sitzung wird geprüft…",
+    "redirectingToSignIn": "Weiterleitung zur Anmeldung...",
+    "redirectingToProfile": "Weiterleitung zu Ihrem Profil...",
+    "checkingPermissions": "Berechtigungen werden geprüft...",
+    "checkingPermissionsShort": "Berechtigungen werden geprüft…",
+    "checkingSellerAccess": "Verkäuferzugang wird geprüft...",
+    "checkingAnalytics": "Analyseberechtigungen werden geprüft…",
+    "signInRequired": "Anmeldung erforderlich",
+    "adminSignIn": "Bitte melden Sie sich an, bevor Sie den Verwaltungsbereich öffnen.",
+    "sellerSignIn": "Bitte melden Sie sich an, bevor Sie den Verkäuferbereich öffnen.",
+    "analyticsSignIn": "Melden Sie sich an, um die Plattformanalysen zu sehen.",
+    "workspacePermission": "Ihr Konto benötigt eine Berechtigung für diesen Arbeitsbereich.",
+    "analyticsPermission": "Ihr Konto hat keine Berechtigung für Plattformanalysen.",
+    "superAdminOnly": "Nur für Superadmins",
+    "notSuperuser": "Ihr Konto ist kein Superuser-Konto.",
+    "sellerRequiredEyebrow": "Verkäuferkonto erforderlich",
+    "sellerRequiredTitle": "Diese Seite ist für Verkäufer",
+    "sellerRequiredDescription": "Bewerben Sie sich als Verkäufer, bevor Sie die Verkäuferwerkzeuge nutzen.",
+    "sellerStatusLink": "Zum Verkäuferstatus"
+  },
+  "accessDenied": {
+    "eyebrow": "Berechtigung erforderlich",
+    "title": "Zugriff verweigert",
+    "description": "Sie haben keine Berechtigung, diese Seite anzusehen.",
+    "home": "Zur Startseite",
+    "profile": "Profil ansehen"
+  },
+  "session": {
+    "expired": "Ihre Sitzung ist abgelaufen. <link>Melden Sie sich erneut an</link>, um fortzufahren.",
+    "signedOutLocally": "Sie sind in diesem Browser abgemeldet.",
+    "confirming": "Abmeldung auf dem Server wird bestätigt…",
+    "notConfirmed": "Die Abmeldung auf dem Server konnte nicht bestätigt werden.",
+    "signingOut": "Abmeldung läuft…",
+    "retry": "Serverabmeldung erneut versuchen"
+  }
+}

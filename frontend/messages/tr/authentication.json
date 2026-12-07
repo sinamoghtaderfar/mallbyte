@@ -1,1 +1,104 @@
-{}
+{
+  "page": {
+    "hero": "<em>Alışveriş</em> ve <em>satış</em> için tek hesap.",
+    "featurePasswordless": "E-postayla gelen tek kullanımlık kodla şifresiz giriş",
+    "featureOrders": "Siparişler, iadeler ve destek tek yerde",
+    "featureSell": "Satıcı olmak için başvurun ve mağazanızı yönetin",
+    "copyright": "© {year} MallByte",
+    "backToStore": "Mağazaya dön",
+    "metaTitle": "Giriş yap"
+  },
+  "otp": {
+    "titles": {
+      "email": "MallByte'a giriş yapın",
+      "emailCode": "E-postanızı doğrulayın",
+      "setupPassword": "Yönetici hesabınızı güvenceye alın",
+      "setupCode": "Kimlik doğrulayıcınızı kurun",
+      "mfaCode": "Kimlik doğrulayıcı doğrulaması",
+      "recovery": "Kurtarma kodu kullanın",
+      "saveCodes": "Kurtarma kodlarınızı kaydedin"
+    },
+    "descriptions": {
+      "email": "E-postanıza tek kullanımlık bir kod gönderilir.",
+      "emailCode": "{email} adresine gönderilen altı haneli kodu girin.",
+      "setupPasswordNew": "Ayrıcalıklı hesabınızı korumak için bir şifre oluşturun.",
+      "setupPasswordExisting": "MFA'yı etkinleştirmeden önce mevcut yönetici şifrenizi onaylayın.",
+      "setupCode": "Hesap anahtarını Google Authenticator, Microsoft Authenticator veya başka bir TOTP uygulamasına elle girin.",
+      "mfaCode": "Kimlik doğrulayıcı uygulamanızdaki altı haneli kodu girin.",
+      "recovery": "Kullanılmamış kurtarma kodlarınızdan birini girin.",
+      "saveCodes": "Bu tek kullanımlık kurtarma kodlarını güvenli bir yerde saklayın. Tekrar gösterilmeyecekler."
+    },
+    "emailLabel": "E-posta adresi",
+    "emailPlaceholder": "you@example.com",
+    "sending": "Gönderiliyor...",
+    "sendCode": "Kod gönder",
+    "emailCodeLabel": "E-posta doğrulama kodu",
+    "checking": "Kontrol ediliyor...",
+    "verifyEmail": "E-postayı doğrula",
+    "enrollmentInstructions": "Süper yöneticinizle yüz yüze veya bilinen bir telefon numarasından iletişime geçin. Kimliğinizi doğrulamasını ve bu kayıt referansını beş dakika içinde onaylamasını isteyin.",
+    "enrollmentReference": "Kayıt referansı",
+    "newPassword": "Yeni şifre",
+    "existingPassword": "Mevcut yönetici şifresi",
+    "verifying": "Doğrulanıyor...",
+    "setUpAuthenticator": "Kimlik doğrulayıcıyı kur",
+    "qrAlt": "Kimlik doğrulayıcı uygulamanızla tarayın",
+    "setupKey": "Kimlik doğrulayıcı kurulum anahtarı",
+    "setupKeyHint": "Bu anahtarı gizli tutun. Kurulum URI'si, elle URI girişini destekleyen uygulamalar için kullanılabilir.",
+    "showUri": "Kurulum URI'sini göster",
+    "recoveryCodeLabel": "Kurtarma kodu",
+    "authenticatorCodeLabel": "Kimlik doğrulayıcı kodu",
+    "enableAndSignIn": "MFA'yı etkinleştir ve giriş yap",
+    "verifyAndSignIn": "Doğrula ve giriş yap",
+    "useRecoveryCode": "Kurtarma kodu kullan",
+    "useAuthenticator": "Bunun yerine kimlik doğrulayıcı kullan",
+    "codesShownOnce": "Bu kodlar yalnızca bir kez gösterilir. Bir şifre yöneticisinde saklayın.",
+    "copyCodes": "Kurtarma kodlarını kopyala",
+    "savedCodes": "Kurtarma kodlarımı kaydettim",
+    "startOver": "Başka bir e-postayla baştan başla",
+    "errors": {
+      "emailCodeFormat": "E-posta doğrulama kodu altı haneli olmalıdır.",
+      "factorFormat": "Altı haneli bir kimlik doğrulayıcı kodu veya geçerli bir kurtarma kodu girin."
+    },
+    "messages": {
+      "emailVerifiedMfa": "E-posta doğrulandı. Ayrıcalıklı hesaplar için ek bir doğrulama adımı gerekir.",
+      "addSecret": "Anahtarı bir kimlik doğrulayıcı uygulamasına ekleyin, ardından oluşturulan kodu onaylayın."
+    }
+  },
+  "guards": {
+    "checkingSession": "Oturumunuz kontrol ediliyor...",
+    "checkingSessionShort": "Oturumunuz kontrol ediliyor…",
+    "redirectingToSignIn": "Giriş sayfasına yönlendiriliyor...",
+    "redirectingToProfile": "Profilinize yönlendiriliyor...",
+    "checkingPermissions": "İzinler kontrol ediliyor...",
+    "checkingPermissionsShort": "İzinler kontrol ediliyor…",
+    "checkingSellerAccess": "Satıcı erişimi kontrol ediliyor...",
+    "checkingAnalytics": "Analiz izinleri kontrol ediliyor…",
+    "signInRequired": "Giriş yapmanız gerekiyor",
+    "adminSignIn": "Yönetim panelini açmadan önce giriş yapmanız gerekir.",
+    "sellerSignIn": "Satıcı panelini açmadan önce giriş yapmanız gerekir.",
+    "analyticsSignIn": "Platform analizlerini görmek için giriş yapın.",
+    "workspacePermission": "Hesabınızın bu çalışma alanı için izni olması gerekir.",
+    "analyticsPermission": "Hesabınızın platform analizleri izni yok.",
+    "superAdminOnly": "Yalnızca süper yönetici",
+    "notSuperuser": "Hesabınız bir süper kullanıcı hesabı değil.",
+    "sellerRequiredEyebrow": "Satıcı hesabı gerekli",
+    "sellerRequiredTitle": "Bu sayfa satıcılar içindir",
+    "sellerRequiredDescription": "Satıcı araçlarını kullanmadan önce satıcı olmak için başvurun.",
+    "sellerStatusLink": "Satıcı durumuna git"
+  },
+  "accessDenied": {
+    "eyebrow": "İzin gerekli",
+    "title": "Erişim reddedildi",
+    "description": "Bu sayfayı görüntüleme izniniz yok.",
+    "home": "Ana sayfaya dön",
+    "profile": "Profili görüntüle"
+  },
+  "session": {
+    "expired": "Oturumunuzun süresi doldu. Devam etmek için <link>yeniden giriş yapın</link>.",
+    "signedOutLocally": "Bu tarayıcıda oturumunuz kapatıldı.",
+    "confirming": "Sunucuda oturum kapatma onaylanıyor…",
+    "notConfirmed": "Sunucuda oturum kapatma onaylanamadı.",
+    "signingOut": "Çıkış yapılıyor…",
+    "retry": "Sunucuda oturum kapatmayı yeniden dene"
+  }
+}
