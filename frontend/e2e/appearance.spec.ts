@@ -18,7 +18,7 @@ test("system appearance follows the OS and explicit selection survives refresh a
   await page.reload();
   await expect(html).toHaveAttribute("data-theme", "dark");
   await page.getByRole("link", { name: "Back to store" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/en$/);
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#141312");
 });

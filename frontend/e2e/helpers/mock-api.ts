@@ -3,7 +3,7 @@ import type { Page, Route } from "@playwright/test";
 const API = "http://localhost:8000";
 
 const headers = {
-  "access-control-allow-origin": "http://127.0.0.1:3000",
+  "access-control-allow-origin": `http://127.0.0.1:${process.env.PLAYWRIGHT_PORT ?? "3000"}`,
   "access-control-allow-credentials": "true",
   "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
   "access-control-allow-headers": "authorization,content-type,idempotency-key",
