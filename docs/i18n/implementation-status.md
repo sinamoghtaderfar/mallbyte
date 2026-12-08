@@ -54,8 +54,10 @@ tests. The cause:
   whose resolution is 15.6 ms. Both calls often return the same instant, so
   the payment falls outside the window.
 
-GitHub's Linux runners have microsecond clocks, and `main`'s CI passes. This
-branch does not touch analytics, the tests or any financial calculation.
+GitHub's Linux runners have microsecond clocks, and `main`'s CI passes. In
+`apps.analytics` this branch only marks messages for translation; the window
+logic (`financial.py`, `seller_services.py`), the tests and every financial
+calculation are unchanged.
 
 ## Notes
 
