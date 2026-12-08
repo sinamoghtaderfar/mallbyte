@@ -48,10 +48,17 @@
   --chart-grid: light-dark(#dedbd4, #514a43);
   --backdrop: #121211;
   --elevation: light-dark(rgb(18 18 17 / 0.12), rgb(0 0 0 / 0.42));
-  --font-body: var(--font-geist), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: var(--font-instrument), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-code: var(--font-geist-mono), ui-monospace, SFMono-Regular, Consolas, monospace;
+  /* Extended and Persian subsets only download for characters in their unicode-range (see app/fonts.ts). */
+  --font-body: var(--font-geist), var(--font-geist-ext), var(--font-vazirmatn), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-instrument), var(--font-instrument-ext), var(--font-vazirmatn), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-code: var(--font-geist-mono), var(--font-geist-mono-ext), ui-monospace, SFMono-Regular, Consolas, monospace;
   color-scheme: light dark;
+}
+
+/* Persian: Vazirmatn leads for Arabic-script text; Latin identifiers, emails and SKUs keep Geist. */
+:root:lang(fa) {
+  --font-body: var(--font-vazirmatn), var(--font-geist), var(--font-geist-ext), Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-vazirmatn), var(--font-instrument), var(--font-instrument-ext), Tahoma, serif;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -329,8 +336,9 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b675f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
     background-position: right 0.85rem center;
     background-repeat: no-repeat;
-    padding-right: 2.5rem;
+    padding-inline-end: 2.5rem;
   }
+  .mb-select:dir(rtl) { background-position: left 0.85rem center; }
 
   .mb-scrollbar-none { scrollbar-width: none; }
   .mb-scrollbar-none::-webkit-scrollbar { display: none; }
@@ -429,3 +437,48 @@ button:not(:disabled), summary {
   :is(.workspace-content, .account-content) table { min-width: 42rem; }
 }
 :is(.workspace-content, .account-content) .grid > * { min-width: 0; }
+
+/*
+ * Right-to-left and Persian typography. These rules are unlayered on purpose so they override
+ * Tailwind utilities (which live in @layer utilities) without !important.
+ */
+/* Mirror icons that point along the reading direction. Charts and other dir="ltr" islands keep them. */
+:is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right,
+  .lucide-arrow-up-right, .lucide-arrow-down-left, .lucide-send, .lucide-reply, .lucide-undo-2, .lucide-log-out, .lucide-log-in):dir(rtl):not([data-keep-direction]) {
+  transform: scaleX(-1);
+}
+/* Letter-spacing breaks the joining of Persian letters; technical LTR values keep their tracking. */
+:root:lang(fa) body :where(*):not(:is(code, kbd, samp, pre, .font-mono, [dir="ltr"], [dir="ltr"] *)) {
+  letter-spacing: normal;
+}
+:root:lang(fa) body {
+  font-feature-settings: normal;
+  line-height: 1.7;
+}
+/* Persian has no italic; emphasis uses weight instead of a synthesized slant. */
+:root:lang(fa) :is(em, i, .italic):not([dir="ltr"], [dir="ltr"] *) {
+  font-style: normal;
+  font-weight: 700;
+}
+/* Display headings: Vazirmatn needs taller lines than Instrument Serif to avoid clipped glyphs. */
+:root:lang(fa) :is(h1, h2, h3, .mb-display, .font-display) {
+  font-weight: 600;
+  line-height: 1.4;
+}
+:root:lang(fa) .account-content main h1:not(.font-mono) {
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* Emails, phone numbers, URLs and one-time codes are typed and read left to right in RTL forms. */
+:root[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"], input[autocomplete="one-time-code"], input[data-ltr]) {
+  direction: ltr;
+  text-align: right;
+}
+:root[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"], input[autocomplete="one-time-code"], input[data-ltr])::placeholder {
+  direction: rtl;
+}
+/* Technical values (order numbers, SKUs, UUIDs, tracking numbers) inside translated sentences. */
+.ltr-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

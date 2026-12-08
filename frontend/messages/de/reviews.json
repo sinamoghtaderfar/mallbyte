@@ -1,0 +1,56 @@
+{
+  "eyebrow": "Bewertungen",
+  "title": "Kundenbewertungen",
+  "description": "Lesen Sie das Feedback anderer Kunden, filtern Sie Bewertungen und schreiben Sie nach einer zugestellten Bestellung Ihre eigene Bewertung.",
+  "summary": {
+    "approvedCount": "{count, plural, one {# genehmigte Bewertung} other {# genehmigte Bewertungen}}",
+    "breakdownLabel": "Verteilung der Sternebewertungen",
+    "breakdownRow": "{count, plural, one {# Stern} other {# Sterne}}"
+  },
+  "ratingOption": "{count, plural, one {# Stern} other {# Sterne}}",
+  "form": {
+    "title": "Bewertung schreiben",
+    "note": "Bewertungen werden vor der Veröffentlichung geprüft. Bewertungen sind nur für zugestellte Bestellungen möglich.",
+    "rating": "Sternebewertung",
+    "reviewTitle": "Titel der Bewertung",
+    "comment": "Bewertungstext",
+    "submit": "Bewertung absenden",
+    "submitting": "Wird gesendet…",
+    "success": "Ihre Bewertung wurde übermittelt und wartet auf Genehmigung."
+  },
+  "filters": {
+    "rating": "Nach Sternen filtern",
+    "allRatings": "Alle Sternebewertungen",
+    "verified": "Nach Kaufnachweis filtern",
+    "allReviews": "Alle Bewertungen",
+    "verifiedOnly": "Verifizierte Käufe",
+    "notVerified": "Nicht verifiziert",
+    "apply": "Filter anwenden"
+  },
+  "list": {
+    "loading": "Bewertungen werden geladen…",
+    "retry": "Bewertungen erneut laden",
+    "previousPage": "Vorherige Bewertungsseite",
+    "summary": "{count, plural, one {# passende Bewertung} other {# passende Bewertungen}} · {pageCount} auf dieser Seite. Die Sternebewertung oben berücksichtigt alle genehmigten Bewertungen.",
+    "emptyFilteredTitle": "Keine Bewertungen entsprechen Ihren Filtern",
+    "emptyTitle": "Noch keine Bewertungen",
+    "emptyDescription": "Bewertungen erscheinen hier, sobald Kunden Feedback abgegeben haben."
+  },
+  "review": {
+    "anonymous": "MallByte-Kunde",
+    "verifiedPurchase": "Verifizierter Kauf",
+    "ratingBy": "{rating} von 5 Sternen von {name}",
+    "rejectionReason": "Ablehnungsgrund: {reason}",
+    "helpfulPrompt": "War das hilfreich?",
+    "helpful": "Hilfreich ({count})",
+    "notHelpful": "Nicht hilfreich ({count})"
+  },
+  "status": {
+    "hidden": "Ausgeblendet"
+  },
+  "pagination": {
+    "label": "Bewertungsseiten",
+    "previous": "Vorherige Bewertungen",
+    "next": "Nächste Bewertungen"
+  }
+}

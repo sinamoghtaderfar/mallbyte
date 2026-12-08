@@ -1,0 +1,54 @@
+{
+  "transport": {
+    "timeout": "Die Anfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+    "network": "Keine Verbindung zum Server. Bitte prüfen Sie, ob das Backend läuft.",
+    "server": "Bei der Verarbeitung der Anfrage ist ein Fehler aufgetreten.",
+    "unknown": "Etwas ist schiefgelaufen."
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "Seite nicht gefunden",
+    "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "home": "Zurück zum Shop",
+    "products": "Produkte ansehen"
+  },
+  "boundary": {
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Diese Seite konnte nicht angezeigt werden. Versuchen Sie es erneut oder kehren Sie zum Shop zurück.",
+    "retry": "Erneut versuchen",
+    "home": "Zurück zum Shop"
+  },
+  "fields": {
+    "email": "E-Mail",
+    "full_name": "Vollständiger Name",
+    "phone": "Telefon",
+    "phone_number": "Telefonnummer",
+    "password": "Passwort",
+    "code": "Code",
+    "address": "Adresse",
+    "city": "Stadt",
+    "province": "Bundesland",
+    "postal_code": "Postleitzahl",
+    "country": "Land",
+    "quantity": "Menge",
+    "price": "Preis",
+    "name": "Name",
+    "title": "Titel",
+    "description": "Beschreibung",
+    "reason": "Grund",
+    "message": "Nachricht",
+    "subject": "Betreff",
+    "category": "Kategorie",
+    "store_name": "Shopname",
+    "stock": "Bestand",
+    "image": "Bild",
+    "rating": "Bewertung",
+    "comment": "Kommentar",
+    "status": "Status",
+    "amount": "Betrag",
+    "notes": "Notizen",
+    "recipient_name": "Name des Empfängers",
+    "tracking_number": "Sendungsnummer",
+    "carrier": "Versanddienstleister"
+  }
+}

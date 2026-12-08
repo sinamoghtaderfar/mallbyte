@@ -46,6 +46,8 @@ jobs:
           mkdir -p .playwright-runner
           npm install --prefix .playwright-runner --no-save @playwright/test@1.58.2
           ln -s ../.playwright-runner/node_modules/@playwright node_modules/@playwright
+      - name: Type-check browser tests and Playwright configs
+        run: npx tsc --noEmit -p e2e/tsconfig.json
       # The hosted Ubuntu runner ships unrelated third-party APT sources.
       # Microsoft prod is not needed for Chromium and can return HTTP 403.
       # Disable only its dedicated source in this disposable runner; keep

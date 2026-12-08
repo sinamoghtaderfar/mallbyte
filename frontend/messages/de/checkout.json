@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "title": "Kasse"
+  },
+  "loading": "Kasse wird geladen…",
+  "loadErrorTitle": "Kasse konnte nicht geladen werden",
+  "empty": {
+    "title": "Ihr Warenkorb ist leer",
+    "description": "Legen Sie Produkte in den Warenkorb, bevor Sie zur Kasse gehen.",
+    "browseProducts": "Produkte ansehen"
+  },
+  "header": {
+    "back": "Warenkorb",
+    "step": "Kasse · Schritt 2 von 2",
+    "title": "Versandinformationen",
+    "description": "Wählen Sie eine gespeicherte Adresse, lösen Sie einen Rabattcode ein und geben Sie Ihre Bestellung auf."
+  },
+  "cart": {
+    "syncError": "Änderungen am Warenkorb konnten nicht synchronisiert werden. Kehren Sie zum Warenkorb zurück und laden Sie ihn neu, bevor Sie bestellen.",
+    "pending": "Die Bestellung kann aufgegeben werden, sobald die Änderungen am Warenkorb abgeschlossen sind."
+  },
+  "address": {
+    "title": "Lieferadresse",
+    "saved": "Gespeicherte Adresse",
+    "manual": "Adresse manuell eingeben",
+    "option": "{title} - {city}",
+    "optionDefault": "{title} (Standard) - {city}",
+    "optionSelected": "{title} (Ausgewählt) - {city}",
+    "pagesLabel": "Seiten gespeicherter Adressen",
+    "previous": "Vorherige gespeicherte Adressen",
+    "next": "Nächste gespeicherte Adressen",
+    "pageSummary": "Seite {page} von {pages} · {count, plural, one {# gespeicherte Adresse} other {# gespeicherte Adressen}}",
+    "manage": "Adressen verwalten",
+    "loading": "Gespeicherte Adressen werden geladen… Sie können eine Adresse auch manuell eingeben.",
+    "loadError": "Gespeicherte Adressen konnten nicht geladen werden. Geben Sie eine Adresse manuell ein oder versuchen Sie es erneut.",
+    "retry": "Gespeicherte Adressen erneut laden",
+    "empty": "Noch keine gespeicherten Adressen. Sie können auf der Adressseite eine Adresse anlegen oder manuell fortfahren."
+  },
+  "fields": {
+    "receiverName": "Name des Empfängers",
+    "receiverPhone": "Telefon des Empfängers",
+    "province": "Bundesland/Provinz",
+    "city": "Stadt",
+    "address": "Adresse",
+    "postalCode": "Postleitzahl",
+    "lettersOnly": "Verwenden Sie nur Buchstaben. Zahlen sind nicht erlaubt."
+  },
+  "discount": {
+    "title": "Rabatt",
+    "code": "Rabattcode",
+    "apply": "Code einlösen",
+    "checking": "Wird geprüft…",
+    "required": "Geben Sie zuerst einen Rabattcode ein.",
+    "applied": "{title} angewendet",
+    "amount": "Rabatt: {amount}",
+    "remove": "Entfernen"
+  },
+  "note": {
+    "title": "Hinweis für den Verkäufer",
+    "label": "Kundenhinweis"
+  },
+  "summary": {
+    "title": "Bestellübersicht",
+    "quantity": "Menge: {quantity}",
+    "subtotal": "Zwischensumme",
+    "discount": "Rabatt (<ltr>{code}</ltr>)",
+    "total": "Gesamtsumme",
+    "placeOrder": "Bestellung aufgeben",
+    "placing": "Bestellung wird erstellt…",
+    "paymentHint": "Sie bestätigen die Zahlung im nächsten Schritt. Der Bestand wird reserviert, sobald die Bestellung erstellt ist.",
+    "backToCart": "Zurück zum Warenkorb"
+  }
+}

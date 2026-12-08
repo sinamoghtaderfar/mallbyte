@@ -1,0 +1,85 @@
+{
+  "status": {
+    "pending": "در انتظار",
+    "ready_to_ship": "آماده ارسال",
+    "shipped": "ارسال‌شده",
+    "in_transit": "در مسیر",
+    "out_for_delivery": "در حال تحویل",
+    "delivered": "تحویل‌شده",
+    "failed": "ناموفق",
+    "returned": "مرجوع‌شده",
+    "cancelled": "لغوشده"
+  },
+  "carriers": {
+    "post": "پست",
+    "dhl": "DHL",
+    "tipax": "تیپاکس",
+    "snapbox": "اسنپ‌باکس",
+    "other": "سایر"
+  },
+  "transition": "{from} ← {to}",
+  "tracking": {
+    "title": "پیگیری مرسوله",
+    "loading": "در حال بارگذاری اطلاعات مرسوله…",
+    "loadError": "بارگذاری اطلاعات مرسوله ممکن نشد.",
+    "emptyTitle": "هنوز مرسوله‌ای ایجاد نشده است.",
+    "emptyDescription": "اطلاعات رهگیری پس از آماده شدن سفارش برای ارسال اینجا نمایش داده می‌شود.",
+    "count": "{count, plural, one {# مرسوله} other {# مرسوله}} برای این سفارش.",
+    "defaultTitle": "مرسوله سفارش",
+    "carrier": "شرکت حمل",
+    "trackingNumber": "کد رهگیری",
+    "trackShipment": "مشاهده رهگیری",
+    "shippedAt": "زمان ارسال",
+    "deliveredAt": "زمان تحویل",
+    "updates": "به‌روزرسانی‌های تحویل",
+    "noUpdates": "هنوز به‌روزرسانی‌ای برای تحویل ثبت نشده است."
+  },
+  "addresses": {
+    "meta": {
+      "title": "نشانی‌ها"
+    },
+    "form": {
+      "title": "افزودن نشانی",
+      "description": "یک نشانی تحویل برای خریدهای بعدی ذخیره کنید.",
+      "titlePlaceholder": "خانه",
+      "lettersOnly": "فقط از حروف استفاده کنید؛ وارد کردن عدد مجاز نیست.",
+      "makeDefault": "تنظیم به‌عنوان نشانی پیش‌فرض",
+      "save": "ذخیره نشانی",
+      "saving": "در حال ذخیره…"
+    },
+    "fields": {
+      "title": "عنوان",
+      "province": "استان",
+      "city": "شهر",
+      "street": "خیابان",
+      "alley": "کوچه",
+      "buildingNumber": "ساختمان / پلاک",
+      "floor": "طبقه",
+      "unit": "واحد",
+      "postalCode": "کد پستی",
+      "receiverName": "نام گیرنده",
+      "receiverPhone": "تلفن گیرنده"
+    },
+    "list": {
+      "title": "نشانی‌ها",
+      "description": "نشانی‌های تحویل ذخیره‌شده را مدیریت کنید.",
+      "count": "{count, plural, one {# نشانی ذخیره‌شده} other {# نشانی ذخیره‌شده}}",
+      "retry": "تلاش دوباره برای نشانی‌ها",
+      "loading": "در حال بارگذاری نشانی‌ها…",
+      "emptyTitle": "نشانی ذخیره‌شده‌ای ندارید",
+      "emptyDescription": "اولین نشانی خود را با فرم اضافه کنید.",
+      "default": "پیش‌فرض",
+      "postalCode": "کد پستی: <ltr>{code}</ltr>",
+      "receiver": "گیرنده: {name} · <ltr>{phone}</ltr>",
+      "setDefault": "تنظیم به‌عنوان پیش‌فرض",
+      "delete": "حذف",
+      "pagesLabel": "صفحه‌های نشانی"
+    },
+    "line": {
+      "building": "پلاک {value}",
+      "floor": "طبقه {value}",
+      "unit": "واحد {value}",
+      "separator": "، "
+    }
+  }
+}

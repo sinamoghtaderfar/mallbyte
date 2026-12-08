@@ -1,0 +1,84 @@
+{
+  "dashboard": {
+    "accountStatusLink": "Status des Verkaufskontos",
+    "loading": "Verkäufer-Dashboard wird geladen…",
+    "unavailableTitle": "Das Verkäufer-Dashboard ist nicht verfügbar",
+    "viewReturns": "Rücksendungen ansehen",
+    "checkStatus": "Verkäuferstatus prüfen",
+    "apply": "Als Verkäufer bewerben",
+    "notFound": "Verkäuferprofil nicht gefunden",
+    "eyebrow": "Verkäufer-Dashboard",
+    "noDescription": "Noch keine Shopbeschreibung.",
+    "editStore": "Shop-Einstellungen bearbeiten",
+    "newProduct": "Neues Produkt",
+    "stats": {
+      "totalSales": "Gesamtumsatz",
+      "totalSalesHint": "Gesamter Zeitraum, laut Shop-Datensatz",
+      "orders": "Bestellungen",
+      "ordersHint": "Alle Bestellungen mit Ihren Produkten",
+      "balance": "Saldo",
+      "balanceHint": "Details zum Hauptbuch finden Sie unter Finanzen",
+      "commission": "Provision",
+      "commissionHint": "Provisionssatz der Plattform"
+    },
+    "workspaceTitle": "Arbeitsbereich",
+    "workspaceDescription": "Alles, was Sie für Ihren Shop brauchen.",
+    "actions": {
+      "addProduct": {
+        "label": "Produkt hinzufügen",
+        "text": "Angebot mit Bildern und Varianten erstellen"
+      },
+      "products": {
+        "label": "Produkte verwalten",
+        "text": "Katalog, Preise und Lagerbestand bearbeiten"
+      },
+      "orders": {
+        "label": "Bestellungen ansehen",
+        "text": "Bestellpositionen abwickeln und aktualisieren"
+      },
+      "returns": {
+        "label": "Rücksendungen ansehen",
+        "text": "Rücksendeanträge prüfen"
+      },
+      "analytics": {
+        "label": "Verkaufsanalysen",
+        "text": "Umsatztrends und Top-Produkte"
+      },
+      "finance": {
+        "label": "Finanzbericht",
+        "text": "Hauptbuchsalden, Auszahlungsberechtigung"
+      }
+    },
+    "profileTitle": "Shopprofil",
+    "businessEmail": "Geschäftliche E-Mail",
+    "businessPhone": "Geschäftliche Telefonnummer",
+    "verifiedAt": "Verifiziert am",
+    "notAvailable": "Nicht verfügbar",
+    "viewStatus": "Status ansehen"
+  },
+  "store": {
+    "updated": "Shop-Einstellungen erfolgreich aktualisiert.",
+    "loading": "Shop-Einstellungen werden geladen…",
+    "unavailableTitle": "Shop-Einstellungen sind nicht verfügbar",
+    "checkStatus": "Verkäuferstatus prüfen",
+    "eyebrow": "Shop-Einstellungen",
+    "title": "Shop bearbeiten",
+    "description": "Aktualisieren Sie öffentliche Shopinformationen und Auszahlungsdetails.",
+    "fields": {
+      "description": "Beschreibung",
+      "businessPhone": "Geschäftliche Telefonnummer",
+      "businessEmail": "Geschäftliche E-Mail",
+      "website": "Website",
+      "accountHolder": "Kontoinhaber",
+      "iban": "IBAN"
+    },
+    "save": "Shop-Einstellungen speichern",
+    "saving": "Wird gespeichert…",
+    "backToDashboard": "Zurück zum Dashboard",
+    "noteTitle": "Hinweis für Verkäufer",
+    "approvedOnly": "Nur genehmigte Verkäufer können diese Seite aufrufen.",
+    "logoAlt": "Shop-Logo",
+    "bannerAlt": "Shop-Banner",
+    "scope": "Derzeit bearbeitet diese Seite die grundlegenden Shopinformationen."
+  }
+}

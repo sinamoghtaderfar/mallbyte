@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.support.attachment_validation import validate_support_attachment
@@ -245,7 +246,7 @@ class SupportTicketSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
 
         if request is None or request.user.is_anonymous:
-            raise serializers.ValidationError("Authentication is required.")
+            raise serializers.ValidationError(_("Authentication is required."))
 
         order = attrs.get("order")
         return_request = attrs.get("return_request")
@@ -256,7 +257,7 @@ class SupportTicketSerializer(serializers.ModelSerializer):
             and order.user_id != request.user.id
         ):
             raise serializers.ValidationError(
-                "You can only create tickets " "for your own orders."
+                _("You can only create tickets for your own orders.")
             )
 
         if (
@@ -265,7 +266,7 @@ class SupportTicketSerializer(serializers.ModelSerializer):
             and return_request.customer_id != request.user.id
         ):
             raise serializers.ValidationError(
-                "You can only create tickets " "for your own return requests."
+                _("You can only create tickets for your own return requests.")
             )
 
         return attrs
@@ -318,7 +319,7 @@ class TicketReplySerializer(serializers.Serializer):
         ticket = self.context.get("ticket")
 
         if request is None or not request.user.is_authenticated:
-            raise serializers.ValidationError("Authentication is required.")
+            raise serializers.ValidationError(_("Authentication is required."))
 
         is_internal_note = attrs.get(
             "is_internal_note",
@@ -331,7 +332,7 @@ class TicketReplySerializer(serializers.Serializer):
                 ADD_SUPPORT_INTERNAL_NOTE,
             ):
                 raise serializers.ValidationError(
-                    "You do not have permission " "to create internal notes."
+                    _("You do not have permission to create internal notes.")
                 )
 
             return attrs
@@ -343,7 +344,7 @@ class TicketReplySerializer(serializers.Serializer):
             REPLY_SUPPORT_TICKETS,
         ):
             raise serializers.ValidationError(
-                "You do not have permission " "to reply to this ticket."
+                _("You do not have permission to reply to this ticket.")
             )
 
         return attrs
@@ -357,7 +358,7 @@ class TicketAssignSerializer(serializers.Serializer):
     def validate_assigned_to(self, user):
         if not can_be_assigned_support_ticket(user):
             raise serializers.ValidationError(
-                "Assigned user must have support " "ticket view and reply permissions."
+                _("Assigned user must have support ticket view and reply permissions.")
             )
 
         return user

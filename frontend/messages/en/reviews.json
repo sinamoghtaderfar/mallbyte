@@ -1,0 +1,56 @@
+{
+  "eyebrow": "Reviews",
+  "title": "Customer reviews",
+  "description": "Read customer feedback, filter reviews, and leave your own review after a delivered order.",
+  "summary": {
+    "approvedCount": "{count, plural, one {# approved review} other {# approved reviews}}",
+    "breakdownLabel": "Rating breakdown",
+    "breakdownRow": "{count, plural, one {# star} other {# star}}"
+  },
+  "ratingOption": "{count, plural, one {# star} other {# stars}}",
+  "form": {
+    "title": "Write a review",
+    "note": "Reviews are submitted for moderation. The backend only accepts reviews for delivered orders.",
+    "rating": "Review rating",
+    "reviewTitle": "Review title",
+    "comment": "Review comment",
+    "submit": "Submit review",
+    "submitting": "Submitting...",
+    "success": "Review submitted and is waiting for approval."
+  },
+  "filters": {
+    "rating": "Rating filter",
+    "allRatings": "All ratings",
+    "verified": "Verified filter",
+    "allReviews": "All reviews",
+    "verifiedOnly": "Verified purchases",
+    "notVerified": "Not verified",
+    "apply": "Apply filters"
+  },
+  "list": {
+    "loading": "Loading reviews...",
+    "retry": "Retry reviews",
+    "previousPage": "Previous review page",
+    "summary": "{count, plural, one {# matching review} other {# matching reviews}} · {pageCount} on this page. Ratings above reflect all approved reviews.",
+    "emptyFilteredTitle": "No reviews match your filters",
+    "emptyTitle": "No reviews yet",
+    "emptyDescription": "Reviews will appear here after customers submit feedback."
+  },
+  "review": {
+    "anonymous": "MallByte customer",
+    "verifiedPurchase": "Verified purchase",
+    "ratingBy": "{rating} / 5 by {name}",
+    "rejectionReason": "Rejection reason: {reason}",
+    "helpfulPrompt": "Was this helpful?",
+    "helpful": "Helpful ({count})",
+    "notHelpful": "Not helpful ({count})"
+  },
+  "status": {
+    "hidden": "Hidden"
+  },
+  "pagination": {
+    "label": "Review pages",
+    "previous": "Previous reviews",
+    "next": "Next reviews"
+  }
+}

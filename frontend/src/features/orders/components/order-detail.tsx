@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusBadge } from "@/components/ui/badge";
+import { Ltr } from "@/components/ui/ltr";
 import { Breadcrumbs } from "@/components/ui/page-header";
 import { ProductThumbnail } from "@/features/products/components/product-thumbnail";
 import { OrderReturnHistory } from "@/features/returns/components/order-return-history";
@@ -10,56 +11,35 @@ import {
   OrderReturnStatusCard,
 } from "@/features/returns/components/order-return-badge";
 import { OrderShipmentTracking } from "@/features/shipments/components/order-shipment-tracking";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { cancelOrder, getOrder } from "../api";
+import { useOrderStatusLabels } from "../labels";
 import type { OrderDetail as OrderDetailType } from "../types";
 
 const statusSteps = [
-  { value: "pending_payment", label: "Pending payment" },
-  { value: "paid", label: "Paid" },
-  { value: "processing", label: "Processing" },
-  { value: "shipped", label: "Shipped" },
-  { value: "delivered", label: "Delivered" },
+  "pending_payment",
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
 ];
 
-function formatPrice(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
-
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
-function formatDate(value: string | null | undefined) {
-  if (!value) {
-    return "Not available";
-  }
-
-  return new Date(value).toLocaleString();
-}
-
+const ltr = (chunks: ReactNode) => <Ltr>{chunks}</Ltr>;
+const srOnly = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
 function isStepCompleted(orderStatus: string, stepValue: string) {
   if (orderStatus === "cancelled") {
     return false;
   }
 
-  const currentIndex = statusSteps.findIndex(
-    (step) => step.value === orderStatus,
-  );
-  const stepIndex = statusSteps.findIndex((step) => step.value === stepValue);
+  const currentIndex = statusSteps.indexOf(orderStatus);
+  const stepIndex = statusSteps.indexOf(stepValue);
 
   if (currentIndex === -1 || stepIndex === -1) {
     return false;
@@ -74,6 +54,10 @@ export function OrderDetail() {
 
 function OrderDetailContent() {
   const params = useParams<{ id: string }>();
+  const t = useTranslations("orders.detail");
+  const tCommon = useTranslations("common");
+  const format = useFormat();
+  const labels = useOrderStatusLabels();
 
   const [order, setOrder] = useState<OrderDetailType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -81,6 +65,9 @@ function OrderDetailContent() {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
+
+  const formatDate = (value: string | null | undefined) =>
+    value ? format.dateTime(value) : tCommon("states.notAvailable");
 
   useEffect(() => {
     let isMounted = true;
@@ -120,9 +107,7 @@ function OrderDetailContent() {
       return;
     }
 
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this order?",
-    );
+    const confirmed = window.confirm(t("cancelConfirm"));
 
     if (!confirmed) {
       return;
@@ -135,7 +120,7 @@ function OrderDetailContent() {
     try {
       const updatedOrder = await cancelOrder(order.id);
       setOrder(updatedOrder);
-      setActionMessage("Order cancelled successfully.");
+      setActionMessage(t("cancelled"));
     } catch (error) {
       setActionError(getApiErrorMessage(error));
     } finally {
@@ -153,7 +138,7 @@ function OrderDetailContent() {
   if (isLoading) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
-        <p className="text-sm text-slate-500">Loading order...</p>
+        <p className="text-sm text-slate-500">{t("loading")}</p>
       </div>
     );
   }
@@ -162,7 +147,7 @@ function OrderDetailContent() {
     return (
       <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load order
+          {t("loadErrorTitle")}
         </h1>
         <p className="mt-2 text-sm text-danger">{loadError}</p>
       </div>
@@ -173,7 +158,7 @@ function OrderDetailContent() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
-          Order not found
+          {t("notFound")}
         </h1>
       </div>
     );
@@ -184,20 +169,20 @@ function OrderDetailContent() {
       <section className="min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <Breadcrumbs items={[{ href: "/orders", label: "Orders" }, { label: "Order" }]} />
+            <Breadcrumbs items={[{ href: "/orders", label: t("breadcrumbOrders") }, { label: t("breadcrumbOrder") }]} />
 
             <h1 className="mt-3 font-mono text-2xl font-semibold tracking-tight text-slate-950 sm:text-[1.75rem]">
-              {order.order_number}
+              <Ltr>{order.order_number}</Ltr>
             </h1>
 
             <p className="mt-2 text-sm text-slate-500">
-              Created at {formatDate(order.created_at)}
+              {t("createdAt", { date: formatDate(order.created_at) })}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <StatusBadge status={order.status} label={order.status_display} />
-            <StatusBadge status={order.payment_status} label={order.payment_status_display} />
+            <StatusBadge status={order.status} label={labels.status(order.status)} />
+            <StatusBadge status={order.payment_status} label={labels.paymentStatus(order.payment_status)} />
           </div>
         </div>
 
@@ -215,27 +200,33 @@ function OrderDetailContent() {
 
         <div className="mt-8 rounded-2xl border border-line bg-sunken/40 p-5 sm:p-6">
           <h2 className="text-base font-semibold text-slate-950">
-            Order progress
+            {t("progress.title")}
           </h2>
 
           {order.status === "cancelled" ? (
             <div className="mt-5 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
-              This order has been cancelled.
+              {t("progress.cancelled")}
             </div>
           ) : (
             <ol className="mt-6 grid grid-cols-5 gap-1">
               {statusSteps.map((step, index) => {
-                const completed = isStepCompleted(order.status, step.value);
+                const completed = isStepCompleted(order.status, step);
                 const next = statusSteps[index + 1];
-                const lineDone = next ? isStepCompleted(order.status, next.value) : false;
+                const lineDone = next ? isStepCompleted(order.status, next) : false;
 
                 return (
-                  <li key={step.value} className="relative flex flex-col items-center text-center" aria-current={completed && !lineDone ? "step" : undefined}>
-                    {next ? <span aria-hidden="true" className={`absolute left-1/2 top-3 h-0.5 w-full ${lineDone ? "bg-ink" : "bg-slate-200"}`} /> : null}
+                  <li key={step} className="relative flex flex-col items-center text-center" aria-current={completed && !lineDone ? "step" : undefined}>
+                    {next ? <span aria-hidden="true" className={`absolute start-1/2 top-3 h-0.5 w-full ${lineDone ? "bg-ink" : "bg-slate-200"}`} /> : null}
                     <span aria-hidden="true" className={`relative z-10 flex size-6 items-center justify-center rounded-full ring-4 ring-surface ${completed ? "bg-ink text-on-action" : "border-2 border-slate-300 bg-surface"}`}>
                       {completed ? <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2"><path d="m2.5 6.2 2.3 2.3 4.7-5" /></svg> : null}
                     </span>
-                    <p className={`mt-2.5 text-xs font-medium sm:text-sm ${completed ? "text-slate-950" : "text-slate-500"}`}>{step.label}<span className="sr-only">{completed ? " (completed)" : " (pending)"}</span></p>
+                    <p className={`mt-2.5 text-xs font-medium sm:text-sm ${completed ? "text-slate-950" : "text-slate-500"}`}>
+                      {t.rich("progress.step", {
+                        label: labels.status(step),
+                        state: completed ? "completed" : "pending",
+                        sr: srOnly,
+                      })}
+                    </p>
                   </li>
                 );
               })}
@@ -243,7 +234,7 @@ function OrderDetailContent() {
           )}
         </div>
 
-        <h2 className="mt-8 text-base font-semibold text-slate-950">Items</h2>
+        <h2 className="mt-8 text-base font-semibold text-slate-950">{t("items.title")}</h2>
         <div className="mt-2 divide-y divide-line">
           {order.items.map((item) => (
             <div
@@ -263,23 +254,25 @@ function OrderDetailContent() {
                 </Link>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  SKU: {item.product_sku}
+                  {t.rich("items.sku", { sku: item.product_sku, ltr })}
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
-                  Quantity: {item.quantity}
+                  {t("items.quantity", { quantity: format.number(item.quantity) })}
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
-                  Warehouse: {item.warehouse_name || "Not assigned"}
+                  {item.warehouse_name
+                    ? t("items.warehouse", { name: item.warehouse_name })
+                    : t("items.warehouseUnassigned")}
                 </p>
                 </div>
               </div>
 
-              <div className="text-left sm:text-right">
+              <div className="text-start sm:text-end">
                 <p className="text-sm text-slate-500">
-                  Unit: {formatPrice(item.unit_price)}
+                  {t("items.unitPrice", { price: format.amount(item.unit_price) })}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-950">
-                  Total: {formatPrice(item.total_price)}
+                  {t("items.total", { price: format.amount(item.total_price) })}
                 </p>
               </div>
             </div>
@@ -291,9 +284,9 @@ function OrderDetailContent() {
             {order.customer_note ? (
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="mb-eyebrow">
-                  Customer note
+                  {t("notes.customer")}
                 </p>
-                <p className="mt-3 text-sm leading-6 text-slate-600">
+                <p dir="auto" className="mt-3 text-sm leading-6 text-slate-600">
                   {order.customer_note}
                 </p>
               </div>
@@ -302,9 +295,9 @@ function OrderDetailContent() {
             {order.admin_note ? (
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="mb-eyebrow">
-                  Admin note
+                  {t("notes.admin")}
                 </p>
-                <p className="mt-3 text-sm leading-6 text-slate-600">
+                <p dir="auto" className="mt-3 text-sm leading-6 text-slate-600">
                   {order.admin_note}
                 </p>
               </div>
@@ -315,19 +308,24 @@ function OrderDetailContent() {
         {order.status_history.length ? (
           <div className="mt-8 rounded-2xl border border-line p-5 sm:p-6">
             <h2 className="text-base font-semibold text-slate-950">
-              Status history
+              {t("history.title")}
             </h2>
 
-            <ol className="mt-5 space-y-0 border-l border-line pl-5">
+            <ol className="mt-5 space-y-0 border-s border-line ps-5">
               {order.status_history.map((history) => (
                 <li
                   key={history.id}
                   className="relative pb-5 last:pb-0"
                 >
-                  <span aria-hidden="true" className="absolute -left-[1.6rem] top-1 size-2.5 rounded-full bg-ink ring-4 ring-surface" />
+                  <span aria-hidden="true" className="absolute -start-[1.6rem] top-1 size-2.5 rounded-full bg-ink ring-4 ring-surface" />
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-semibold text-slate-950">
-                      {history.old_status || "Created"} → {history.new_status}
+                      {history.old_status
+                        ? t("history.transition", {
+                            from: labels.status(history.old_status),
+                            to: labels.status(history.new_status),
+                          })
+                        : t("history.created", { to: labels.status(history.new_status) })}
                     </p>
 
                     <p className="text-xs text-slate-500">
@@ -336,14 +334,14 @@ function OrderDetailContent() {
                   </div>
 
                   {history.note ? (
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p dir="auto" className="mt-2 text-sm text-slate-600">
                       {history.note}
                     </p>
                   ) : null}
 
                   {history.changed_by_name ? (
                     <p className="mt-2 text-xs text-slate-500">
-                      Changed by {history.changed_by_name}
+                      {t("history.changedBy", { name: history.changed_by_name })}
                     </p>
                   ) : null}
                 </li>
@@ -362,14 +360,14 @@ function OrderDetailContent() {
             href="/orders"
             className="mb-btn mb-btn-primary"
           >
-            Back to orders
+            {t("actions.backToOrders")}
           </Link>
 
           <Link
             href="/products"
             className="mb-btn mb-btn-secondary"
           >
-            Continue shopping
+            {t("actions.continueShopping")}
           </Link>
 
           {canPay ? (
@@ -377,7 +375,7 @@ function OrderDetailContent() {
               href={`/orders/${order.id}/payment`}
               className="mb-btn mb-btn-success"
             >
-              Pay now
+              {t("actions.payNow")}
             </Link>
           ) : null}
 
@@ -395,77 +393,77 @@ function OrderDetailContent() {
               disabled={isCancelling}
               className="mb-btn mb-btn-danger"
             >
-              {isCancelling ? "Cancelling..." : "Cancel order"}
+              {isCancelling ? t("actions.cancelling") : t("actions.cancel")}
             </button>
           ) : null}
         </div>
       </section>
 
       <aside className="h-fit rounded-2xl border border-line bg-surface p-6 shadow-sm lg:sticky lg:top-36">
-        <h2 className="text-lg font-semibold text-slate-950">Summary</h2>
+        <h2 className="text-lg font-semibold text-slate-950">{t("summary.title")}</h2>
 
         <div className="mt-5 space-y-3 border-t border-slate-100 pt-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Subtotal</p>
+            <p className="text-sm text-slate-500">{t("summary.subtotal")}</p>
             <p className="text-sm font-medium text-slate-950">
-              {formatPrice(order.subtotal)}
+              {format.amount(order.subtotal)}
             </p>
           </div>
 
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Discount</p>
+            <p className="text-sm text-slate-500">{t("summary.discount")}</p>
             <p className="text-sm font-medium text-slate-950">
-              {formatPrice(order.discount_amount)}
+              {format.amount(order.discount_amount)}
             </p>
           </div>
 
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Shipping</p>
+            <p className="text-sm text-slate-500">{t("summary.shipping")}</p>
             <p className="text-sm font-medium text-slate-950">
-              {formatPrice(order.shipping_cost)}
+              {format.amount(order.shipping_cost)}
             </p>
           </div>
 
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Tax</p>
+            <p className="text-sm text-slate-500">{t("summary.tax")}</p>
             <p className="text-sm font-medium text-slate-950">
-              {formatPrice(order.tax_amount)}
+              {format.amount(order.tax_amount)}
             </p>
           </div>
 
           <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-            <p className="text-sm font-semibold text-slate-950">Total</p>
+            <p className="text-sm font-semibold text-slate-950">{t("summary.total")}</p>
             <p className="text-lg font-semibold text-slate-950">
-              {formatPrice(order.total_amount)}
+              {format.amount(order.total_amount)}
             </p>
           </div>
         </div>
 
         <div className="mt-8 border-t border-slate-100 pt-5">
           <h3 className="text-sm font-semibold text-slate-950">
-            Receiver information
+            {t("summary.receiver")}
           </h3>
 
           <div className="mt-3 space-y-2 text-sm text-slate-600">
-            <p>{order.receiver_name}</p>
-            <p>{order.receiver_phone}</p>
+            <p dir="auto">{order.receiver_name}</p>
+            <p><Ltr>{order.receiver_phone}</Ltr></p>
             <p>
-              {order.province}, {order.city}
+              {t("summary.region", { province: order.province, city: order.city })}
             </p>
-            <p>{order.address}</p>
-            <p>{order.postal_code}</p>
+            <p dir="auto">{order.address}</p>
+            <p><Ltr>{order.postal_code}</Ltr></p>
           </div>
         </div>
 
         <div className="mt-8 border-t border-slate-100 pt-5">
           <h3 className="text-sm font-semibold text-slate-950">
-            Important dates
+            {t("summary.dates")}
           </h3>
 
           <div className="mt-3 space-y-2 text-sm text-slate-600">
-            <p>Paid: {formatDate(order.paid_at)}</p>
-            <p>Cancelled: {formatDate(order.cancelled_at)}</p>
-            <p>Delivered: {formatDate(order.delivered_at)}</p>
+            <p>{t("summary.paid", { date: formatDate(order.paid_at) })}</p>
+            <p>{t("summary.cancelled", { date: formatDate(order.cancelled_at) })}</p>
+            <p>{t("summary.delivered", { date: formatDate(order.delivered_at) })}</p>
           </div>
         </div>
       </aside>

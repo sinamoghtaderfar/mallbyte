@@ -1,0 +1,14 @@
+{
+  "required": "Bu alan zorunludur.",
+  "email": "Geçerli bir e-posta adresi girin.",
+  "minLength": "En az {count, plural, one {# karakter} other {# karakter}} girin.",
+  "maxLength": "En fazla {count, plural, one {# karakter} other {# karakter}} kullanın.",
+  "number": "Geçerli bir sayı girin.",
+  "integer": "Tam sayı girin.",
+  "positive": "Sıfırdan büyük bir sayı girin.",
+  "min": "En az {min} değerini girin.",
+  "max": "En fazla {max} değerini girin.",
+  "phone": "Geçerli bir telefon numarası girin.",
+  "url": "Geçerli bir URL girin.",
+  "code": "{count, plural, one {# haneli} other {# haneli}} kodu girin."
+}

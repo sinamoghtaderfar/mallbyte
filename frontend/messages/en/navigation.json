@@ -1,0 +1,135 @@
+{
+  "skipToContent": "Skip to content",
+  "brandHome": "MallByte home",
+  "breadcrumb": "Breadcrumb",
+  "header": {
+    "searchLandmark": "Marketplace search",
+    "searchLabel": "Search marketplace",
+    "searchPlaceholder": "Search products, brands and makers",
+    "searchSubmit": "Search",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "shop": "Shop",
+    "workspaces": "Workspaces",
+    "addresses": "Addresses",
+    "preferences": "Preferences"
+  },
+  "links": {
+    "home": "Home",
+    "products": "Products",
+    "orders": "Orders",
+    "support": "Support",
+    "faq": "FAQ",
+    "profile": "Profile"
+  },
+  "workspaceLinks": {
+    "seller": "Seller",
+    "admin": "Admin",
+    "finance": "Finance",
+    "cms": "CMS"
+  },
+  "account": {
+    "heading": "Your account",
+    "landmark": "Account navigation",
+    "links": {
+      "overview": "Overview",
+      "orders": "Orders",
+      "wishlist": "Wishlist",
+      "addresses": "Addresses",
+      "returns": "Returns",
+      "notifications": "Notifications",
+      "support": "Support",
+      "recentlyViewed": "Recently viewed"
+    }
+  },
+  "workspace": {
+    "sellerLandmark": "Seller workspace",
+    "sellerSubtitle": "Seller studio",
+    "sellerTitleFallback": "Your store",
+    "adminLandmark": "Admin workspace",
+    "superAdmin": "Super admin",
+    "platformAdmin": "Platform admin",
+    "adminTitle": "MallByte operations",
+    "viewStorefront": "View storefront",
+    "groups": {
+      "store": "Store",
+      "catalog": "Catalog",
+      "fulfilment": "Fulfilment",
+      "settings": "Settings",
+      "operations": "Operations",
+      "finance": "Finance",
+      "platform": "Platform"
+    },
+    "links": {
+      "accountStatus": "Account status",
+      "overview": "Overview",
+      "analytics": "Analytics",
+      "finance": "Finance",
+      "products": "Products",
+      "addProduct": "Add product",
+      "orders": "Orders",
+      "returns": "Returns",
+      "storeSettings": "Store settings",
+      "controlCenter": "Control center",
+      "shipments": "Shipments",
+      "inventory": "Inventory",
+      "stockTransfers": "Stock transfers",
+      "sellerOffboarding": "Seller offboarding",
+      "sellers": "Sellers",
+      "productCategories": "Product categories",
+      "support": "Support",
+      "financialOverview": "Financial overview",
+      "cashFlowAnalytics": "Cash-flow analytics",
+      "reconciliation": "Reconciliation",
+      "auditMonitoring": "Audit monitoring",
+      "content": "Content & CMS",
+      "observability": "Observability",
+      "opsWorkflows": "Ops workflows",
+      "userManagement": "User management",
+      "superAdmin": "Super admin"
+    }
+  },
+  "footer": {
+    "tagline": "Independent makers.",
+    "taglineAccent": "One considered marketplace.",
+    "summary": "Secure checkout, transparent order tracking and a clear returns process for every purchase.",
+    "rights": "© {year} MallByte. All rights reserved.",
+    "workspaceCopyright": "© {year} MallByte · {workspace}",
+    "sellerStudio": "Seller studio",
+    "operationsWorkspace": "Operations workspace",
+    "landmark": "Footer links",
+    "columns": {
+      "shop": "Shop",
+      "help": "Help",
+      "sell": "Sell"
+    },
+    "links": {
+      "allProducts": "All products",
+      "newArrivals": "New arrivals",
+      "onSale": "On sale",
+      "wishlist": "Wishlist",
+      "helpCentre": "Help centre",
+      "contactSupport": "Contact support",
+      "orders": "Orders",
+      "returns": "Returns",
+      "becomeSeller": "Become a seller",
+      "applicationStatus": "Application status",
+      "sellerDashboard": "Seller dashboard"
+    },
+    "fallback": {
+      "products": "Products",
+      "faq": "FAQ",
+      "support": "Support"
+    }
+  },
+  "language": {
+    "label": "Language"
+  }
+}

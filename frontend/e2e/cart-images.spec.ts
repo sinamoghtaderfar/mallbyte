@@ -42,5 +42,5 @@ test("cart loads gallery fallback after refresh and quantity changes", async ({ 
   await page.getByRole("button", { name: "+", exact: true }).click();
   await expect(page.getByLabel("Quantity 2")).toBeVisible();
   await expect(image).toHaveAttribute("src", api + gallery);
-  await expect(page.getByRole("link", { name: "Continue to checkout" })).toHaveAttribute("href", "/checkout");
+  await expect(page.getByRole("link", { name: "Continue to checkout" })).toHaveAttribute("href", "/en/checkout");
 });

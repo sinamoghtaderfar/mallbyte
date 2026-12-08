@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "title": "Warenkorb"
+  },
+  "addToCart": {
+    "add": "In den Warenkorb",
+    "adding": "Wird hinzugefügt…"
+  },
+  "link": {
+    "label": "Warenkorb"
+  },
+  "panel": {
+    "loading": "Warenkorb wird geladen…",
+    "loadErrorTitle": "Warenkorb konnte nicht geladen werden",
+    "reload": "Warenkorb neu laden",
+    "emptyTitle": "Ihr Warenkorb ist leer",
+    "emptyDescription": "Legen Sie Produkte in den Warenkorb, dann erscheinen sie hier.",
+    "browseProducts": "Produkte ansehen",
+    "step": "Kasse · Schritt 1 von 2",
+    "title": "Warenkorb",
+    "itemCount": "{count, plural, one {# Artikel} other {# Artikel}} im Warenkorb",
+    "clear": "Warenkorb leeren",
+    "clearing": "Wird geleert…",
+    "itemsLabel": "Artikel im Warenkorb",
+    "syncError": "Änderungen am Warenkorb konnten nicht synchronisiert werden. Laden Sie die Seite neu, bevor Sie zur Kasse gehen.",
+    "sku": "SKU: <ltr>{sku}</ltr>",
+    "unitPrice": "{price} pro Stück",
+    "lowStock": "Nur noch {count} verfügbar",
+    "quantity": "Menge {quantity}",
+    "remove": "Entfernen"
+  },
+  "summary": {
+    "title": "Bestellübersicht",
+    "items": "Artikel",
+    "shippingAndDiscounts": "Versand & Rabatte",
+    "calculatedAtCheckout": "Wird an der Kasse berechnet",
+    "subtotal": "Zwischensumme",
+    "checkout": "Weiter zur Kasse",
+    "continueShopping": "Weiter einkaufen",
+    "paymentAssurance": "Die Zahlung wird vor der Abwicklung bestätigt",
+    "trackingAssurance": "Verfolgen Sie Sendungen über Ihre Bestellungen",
+    "returnsAssurance": "Beantragen Sie Rücksendungen für berechtigte Bestellungen"
+  }
+}

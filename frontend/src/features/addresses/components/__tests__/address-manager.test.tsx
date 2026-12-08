@@ -11,6 +11,10 @@ import {
 } from "../../api";
 import type { Address } from "../../types";
 
+/** Matches the element whose whole text is `text`, also when technical values are isolated in `<bdi>`. */
+const byFullText = (text: string) => (_content: string, element: Element | null) =>
+  element?.textContent === text && !Array.from(element.children).some((child) => child.textContent === text);
+
 vi.mock("../../api", () => ({
   getAddressesPage: vi.fn(),
   createAddress: vi.fn(),
@@ -123,9 +127,9 @@ describe("AddressManager", () => {
     expect(await screen.findByText("Home")).toBeInTheDocument();
     expect(screen.getByText(/Bayern, Bamberg/i)).toBeInTheDocument();
     expect(screen.getByText(/Building 9A/i)).toBeInTheDocument();
-    expect(screen.getByText(/Postal code: 96052/i)).toBeInTheDocument();
+    expect(screen.getByText(byFullText("Postal code: 96052"))).toBeInTheDocument();
     expect(
-      screen.getByText(/Receiver: Sina Moghtaderfar · \+989222222222/i),
+      screen.getByText(byFullText("Receiver: Sina Moghtaderfar · +989222222222")),
     ).toBeInTheDocument();
     expect(screen.getByText("Default")).toBeInTheDocument();
   });

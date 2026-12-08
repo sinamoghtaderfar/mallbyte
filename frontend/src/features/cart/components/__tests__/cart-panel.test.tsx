@@ -10,6 +10,10 @@ import { getPublicApiBaseUrl } from "@/lib/api/origin";
 import { CartPanel } from "../cart-panel";
 import { clearCart, getCart, removeCartItem, updateCartItem } from "../../api";
 
+/** Matches the element whose whole text is `text`, also when technical values are isolated in `<bdi>`. */
+const byFullText = (text: string) => (_content: string, element: Element | null) =>
+  element?.textContent === text && !Array.from(element.children).some((child) => child.textContent === text);
+
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: ComponentProps<"a">) => (
     <a href={href} {...props}>
@@ -89,7 +93,7 @@ describe("CartPanel", () => {
     render(<CartPanel />);
 
     expect(await screen.findByText("Keyboard")).toBeInTheDocument();
-    expect(screen.getByText("SKU: KB-001")).toBeInTheDocument();
+    expect(screen.getByText(byFullText("SKU: KB-001"))).toBeInTheDocument();
     expect(screen.getByText("K")).toBeInTheDocument();
     expect(screen.getByText("2,100,000 each")).toBeInTheDocument();
     expect(screen.getByText("1 item in cart")).toBeInTheDocument();

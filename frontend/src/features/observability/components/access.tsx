@@ -2,6 +2,7 @@
 import { useAuthStore } from "@/features/auth/auth-store";
 import { AccessDenied } from "@/features/auth/components/access-denied";
 import { getMyPermissions } from "@/features/rbac/api";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ObsAccess } from "../types";
@@ -10,6 +11,7 @@ const EMPTY:ObsAccess = {view:false,viewLogs:false,viewSensitive:false,viewAudit
 const Context = createContext<ObsAccess>(EMPTY);
 export const useObservabilityAccess = () => useContext(Context);
 export function ObservabilityRoute({children}:{children:ReactNode}) {
+  const t = useTranslations("observability.access");
   const id = useAuthStore(s => s.user?.id);
   const authenticated = useAuthStore(s => s.isAuthenticated);
   const bootstrapped = useAuthStore(s => s.isBootstrapped);
@@ -39,11 +41,11 @@ export function ObservabilityRoute({children}:{children:ReactNode}) {
     }).catch(() => { if (active) {setError(true);setCurrent(null);} });
     return () => {active=false;};
   },[bootstrapped,authenticated,id,retry]);
-  if (!bootstrapped || authLoading) return <p role="status" className="py-10 text-sm text-muted">Checking your session…</p>;
-  if (!authenticated || id==null) return <AccessDenied description="Sign in to open Observability." />;
-  if (error) return <main role="alert" className="max-w-2xl rounded-2xl border border-danger-line bg-danger-soft p-5 text-danger"><p className="font-semibold">Cannot verify Observability permissions.</p><p className="mt-1 text-sm">The permission service is unavailable. Nothing was changed.</p><button onClick={()=>setRetry(n=>n+1)} className="mt-4 mb-btn mb-btn-secondary">Retry</button></main>;
-  if (current?.id !== id) return <p role="status" className="py-10 text-sm text-muted">Loading Observability permissions…</p>;
-  if (!current.access.view) return <AccessDenied description="Your account does not have view_observability permission." />;
+  if (!bootstrapped || authLoading) return <p role="status" className="py-10 text-sm text-muted">{t("checkingSession")}</p>;
+  if (!authenticated || id==null) return <AccessDenied description={t("signIn")} />;
+  if (error) return <main role="alert" className="max-w-2xl rounded-2xl border border-danger-line bg-danger-soft p-5 text-danger"><p className="font-semibold">{t("errorTitle")}</p><p className="mt-1 text-sm">{t("errorDescription")}</p><button onClick={()=>setRetry(n=>n+1)} className="mt-4 mb-btn mb-btn-secondary">{t("retry")}</button></main>;
+  if (current?.id !== id) return <p role="status" className="py-10 text-sm text-muted">{t("loading")}</p>;
+  if (!current.access.view) return <AccessDenied description={t("missingPermission", { permission: "view_observability" })} />;
   // A keyed subtree prevents records fetched for a previous account leaking across sessions.
   return <Context.Provider value={current.access}><div key={id}>{children}</div></Context.Provider>;
 }

@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "shipmentsTitle": "Versandverwaltung",
+    "shipmentTitle": "Sendung"
+  },
+  "eyebrow": "Admin",
+  "amount": "{amount} {currency}",
+  "legacyShipment": "Ältere Bestellsendung",
+  "orders": {
+    "title": "Bestellverwaltung",
+    "description": "Prüfen Sie Bestellungen und verwalten Sie deren Abwicklung über Versand und Rücksendungen.",
+    "manageShipments": "Sendungen verwalten",
+    "manageReturns": "Rücksendungen verwalten",
+    "listTitle": "Bestellungen",
+    "listDescription": "Der Filter gilt für die geladenen Bestellungen.",
+    "statusFilter": "Bestellstatus",
+    "allOrders": "Alle Bestellungen",
+    "loading": "Bestellungen werden geladen…",
+    "empty": "Keine Bestellungen gefunden.",
+    "columns": {
+      "order": "Bestellung",
+      "status": "Status",
+      "payment": "Zahlung",
+      "total": "Gesamt",
+      "date": "Datum",
+      "actions": "Aktionen"
+    },
+    "view": "Bestellung ansehen"
+  },
+  "shipments": {
+    "title": "Versandverwaltung",
+    "description": "Erstellen Sie Sendungen für bezahlte Bestellungen und verwalten Sie den Fortschritt von der Vorbereitung bis zur Zustellung.",
+    "dashboard": "Admin-Dashboard",
+    "summaryLabel": "Sendungsübersicht",
+    "stats": {
+      "total": "Sendungen gesamt",
+      "pending": "Ausstehend",
+      "inTransit": "Unterwegs",
+      "delivered": "Zugestellt"
+    },
+    "eligible": {
+      "title": "Berechtigte bezahlte Bestellungen",
+      "description": "Erstellen Sie für jeden berechtigten Verkäufer eine eigene Sendung. Bestellungen bleiben hier, solange ein weiterer Verkäufer noch eine Sendung benötigt.",
+      "carrier": "Versanddienstleister",
+      "loading": "Berechtigte Bestellungen werden geladen…",
+      "retry": "Berechtigte Bestellungen erneut laden",
+      "emptyTitle": "Keine berechtigten bezahlten Bestellungen.",
+      "emptyDescription": "Bezahlte Bestellungen erscheinen hier, sobald sie für die Sendungserstellung bereit sind.",
+      "columns": {
+        "order": "Bestellung",
+        "customer": "Kunde",
+        "total": "Gesamt",
+        "destination": "Ziel",
+        "paid": "Bezahlt",
+        "action": "Aktion"
+      },
+      "orderId": "Bestell-ID: <ltr>{id}</ltr>",
+      "sellerFor": "Verkäufer für <ltr>{order}</ltr>",
+      "selectSeller": "Verkäufer auswählen",
+      "sellerOption": "{name} ({status})",
+      "seller": "Verkäufer: {name}",
+      "shippingCost": "Versand {amount}",
+      "destination": "{city}, {province}",
+      "create": "{carrier}-Sendung erstellen",
+      "creating": "Wird erstellt…",
+      "pagesLabel": "Seiten berechtigter Bestellungen",
+      "pageSummary": "{count, plural, one {# berechtigte Bestellung} other {# berechtigte Bestellungen}} · Seite {page} von {pages}",
+      "previous": "Vorherige berechtigte Bestellungen",
+      "next": "Nächste berechtigte Bestellungen",
+      "selectSellerError": "Bitte wählen Sie den Verkäufer aus, bevor Sie eine Sendung erstellen.",
+      "created": "Sendung <ltr>{shipment}</ltr> für Bestellung <ltr>{order}</ltr> erstellt.",
+      "createdWithSeller": "Sendung <ltr>{shipment}</ltr> für Bestellung <ltr>{order}</ltr> ({seller}) erstellt."
+    },
+    "list": {
+      "title": "Sendungen",
+      "description": "Alle aus bezahlten Bestellungen erstellten Sendungen, neueste zuerst.",
+      "statusFilter": "Sendungsstatus",
+      "allStatuses": "Alle Status",
+      "loading": "Sendungen werden geladen…",
+      "empty": "Keine Sendungen gefunden.",
+      "columns": {
+        "shipment": "Sendung",
+        "order": "Bestellung",
+        "status": "Status",
+        "carrier": "Versanddienstleister",
+        "created": "Erstellt",
+        "action": "Aktion"
+      },
+      "manage": "Verwalten"
+    }
+  },
+  "shipment": {
+    "loading": "Sendung wird geladen…",
+    "loadErrorTitle": "Diese Sendung konnte nicht geladen werden",
+    "back": "Zurück zu den Sendungen",
+    "eyebrow": "Sendung",
+    "orderLine": "Bestellung <mono>{order}</mono> · <ltr>{email}</ltr>",
+    "seller": "Verkäufer: {name}",
+    "fulfillmentStatus": "Abwicklung: {status}",
+    "messages": {
+      "ready": "Sendung als versandbereit markiert.",
+      "shipped": "Sendung als versandt markiert.",
+      "delivered": "Sendung als zugestellt markiert.",
+      "cancelled": "Sendung storniert."
+    },
+    "detailsLabel": "Sendungsdetails",
+    "events": {
+      "title": "Sendungsereignisse",
+      "description": "Für diese Sendung erfasste Statusänderungen, älteste zuerst.",
+      "empty": "Noch keine Sendungsereignisse.",
+      "meta": "{date} · {name}"
+    },
+    "address": {
+      "title": "Lieferadresse",
+      "receiver": "Empfänger",
+      "phone": "Telefon",
+      "city": "Stadt",
+      "cityValue": "{city}, {province}",
+      "postalCode": "Postleitzahl",
+      "address": "Adresse"
+    },
+    "action": {
+      "title": "Admin-Aktion",
+      "description": "Jede Änderung wird als Sendungsereignis erfasst.",
+      "note": "Notiz",
+      "notePlaceholder": "Fügen Sie eine kurze Notiz zur Sendung hinzu.",
+      "trackingNumber": "Sendungsnummer",
+      "trackingUrl": "Tracking-URL",
+      "markReady": "Als versandbereit markieren",
+      "markShipped": "Als versandt markieren",
+      "markDelivered": "Als zugestellt markieren",
+      "cancel": "Sendung stornieren",
+      "none": "Für den aktuellen Status ist keine Aktion verfügbar."
+    },
+    "summary": {
+      "title": "Sendungsübersicht",
+      "carrier": "Versanddienstleister",
+      "shippingCost": "Versandkosten",
+      "tracking": "Sendungsverfolgung",
+      "openTracking": "Sendungsverfolgung öffnen",
+      "shippedAt": "Versandt am",
+      "deliveredAt": "Zugestellt am",
+      "cancelledAt": "Storniert am"
+    },
+    "cancelDialog": {
+      "title": "Sendung <ltr>{number}</ltr> stornieren?",
+      "description": "Die Sendung wird hier beendet und die Stornierung mit Ihrer Notiz erfasst. Dies lässt sich auf dieser Seite nicht rückgängig machen.",
+      "confirm": "Ja, Sendung stornieren",
+      "keep": "Sendung behalten"
+    }
+  }
+}

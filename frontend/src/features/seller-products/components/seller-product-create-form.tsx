@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
@@ -75,6 +76,7 @@ function mapFormToPayload(form: FormState): SellerProductPayload {
 }
 
 export function SellerProductCreateForm() {
+  const t = useTranslations("sellerProducts");
   const router = useRouter();
 
   const [form, setForm] = useState<FormState>(initialForm);
@@ -112,22 +114,18 @@ export function SellerProductCreateForm() {
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-6" noValidate={false}>
-      <PageHeader eyebrow="New seller product" title="Create product"
-        description="Add a new product. It will be submitted for admin approval."
-        crumbs={[{ href: "/seller/products", label: "Products" }, { label: "New product" }]} />
-      {error ? <Notice tone="danger" title="The product was not created">{error}</Notice> : null}
+      <PageHeader eyebrow={t("create.eyebrow")} title={t("create.title")}
+        description={t("create.description")}
+        crumbs={[{ href: "/seller/products", label: t("breadcrumbs.products") }, { label: t("breadcrumbs.newProduct") }]} />
+      {error ? <Notice tone="danger" title={t("create.errorTitle")}>{error}</Notice> : null}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid min-w-0 gap-6">
           <ProductFormSections form={form} onChange={handleChange} disabled={isSubmitting} />
         </div>
-        <ProductFormAside form={form} title="Ready to submit?" busy={isSubmitting}
-          canSubmit={!isSubmitting && Boolean(form.category)} submitLabel="Create product" busyLabel="Creating..."
-          cancelHref="/seller/products" cancelLabel="Back to products"
-          notes={[
-            "New products are submitted with pending status.",
-            "Admin approval is needed before customers can buy them.",
-            "Add images and variants from the product page after creating it.",
-          ]} />
+        <ProductFormAside form={form} title={t("create.asideTitle")} busy={isSubmitting}
+          canSubmit={!isSubmitting && Boolean(form.category)} submitLabel={t("create.submit")} busyLabel={t("create.submitting")}
+          cancelHref="/seller/products" cancelLabel={t("backToProducts")}
+          notes={[t("create.notes.pending"), t("create.notes.approval"), t("create.notes.media")]} />
       </div>
     </form>
   );

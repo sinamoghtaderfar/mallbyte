@@ -1,6 +1,7 @@
 from typing import cast
 
 from django.contrib.auth.models import AnonymousUser
+from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -82,7 +83,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         return Response(
-            {"detail": "Creating notifications directly is not allowed."},
+            {"detail": _("Creating notifications directly is not allowed.")},
             status=status.HTTP_405_METHOD_NOT_ALLOWED,
         )
 
@@ -99,7 +100,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
                 )
 
             return None, Response(
-                {"detail": "Invalid request."},
+                {"detail": _("Invalid request.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -124,7 +125,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get", "post"], url_path="preferences")
     def preferences(self, request):
-        preference, _ = NotificationPreference.objects.get_or_create(
+        preference, _created = NotificationPreference.objects.get_or_create(
             user=request.user,
         )
 

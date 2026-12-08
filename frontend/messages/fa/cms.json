@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "title": "مدیریت محتوا"
+  },
+  "workspace": {
+    "eyebrow": "تحریریه",
+    "title": "مدیریت محتوا",
+    "description": "محتوای قابل‌اعتماد ویترین فروشگاه را بدون تغییر کد برنامه منتشر کنید. محتوا به‌صورت متن ساده نمایش داده می‌شود و HTML هرگز اجرا نمی‌شود.",
+    "permissionsLabel": "مجوزهای محتوای شما",
+    "yourRole": "نقش شما:",
+    "capabilities": {
+      "viewDrafts": "مشاهده پیش‌نویس‌ها",
+      "editContent": "ویرایش محتوا",
+      "publish": "انتشار"
+    },
+    "capabilityAllowed": "{capability}: مجاز",
+    "capabilityDenied": "{capability}: غیرمجاز",
+    "sectionsLabel": "بخش‌های CMS",
+    "library": "کتابخانه"
+  },
+  "route": {
+    "checkingAccount": "در حال بررسی حساب شما…",
+    "signInTitle": "ورود لازم است",
+    "signInDescription": "برای باز کردن فضای کاری محتوا وارد شوید.",
+    "errorTitle": "بررسی دسترسی CMS ممکن نشد",
+    "errorDescription": "سرویس مجوزها در دسترس نیست. هیچ تغییری اعمال نشد.",
+    "retry": "تلاش دوباره",
+    "loadingPermissions": "در حال بارگذاری مجوزهای CMS…",
+    "noRole": "از یک مدیر بخواهید یک نقش محتوایی به حساب شما اختصاص دهد."
+  },
+  "resources": {
+    "pages": {
+      "title": "صفحه‌های محتوا",
+      "description": "صفحه‌های درباره، سیاست‌ها و صفحه‌های اطلاع‌رسانی سفارشی.",
+      "new": "صفحه جدید",
+      "create": "ایجاد صفحه",
+      "edit": "ویرایش صفحه",
+      "emptyCreate": "برای شروع، نخستین صفحه را ایجاد کنید.",
+      "filterLabel": "فیلتر صفحه‌های محتوا",
+      "paginationLabel": "صفحه‌بندی صفحه‌های محتوا",
+      "previewNotice": "پیش‌نمایش خصوصی · صفحه · صفحه عمومی نیست"
+    },
+    "banners": {
+      "title": "بنرها",
+      "description": "تصاویر واکنش‌گرای کمپین برای ویترین فروشگاه.",
+      "new": "بنر جدید",
+      "create": "ایجاد بنر",
+      "edit": "ویرایش بنر",
+      "emptyCreate": "برای شروع، نخستین بنر را ایجاد کنید.",
+      "filterLabel": "فیلتر بنرها",
+      "paginationLabel": "صفحه‌بندی بنرها",
+      "previewNotice": "پیش‌نمایش خصوصی · بنر · صفحه عمومی نیست"
+    },
+    "faq-categories": {
+      "title": "دسته‌بندی‌های پرسش‌های متداول",
+      "description": "موضوعات راهنمای مشتریان را سازمان‌دهی کنید.",
+      "new": "دسته‌بندی جدید پرسش‌های متداول",
+      "create": "ایجاد دسته‌بندی پرسش‌های متداول",
+      "edit": "ویرایش دسته‌بندی پرسش‌های متداول",
+      "emptyCreate": "برای شروع، نخستین دسته‌بندی پرسش‌های متداول را ایجاد کنید.",
+      "filterLabel": "فیلتر دسته‌بندی‌های پرسش‌های متداول",
+      "paginationLabel": "صفحه‌بندی دسته‌بندی‌های پرسش‌های متداول",
+      "previewNotice": "پیش‌نمایش خصوصی · دسته‌بندی پرسش‌های متداول · صفحه عمومی نیست"
+    },
+    "faqs": {
+      "title": "پرسش‌های متداول",
+      "description": "به پرسش‌های رایج مشتریان پاسخ دهید.",
+      "new": "پرسش متداول جدید",
+      "create": "ایجاد پرسش متداول",
+      "edit": "ویرایش پرسش متداول",
+      "emptyCreate": "برای شروع، نخستین پرسش متداول را ایجاد کنید.",
+      "filterLabel": "فیلتر پرسش‌های متداول",
+      "paginationLabel": "صفحه‌بندی پرسش‌های متداول",
+      "previewNotice": "پیش‌نمایش خصوصی · پرسش متداول · صفحه عمومی نیست"
+    },
+    "announcements": {
+      "title": "اطلاعیه‌ها",
+      "description": "اخبار مهم و اعلان‌های موقعیتی.",
+      "new": "اطلاعیه جدید",
+      "create": "ایجاد اطلاعیه",
+      "edit": "ویرایش اطلاعیه",
+      "emptyCreate": "برای شروع، نخستین اطلاعیه را ایجاد کنید.",
+      "filterLabel": "فیلتر اطلاعیه‌ها",
+      "paginationLabel": "صفحه‌بندی اطلاعیه‌ها",
+      "previewNotice": "پیش‌نمایش خصوصی · اطلاعیه · صفحه عمومی نیست"
+    },
+    "navigation": {
+      "title": "منوهای ناوبری",
+      "description": "منوهای سربرگ، پابرگ و موبایل را پیکربندی کنید.",
+      "new": "منوی جدید",
+      "create": "ایجاد منو",
+      "edit": "ویرایش منو",
+      "emptyCreate": "برای شروع، نخستین منو را ایجاد کنید.",
+      "filterLabel": "فیلتر منوهای ناوبری",
+      "paginationLabel": "صفحه‌بندی منوهای ناوبری",
+      "previewNotice": "پیش‌نمایش خصوصی · منو · صفحه عمومی نیست"
+    },
+    "navigation-items": {
+      "title": "آیتم‌های ناوبری",
+      "description": "پیوندهای والد/فرزند، ارجاع به صفحه‌ها و ترتیب را مدیریت کنید.",
+      "new": "آیتم منوی جدید",
+      "create": "ایجاد آیتم منو",
+      "edit": "ویرایش آیتم منو",
+      "emptyCreate": "برای شروع، نخستین آیتم منو را ایجاد کنید.",
+      "filterLabel": "فیلتر آیتم‌های ناوبری",
+      "paginationLabel": "صفحه‌بندی آیتم‌های ناوبری",
+      "previewNotice": "پیش‌نمایش خصوصی · آیتم منو · صفحه عمومی نیست"
+    }
+  },
+  "fields": {
+    "pageTitle": "عنوان صفحه",
+    "slug": "نامک URL (اگر خالی بماند، خودکار ساخته می‌شود)",
+    "pageType": "نوع صفحه",
+    "excerpt": "توضیح کوتاه",
+    "pageContent": "محتوای صفحه (متن ساده)",
+    "featuredOnHomepage": "ویژه در صفحه اصلی",
+    "displayOrder": "ترتیب نمایش",
+    "visibleFrom": "قابل مشاهده از",
+    "visibleUntil": "قابل مشاهده تا",
+    "seoTitle": "عنوان SEO",
+    "seoDescription": "توضیحات SEO",
+    "seoKeywords": "کلیدواژه‌های SEO",
+    "title": "عنوان",
+    "subtitle": "زیرعنوان",
+    "desktopImage": "تصویر دسکتاپ",
+    "mobileImage": "تصویر موبایل (اختیاری)",
+    "placement": "جایگاه",
+    "targetCategory": "دسته‌بندی هدف",
+    "targetProduct": "محصول هدف",
+    "buttonLabel": "متن دکمه",
+    "buttonLink": "پیوند دکمه",
+    "backgroundColor": "رنگ پس‌زمینه (#RRGGBB)",
+    "textColor": "رنگ متن (#RRGGBB)",
+    "clickable": "قابل کلیک",
+    "categoryName": "نام دسته‌بندی",
+    "description": "توضیحات",
+    "activeRequiresPublishing": "فعال (نیازمند مجوز انتشار)",
+    "category": "دسته‌بندی",
+    "question": "پرسش",
+    "answer": "پاسخ (متن ساده)",
+    "message": "پیام",
+    "style": "سبک",
+    "linkLabel": "متن پیوند",
+    "linkUrl": "URL پیوند",
+    "dismissible": "قابل بستن",
+    "menuName": "نام منو",
+    "menu": "منو",
+    "parent": "والد (اختیاری؛ فقط دو سطح)",
+    "label": "برچسب",
+    "linkUrlOverride": "URL پیوند (جایگزین صفحه انتخاب‌شده)",
+    "internalPage": "صفحه محتوای داخلی",
+    "iconName": "نام آیکون",
+    "requiresSignIn": "نیازمند ورود",
+    "openInNewTab": "باز شدن در زبانه جدید"
+  },
+  "fieldHelp": {
+    "plainTextContent": "HTML اجرا نمی‌شود. پاراگراف‌ها را با شکستن خط از هم جدا کنید.",
+    "bannerImage": "JPEG، PNG یا WebP؛ حداکثر ۸ مگابایت. هنگام ایجاد الزامی است.",
+    "targetCategory": "برای بنرهای دسته‌بندی و جزئیات محصول اختیاری است.",
+    "targetProduct": "برای بنرهای جزئیات محصول اختیاری است. یک محصول یا یک دسته‌بندی انتخاب کنید.",
+    "bannerLink": "مسیر نسبی یا URL با https://."
+  },
+  "choices": {
+    "page_type": {
+      "about": "درباره ما",
+      "terms": "شرایط",
+      "privacy": "حریم خصوصی",
+      "help": "راهنما",
+      "landing": "صفحه فرود",
+      "custom": "سفارشی"
+    },
+    "placement": {
+      "home_hero": "بخش ویژه صفحه اصلی",
+      "home_top": "بالای صفحه اصلی",
+      "home_middle": "میانه صفحه اصلی",
+      "category_top": "بالای دسته‌بندی",
+      "product_detail": "جزئیات محصول",
+      "checkout": "تسویه‌حساب",
+      "global": "سراسری",
+      "home": "صفحه اصلی",
+      "product": "محصول",
+      "account": "حساب کاربری",
+      "header": "سربرگ",
+      "footer": "پابرگ",
+      "mobile": "موبایل",
+      "help": "راهنما"
+    },
+    "level": {
+      "info": "اطلاعات",
+      "success": "موفقیت",
+      "warning": "هشدار",
+      "danger": "خطر"
+    }
+  },
+  "columns": {
+    "title": "عنوان",
+    "page_type": "نوع",
+    "status": "وضعیت",
+    "is_visible": "قابل مشاهده",
+    "updated_at": "به‌روزرسانی",
+    "placement": "جایگاه",
+    "name": "نام",
+    "slug": "نامک",
+    "is_active": "فعال",
+    "order": "ترتیب",
+    "question": "پرسش",
+    "category_name": "دسته‌بندی",
+    "is_featured": "ویژه",
+    "level": "سطح",
+    "label": "برچسب",
+    "menu": "منو",
+    "parent": "والد",
+    "page_title": "صفحه"
+  },
+  "panel": {
+    "eyebrow": "کتابخانه محتوا",
+    "searchPlaceholder": "فیلتر این صفحه…",
+    "summary": "{total} مورد در کل · صفحه {page} · فیلتر فقط روی صفحه بارگذاری‌شده اعمال می‌شود",
+    "errorTitle": "بارگذاری یا تغییر محتوا ممکن نشد",
+    "retry": "تلاش دوباره",
+    "loading": "در حال بارگذاری محتوا…",
+    "noMatchesTitle": "موردی در این صفحه پیدا نشد",
+    "noRecordsTitle": "رکوردی در این صفحه وجود ندارد",
+    "noMatchesDescription": "فیلتر را پاک کنید یا به صفحه دیگری بروید.",
+    "readOnlyEmpty": "هنوز چیزی در اینجا ایجاد نشده است.",
+    "clearFilter": "پاک کردن فیلتر",
+    "actions": "اقدامات",
+    "previewLabel": "پیش‌نمایش {label}",
+    "previewTitle": "پیش‌نمایش خصوصی",
+    "editLabel": "ویرایش {label}",
+    "editTitle": "ویرایش",
+    "publishLabel": "انتشار {label}",
+    "publishTitle": "انتشار",
+    "archiveLabel": "بایگانی {label}",
+    "archiveTitle": "بایگانی",
+    "deleteLabel": "حذف {label}",
+    "deleteTitle": "حذف",
+    "pageSummary": "صفحه {page}",
+    "confirm": {
+      "publish": {
+        "title": "«{label}» منتشر شود؟",
+        "description": "این مورد بر اساس زمان‌بندی و جایگاهش در ویترین فروشگاه نمایش داده می‌شود.",
+        "confirm": "انتشار",
+        "done": "«{label}» با موفقیت منتشر شد."
+      },
+      "archive": {
+        "title": "«{label}» بایگانی شود؟",
+        "description": "این مورد از ویترین فروشگاه برداشته می‌شود اما در کتابخانه باقی می‌ماند.",
+        "confirm": "بایگانی",
+        "done": "«{label}» با موفقیت بایگانی شد."
+      },
+      "delete": {
+        "title": "«{label}» برای همیشه حذف شود؟",
+        "description": "این کار قابل بازگشت نیست.",
+        "confirm": "حذف دائمی",
+        "done": "«{label}» با موفقیت حذف شد."
+      }
+    }
+  },
+  "editor": {
+    "groupTitles": {
+      "content": "محتوا",
+      "media": "رسانه",
+      "visibility": "نمایش و زمان‌بندی",
+      "seo": "نمایش در جستجو"
+    },
+    "groupDescriptions": {
+      "media": "فایل‌های بارگذاری‌شده پس از ذخیره جایگزین تصویر فعلی می‌شوند.",
+      "visibility": "برای نمایش محتوا بدون بازه زمانی، تاریخ‌ها را خالی بگذارید.",
+      "seo": "مقادیر جایگزین اختیاری برای موتورهای جستجو و پیش‌نمایش پیوندها."
+    },
+    "fieldsRequired": "پر کردن فیلدهای دارای * الزامی است.",
+    "close": "بستن ویرایشگر",
+    "publishingNotice": "تغییرات به‌عنوان محتوای تحریریه ذخیره می‌شوند. انتشار یا بایگانی اقدامی جداگانه است که به نقش ناشر نیاز دارد؛ ویرایش موارد منتشرشده نیز به مجوز ناشر نیاز دارد.",
+    "relationsTruncated": "فهرست ارجاع‌ها بسیار بزرگ است: فقط ۲۰ صفحه نخست نمایش داده می‌شود.",
+    "chooseItem": "یک مورد انتخاب کنید",
+    "relationOption": "{label} (#{id})",
+    "selectedFile": "انتخاب‌شده: <file>{name}</file>",
+    "currentFile": "فایل فعلی: <file>{path}</file>",
+    "errors": {
+      "linkScheme": "پیوندها باید از یک مسیر داخلی (/path) یا URL با http(s) استفاده کنند.",
+      "linkOrPage": "یک صفحه داخلی انتخاب کنید یا URL پیوند را وارد کنید.",
+      "imageRequired": "تصویر بنر دسکتاپ الزامی است.",
+      "endBeforeStart": "تاریخ پایان باید پس از تاریخ شروع باشد.",
+      "activationNeedsPublisher": "فعال‌سازی محتوا به مجوز انتشار نیاز دارد.",
+      "imageTooLarge": "حجم هر تصویر باید حداکثر ۸ مگابایت باشد."
+    }
+  },
+  "preview": {
+    "close": "بستن پیش‌نمایش",
+    "status": "وضعیت: {status}",
+    "imageAlt": "پیش‌نمایش بنر"
+  },
+  "catalogTarget": {
+    "category": {
+      "searchLabel": "جستجوی دسته‌بندی‌های هدف",
+      "searchPlaceholder": "جستجو بر اساس نام دسته‌بندی",
+      "current": "دسته‌بندی فعلی #{id}"
+    },
+    "product": {
+      "searchLabel": "جستجوی محصولات هدف",
+      "searchPlaceholder": "جستجو بر اساس نام محصول",
+      "current": "محصول فعلی #{id}"
+    },
+    "general": "بنر عمومی",
+    "unavailable": "اهداف کاتالوگ موقتاً در دسترس نیستند."
+  }
+}

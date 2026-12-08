@@ -1,0 +1,81 @@
+{
+  "status": {
+    "unpaid": "Unpaid"
+  },
+  "list": {
+    "eyebrow": "Fulfilment",
+    "title": "Seller Orders",
+    "description": "Manage orders that include your products and move paid orders through the fulfillment flow.",
+    "loading": "Loading seller orders...",
+    "loadErrorTitle": "Seller orders could not be loaded",
+    "retry": "Retry seller orders",
+    "emptyTitle": "No seller orders yet.",
+    "emptyDescription": "Orders that include your products appear here once customers check out.",
+    "columns": {
+      "order": "Order",
+      "fulfillment": "Fulfillment",
+      "payment": "Payment",
+      "sellerTotal": "Seller total",
+      "action": "Action"
+    },
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "pagesLabel": "Seller order pages",
+    "summary": "{count, plural, one {# seller order} other {# seller orders}} · Page {page} of {pages}",
+    "pageOnly": "Page {page}",
+    "previous": "Previous seller orders",
+    "next": "Next seller orders"
+  },
+  "detail": {
+    "eyebrow": "Seller order",
+    "breadcrumbs": {
+      "orders": "Seller orders",
+      "detail": "Order details"
+    },
+    "loading": "Loading seller order...",
+    "loadErrorTitle": "Could not load this order",
+    "backToOrders": "Back to seller orders",
+    "notFoundTitle": "Order not found.",
+    "processingDescription": "Your items are in preparation. The shipping team will update shipped and delivered statuses when your shipment is processed.",
+    "markProcessing": "Mark as processing",
+    "updating": "Updating...",
+    "updated": "Your fulfillment status was updated.",
+    "statusListLabel": "Order status",
+    "sellerStatus": "Your fulfillment: {status}",
+    "orderStatus": "Overall order: {status}",
+    "paymentStatus": "Payment: {status}",
+    "items": {
+      "title": "Your items",
+      "description": "Only the items your store sold in this order.",
+      "columns": {
+        "product": "Product",
+        "quantity": "Quantity",
+        "total": "Total"
+      },
+      "sku": "SKU: <code>{sku}</code>",
+      "quantityLabel": "Quantity:",
+      "sellerTotal": "Seller total"
+    },
+    "history": {
+      "title": "Overall order history",
+      "description": "This is the overall order history, not the individual seller fulfillment history.",
+      "empty": "No status history yet.",
+      "transition": "{from} → {to}",
+      "created": "Created"
+    },
+    "address": {
+      "title": "Fulfillment address",
+      "receiver": "Receiver",
+      "phone": "Phone",
+      "address": "Address",
+      "full": "{address}, {city}, {province}, {postalCode}",
+      "customerNote": "Customer note"
+    },
+    "dates": {
+      "title": "Important dates",
+      "created": "Created",
+      "paid": "Paid",
+      "delivered": "Delivered",
+      "notSet": "Not set"
+    }
+  }
+}

@@ -6,6 +6,8 @@ from uuid import uuid4
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -21,7 +23,7 @@ from apps.support.attachment_validation import validate_support_attachment
 
 class ReturnConflict(APIException):
     status_code = 409
-    default_detail = "The return no longer permits this operation."
+    default_detail = gettext_lazy("The return no longer permits this operation.")
 
 
 class EvidenceThrottle(UserRateThrottle):
@@ -43,7 +45,7 @@ class TrackingInput(serializers.Serializer):
 
     def validate_tracking_url(self, value):
         if value and urlsplit(value).scheme != "https":
-            raise serializers.ValidationError("Use an HTTPS tracking URL.")
+            raise serializers.ValidationError(_("Use an HTTPS tracking URL."))
         return value
 
 
@@ -68,7 +70,7 @@ class ReturnEvidenceUploadView(APIView):
                 if item_id is not None:
                     item = ReturnItem.objects.filter(pk=item_id, return_request=claim).first()
                     if item is None:
-                        raise serializers.ValidationError({"return_item": "Select an item belonging to this return."})
+                        raise serializers.ValidationError({"return_item": _("Select an item belonging to this return.")})
                 upload = values.pop("file")
                 # Keep original names out of persistent paths and stay within the
                 # model FileField length even for long browser-supplied names.
@@ -100,13 +102,13 @@ class CustomerReturnShipmentView(APIView):
         with transaction.atomic():
             claim = get_object_or_404(ReturnRequest.objects.select_for_update(), pk=pk, customer=request.user)
             if claim.status not in {ReturnRequest.Status.APPROVED, ReturnRequest.Status.WAITING_FOR_ITEM}:
-                raise ReturnConflict("Return approval is required before submitting a shipment.")
-            shipment, _ = ReturnShipment.objects.get_or_create(return_request=claim)
+                raise ReturnConflict(_("Return approval is required before submitting a shipment."))
+            shipment, _created = ReturnShipment.objects.get_or_create(return_request=claim)
             if shipment.received_at:
-                raise ReturnConflict("The shipment has already been received.")
+                raise ReturnConflict(_("The shipment has already been received."))
             if shipment.shipped_at:
                 if any(getattr(shipment, key) != value for key, value in values.items()):
-                    raise ReturnConflict("Tracking was already submitted. Contact support to correct it.")
+                    raise ReturnConflict(_("Tracking was already submitted. Contact support to correct it."))
                 return Response(ReturnShipmentSerializer(shipment, context={"request": request}).data)
             for key, value in values.items():
                 setattr(shipment, key, value)

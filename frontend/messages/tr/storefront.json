@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "title": "MallByte — Bağımsız üreticiler, özenle seçilmiş tek pazaryeri",
+    "titleTemplate": "%s · MallByte",
+    "description": "Bağımsız satıcıların özenle seçilmiş ürünlerini güvenli ödeme, sipariş takibi ve kolay iade ile satın alın."
+  },
+  "learnMore": "Daha fazla bilgi",
+  "home": {
+    "announcements": "Duyurular",
+    "hero": {
+      "eyebrow": "MallByte'a hoş geldiniz",
+      "title": "Daha iyisini <em>bağımsız satıcılardan keşfedin.</em>",
+      "subtitle": "Pazaryeri mağazalarından özenle seçilmiş ürünleri satın alın. Kolay gezinme, güvenli ödeme ve daha iyi bir alışveriş deneyimi.",
+      "cta": "Ürünleri keşfedin",
+      "categories": "Kategoriye göre alışveriş",
+      "highlights": {
+        "checkout": {
+          "term": "Güvenli",
+          "detail": "ödeme"
+        },
+        "deliveries": {
+          "term": "Takip edilebilir",
+          "detail": "teslimat"
+        },
+        "returns": {
+          "term": "Kolay",
+          "detail": "iade"
+        }
+      }
+    },
+    "features": {
+      "label": "Neden MallByte'tan alışveriş yapmalısınız",
+      "checkout": {
+        "title": "Güvenli ödeme",
+        "text": "Ödemeler, sipariş hazırlanmadan önce onaylanır."
+      },
+      "tracking": {
+        "title": "Sipariş takibi",
+        "text": "Her gönderiyi sipariş geçmişinizden takip edin."
+      },
+      "returns": {
+        "title": "Zahmetsiz iade",
+        "text": "Uygun siparişler için hesabınızdan iade talebi oluşturun."
+      },
+      "support": {
+        "title": "Gerçek destek",
+        "text": "Destek talebi açın ve tüm yazışmayı tek bir yerden takip edin."
+      }
+    },
+    "categories": {
+      "eyebrow": "Göz atın",
+      "title": "<em>Kategoriye</em> göre alışveriş",
+      "action": "Tüm ürünler"
+    },
+    "featured": {
+      "eyebrow": "Seçkiler",
+      "title": "<em>Bu haftanın</em> öne çıkanları",
+      "action": "Tümünü gör"
+    },
+    "arrivals": {
+      "eyebrow": "Yeni geldi",
+      "title": "Yeni <em>gelenler</em>",
+      "action": "Yenilere göz atın"
+    },
+    "deals": {
+      "eyebrow": "Fiyatı düşenler",
+      "title": "Sessizce <em>indirime girenler</em>",
+      "action": "Tüm fırsatlar"
+    },
+    "sell": {
+      "eyebrow": "MallByte'ta satış yapın",
+      "title": "Mağazanızı <em>bilinçli</em> alışverişçilere açın.",
+      "description": "Satıcı olarak başvurun, ürünlerinizi listeleyin; siparişleri, iadeleri ve ödeme aktarımlarını tek bir çalışma alanından yönetin.",
+      "apply": "Satıcı olun"
+    },
+    "about": {
+      "eyebrow": "Hakkımızda",
+      "title": "<em>MallByte</em> yaklaşımı"
+    },
+    "help": {
+      "eyebrow": "Yardım",
+      "title": "Bilmeniz <em>gerekenler</em>",
+      "action": "Tüm SSS"
+    },
+    "rail": {
+      "loading": "Ürünler yükleniyor…",
+      "unavailable": "Bu ürünler geçici olarak kullanılamıyor. <link>Tüm kataloğa göz atın</link>."
+    },
+    "extrasUnavailable": "Mağazanın ek içerikleri geçici olarak kullanılamıyor. Ürünlere göz atmaya ve siparişlerinizi yönetmeye devam edebilirsiniz."
+  },
+  "banners": {
+    "placements": {
+      "home_hero": "Ana sayfa vitrini",
+      "home_top": "Ana sayfada öne çıkanlar",
+      "home_middle": "Pazaryeri koleksiyonları",
+      "category_top": "Kategoride öne çıkanlar",
+      "product_detail": "Ürünle ilgili öne çıkanlar",
+      "checkout": "Sipariş tamamlama bilgileri",
+      "global": "Mağaza kampanyaları"
+    }
+  },
+  "faq": {
+    "meta": {
+      "title": "Sıkça sorulan sorular",
+      "description": "MallByte'ta siparişler, teslimatlar ve alışveriş hakkında yardım."
+    },
+    "title": "Size nasıl yardımcı olabiliriz?",
+    "description": "Pazaryeriyle ilgili sık sorulan soruların yanıtlarında arama yapın.",
+    "searchLabel": "SSS'de ara",
+    "searchPlaceholder": "Sorularda ara…",
+    "categoryLabel": "SSS kategorisini filtrele",
+    "allTopics": "Tüm konular",
+    "loading": "Yanıtlar yükleniyor…",
+    "error": "SSS hizmeti kullanılamıyor.",
+    "empty": "Eşleşen yanıt bulunamadı. Farklı bir arama deneyin veya <link>destekle iletişime geçin</link>."
+  },
+  "contentPage": {
+    "types": {
+      "about": "Hakkımızda",
+      "terms": "Kullanım koşulları",
+      "privacy": "Gizlilik",
+      "help": "Yardım",
+      "landing": "Tanıtım",
+      "custom": "Sayfa"
+    },
+    "loading": "İçerik yükleniyor…",
+    "error": {
+      "title": "Bu sayfa geçici olarak kullanılamıyor",
+      "description": "Lütfen tekrar deneyin. Ürünlere göz atmaya devam edebilirsiniz."
+    }
+  }
+}

@@ -2,11 +2,13 @@ import re
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.utils.translation import gettext as _
 from rest_framework import serializers
-
-from apps.mediaopt.serializers import PublicImageSerializer, VariantField
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
+from apps.localization.languages import LANGUAGE_CHOICES
+from apps.mediaopt.serializers import PublicImageSerializer, VariantField
 
 from .auth_tokens import issue_user_tokens
 from .models import Address, Profile, Seller
@@ -22,10 +24,10 @@ class VerifiedTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         if not user.email_verified:
-            raise AuthenticationFailed("Verify your email using OTP before signing in.")
+            raise AuthenticationFailed(_("Verify your email using OTP before signing in."))
         from .mfa import is_privileged
         if is_privileged(user):
-            raise AuthenticationFailed("Use email OTP and authenticator MFA.")
+            raise AuthenticationFailed(_("Use email OTP and authenticator MFA."))
         return issue_user_tokens(user)
 
 
@@ -43,6 +45,7 @@ class UserSerializer(serializers.ModelSerializer):
             "is_staff",
             "is_superuser",
             "email_verified",
+            "preferred_language",
         ]
         read_only_fields = [
             "id",
@@ -50,6 +53,7 @@ class UserSerializer(serializers.ModelSerializer):
             "is_staff",
             "is_superuser",
             "email_verified",
+            "preferred_language",
         ]
 
 
@@ -96,7 +100,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate_email(self, value):
         value = value.strip().lower()
         if User.objects.all_with_deleted().filter(email__iexact=value).exists():
-            raise serializers.ValidationError("This email is unavailable.")
+            raise serializers.ValidationError(_("This email is unavailable."))
         return value
 
     def validate_phone(self, value):
@@ -108,7 +112,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         pattern = r'^\+\d{1,3}\d{4,14}$'
         if not re.match(pattern, cleaned):
             raise serializers.ValidationError(
-                "Phone must be in international format: +[country code][number]"
+                _("Phone must be in international format: +[country code][number]")
             )
 
         return cleaned
@@ -117,7 +121,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         if attrs["password"] != attrs["password2"]:
             raise serializers.ValidationError(
                 {
-                    "password": "Passwords don't match"
+                    "password": _("Passwords don't match")
                 }
             )
         validate_password(attrs["password"], user=User(email=attrs.get("email", ""), full_name=attrs.get("full_name", "")))
@@ -145,6 +149,13 @@ class ProfileSerializer(serializers.ModelSerializer):
     """Serializer for user profile"""
 
     user = SessionUserSerializer(read_only=True)
+    preferred_language = serializers.ChoiceField(
+        choices=LANGUAGE_CHOICES,
+        allow_blank=True,
+        required=False,
+        write_only=True,
+        help_text="Saves the account's interface language (en, fa, de, tr); blank clears it.",
+    )
 
     class Meta:
         model = Profile
@@ -156,8 +167,16 @@ class ProfileSerializer(serializers.ModelSerializer):
             "gender",
             "national_code",
             "loyalty_points",
+            "preferred_language",
         ]
         read_only_fields = ["id", "user", "loyalty_points"]
+
+    def update(self, instance, validated_data):
+        language = validated_data.pop("preferred_language", None)
+        if language is not None and language != instance.user.preferred_language:
+            instance.user.preferred_language = language
+            instance.user.save(update_fields=["preferred_language"])
+        return super().update(instance, validated_data)
 
 
 class AddressSerializer(serializers.ModelSerializer):
@@ -200,12 +219,12 @@ class AddressSerializer(serializers.ModelSerializer):
 
         if not value.isdigit():
             raise serializers.ValidationError(
-                "Postal code must contain only digits."
+                _("Postal code must contain only digits.")
             )
 
         if len(value) < 4 or len(value) > 10:
             raise serializers.ValidationError(
-                "Postal code must be between 4 and 10 digits."
+                _("Postal code must be between 4 and 10 digits.")
             )
 
         return value
@@ -229,12 +248,12 @@ class AddressSerializer(serializers.ModelSerializer):
             value,
         ):
             raise serializers.ValidationError(
-                "Phone number must be local format like 09123456789 or international format like +989123456789."
+                _("Phone number must be local format like 09123456789 or international format like +989123456789.")
             )
 
         return value
 
-    def _validate_place_name(self, value, field_name):
+    def _validate_place_name(self, value, length_message, characters_message):
         """
         Validate city/province names.
 
@@ -244,9 +263,7 @@ class AddressSerializer(serializers.ModelSerializer):
         value = value.strip()
 
         if len(value) < 2 or len(value) > 100:
-            raise serializers.ValidationError(
-                f"{field_name} must be between 2 and 100 characters."
-            )
+            raise serializers.ValidationError(length_message)
 
         allowed_punctuation = {"-", "'", "’", "."}
 
@@ -254,17 +271,23 @@ class AddressSerializer(serializers.ModelSerializer):
             char.isalpha() or char.isspace() or char in allowed_punctuation
             for char in value
         ):
-            raise serializers.ValidationError(
-                f"{field_name} can only contain letters, spaces, hyphens, apostrophes, or dots."
-            )
+            raise serializers.ValidationError(characters_message)
 
         return value
 
     def validate_province(self, value):
-        return self._validate_place_name(value, "Province")
+        return self._validate_place_name(
+            value,
+            _("Province must be between 2 and 100 characters."),
+            _("Province can only contain letters, spaces, hyphens, apostrophes, or dots."),
+        )
 
     def validate_city(self, value):
-        return self._validate_place_name(value, "City")
+        return self._validate_place_name(
+            value,
+            _("City must be between 2 and 100 characters."),
+            _("City can only contain letters, spaces, hyphens, apostrophes, or dots."),
+        )
 
 
 
@@ -289,7 +312,7 @@ class OTPVerifySerializer(serializers.Serializer):
 
     def validate_code(self, value):
         if not value.isdigit() or len(value) != 6:
-            raise serializers.ValidationError("Code must be 6 digits")
+            raise serializers.ValidationError(_("Code must be 6 digits"))
 
         return value
     
@@ -306,7 +329,7 @@ class SellerApplicationSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
     def validate_store_name(self, value):
         if Seller.objects.filter(store_name=value).exists():
-            raise serializers.ValidationError("This store name is already taken")
+            raise serializers.ValidationError(_("This store name is already taken"))
         return value
 
 class SellerSerializer(PublicImageSerializer):
@@ -377,7 +400,7 @@ class PasswordResetVerifySerializer(serializers.Serializer):
 
     def validate_code(self, value):
         if not value.isdigit() or len(value) != 6:
-            raise serializers.ValidationError("Code must be 6 digits")
+            raise serializers.ValidationError(_("Code must be 6 digits"))
 
         return value
 
@@ -394,7 +417,7 @@ class ChangePasswordSerializer(serializers.Serializer):
     
     def validate(self, attrs):
         if attrs['new_password'] != attrs['confirm_password']:
-            raise serializers.ValidationError({"new_password": "Passwords don't match"})
+            raise serializers.ValidationError({"new_password": _("Passwords don't match")})
         validate_password(attrs["new_password"], user=self.context["request"].user)
         return attrs
     
@@ -409,7 +432,7 @@ class DeleteAccountSerializer(serializers.Serializer):
     
     def validate_confirm(self, value):
         if not value:
-            raise serializers.ValidationError("You must confirm to delete your account")
+            raise serializers.ValidationError(_("You must confirm to delete your account"))
         return value
     
 class EmailVerifyRequestSerializer(serializers.Serializer):
@@ -420,9 +443,9 @@ class EmailVerifyRequestSerializer(serializers.Serializer):
         value = value.strip().lower()
         user = self.context["request"].user
         if User.objects.all_with_deleted().filter(email__iexact=value).exclude(pk=user.pk).exists():
-            raise serializers.ValidationError("This email is unavailable.")
+            raise serializers.ValidationError(_("This email is unavailable."))
         if user.email_verified and user.email.casefold() == value.casefold():
-            raise serializers.ValidationError("This email is already verified.")
+            raise serializers.ValidationError(_("This email is already verified."))
         return value
     
 class EmailVerifyConfirmSerializer(serializers.Serializer):

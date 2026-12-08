@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "title": "Benachrichtigungen"
+  },
+  "bell": {
+    "label": "Benachrichtigungen",
+    "title": "Benachrichtigungen",
+    "unread": "{count, plural, one {# ungelesen} other {# ungelesen}}",
+    "badgeOverflow": "{count}+",
+    "markAllRead": "Alle als gelesen markieren",
+    "markingAllRead": "Wird aktualisiert…",
+    "loading": "Benachrichtigungen werden geladen…",
+    "empty": "Noch keine Benachrichtigungen.",
+    "viewAll": "Alle Benachrichtigungen ansehen",
+    "errors": {
+      "load": "Die Benachrichtigungen konnten nicht geladen werden.",
+      "update": "Die Benachrichtigung konnte nicht aktualisiert werden.",
+      "markAllRead": "Die Benachrichtigungen konnten nicht als gelesen markiert werden."
+    }
+  },
+  "center": {
+    "eyebrow": "Konto",
+    "title": "Benachrichtigungen",
+    "description": "Behalten Sie Neuigkeiten zu Ihren Bestellungen, Zahlungen, Sendungen und Rücksendungen im Blick.",
+    "markAllRead": "Alle als gelesen markieren",
+    "markingAllRead": "Wird aktualisiert…",
+    "filterLabel": "Benachrichtigungsfilter",
+    "filters": {
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "read": "Gelesen"
+    },
+    "clearRead": "Gelesene löschen",
+    "clearAll": "Alle löschen",
+    "selectedCount": "{count, plural, one {# ausgewählt} other {# ausgewählt}}",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "delete": "Löschen",
+    "retry": "Benachrichtigungen erneut laden",
+    "loading": "Benachrichtigungen werden geladen…",
+    "emptyTitle": "Keine Benachrichtigungen",
+    "emptyDescription": "Keine Benachrichtigungen entsprechen diesem Filter.",
+    "selectAllLabel": "Alle Benachrichtigungen auswählen",
+    "selectAll": "Alle auswählen",
+    "selectOne": "„{title}“ auswählen",
+    "unreadMarker": "(ungelesen)",
+    "loadMore": "Mehr laden",
+    "loadingMore": "Wird geladen…",
+    "feedback": {
+      "markedRead": "Die Benachrichtigung wurde als gelesen markiert.",
+      "markedUnread": "Die Benachrichtigung wurde als ungelesen markiert.",
+      "allMarkedRead": "Die Benachrichtigungen wurden als gelesen markiert.",
+      "selectedMarkedRead": "Die ausgewählten Benachrichtigungen wurden als gelesen markiert.",
+      "selectedMarkedUnread": "Die ausgewählten Benachrichtigungen wurden als ungelesen markiert.",
+      "selectedDeleted": "Die ausgewählten Benachrichtigungen wurden gelöscht.",
+      "readCleared": "Gelesene Benachrichtigungen wurden gelöscht.",
+      "allCleared": "Alle Benachrichtigungen wurden gelöscht."
+    },
+    "errors": {
+      "load": "Die Benachrichtigungen konnten nicht geladen werden.",
+      "loadMore": "Weitere Benachrichtigungen konnten nicht geladen werden.",
+      "update": "Die Benachrichtigung konnte nicht aktualisiert werden.",
+      "markAllRead": "Das Markieren aller Benachrichtigungen als gelesen ist fehlgeschlagen.",
+      "markSelectedRead": "Die ausgewählten Benachrichtigungen konnten nicht als gelesen markiert werden.",
+      "markSelectedUnread": "Die ausgewählten Benachrichtigungen konnten nicht als ungelesen markiert werden.",
+      "deleteSelected": "Die ausgewählten Benachrichtigungen konnten nicht gelöscht werden.",
+      "clearRead": "Gelesene Benachrichtigungen konnten nicht gelöscht werden.",
+      "clearAll": "Die Benachrichtigungen konnten nicht gelöscht werden."
+    },
+    "dialogs": {
+      "deleteSelected": {
+        "title": "Ausgewählte Benachrichtigungen löschen?",
+        "description": "{count, plural, one {# ausgewählte Benachrichtigung wird endgültig gelöscht.} other {# ausgewählte Benachrichtigungen werden endgültig gelöscht.}}",
+        "confirm": "Löschen"
+      },
+      "clearRead": {
+        "title": "Gelesene Benachrichtigungen löschen?",
+        "description": "Alle bereits gelesenen Benachrichtigungen werden endgültig gelöscht.",
+        "confirm": "Gelesene löschen"
+      },
+      "clearAll": {
+        "title": "Alle Benachrichtigungen löschen?",
+        "description": "Alle Benachrichtigungen in Ihrem Konto werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+        "confirm": "Alle löschen"
+      }
+    }
+  },
+  "confirmDialog": {
+    "working": "Wird ausgeführt…"
+  },
+  "types": {
+    "order": "Bestellung",
+    "payment": "Zahlung",
+    "shipping": "Versand",
+    "return": "Rücksendung",
+    "discount": "Rabatt",
+    "system": "System",
+    "product": "Produkt",
+    "inventory": "Bestand",
+    "support": "Support"
+  },
+  "priorities": {
+    "low": "Niedrige Priorität",
+    "normal": "Normale Priorität",
+    "high": "Hohe Priorität",
+    "urgent": "Dringend"
+  },
+  "preferences": {
+    "loading": "Benachrichtigungseinstellungen werden geladen…",
+    "loadError": "Die Benachrichtigungseinstellungen konnten nicht geladen werden",
+    "eyebrow": "Benachrichtigungen",
+    "title": "Benachrichtigungseinstellungen",
+    "description": "Legen Sie fest, wie Sie Benachrichtigungen erhalten möchten und welche Arten von Neuigkeiten Sie stummschalten möchten.",
+    "channelsTitle": "Kanäle",
+    "channels": {
+      "in_app": {
+        "label": "In-App-Benachrichtigungen",
+        "description": "Benachrichtigungen in MallByte und in der Benachrichtigungsglocke anzeigen."
+      },
+      "email": {
+        "label": "E-Mail-Benachrichtigungen",
+        "description": "Unterstützte Benachrichtigungen per E-Mail erhalten."
+      },
+      "sms": {
+        "label": "SMS-Benachrichtigungen",
+        "description": "Unterstützte Benachrichtigungen per SMS erhalten."
+      },
+      "push": {
+        "label": "Push-Benachrichtigungen",
+        "description": "Unterstützte Push-Benachrichtigungen erhalten."
+      }
+    },
+    "typesTitle": "Benachrichtigungsarten",
+    "typesDescription": "Für stummgeschaltete Kategorien werden keine neuen Benachrichtigungen erstellt.",
+    "types": {
+      "order": "Bestellungen",
+      "payment": "Zahlungen",
+      "shipping": "Versand",
+      "return": "Rücksendungen",
+      "discount": "Rabatte",
+      "system": "System",
+      "product": "Produkte",
+      "inventory": "Bestand",
+      "support": "Support"
+    },
+    "muted": "Stummgeschaltet",
+    "enabled": "Aktiviert",
+    "saved": "Die Benachrichtigungseinstellungen wurden gespeichert.",
+    "save": "Einstellungen speichern",
+    "saving": "Wird gespeichert…"
+  }
+}

@@ -12,6 +12,8 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework import serializers, status
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
@@ -24,7 +26,7 @@ from apps.settlements.services import post_confirmed_payout, post_verified_refun
 
 
 class DemoAdminOnly(BasePermission):
-    message = "Demo financial operations are restricted to local development superusers."
+    message = gettext_lazy("Demo financial operations are restricted to local development superusers.")
 
     def has_permission(self, request, view):
         u = request.user
@@ -86,7 +88,7 @@ class DemoBaseView(APIView):
         except DjangoValidationError as exc:
             return Response({"detail": exc.messages}, status=status.HTTP_409_CONFLICT)
         except (ObjectDoesNotExist, IntegrityError):
-            return Response({"detail": "Demo event cannot be reconciled."}, status=status.HTTP_409_CONFLICT)
+            return Response({"detail": _("Demo event cannot be reconciled.")}, status=status.HTTP_409_CONFLICT)
         return Response({"simulation": True, **result})
 
 
@@ -99,14 +101,14 @@ class DemoCaptureView(DemoBaseView):
         Order.objects.select_for_update().get(pk=order_id)
         payment = Payment.objects.select_for_update().get(pk=data["payment_id"])
         if payment.provider != Payment.ProviderChoices.MOCK:
-            raise DjangoValidationError("Demo only accepts mock payments.")
+            raise DjangoValidationError(_("Demo only accepts mock payments."))
         reference = demo_reference("CAPTURE", str(payment.pk))
         if payment.status in (Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED):
             if payment.gateway_reference != reference:
-                raise DjangoValidationError("Capture belongs to a different source.")
+                raise DjangoValidationError(_("Capture belongs to a different source."))
             return {"payment_id": payment.pk, "status": payment.status, "replayed": True}
         if payment.status != Payment.StatusChoices.PENDING:
-            raise DjangoValidationError("Only pending mock payments can be captured.")
+            raise DjangoValidationError(_("Only pending mock payments can be captured."))
         payment.mark_success(gateway_reference=reference, gateway_response={"simulated": True})
         return {"payment_id": payment.pk, "status": Payment.StatusChoices.SUCCESS, "replayed": False}
 
@@ -120,11 +122,11 @@ class DemoFailView(DemoBaseView):
         Order.objects.select_for_update().get(pk=order_id)
         payment = Payment.objects.select_for_update().get(pk=data["payment_id"])
         if payment.provider != Payment.ProviderChoices.MOCK:
-            raise DjangoValidationError("Demo only accepts mock payments.")
+            raise DjangoValidationError(_("Demo only accepts mock payments."))
         if payment.status == Payment.StatusChoices.FAILED and payment.failure_reason == data["reason"]:
             return {"payment_id": payment.pk, "status": payment.status, "replayed": True}
         if payment.status != Payment.StatusChoices.PENDING:
-            raise DjangoValidationError("Only pending mock payments can be failed.")
+            raise DjangoValidationError(_("Only pending mock payments can be failed."))
         payment.mark_failed(reason=data["reason"], gateway_response={"simulated": True})
         return {"payment_id": payment.pk, "status": Payment.StatusChoices.FAILED, "replayed": False}
 
@@ -135,7 +137,7 @@ class DemoRefundView(DemoBaseView):
     def perform_demo(self, data):
         payment = Payment.objects.only("provider").get(pk=data["payment_id"])
         if payment.provider != Payment.ProviderChoices.MOCK:
-            raise DjangoValidationError("Demo only accepts mock payments.")
+            raise DjangoValidationError(_("Demo only accepts mock payments."))
         refund = post_verified_refund(
             payment_id=data["payment_id"],
             return_request_id=data["return_request_id"],
@@ -155,7 +157,7 @@ class DemoPayoutView(DemoBaseView):
         if not Seller.objects.filter(
             user_id=data["seller_id"], status=Seller.StatusChoices.APPROVED
         ).exists():
-            raise DjangoValidationError("Seller is not approved.")
+            raise DjangoValidationError(_("Seller is not approved."))
         payout = post_confirmed_payout(
             seller_id=data["seller_id"], currency=data["currency"],
             amount=data["amount"],

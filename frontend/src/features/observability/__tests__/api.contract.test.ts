@@ -1,10 +1,13 @@
 import { apiClient } from "@/lib/api/client";
 import { AxiosError } from "axios";
+import { createTranslator } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import messages from "../../../../messages/en";
 import { apiError, observabilityAPI } from "../api";
 import { alertFixture, errorFixture, healthFixture, metricsFixture, paged } from "../fixtures";
 
 vi.mock("@/lib/api/client", () => ({ apiClient: { get: vi.fn(), post: vi.fn() } }));
+const t = createTranslator({ locale: "en", messages, namespace: "observability", onError: (error) => { throw error; } });
 const ok = (data: unknown) => ({ data } as never);
 const get = vi.mocked(apiClient.get);
 const post = vi.mocked(apiClient.post);
@@ -69,14 +72,14 @@ describe("Observability API contract", () => {
     }));
   });
   it("does not leak server error body; handles 401/403/503/network", () => {
-    expect(apiError(apiFailure(401,{message:"private"}))).toMatch(/Session expired/);
-    expect(apiError(apiFailure(403,{message:"private"}))).toMatch(/Access denied/);
-    expect(apiError(apiFailure(503,{message:"private"}))).toMatch(/No current health snapshot/);
-    expect(apiError(apiFailure(500,{message:"private password"}))).not.toContain("private");
-    expect(apiError(new Error("secret"))).not.toContain("secret");
+    expect(apiError(apiFailure(401,{message:"private"}), t)).toMatch(/Session expired/);
+    expect(apiError(apiFailure(403,{message:"private"}), t)).toMatch(/Access denied/);
+    expect(apiError(apiFailure(503,{message:"private"}), t)).toMatch(/No current health snapshot/);
+    expect(apiError(apiFailure(500,{message:"private password"}), t)).not.toContain("private");
+    expect(apiError(new Error("secret"), t)).not.toContain("secret");
   });
   it("truncates server detail field to 280 characters", () => {
     const e = apiFailure(400,{detail:"x".repeat(900)});
-    expect(apiError(e)).toHaveLength(280);
+    expect(apiError(e, t)).toHaveLength(280);
   });
 });

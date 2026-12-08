@@ -3,6 +3,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.localization.models import original_language_field
 from apps.mediaopt.fields import MediaManifestField
 
 
@@ -120,6 +121,7 @@ class ContentPage(TimeStampedModel, PublishableModel, SEOModel):
 
     excerpt = models.TextField(blank=True)
     content = models.TextField()
+    original_language = original_language_field()
 
     is_featured = models.BooleanField(default=False, db_index=True)
     order = models.PositiveIntegerField(default=0)
@@ -197,6 +199,7 @@ class Banner(TimeStampedModel, PublishableModel):
     )
 
     cta_text = models.CharField(max_length=100, blank=True)
+    original_language = original_language_field()
     link_url = models.CharField(max_length=500, blank=True)
 
     background_color = models.CharField(
@@ -232,6 +235,7 @@ class FAQCategory(TimeStampedModel):
     name = models.CharField(max_length=120, unique=True)
     slug = models.SlugField(max_length=140, unique=True, db_index=True)
     description = models.TextField(blank=True)
+    original_language = original_language_field()
 
     is_active = models.BooleanField(default=True, db_index=True)
     order = models.PositiveIntegerField(default=0)
@@ -264,6 +268,7 @@ class FAQItem(TimeStampedModel):
 
     question = models.CharField(max_length=255)
     answer = models.TextField()
+    original_language = original_language_field()
 
     is_active = models.BooleanField(default=True, db_index=True)
     is_featured = models.BooleanField(default=False, db_index=True)
@@ -315,6 +320,7 @@ class Announcement(TimeStampedModel, PublishableModel):
     )
 
     link_text = models.CharField(max_length=100, blank=True)
+    original_language = original_language_field()
     link_url = models.CharField(max_length=500, blank=True)
 
     is_dismissible = models.BooleanField(default=True)
@@ -398,6 +404,7 @@ class NavigationItem(TimeStampedModel):
     )
 
     label = models.CharField(max_length=120)
+    original_language = original_language_field()
     link_url = models.CharField(max_length=500, blank=True)
 
     icon = models.CharField(
@@ -435,3 +442,14 @@ class NavigationItem(TimeStampedModel):
             return f"/pages/{self.page.slug}/"
 
         return ""
+
+
+# Django discovers the translation models through this module.
+from .translation_models import (  # noqa: E402,F401
+    AnnouncementTranslation,
+    BannerTranslation,
+    ContentPageTranslation,
+    FAQCategoryTranslation,
+    FAQItemTranslation,
+    NavigationItemTranslation,
+)

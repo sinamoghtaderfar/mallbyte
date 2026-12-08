@@ -1,0 +1,204 @@
+{
+  "amount": "{amount} IRR",
+  "status": {
+    "draft": "Taslak",
+    "submitted": "Gönderildi",
+    "under_review": "İnceleniyor",
+    "approved": "Onaylandı",
+    "rejected": "Reddedildi",
+    "waiting_for_item": "Ürün bekleniyor",
+    "item_received": "Ürün teslim alındı",
+    "inspecting": "Kontrol ediliyor",
+    "refund_pending": "Para iadesi bekleniyor",
+    "refunded": "Para iadesi yapıldı",
+    "replaced": "Değiştirildi",
+    "cancelled": "İptal edildi",
+    "closed": "Kapatıldı"
+  },
+  "itemStatus": {
+    "requested": "Talep edildi",
+    "approved": "Onaylandı",
+    "rejected": "Reddedildi",
+    "received": "Teslim alındı",
+    "accepted": "Kabul edildi",
+    "refunded": "Para iadesi yapıldı",
+    "replaced": "Değiştirildi"
+  },
+  "reason": {
+    "damaged": "Hasarlı ürün",
+    "wrong_item": "Yanlış ürün",
+    "defective": "Kusurlu",
+    "not_as_described": "Açıklamadaki gibi değil",
+    "size_or_fit": "Beden veya kalıp sorunu",
+    "changed_mind": "Fikir değişikliği",
+    "late_delivery": "Geç teslimat",
+    "other": "Diğer"
+  },
+  "condition": {
+    "new": "Yeni",
+    "opened": "Açılmış",
+    "used": "Kullanılmış",
+    "damaged": "Hasarlı",
+    "unknown": "Bilinmiyor"
+  },
+  "resolution": {
+    "refund": "Para iadesi",
+    "replacement": "Değişim",
+    "store_credit": "Mağaza kredisi",
+    "repair": "Onarım",
+    "other": "Diğer"
+  },
+  "refundMethod": {
+    "original_payment": "Orijinal ödeme yöntemi",
+    "store_credit": "Mağaza kredisi",
+    "manual": "Manuel para iadesi",
+    "none": "Para iadesi yok"
+  },
+  "list": {
+    "loading": "İade talepleri yükleniyor…",
+    "loadError": "İadeleriniz yüklenemedi",
+    "eyebrow": "Müşteri hizmetleri",
+    "title": "İade talepleri",
+    "description": "Teslim edilen siparişlerinize ait iade ve para iadesi taleplerinizi takip edin.",
+    "emptyTitle": "Henüz iade talebiniz yok.",
+    "emptyDescription": "Teslim edilen bir sipariş için iade süresi dolmadan iade talebinde bulunabilirsiniz.",
+    "viewOrders": "Siparişlerinizi görüntüleyin",
+    "meta": "{date} · Sipariş <ltr>{number}</ltr>"
+  },
+  "detail": {
+    "loading": "İade talebi yükleniyor…",
+    "loadError": "Bu iade yüklenemedi",
+    "backToReturns": "İadelere dön",
+    "notFound": "İade talebi bulunamadı.",
+    "eyebrow": "İade talebi",
+    "breadcrumbReturns": "İadeler",
+    "breadcrumbDetail": "İade ayrıntıları",
+    "cancelReturn": "İadeyi iptal et",
+    "cancelling": "İptal ediliyor…",
+    "order": "Sipariş: <ltr>{number}</ltr>",
+    "cancelled": "İade talebi iptal edildi.",
+    "itemsTitle": "İade edilen ürünler",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Adet: {quantity}",
+    "status": "Durum",
+    "reason": "Neden",
+    "condition": "Ürün durumu",
+    "requestedRefund": "Talep edilen para iadesi",
+    "approvedRefund": "Onaylanan para iadesi",
+    "historyTitle": "Durum geçmişi",
+    "historyEmpty": "Henüz durum geçmişi yok.",
+    "historyCreated": "Oluşturuldu",
+    "transition": "{from} → {to}",
+    "requestTitle": "Talep ayrıntıları",
+    "resolution": "Talep edilen çözüm",
+    "refundMethod": "Para iadesi yöntemi",
+    "customerNote": "Müşteri notu",
+    "datesTitle": "Önemli tarihler",
+    "createdAt": "Oluşturulma",
+    "reviewedAt": "İnceleme",
+    "closedAt": "Kapanış",
+    "notSet": "Belirlenmedi",
+    "cancelDialog": {
+      "title": "Bu iade talebi iptal edilsin mi?",
+      "description": "Talep geri çekilir. Sipariş uygun olduğu sürece siparişten yeni bir iade başlatabilirsiniz.",
+      "keep": "Talebi koru"
+    }
+  },
+  "form": {
+    "selectAtLeastOne": "İade etmek için en az bir ürün seçin.",
+    "loading": "İade formu yükleniyor…",
+    "loadError": "İade formu yüklenemedi",
+    "orderNotFound": "Sipariş bulunamadı.",
+    "viewOrders": "Siparişlerinizi görüntüleyin",
+    "notReturnableTitle": "Bu sipariş henüz iade edilemez",
+    "notReturnableDescription": "İade edilebilir adedi kalan teslim edilmiş ürün bulunamadı.",
+    "backToOrder": "Siparişe dön",
+    "eyebrow": "İade talebi",
+    "title": "İade talebinde bulunun",
+    "description": "Sipariş <ltr>{number}</ltr> · geri göndermek istediğiniz ürünleri seçin ve nedenini bize bildirin.",
+    "breadcrumbOrders": "Siparişler",
+    "breadcrumbOrder": "Sipariş ayrıntıları",
+    "breadcrumbReturn": "İade",
+    "stepOne": "1. adım",
+    "selectTitle": "Ürünleri seçin",
+    "selectDescription": "Yalnızca iade edilebilir adedi olan teslim edilmiş ürünler seçilebilir.",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Sipariş adedi: {quantity}",
+    "returnable": "{count, plural, one {# adet iade edilebilir} other {# adet iade edilebilir}}",
+    "notReturnable": "Henüz teslim edilmedi veya iade edilebilir adet kalmadı",
+    "quantity": "Adet",
+    "max": "En fazla: {max}",
+    "singleUnit": "{count, plural, one {# ürün iade edilecek.} other {# ürün iade edilecek.}}",
+    "condition": "Ürün durumu",
+    "reason": "Bu ürünü neden iade ediyorsunuz?",
+    "note": "Sorunu açıklayın",
+    "notePlaceholder": "Örnek: Ürün hasarlı geldi, parçaları eksik veya beklendiği gibi çalışmıyor.",
+    "stepTwo": "2. adım",
+    "summaryTitle": "İade ayrıntıları",
+    "selection": "{products, plural, one {# ürün} other {# ürün}} seçildi · {units, plural, one {# adet} other {# adet}}",
+    "noSelection": "Henüz ürün seçilmedi.",
+    "reviewTitle": "Para iadesi incelemesi",
+    "reviewDescription": "MallByte destek ekibi bu talebi inceleyecek. Talep onaylanırsa para iadesi orijinal ödeme yönteminize yapılacaktır.",
+    "submit": "İade talebini gönder",
+    "submitting": "Gönderiliyor…"
+  },
+  "orderStatus": {
+    "eyebrow": "İade durumu",
+    "request": "Talep <ltr>{number}</ltr>",
+    "viewReturn": "İadeyi görüntüle",
+    "requestReturn": "İade talep et",
+    "fallbackDescription": "İade talebinin durumu görüntülenebilir.",
+    "states": {
+      "submitted": {
+        "label": "İade talebi gönderildi",
+        "description": "MallByte destek ekibi iade talebini aldı."
+      },
+      "under_review": {
+        "label": "İade inceleniyor",
+        "description": "MallByte destek ekibi iade talebini inceliyor."
+      },
+      "approved": {
+        "label": "İade onaylandı",
+        "description": "İade onaylandı. Ürün geri gönderilebilir."
+      },
+      "waiting_for_item": {
+        "label": "İade edilen ürün bekleniyor",
+        "description": "MallByte, iade edilen ürünü teslim almayı bekliyor."
+      },
+      "item_received": {
+        "label": "Ürün teslim alındı",
+        "description": "İade edilen ürün teslim alındı."
+      },
+      "inspecting": {
+        "label": "İade kontrolü",
+        "description": "İade edilen ürün kontrol ediliyor."
+      },
+      "refund_pending": {
+        "label": "Para iadesi bekleniyor",
+        "description": "Para iadesi hazırlanıyor."
+      },
+      "refunded": {
+        "label": "Para iadesi yapıldı",
+        "description": "Para iadesi tamamlandı."
+      },
+      "rejected": {
+        "label": "İade reddedildi",
+        "description": "İade talebi reddedildi."
+      },
+      "cancelled": {
+        "label": "İade iptal edildi",
+        "description": "İade talebi iptal edildi."
+      },
+      "closed": {
+        "label": "İade kapatıldı",
+        "description": "İade talebi kapatıldı."
+      }
+    }
+  },
+  "history": {
+    "landmark": "Sipariş iade geçmişi",
+    "loading": "İade geçmişi kontrol ediliyor…",
+    "error": "İade geçmişi kontrol edilemedi: {error}",
+    "partial": "İade durumları, kontrol edilen {total, plural, one {# talepten} other {# talepten}} {checked} tanesine göre gösteriliyor. İade geçmişinin geri kalanı henüz kontrol edilmedi.",
+    "retry": "İade geçmişini yeniden kontrol et",
+    "loadMore": "Daha fazla iade geçmişini kontrol et"
+  }
+}

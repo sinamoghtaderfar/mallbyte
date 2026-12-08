@@ -26,6 +26,10 @@ import { checkout } from "../../api";
 import type { OrderDetail } from "../../types";
 import { CheckoutForm } from "../checkout-form";
 
+/** Matches the element whose whole text is `text`, also when technical values are isolated in `<bdi>`. */
+const byFullText = (text: string) => (_content: string, element: Element | null) =>
+  element?.textContent === text && !Array.from(element.children).some((child) => child.textContent === text);
+
 const routerMock = vi.hoisted(() => ({
   push: vi.fn(),
 }));
@@ -322,7 +326,7 @@ describe("CheckoutForm", () => {
       await screen.findByText("Ten percent off applied"),
     ).toBeInTheDocument();
     expect(screen.getByText("Discount: 120,000")).toBeInTheDocument();
-    expect(screen.getByText("Discount (SAVE10)")).toBeInTheDocument();
+    expect(screen.getByText(byFullText("Discount (SAVE10)"))).toBeInTheDocument();
     expect(screen.getByText("-120,000")).toBeInTheDocument();
     expect(screen.getByText("1,080,000")).toBeInTheDocument();
   });
@@ -383,7 +387,7 @@ describe("CheckoutForm", () => {
     expect(
       screen.queryByText("Ten percent off applied"),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText("Discount (SAVE10)")).not.toBeInTheDocument();
+    expect(screen.queryByText(byFullText("Discount (SAVE10)"))).not.toBeInTheDocument();
     expect(screen.getByLabelText(/discount code/i)).toHaveValue("");
   });
 

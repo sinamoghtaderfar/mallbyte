@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "title": "İçerik yönetimi"
+  },
+  "workspace": {
+    "eyebrow": "Editoryal",
+    "title": "İçerik yönetimi",
+    "description": "Uygulama kodunu değiştirmeden güvenilir mağaza içeriği yayınlayın. İçerik düz metin olarak gösterilir; HTML asla çalıştırılmaz.",
+    "permissionsLabel": "İçerik izinleriniz",
+    "yourRole": "Rolünüz:",
+    "capabilities": {
+      "viewDrafts": "Taslakları görüntüleme",
+      "editContent": "İçerik düzenleme",
+      "publish": "Yayınlama"
+    },
+    "capabilityAllowed": "{capability}: izin var",
+    "capabilityDenied": "{capability}: izin yok",
+    "sectionsLabel": "CMS bölümleri",
+    "library": "Kitaplık"
+  },
+  "route": {
+    "checkingAccount": "Hesabınız kontrol ediliyor…",
+    "signInTitle": "Giriş yapmanız gerekiyor",
+    "signInDescription": "İçerik çalışma alanını açmak için giriş yapın.",
+    "errorTitle": "CMS erişimi kontrol edilemedi",
+    "errorDescription": "İzin hizmeti kullanılamıyor. Hiçbir şey değiştirilmedi.",
+    "retry": "Tekrar dene",
+    "loadingPermissions": "CMS izinleri yükleniyor…",
+    "noRole": "Hesabınıza bir içerik rolü atanması için bir yöneticiye başvurun."
+  },
+  "resources": {
+    "pages": {
+      "title": "İçerik sayfaları",
+      "description": "Hakkımızda, politikalar ve özel bilgilendirme sayfaları.",
+      "new": "Yeni sayfa",
+      "create": "Sayfa oluştur",
+      "edit": "Sayfayı düzenle",
+      "emptyCreate": "Başlamak için ilk sayfayı oluşturun.",
+      "filterLabel": "İçerik sayfalarını filtrele",
+      "paginationLabel": "İçerik sayfaları sayfalandırması",
+      "previewNotice": "Özel önizleme · Sayfa · herkese açık sayfa değil"
+    },
+    "banners": {
+      "title": "Bannerlar",
+      "description": "Mağaza için duyarlı kampanya görselleri.",
+      "new": "Yeni banner",
+      "create": "Banner oluştur",
+      "edit": "Bannerı düzenle",
+      "emptyCreate": "Başlamak için ilk bannerı oluşturun.",
+      "filterLabel": "Bannerları filtrele",
+      "paginationLabel": "Bannerlar sayfalandırması",
+      "previewNotice": "Özel önizleme · Banner · herkese açık sayfa değil"
+    },
+    "faq-categories": {
+      "title": "SSS kategorileri",
+      "description": "Müşteri yardım konularını düzenleyin.",
+      "new": "Yeni SSS kategorisi",
+      "create": "SSS kategorisi oluştur",
+      "edit": "SSS kategorisini düzenle",
+      "emptyCreate": "Başlamak için ilk SSS kategorisini oluşturun.",
+      "filterLabel": "SSS kategorilerini filtrele",
+      "paginationLabel": "SSS kategorileri sayfalandırması",
+      "previewNotice": "Özel önizleme · SSS kategorisi · herkese açık sayfa değil"
+    },
+    "faqs": {
+      "title": "SSS soruları",
+      "description": "Sık sorulan müşteri sorularını yanıtlayın.",
+      "new": "Yeni SSS öğesi",
+      "create": "SSS öğesi oluştur",
+      "edit": "SSS öğesini düzenle",
+      "emptyCreate": "Başlamak için ilk SSS öğesini oluşturun.",
+      "filterLabel": "SSS sorularını filtrele",
+      "paginationLabel": "SSS soruları sayfalandırması",
+      "previewNotice": "Özel önizleme · SSS öğesi · herkese açık sayfa değil"
+    },
+    "announcements": {
+      "title": "Duyurular",
+      "description": "Önemli haberler ve bağlama özel bildirimler.",
+      "new": "Yeni duyuru",
+      "create": "Duyuru oluştur",
+      "edit": "Duyuruyu düzenle",
+      "emptyCreate": "Başlamak için ilk duyuruyu oluşturun.",
+      "filterLabel": "Duyuruları filtrele",
+      "paginationLabel": "Duyurular sayfalandırması",
+      "previewNotice": "Özel önizleme · Duyuru · herkese açık sayfa değil"
+    },
+    "navigation": {
+      "title": "Gezinme menüleri",
+      "description": "Üst bilgi, alt bilgi ve mobil menüleri yapılandırın.",
+      "new": "Yeni menü",
+      "create": "Menü oluştur",
+      "edit": "Menüyü düzenle",
+      "emptyCreate": "Başlamak için ilk menüyü oluşturun.",
+      "filterLabel": "Gezinme menülerini filtrele",
+      "paginationLabel": "Gezinme menüleri sayfalandırması",
+      "previewNotice": "Özel önizleme · Menü · herkese açık sayfa değil"
+    },
+    "navigation-items": {
+      "title": "Gezinme öğeleri",
+      "description": "Üst/alt bağlantıları, sayfa referanslarını ve sıralamayı yönetin.",
+      "new": "Yeni menü öğesi",
+      "create": "Menü öğesi oluştur",
+      "edit": "Menü öğesini düzenle",
+      "emptyCreate": "Başlamak için ilk menü öğesini oluşturun.",
+      "filterLabel": "Gezinme öğelerini filtrele",
+      "paginationLabel": "Gezinme öğeleri sayfalandırması",
+      "previewNotice": "Özel önizleme · Menü öğesi · herkese açık sayfa değil"
+    }
+  },
+  "fields": {
+    "pageTitle": "Sayfa başlığı",
+    "slug": "URL kısa adı (boş bırakılırsa otomatik oluşturulur)",
+    "pageType": "Sayfa türü",
+    "excerpt": "Kısa açıklama",
+    "pageContent": "Sayfa içeriği (düz metin)",
+    "featuredOnHomepage": "Ana sayfada öne çıkar",
+    "displayOrder": "Görüntüleme sırası",
+    "visibleFrom": "Görünürlük başlangıcı",
+    "visibleUntil": "Görünürlük bitişi",
+    "seoTitle": "SEO başlığı",
+    "seoDescription": "SEO açıklaması",
+    "seoKeywords": "SEO anahtar kelimeleri",
+    "title": "Başlık",
+    "subtitle": "Alt başlık",
+    "desktopImage": "Masaüstü görseli",
+    "mobileImage": "İsteğe bağlı mobil görsel",
+    "placement": "Yerleşim",
+    "targetCategory": "Hedef kategori",
+    "targetProduct": "Hedef ürün",
+    "buttonLabel": "Düğme metni",
+    "buttonLink": "Düğme bağlantısı",
+    "backgroundColor": "Arka plan rengi (#RRGGBB)",
+    "textColor": "Metin rengi (#RRGGBB)",
+    "clickable": "Tıklanabilir",
+    "categoryName": "Kategori adı",
+    "description": "Açıklama",
+    "activeRequiresPublishing": "Etkin (yayınlama yetkisi gerektirir)",
+    "category": "Kategori",
+    "question": "Soru",
+    "answer": "Yanıt (düz metin)",
+    "message": "Mesaj",
+    "style": "Stil",
+    "linkLabel": "Bağlantı metni",
+    "linkUrl": "Bağlantı URL adresi",
+    "dismissible": "Kapatılabilir",
+    "menuName": "Menü adı",
+    "menu": "Menü",
+    "parent": "Üst öğe (isteğe bağlı; yalnızca iki düzey)",
+    "label": "Etiket",
+    "linkUrlOverride": "Bağlantı URL adresi (seçili sayfanın yerine geçer)",
+    "internalPage": "Dahili içerik sayfası",
+    "iconName": "Simge adı",
+    "requiresSignIn": "Giriş gerektirir",
+    "openInNewTab": "Yeni sekmede aç"
+  },
+  "fieldHelp": {
+    "plainTextContent": "HTML çalıştırılmaz. Paragrafları satır sonlarıyla ayırın.",
+    "bannerImage": "JPEG, PNG veya WebP; en fazla 8 MB. Oluştururken zorunludur.",
+    "targetCategory": "Kategori ve ürün ayrıntısı bannerları için isteğe bağlıdır.",
+    "targetProduct": "Ürün ayrıntısı bannerları için isteğe bağlıdır. Bir ürün veya kategori seçin.",
+    "bannerLink": "Göreli yol veya https:// ile başlayan URL."
+  },
+  "choices": {
+    "page_type": {
+      "about": "Hakkımızda",
+      "terms": "Koşullar",
+      "privacy": "Gizlilik",
+      "help": "Yardım",
+      "landing": "Açılış sayfası",
+      "custom": "Özel"
+    },
+    "placement": {
+      "home_hero": "Ana sayfa vitrini",
+      "home_top": "Ana sayfa üst",
+      "home_middle": "Ana sayfa orta",
+      "category_top": "Kategori üst",
+      "product_detail": "Ürün ayrıntısı",
+      "checkout": "Ödeme",
+      "global": "Genel",
+      "home": "Ana sayfa",
+      "product": "Ürün",
+      "account": "Hesap",
+      "header": "Üst bilgi",
+      "footer": "Alt bilgi",
+      "mobile": "Mobil",
+      "help": "Yardım"
+    },
+    "level": {
+      "info": "Bilgi",
+      "success": "Başarılı",
+      "warning": "Uyarı",
+      "danger": "Tehlike"
+    }
+  },
+  "columns": {
+    "title": "Başlık",
+    "page_type": "Tür",
+    "status": "Durum",
+    "is_visible": "Görünür",
+    "updated_at": "Güncellenme",
+    "placement": "Yerleşim",
+    "name": "Ad",
+    "slug": "Kısa ad",
+    "is_active": "Etkin",
+    "order": "Sıra",
+    "question": "Soru",
+    "category_name": "Kategori",
+    "is_featured": "Öne çıkan",
+    "level": "Düzey",
+    "label": "Etiket",
+    "menu": "Menü",
+    "parent": "Üst öğe",
+    "page_title": "Sayfa"
+  },
+  "panel": {
+    "eyebrow": "İçerik kitaplığı",
+    "searchPlaceholder": "Bu sayfayı filtrele…",
+    "summary": "Toplam {total} · sayfa {page} · filtre yalnızca yüklenen sayfaya uygulanır",
+    "errorTitle": "İçerik yüklenemedi veya değiştirilemedi",
+    "retry": "Tekrar dene",
+    "loading": "İçerik yükleniyor…",
+    "noMatchesTitle": "Bu sayfada eşleşme yok",
+    "noRecordsTitle": "Bu sayfada kayıt yok",
+    "noMatchesDescription": "Filtreyi temizleyin veya başka bir sayfaya geçin.",
+    "readOnlyEmpty": "Burada henüz hiçbir şey oluşturulmadı.",
+    "clearFilter": "Filtreyi temizle",
+    "actions": "İşlemler",
+    "previewLabel": "{label} öğesini önizle",
+    "previewTitle": "Özel önizleme",
+    "editLabel": "{label} öğesini düzenle",
+    "editTitle": "Düzenle",
+    "publishLabel": "{label} öğesini yayınla",
+    "publishTitle": "Yayınla",
+    "archiveLabel": "{label} öğesini arşivle",
+    "archiveTitle": "Arşivle",
+    "deleteLabel": "{label} öğesini sil",
+    "deleteTitle": "Sil",
+    "pageSummary": "Sayfa {page}",
+    "confirm": {
+      "publish": {
+        "title": "\"{label}\" yayınlansın mı?",
+        "description": "Zamanlamasına ve yerleşimine göre mağazada görünür hâle gelir.",
+        "confirm": "Yayınla",
+        "done": "{label} başarıyla yayınlandı."
+      },
+      "archive": {
+        "title": "\"{label}\" arşivlensin mi?",
+        "description": "Mağazadan kaldırılır ancak kitaplıkta tutulur.",
+        "confirm": "Arşivle",
+        "done": "{label} başarıyla arşivlendi."
+      },
+      "delete": {
+        "title": "\"{label}\" kalıcı olarak silinsin mi?",
+        "description": "Bu işlem geri alınamaz.",
+        "confirm": "Kalıcı olarak sil",
+        "done": "{label} başarıyla silindi."
+      }
+    }
+  },
+  "editor": {
+    "groupTitles": {
+      "content": "İçerik",
+      "media": "Medya",
+      "visibility": "Görünürlük ve zamanlama",
+      "seo": "Arama görünümü"
+    },
+    "groupDescriptions": {
+      "media": "Yüklenen dosyalar kaydedildiğinde mevcut görselin yerini alır.",
+      "visibility": "İçeriği bir zaman aralığı olmadan göstermek için tarihleri boş bırakın.",
+      "seo": "Arama motorları ve bağlantı önizlemeleri için isteğe bağlı değerler."
+    },
+    "fieldsRequired": "* ile işaretli alanlar zorunludur.",
+    "close": "Düzenleyiciyi kapat",
+    "publishingNotice": "Değişiklikler editoryal içerik olarak kaydedilir. Yayınlama veya arşivleme, yayıncı rolü gerektiren ayrı bir işlemdir; yayındaki öğeleri düzenlemek için yayıncı yetkisi gerekir.",
+    "relationsTruncated": "Çok büyük referans listesi: ilk 20 sayfa gösteriliyor.",
+    "chooseItem": "Bir öğe seçin",
+    "relationOption": "{label} (#{id})",
+    "selectedFile": "Seçilen: <file>{name}</file>",
+    "currentFile": "Geçerli dosya: <file>{path}</file>",
+    "errors": {
+      "linkScheme": "Bağlantılar dahili bir /yol veya http(s) ile başlayan bir URL kullanmalıdır.",
+      "linkOrPage": "Dahili bir sayfa seçin veya bir bağlantı URL adresi girin.",
+      "imageRequired": "Masaüstü banner görseli zorunludur.",
+      "endBeforeStart": "Bitiş tarihi başlangıç tarihinden sonra olmalıdır.",
+      "activationNeedsPublisher": "İçeriği etkinleştirmek için yayınlama izni gerekir.",
+      "imageTooLarge": "Görseller en fazla 8 MB olmalıdır."
+    }
+  },
+  "preview": {
+    "close": "Önizlemeyi kapat",
+    "status": "Durum: {status}",
+    "imageAlt": "Banner önizlemesi"
+  },
+  "catalogTarget": {
+    "category": {
+      "searchLabel": "Hedef kategorilerde ara",
+      "searchPlaceholder": "Kategori adına göre ara",
+      "current": "Geçerli kategori #{id}"
+    },
+    "product": {
+      "searchLabel": "Hedef ürünlerde ara",
+      "searchPlaceholder": "Ürün adına göre ara",
+      "current": "Geçerli ürün #{id}"
+    },
+    "general": "Genel banner",
+    "unavailable": "Katalog hedefleri geçici olarak kullanılamıyor."
+  }
+}

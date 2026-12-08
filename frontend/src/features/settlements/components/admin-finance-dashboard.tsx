@@ -1,30 +1,37 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Download, Filter, Landmark } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
+import { Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { FinancialNav } from "@/features/insights/components/financial-nav";
-import { RefreshButton } from "@/features/insights/components/insight-kit";
+import { RefreshButton, useMoney } from "@/features/insights/components/insight-kit";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import {
   downloadFinancialCsv,
   fetchAdminBalances,
   fetchReconciliation,
 } from "../api";
-import { displayDate, displayFindingName, displayMoney } from "../format";
+import { useFindingLabel } from "../format";
 import type { AdminBalancePage, AdminBalanceQuery, ReconciliationReport } from "../types";
 
 const PAGE_SIZE = 20;
 
 export function AdminFinanceDashboard() {
+  const t = useTranslations("finance");
+  const format = useFormat();
+  const money = useMoney();
+  const findingLabel = useFindingLabel();
   const [report, setReport] = useState<ReconciliationReport | null>(null);
   const [reportVersion, setReportVersion] = useState(0);
   const [balances, setBalances] = useState<AdminBalancePage | null>(null);
@@ -37,7 +44,7 @@ export function AdminFinanceDashboard() {
   const [exporting, setExporting] = useState<"reconciliation" | "balances" | null>(null);
   const [reportError, setReportError] = useState("");
   const [balanceError, setBalanceError] = useState("");
-  const [filterError, setFilterError] = useState("");
+  const [filterError, setFilterError] = useState<"" | "sellerId" | "currency">("");
 
   useEffect(() => {
     let active = true;
@@ -91,11 +98,11 @@ export function AdminFinanceDashboard() {
     const rawSeller = sellerFilter.trim();
     const rawCurrency = currencyFilter.trim();
     if (rawSeller && (!/^[1-9]\d*$/.test(rawSeller) || !Number.isSafeInteger(Number(rawSeller)))) {
-      setFilterError("Seller ID must be a positive integer.");
+      setFilterError("sellerId");
       return;
     }
     if (rawCurrency && !/^[a-zA-Z]{3,10}$/.test(rawCurrency)) {
-      setFilterError("Currency must contain 3–10 letters.");
+      setFilterError("currency");
       return;
     }
     setBalanceLoading(true);
@@ -127,32 +134,31 @@ export function AdminFinanceDashboard() {
 
   return (
     <main className="grid gap-6">
-      <PageHeader eyebrow="Settlements" title="Financial control center"
-        description="Read-only financial reconciliation and seller ledger balances. Database checks do not confirm external bank settlements." />
+      <PageHeader eyebrow={t("admin.eyebrow")} title={t("admin.title")} description={t("admin.description")} />
       <FinancialNav />
 
       <Card>
-        <CardHeader title="Reconciliation findings" description="Internal consistency checks across orders, payments, refunds and ledger allocations."
+        <CardHeader title={t("admin.reconciliation.title")} description={t("admin.reconciliation.description")}
           action={<>
             <RefreshButton onClick={refreshReport} busy={reportLoading && Boolean(report)} disabled={reportLoading} />
             <Button disabled={!report || exporting !== null} loading={exporting === "reconciliation"} onClick={() => void exportCsv("reconciliation")}>
-              {exporting !== "reconciliation" && <Download size={15} aria-hidden="true" />}{exporting === "reconciliation" ? "Exporting..." : "Export CSV"}
+              {exporting !== "reconciliation" && <Download size={15} aria-hidden="true" />}{exporting === "reconciliation" ? t("actions.exporting") : t("actions.exportCsv")}
             </Button>
           </>} />
         <div className="mt-5 grid gap-5">
-          {reportError && <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={refreshReport}>Retry</Button>}>{reportError}</Notice>}
+          {reportError && <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={refreshReport}>{t("actions.retry")}</Button>}>{reportError}</Notice>}
           {reportLoading && !report && <div role="status" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <span className="sr-only">Checking financial records...</span>
+            <span className="sr-only">{t("admin.reconciliation.checking")}</span>
             {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
           </div>}
           {report && (
             <>
               <div className="flex flex-wrap items-center gap-3">
                 <Badge tone={report.total_findings ? "warning" : "success"} dot>
-                  {report.total_findings ? `${report.total_findings} detected findings` : "No detected mismatches"}
+                  {report.total_findings ? t("admin.reconciliation.detected", { count: report.total_findings }) : t("admin.reconciliation.none")}
                 </Badge>
-                <span className="text-xs text-muted">Checked: {displayDate(report.generated_at)}</span>
-                {reportLoading && <span role="status" className="text-xs text-muted">Refreshing report...</span>}
+                <span className="text-xs text-muted">{t("admin.reconciliation.checked", { date: format.dateTime(report.generated_at) })}</span>
+                {reportLoading && <span role="status" className="text-xs text-muted">{t("admin.reconciliation.refreshing")}</span>}
               </div>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {findings.map(([name, finding]) => {
@@ -160,17 +166,19 @@ export function AdminFinanceDashboard() {
                   const flagged = finding.count > 0;
                   return (
                     <li key={name} className={`rounded-xl border p-4 ${flagged ? "border-warning-line bg-warning-soft/60" : "border-line bg-surface"}`}>
-                      <p className="text-xs font-medium capitalize leading-5 text-muted">{displayFindingName(name)}</p>
+                      <p className="text-xs font-medium leading-5 text-muted">{findingLabel(name)}</p>
                       <p data-numeric className={`mt-2 flex items-center gap-2 text-2xl font-semibold tracking-tight ${flagged ? "text-warning" : "text-foreground"}`}>
                         {flagged ? <AlertTriangle size={18} aria-hidden="true" /> : <CheckCircle2 size={18} className="text-success" aria-hidden="true" />}
-                        {finding.count}
+                        {format.number(finding.count)}
                       </p>
-                      {samples.length > 0 && <p className="mt-1.5 font-mono text-xs break-all text-muted">Sample IDs: {samples.join(", ")}</p>}
+                      {samples.length > 0 && <p className="mt-1.5 font-mono text-xs break-all text-muted">
+                        {t.rich("admin.reconciliation.sampleIds", { ids: samples.join(", "), code: (chunks) => <Ltr>{chunks}</Ltr> })}
+                      </p>}
                     </li>
                   );
                 })}
               </ul>
-              <p className="text-xs text-muted">Counts may overlap. This report is not an independent bank or processor audit.</p>
+              <p className="text-xs text-muted">{t("admin.reconciliation.overlapNote")}</p>
             </>
           )}
         </div>
@@ -178,43 +186,48 @@ export function AdminFinanceDashboard() {
 
       <Card padded={false} className="overflow-hidden">
         <div className="grid gap-5 p-5 sm:p-6">
-          <CardHeader title="Seller ledger balances" description="Immutable ledger totals grouped by seller and currency."
+          <CardHeader title={t("admin.balances.title")} description={t("admin.balances.description")}
             action={<Button variant="secondary" disabled={exporting !== null} loading={exporting === "balances"} onClick={() => void exportCsv("balances")}>
-              {exporting !== "balances" && <Download size={15} aria-hidden="true" />}{exporting === "balances" ? "Exporting..." : "Export balances CSV"}
+              {exporting !== "balances" && <Download size={15} aria-hidden="true" />}{exporting === "balances" ? t("actions.exporting") : t("admin.balances.exportCsv")}
             </Button>} />
           <form onSubmit={applyFilters} className="flex flex-col gap-3 rounded-xl border border-line bg-sunken/50 p-3 sm:flex-row sm:items-end">
-            <Field label="Seller ID" htmlFor="balance-seller" className="sm:w-44">
-              <Input id="balance-seller" value={sellerFilter} onChange={(e) => setSellerFilter(e.target.value)} inputMode="numeric" placeholder="All sellers" />
+            <Field label={t("admin.filters.sellerId")} htmlFor="balance-seller" className="sm:w-44">
+              <Input id="balance-seller" data-ltr value={sellerFilter} onChange={(e) => setSellerFilter(e.target.value)} inputMode="numeric" placeholder={t("admin.filters.sellerPlaceholder")} />
             </Field>
-            <Field label="Currency" htmlFor="balance-currency" className="sm:w-44">
-              <Input id="balance-currency" value={currencyFilter} onChange={(e) => setCurrencyFilter(e.target.value)} placeholder="All currencies" maxLength={10} className="uppercase" />
+            <Field label={t("admin.filters.currency")} htmlFor="balance-currency" className="sm:w-44">
+              <Input id="balance-currency" data-ltr value={currencyFilter} onChange={(e) => setCurrencyFilter(e.target.value)} placeholder={t("admin.filters.currencyPlaceholder")} maxLength={10} className="uppercase" />
             </Field>
-            <Button type="submit" variant="secondary"><Filter size={15} aria-hidden="true" />Apply filters</Button>
+            <Button type="submit" variant="secondary"><Filter size={15} aria-hidden="true" />{t("admin.filters.apply")}</Button>
           </form>
-          {filterError && <Notice tone="danger">{filterError}</Notice>}
+          {filterError && <Notice tone="danger">{t(`admin.filters.errors.${filterError}`)}</Notice>}
           {balanceError && <Notice tone="danger">{balanceError}</Notice>}
         </div>
-        {balanceLoading && !balances && <TableSkeletonRows label="Loading seller balances..." />}
-        {balanceLoading && balances && <p role="status" className="sr-only">Loading seller balances...</p>}
+        {balanceLoading && !balances && <TableSkeletonRows label={t("admin.balances.loading")} />}
+        {balanceLoading && balances && <p role="status" className="sr-only">{t("admin.balances.loading")}</p>}
         {balances && (
           <>
             {balances.results.length ? (
               <div className="overflow-x-auto border-t border-line">
                 <table className="mb-table min-w-[32rem]">
-                  <thead><tr><th scope="col">Seller ID</th><th scope="col">Currency</th><th scope="col" className="text-right">Ledger balance</th><th scope="col" className="text-right">Entries</th></tr></thead>
+                  <thead><tr>
+                    <th scope="col">{t("admin.balances.columns.sellerId")}</th>
+                    <th scope="col">{t("admin.balances.columns.currency")}</th>
+                    <th scope="col" className="text-end">{t("admin.balances.columns.balance")}</th>
+                    <th scope="col" className="text-end">{t("admin.balances.columns.entries")}</th>
+                  </tr></thead>
                   <tbody>{balances.results.map((row) => (
                     <tr key={`${row.seller_id}-${row.currency}`}>
-                      <td className="font-mono text-[0.8125rem] text-slate-700">#{row.seller_id}</td>
+                      <td className="font-mono text-[0.8125rem] text-slate-700"><Ltr>#{row.seller_id}</Ltr></td>
                       <td><Badge>{row.currency}</Badge></td>
-                      <td className="text-right font-semibold text-foreground">{displayMoney(row.balance, row.currency)}</td>
-                      <td className="text-right text-muted">{row.entry_count}</td>
+                      <td className="text-end font-semibold text-foreground">{money(row.balance, row.currency)}</td>
+                      <td className="text-end text-muted">{format.number(row.entry_count)}</td>
                     </tr>
                   ))}</tbody>
                 </table>
               </div>
-            ) : <EmptyState className="mx-5 mb-5 py-10" icon={<Landmark size={22} />} title="No seller balances match these filters" description="Clear the seller or currency filter to see every ledger group." />}
-            <Pagination className="border-t border-line px-5 py-3" label="Seller balance pages"
-              summary={`${balances.count} seller/currency groups · Page ${page} of ${pages}`}
+            ) : <EmptyState className="mx-5 mb-5 py-10" icon={<Landmark size={22} />} title={t("admin.balances.emptyTitle")} description={t("admin.balances.emptyDescription")} />}
+            <Pagination className="border-t border-line px-5 py-3" label={t("admin.balances.pagesLabel")}
+              summary={t("admin.balances.summary", { count: balances.count, page: format.number(page), pages: format.number(pages) })}
               canPrevious={page > 1} canNext={page < pages} disabled={balanceLoading}
               onPrevious={() => { setBalanceLoading(true); setBalanceError(""); setPage((v) => Math.max(1, v - 1)); }}
               onNext={() => { setBalanceLoading(true); setBalanceError(""); setPage((v) => v + 1); }} />
@@ -222,7 +235,7 @@ export function AdminFinanceDashboard() {
         )}
       </Card>
       <Link href="/admin/financial" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-slate-700 underline-offset-4 hover:text-foreground hover:underline">
-        <ArrowLeft size={15} aria-hidden="true" />Back to financial workspace
+        <ArrowLeft size={15} aria-hidden="true" />{t("admin.back")}
       </Link>
     </main>
   );

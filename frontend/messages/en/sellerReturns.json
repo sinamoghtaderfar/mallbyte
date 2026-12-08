@@ -1,0 +1,127 @@
+{
+  "list": {
+    "summaryLabel": "Return summary",
+    "refundedOnPage": "Refunded (this page)",
+    "filterDescription": "Status filters and summaries apply to this page. Use navigation to browse all requests.",
+    "statusFilter": "Status on this page",
+    "allStatuses": "All statuses",
+    "loading": "Loading returns...",
+    "retry": "Retry returns",
+    "empty": "No return requests on this page match the selected status.",
+    "columns": {
+      "request": "Request",
+      "customer": "Customer",
+      "status": "Status",
+      "requested": "Requested",
+      "created": "Created",
+      "action": "Action"
+    },
+    "order": "Order <ltr>{number}</ltr>",
+    "pagination": "Return pages",
+    "previous": "Previous returns",
+    "next": "Next returns"
+  },
+  "detail": {
+    "loading": "Loading return request...",
+    "loadError": "Could not load this return",
+    "breadcrumbReturn": "Return",
+    "breadcrumbDetail": "Return details",
+    "orderCustomer": "Order <ltr>{number}</ltr> · Customer <bdi>{customer}</bdi>",
+    "contents": "Return contents",
+    "itemCount": "{count, plural, one {# item in this request} other {# items in this request}}",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Quantity: {quantity}",
+    "condition": "Condition",
+    "requestedRefund": "Requested refund",
+    "approvedRefund": "Approved refund",
+    "customerNote": "Customer note",
+    "historyTitle": "Status history",
+    "historyEmpty": "No history entries yet.",
+    "transition": "{from} → {to}",
+    "historyMeta": "{date} · <bdi>{actor}</bdi>",
+    "refundSummary": "Refund summary",
+    "summary": {
+      "requested": "Requested",
+      "approved": "Approved",
+      "refundMethod": "Refund method",
+      "reviewedBy": "Reviewed by",
+      "reviewedAt": "Reviewed at"
+    }
+  },
+  "admin": {
+    "list": {
+      "eyebrow": "Admin",
+      "title": "Return management",
+      "description": "Review customer return requests, approve or reject them, confirm received items, and mark refunds as completed.",
+      "customerReturns": "Customer returns",
+      "total": "Total requests (all pages)",
+      "open": "Open requests (this page)",
+      "cardTitle": "Return requests",
+      "review": "Review"
+    },
+    "detail": {
+      "breadcrumbReturns": "Returns",
+      "backToList": "Back to admin returns",
+      "eyebrow": "Return request",
+      "itemsTitle": "Returned items",
+      "reason": "Reason",
+      "actionTitle": "Admin action",
+      "actionDescription": "Decisions are recorded in the return history.",
+      "note": "Internal note",
+      "notePlaceholder": "Add a short note for this decision.",
+      "approvedAmount": "Approved refund amount",
+      "requestedHint": "Requested: {amount}",
+      "approve": "Approve return",
+      "reject": "Reject return",
+      "markReceived": "Mark item received",
+      "markRefunded": "Mark refunded",
+      "noAction": "No admin action is available for the current status.",
+      "success": {
+        "approve": "Return request approved.",
+        "reject": "Return request rejected.",
+        "received": "Returned item marked as received.",
+        "refunded": "Return request marked as refunded."
+      },
+      "confirm": {
+        "approve": {
+          "title": "Approve <ltr>{number}</ltr>?",
+          "descriptionWithAmount": "The approved refund amount will be {amount}. The customer is notified to send the item back.",
+          "description": "The customer is notified to send the item back."
+        },
+        "reject": {
+          "title": "Reject <ltr>{number}</ltr>?",
+          "description": "The customer sees the decision and your note. This ends the return request."
+        },
+        "received": {
+          "title": "Mark the item as received?",
+          "description": "Confirms the returned item arrived at the warehouse."
+        },
+        "refunded": {
+          "title": "Mark this return as refunded?",
+          "description": "Records that the refund was completed. Make sure the payment provider refund has been issued."
+        }
+      }
+    }
+  },
+  "seller": {
+    "list": {
+      "eyebrow": "Seller",
+      "title": "Return requests",
+      "description": "View return requests related to your products. MallByte support handles approval and refunds.",
+      "sellerOrders": "Seller orders",
+      "total": "Total returns (all pages)",
+      "open": "Open returns (this page)",
+      "cardTitle": "Product returns",
+      "view": "View"
+    },
+    "detail": {
+      "breadcrumbReturns": "Seller returns",
+      "backToList": "Back to seller returns",
+      "eyebrow": "Seller return view",
+      "notice": "MallByte support handles approval, rejection, receiving, and refunds. Sellers can view the return details but cannot complete refunds.",
+      "itemsTitle": "Returned products",
+      "reason": "Return reason",
+      "permissionsTitle": "Seller permissions",
+      "permissionsDescription": "This view is read-only. The platform admin is responsible for the final return decision and refund completion."
+    }
+  }
+}

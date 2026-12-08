@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "title": "سبد خرید"
+  },
+  "addToCart": {
+    "add": "افزودن به سبد خرید",
+    "adding": "در حال افزودن…"
+  },
+  "link": {
+    "label": "سبد خرید"
+  },
+  "panel": {
+    "loading": "در حال بارگذاری سبد خرید…",
+    "loadErrorTitle": "بارگذاری سبد خرید ممکن نشد",
+    "reload": "بارگذاری دوباره سبد خرید",
+    "emptyTitle": "سبد خرید شما خالی است",
+    "emptyDescription": "محصولات را به سبد خرید اضافه کنید تا اینجا نمایش داده شوند.",
+    "browseProducts": "مشاهده محصولات",
+    "step": "تکمیل خرید · مرحله ۱ از ۲",
+    "title": "سبد خرید",
+    "itemCount": "{count, plural, one {# کالا} other {# کالا}} در سبد خرید",
+    "clear": "خالی کردن سبد خرید",
+    "clearing": "در حال خالی کردن…",
+    "itemsLabel": "کالاهای سبد خرید",
+    "syncError": "تغییرات سبد خرید همگام‌سازی نشد. پیش از تکمیل خرید، صفحه را دوباره بارگذاری کنید.",
+    "sku": "SKU: <ltr>{sku}</ltr>",
+    "unitPrice": "هر عدد {price}",
+    "lowStock": "فقط {count} عدد موجود است",
+    "quantity": "تعداد {quantity}",
+    "remove": "حذف"
+  },
+  "summary": {
+    "title": "خلاصه سفارش",
+    "items": "کالاها",
+    "shippingAndDiscounts": "ارسال و تخفیف‌ها",
+    "calculatedAtCheckout": "در مرحله تکمیل خرید محاسبه می‌شود",
+    "subtotal": "جمع جزء",
+    "checkout": "ادامه تکمیل خرید",
+    "continueShopping": "ادامه خرید",
+    "paymentAssurance": "پرداخت پیش از آماده‌سازی سفارش تأیید می‌شود",
+    "trackingAssurance": "مرسوله‌ها را از بخش سفارش‌ها پیگیری کنید",
+    "returnsAssurance": "برای سفارش‌های واجد شرایط درخواست مرجوعی ثبت کنید"
+  }
+}

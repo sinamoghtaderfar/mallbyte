@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
+
+import { Ltr } from "@/components/ui/ltr";
+import { Link, useRouter } from "@/i18n/navigation";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
 
@@ -10,6 +12,7 @@ import { logout } from "../api";
 import { useAuthStore } from "../auth-store";
 
 export function AuthStatusCard() {
+  const t = useTranslations("account");
   const router = useRouter();
 
   const user = useAuthStore((state) => state.user);
@@ -36,7 +39,7 @@ export function AuthStatusCard() {
   if (isLoading) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <p className="text-sm text-slate-500">Checking your session...</p>
+        <p className="text-sm text-slate-500">{t("session.checking")}</p>
       </div>
     );
   }
@@ -45,18 +48,18 @@ export function AuthStatusCard() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">
-          You are not signed in
+          {t("session.signedOutTitle")}
         </h2>
 
         <p className="mt-2 text-sm text-slate-500">
-          Sign in with your email to continue using MallByte.
+          {t("session.signedOutDescription")}
         </p>
 
         <Link
           href="/auth"
           className="mt-5 mb-btn mb-btn-primary"
         >
-          Sign in
+          {t("session.signIn")}
         </Link>
       </div>
     );
@@ -65,17 +68,17 @@ export function AuthStatusCard() {
   return (
     <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
       <div>
-        <p className="text-sm font-medium text-success">Signed in</p>
+        <p className="text-sm font-medium text-success">{t("session.signedIn")}</p>
 
-        <h2 className="mt-2 text-xl font-semibold text-slate-950">
-          {user.full_name || "MallByte User"}
+        <h2 dir="auto" className="mt-2 text-xl font-semibold text-slate-950">
+          {user.full_name || t("profile.fallbackName")}
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">{user.email}</p>
+        <p className="mt-1 text-sm text-slate-500"><Ltr>{user.email}</Ltr></p>
 
         {user.is_seller ? (
           <p className="mt-3 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-            Seller account
+            {t("profile.accountTypes.seller")}
           </p>
         ) : null}
       </div>
@@ -92,7 +95,7 @@ export function AuthStatusCard() {
         disabled={isLoggingOut}
         className="mt-6 mb-btn mb-btn-secondary"
       >
-        {isLoggingOut ? "Signing out..." : "Sign out"}
+        {isLoggingOut ? t("session.signingOut") : t("session.signOut")}
       </button>
     </div>
   );

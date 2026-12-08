@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "listTitle": "Siparişler",
+    "detailTitle": "Sipariş ayrıntıları"
+  },
+  "status": {
+    "pending_payment": "Ödeme bekleniyor",
+    "paid": "Ödendi",
+    "processing": "İşleniyor",
+    "shipped": "Kargoya verildi",
+    "delivered": "Teslim edildi",
+    "cancelled": "İptal edildi",
+    "refunded": "İade edildi"
+  },
+  "paymentStatus": {
+    "unpaid": "Ödenmedi",
+    "paid": "Ödendi",
+    "failed": "Başarısız",
+    "refunded": "İade edildi"
+  },
+  "list": {
+    "loading": "Siparişler yükleniyor…",
+    "loadErrorTitle": "Siparişler yüklenemedi",
+    "retry": "Yeniden dene",
+    "previousPage": "Önceki sayfa",
+    "emptyTitle": "Henüz siparişiniz yok",
+    "emptyDescription": "Siparişleriniz, alışverişinizi tamamladıktan sonra burada görünür.",
+    "browseProducts": "Ürünlere göz atın",
+    "eyebrow": "Hesabınız",
+    "title": "Siparişler",
+    "pageSummary": "Bu sayfadaki {total} siparişten {shown} tanesi gösteriliyor · Geçmişinizde {count, plural, one {# sipariş} other {# sipariş}} var.",
+    "filtersActive": "Filtreler etkin",
+    "stats": {
+      "all": "Siparişler (tüm sayfalar)",
+      "pending": "Bekleyen (bu sayfa)",
+      "total": "Toplam tutar (bu sayfa)"
+    },
+    "filters": {
+      "label": "Bu sayfayı filtrele",
+      "search": "Siparişlerde ara",
+      "status": "Sipariş durumu",
+      "allStatuses": "Tüm durumlar",
+      "paymentStatus": "Ödeme durumu",
+      "allPaymentStatuses": "Tüm ödeme durumları",
+      "sort": "Bu sayfayı sırala",
+      "newest": "Önce en yeni",
+      "oldest": "Önce en eski",
+      "totalHigh": "Toplam: yüksekten düşüğe",
+      "totalLow": "Toplam: düşükten yükseğe",
+      "clear": "Filtreleri temizle",
+      "hint": "Bu sayfadaki siparişleri arayın ve sıralayın. Tüm geçmişinize göz atmak için sayfa gezinmesini kullanın. Filtreler diğer sayfalarda arama yapmaz."
+    },
+    "listLabel": "Sipariş listesi",
+    "noMatchesTitle": "Bu sayfada filtrelerinizle eşleşen sipariş yok",
+    "noMatchesDescription": "Filtreleri değiştirin, temizleyin veya başka bir sayfaya göz atın.",
+    "itemCount": "{count, plural, one {# ürün} other {# ürün}}",
+    "viewDetails": "Ayrıntıları görüntüle",
+    "pagesLabel": "Sipariş sayfaları"
+  },
+  "detail": {
+    "loading": "Sipariş yükleniyor…",
+    "loadErrorTitle": "Sipariş yüklenemedi",
+    "notFound": "Sipariş bulunamadı",
+    "breadcrumbOrders": "Siparişler",
+    "breadcrumbOrder": "Sipariş",
+    "createdAt": "Oluşturulma: {date}",
+    "cancelConfirm": "Bu siparişi iptal etmek istediğinizden emin misiniz?",
+    "cancelled": "Sipariş başarıyla iptal edildi.",
+    "progress": {
+      "title": "Sipariş ilerlemesi",
+      "cancelled": "Bu sipariş iptal edildi.",
+      "step": "{label}<sr> ({state, select, completed {tamamlandı} other {bekliyor}})</sr>"
+    },
+    "items": {
+      "title": "Ürünler",
+      "sku": "SKU: <ltr>{sku}</ltr>",
+      "quantity": "Adet: {quantity}",
+      "warehouse": "Depo: {name}",
+      "warehouseUnassigned": "Depo: atanmadı",
+      "unitPrice": "Birim fiyat: {price}",
+      "total": "Toplam: {price}"
+    },
+    "notes": {
+      "customer": "Müşteri notu",
+      "admin": "Yönetici notu"
+    },
+    "history": {
+      "title": "Durum geçmişi",
+      "transition": "{from} → {to}",
+      "created": "Oluşturuldu → {to}",
+      "changedBy": "Değiştiren: {name}"
+    },
+    "actions": {
+      "backToOrders": "Siparişlere dön",
+      "continueShopping": "Alışverişe devam et",
+      "payNow": "Şimdi öde",
+      "cancel": "Siparişi iptal et",
+      "cancelling": "İptal ediliyor…"
+    },
+    "summary": {
+      "title": "Özet",
+      "subtotal": "Ara toplam",
+      "discount": "İndirim",
+      "shipping": "Kargo",
+      "tax": "Vergi",
+      "total": "Toplam",
+      "receiver": "Alıcı bilgileri",
+      "region": "{province}, {city}",
+      "dates": "Önemli tarihler",
+      "paid": "Ödeme: {date}",
+      "cancelled": "İptal: {date}",
+      "delivered": "Teslimat: {date}"
+    }
+  }
+}

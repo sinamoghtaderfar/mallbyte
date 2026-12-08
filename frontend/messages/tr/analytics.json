@@ -1,0 +1,117 @@
+{
+  "money": "{amount} {currency}",
+  "periods": {
+    "label": "Rapor dönemi",
+    "today": "Bugün",
+    "week": "7 gün",
+    "month": "30 gün",
+    "year": "1 yıl"
+  },
+  "chart": {
+    "legend": "Grafik açıklaması",
+    "emptyTitle": "Kayıtlı hareket yok",
+    "emptyDescription": "Seçilen dönemde {currency} cinsinden tahsilat veya iade yapılmadı. Daha uzun bir dönem deneyin.",
+    "emptyDescriptionNoCurrency": "Seçilen dönemde bu para biriminde tahsilat veya iade yapılmadı. Daha uzun bir dönem deneyin.",
+    "dailyAmountsIn": "Günlük tutarlar <unit>{currency}</unit> cinsindendir",
+    "ariaLabel": "Eğilim grafiği: {currency} cinsinden günlük {primary} ve {secondary}, {from} – {to}. Değerler aşağıdaki veri tablosunda listelenir.",
+    "tableCaption": "{currency} cinsinden günlük {primary} ve {secondary}",
+    "tableSummary": "Veri tablosunu görüntüle ({count, plural, one {# gün} other {# gün}})",
+    "dateColumn": "Tarih"
+  },
+  "filters": {
+    "label": "Rapor filtreleri",
+    "currency": "Para birimi",
+    "noCurrency": "Henüz para birimi yok"
+  },
+  "loadError": "Analizler yüklenemedi",
+  "downloadCsv": "Gösterilen grafiğin CSV dosyasını indir",
+  "admin": {
+    "eyebrow": "Platform performansı",
+    "title": "Analizlere genel bakış",
+    "description": "Tahsil edilen nakit akışını, iadeleri ve sipariş hareketlerini para birimine göre ayrılmış finansal raporlarla inceleyin.",
+    "currencyLabel": "Rapor para birimi",
+    "loading": "Analizler güncelleniyor…",
+    "metricsLabel": "Platformun temel ölçümleri",
+    "stats": {
+      "captured": "Tahsil edilen nakit",
+      "capturedHint": "Doğrulanmış tahsilatlar · {period}",
+      "refunded": "İade edilen nakit",
+      "refundedHint": "Dönem içinde kaydedilen iadeler",
+      "net": "Net nakit akışı",
+      "netHint": "Tahsilatlar eksi iadeler; kâr değildir",
+      "orders": "Siparişler",
+      "ordersHint": "Tüm durumlar, seçilen dönem"
+    },
+    "series": {
+      "captured": "Tahsil edilen",
+      "refunded": "İade edilen"
+    },
+    "activity": {
+      "title": "Finansal hareketler",
+      "description": "Seçilen para biriminde günlük tahsilatlar ve iade edilen tutarlar."
+    },
+    "composition": {
+      "title": "Nakit akışı dağılımı",
+      "description": "Yalnızca seçilen para birimi; farklı para birimlerindeki tutarlar asla toplanmaz.",
+      "paymentEvents": "Doğrulanmış ödeme olayları",
+      "openBalances": "Satıcı bakiyelerini aç",
+      "emptyTitle": "Nakit akışı olayı yok",
+      "emptyDescription": "Bu dönemde tahsilat veya iade yapılmadı."
+    },
+    "dataQuality": {
+      "title": "Veri kalitesi uyarıları",
+      "body": "Finansal veri kalitesi kontrolleri olası eksik olay tarihleri, yinelenen tahsilatlar veya sipariş uyuşmazlıkları buldu. Bu rakamları kullanmadan önce dahili mutabakat raporunu inceleyin."
+    },
+    "notice": "Bu görünüm, arka ucun finansal nakit akışı sözleşmesini kullanır. Değerler para birimine göre gruplanır; platform kârı, satıcıya ödeme aktarımı veya bağımsız banka mutabakatı değildir.",
+    "links": {
+      "monitoring": "Finansal izleme",
+      "reconciliation": "Mutabakat ve bakiyeler"
+    }
+  },
+  "seller": {
+    "eyebrow": "Mağaza performansı",
+    "title": "Satış analizleriniz",
+    "description": "İndirimler ve iadeler dahil mağazanızın ürün hareketlerini inceleyin. Toplamlar para birimine göre ayrılır.",
+    "breadcrumbs": {
+      "overview": "Satıcı genel bakışı",
+      "analytics": "Analizler"
+    },
+    "currencyLabel": "Satıcı rapor para birimi",
+    "loading": "Satıcı analizleri yükleniyor…",
+    "metricsLabel": "Satıcı ölçümleri",
+    "stats": {
+      "gross": "Brüt ürün değeri",
+      "grossHint": "İndirim, vergi veya kargo öncesi · {period}",
+      "net": "Net ürün değeri",
+      "netHint": "Ödeme adımındaki indirimler ve doğrulanmış iadeler sonrası",
+      "refunded": "İade edilen ürün değeri",
+      "refundedHint": "Doğrulanmış kısmi ürün iadeleri dahil",
+      "units": "Satılan adet",
+      "unitsHint": "Etkin ürünler: {count}"
+    },
+    "series": {
+      "gross": "Brüt ürün değeri",
+      "refunds": "Doğrulanmış iadeler"
+    },
+    "trend": {
+      "title": "Ürün değeri eğilimi",
+      "description": "Seçilen para biriminde günlük brüt ve iade edilen ürün değeri."
+    },
+    "top": {
+      "title": "En çok satan ürünler",
+      "description": "Brüt ürün değerine göre sıralanır.",
+      "line": "<code>{sku}</code> · {count, plural, one {# adet} other {# adet}}",
+      "emptyTitle": "Bu dönemde satış yok",
+      "emptyDescription": "Daha uzun bir dönem deneyin veya ürünlerinizin yayında olduğunu kontrol edin."
+    },
+    "partialRefunds": "Bu arka uç, doğrulanmış kısmi iadeleri satıcı ürün analizlerinde raporlamıyor. Finans API'sindeki iyileştirmeler birleştirilip yayınlanana kadar rakamlar eksik olabilir.",
+    "howToRead": {
+      "title": "Bu rakamlar nasıl okunur?",
+      "body": "Satıcı ölçümleri, varsa ödeme anındaki sahiplik anlık görüntülerini, eski siparişler için ise önceki yöntemi kullanır. Net ürün değeri ödeme adımındaki indirimleri ve doğrulanmış ürün iadelerini hesaba katar; ancak kâr veya satıcıya ödeme aktarımı DEĞİLDİR. Onaylanmış defter bakiyeleri ve uygunluk için finans sayfasını kullanın."
+    },
+    "links": {
+      "statement": "Hesap ekstresini görüntüle",
+      "manageProducts": "Ürünleri yönet"
+    }
+  }
+}

@@ -33,7 +33,7 @@ export function NotificationToast({
   return (
     <div
       role="status"
-      className="fixed right-4 bottom-4 left-4 z-[110] rounded-2xl bg-ink px-4 py-3 text-sm font-medium text-on-action shadow-xl sm:right-6 sm:bottom-6 sm:left-auto sm:max-w-sm"
+      className="fixed end-4 bottom-4 start-4 z-[110] rounded-2xl bg-ink px-4 py-3 text-sm font-medium text-on-action shadow-xl sm:end-6 sm:bottom-6 sm:start-auto sm:max-w-sm"
     >
       {message}
     </div>

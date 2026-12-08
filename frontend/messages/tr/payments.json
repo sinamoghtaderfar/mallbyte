@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "title": "Ödeme"
+  },
+  "status": {
+    "pending": "Beklemede",
+    "success": "Başarılı",
+    "failed": "Başarısız",
+    "cancelled": "İptal edildi",
+    "refunded": "İade edildi"
+  },
+  "providers": {
+    "mock": "Test ödemesi",
+    "cash_on_delivery": "Kapıda ödeme",
+    "zarinpal": "Zarinpal",
+    "stripe": "Stripe"
+  },
+  "simulator": {
+    "loading": "Ödeme yükleniyor…",
+    "loadErrorTitle": "Ödeme sayfası yüklenemedi",
+    "notFound": "Sipariş bulunamadı",
+    "eyebrow": "Test ödemesi",
+    "title": "<ltr>{number}</ltr> numaralı siparişi öde",
+    "description": "Bu bir demo ödeme ekranıdır. Bir test ödeme denemesi oluşturur ve başarılı, başarısız veya iptal edilen bir ödemeyi simüle etmenizi sağlar.",
+    "messages": {
+      "created": "Ödeme denemesi oluşturuldu.",
+      "succeeded": "Ödeme başarıyla tamamlandı.",
+      "failed": "Ödeme başarısız olarak işaretlendi.",
+      "cancelled": "Ödeme denemesi iptal edildi."
+    },
+    "paid": {
+      "title": "Bu sipariş zaten ödendi",
+      "description": "Sipariş sayfasına dönüp siparişi takip etmeye devam edebilirsiniz."
+    },
+    "cancelled": {
+      "title": "Bu sipariş iptal edildi",
+      "description": "İptal edilen siparişler ödenemez."
+    },
+    "attempt": {
+      "title": "Ödeme denemesi",
+      "empty": "Bu oturumda henüz ödeme denemesi oluşturulmadı.",
+      "provider": "Sağlayıcı: {provider}",
+      "created": "Oluşturulma: {date}",
+      "gatewayReference": "Ödeme sistemi referansı: <ltr>{reference}</ltr>",
+      "failureReason": "Başarısızlık nedeni: {reason}"
+    },
+    "actions": {
+      "create": "Test ödemesi oluştur",
+      "creating": "Oluşturuluyor…",
+      "markPaid": "Ödendi olarak işaretle",
+      "processing": "İşleniyor…",
+      "markFailed": "Başarısız olarak işaretle",
+      "cancel": "Ödemeyi iptal et",
+      "backToOrder": "Siparişe dön",
+      "backToOrders": "Siparişlere dön"
+    },
+    "events": {
+      "title": "Ödeme olayları",
+      "transition": "{from} → {to}",
+      "created": "Oluşturuldu → {to}"
+    },
+    "summary": {
+      "title": "Ödeme özeti",
+      "orderStatus": "Sipariş durumu",
+      "paymentStatus": "Ödeme durumu",
+      "total": "Toplam",
+      "amount": "{amount} {currency}",
+      "currentAttempt": "Geçerli deneme"
+    }
+  }
+}

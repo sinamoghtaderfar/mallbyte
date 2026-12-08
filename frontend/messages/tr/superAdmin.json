@@ -1,0 +1,312 @@
+{
+  "sections": {
+    "label": "Süper yönetici bölümleri",
+    "overview": "Genel bakış",
+    "users": "Kullanıcılar",
+    "roles": "Roller ve yetkiler",
+    "products": "Ürün incelemesi",
+    "audit": "Denetim kaydı",
+    "settings": "Operasyonlar"
+  },
+  "workspaces": {
+    "categories": {
+      "title": "Ürün kategorileri",
+      "description": "Kategorileri ve görsellerini yönetin"
+    },
+    "sellers": {
+      "title": "Satıcılar",
+      "description": "Başvurular ve satıcı doğrulama"
+    },
+    "support": {
+      "title": "Destek",
+      "description": "Talepler ve temsilci iş akışları"
+    },
+    "orders": {
+      "title": "Siparişler",
+      "description": "Müşteri siparişleri ve hazırlama"
+    },
+    "returns": {
+      "title": "İadeler",
+      "description": "İadeler ve para iadeleri"
+    },
+    "shipments": {
+      "title": "Gönderiler",
+      "description": "Teslimat takibi"
+    },
+    "financial": {
+      "title": "Finans",
+      "description": "Raporlama, bakiye ve mutabakat"
+    },
+    "analytics": {
+      "title": "Analizler",
+      "description": "Finansal analizler"
+    },
+    "content": {
+      "title": "İçerik ve ayarlar",
+      "description": "Sayfalar, gezinme ve bannerlar"
+    },
+    "observability": {
+      "title": "Sistem izleme",
+      "description": "Sağlık, uyarılar ve olay iş akışları"
+    },
+    "inventory": {
+      "title": "Envanter",
+      "description": "Stok ve depo operasyonları"
+    }
+  },
+  "pagination": {
+    "loading": "Sayfa yükleniyor…",
+    "page": "Sayfa {page}"
+  },
+  "console": {
+    "checkingAccess": "Süper yönetici erişimi kontrol ediliyor…",
+    "deniedTitle": "Yalnızca süper yönetici",
+    "deniedDescription": "Bu konsol, oturum açmış bir süper kullanıcı hesabı gerektirir. Django API erişimi bağımsız olarak denetler.",
+    "eyebrow": "Platform kontrolü",
+    "title": "Süper yönetici konsolu",
+    "usersTitle": "Kullanıcı yönetimi",
+    "description": "Kimlikleri, erişimi, moderasyonu, denetimleri ve platform operasyonlarını yönetin. Her değişiklik API tarafından uygulanır ve denetlenir.",
+    "usersDescription": "Hesapları inceleyin ve yetkili kapatma işlemlerini yönetin.",
+    "signedInAs": "Oturum açan: <ltr>{email}</ltr>",
+    "errorTitle": "Bir sorun oluştu",
+    "retry": "Yeniden dene",
+    "saving": "Değişiklikler kaydediliyor…"
+  },
+  "roles": {
+    "createTitle": "Rol oluştur",
+    "createDescription": "Roller 10. seviyede ve yetkisiz başlar; yetkileri aşağıdan verin.",
+    "created": "Rol oluşturuldu.",
+    "code": "Rol kodu",
+    "codeHint": "Küçük harfli kod, ör. support_lead.",
+    "codePlaceholder": "Rol kodu (ör. support_lead)",
+    "description": "Açıklama",
+    "descriptionPlaceholder": "Rol açıklaması",
+    "create": "Rol oluştur",
+    "assignTitle": "Rol ata",
+    "assignDescription": "Kullanıcılar bölümündeki bir kullanıcı kimliğini kullanın. Yetkiler API tarafından kontrol edilir.",
+    "userId": "Kullanıcı kimliği",
+    "role": "Rol",
+    "selectRole": "Rol seçin",
+    "assign": "Rol ata",
+    "editTitle": "Rol yetkisini düzenle",
+    "editDescription": "Sistem rolleri burada değiştirilemez. Değişiklikler yetki önbelleğini geçersiz kılar ve denetlenir.",
+    "permissionUpdated": "Rol yetkisi güncellendi ve denetim kaydına işlendi.",
+    "chooseRole": "Sistem dışı bir rol seçin",
+    "permission": "Yetki",
+    "choosePermission": "Yetki seçin",
+    "change": "Değişiklik",
+    "grant": "Yetki ver",
+    "revoke": "Yetkiyi kaldır",
+    "update": "Yetkiyi güncelle",
+    "catalog": "Rol kataloğu",
+    "catalogSummary": "{roles, plural, one {# rol} other {# rol}} · {permissions, plural, one {# yetki} other {# yetki}}",
+    "loading": "Roller yükleniyor…",
+    "emptyTitle": "Henüz rol yok",
+    "emptyDescription": "Yukarıdan ilk rolü oluşturun, ardından ona yetki verin.",
+    "systemRole": "Sistem rolü",
+    "noDescription": "Açıklama yok",
+    "cardSummary": "{count, plural, one {# yetki} other {# yetki}} · seviye {level}",
+    "showMore": "{count} tane daha göster",
+    "assignConfirmTitle": "<ltr>{role}</ltr> rolü #{userId} numaralı kullanıcıya atansın mı?",
+    "assignConfirmDescription": "Ayrıcalıklı yetkiler vermek mevcut oturumları iptal eder. Yönetim erişimi açılmadan önce kullanıcının yeniden giriş yapması, onaylı kaydı ve iki adımlı doğrulamayı tamamlaması gerekir.",
+    "assignConfirm": "Atamayı onayla",
+    "assigned": "Rol atandı ve denetim kaydına işlendi.",
+    "removeTitle": "<ltr>{role}</ltr> rolü kaldırılsın mı?",
+    "removeDescription": "Rol, <strong>{email}</strong> hesabından kaldırılacak. Bu değişiklik denetlenir.",
+    "remove": "Rolü kaldır",
+    "removed": "Rol kaldırıldı ve denetim kaydına işlendi."
+  },
+  "operations": {
+    "title": "Platform operasyonları",
+    "body": "İçerik, finans ve izleme için aşağıdaki yetki korumalı çalışma alanlarını kullanın. Altyapı sırları, belirteçler, veritabanı ayarları ve güvenlik kontrolleri bilinçli olarak tarayıcıdan düzenlenemez."
+  },
+  "overview": {
+    "emptyTitle": "Genel bakış mevcut değil",
+    "emptyDescription": "Platform genel bakışı yüklenemedi. Yukarıdan yeniden deneyin veya doğrudan bir çalışma alanı açın.",
+    "loading": "Platform genel bakışı yükleniyor…",
+    "groups": {
+      "people": "Kişiler",
+      "commerce": "Katalog ve ticaret",
+      "access": "Erişim ve denetim"
+    },
+    "items": {
+      "users": "Kullanıcılar",
+      "activeUsers": "Aktif kullanıcılar",
+      "sellers": "Satıcılar",
+      "pendingSellers": "Bekleyen satıcılar",
+      "products": "Ürünler",
+      "pendingProducts": "İncelenecek ürünler",
+      "orders": "Siparişler",
+      "openTickets": "Açık talepler",
+      "roles": "Roller",
+      "adminActions": "Yönetici işlemleri"
+    },
+    "activeHint": "{count} aktif",
+    "adminActionsHint": "Son denetlenen değişiklikler",
+    "openWorkspace": {
+      "sellers": "Satıcılar çalışma alanını aç",
+      "pendingSellers": "Bekleyen satıcılar çalışma alanını aç",
+      "orders": "Siparişler çalışma alanını aç",
+      "openTickets": "Açık talepler çalışma alanını aç"
+    },
+    "attentionEyebrow": "İlgi gerekiyor",
+    "attentionTitle": "Karar bekleyen kuyruklar",
+    "pendingSellers": "{count, plural, one {# satıcı başvurusu} other {# satıcı başvurusu}} doğrulama bekliyor",
+    "reviewSellers": "Satıcıları incele",
+    "pendingProducts": "{count, plural, one {# ürün} other {# ürün}} moderasyon bekliyor",
+    "openProductReview": "Ürün incelemesini aç",
+    "openTickets": "{count, plural, one {# açık destek talebi} other {# açık destek talebi}}",
+    "openSupport": "Desteği aç",
+    "existingWorkspaces": "Mevcut yönetici çalışma alanları"
+  },
+  "users": {
+    "searchLabel": "Kullanıcılarda ara",
+    "searchPlaceholder": "E-posta veya ada göre ara",
+    "statusFilter": "Hesap durumu",
+    "statuses": {
+      "all": "Tümü",
+      "active": "Aktif",
+      "suspended": "Askıya alındı",
+      "deleted": "Silindi"
+    },
+    "loading": "Kullanıcılar yükleniyor…",
+    "emptyTitle": "Eşleşen kullanıcı yok",
+    "emptyDescription": "Farklı bir e-posta veya ad deneyin ya da aramayı temizleyin.",
+    "columns": {
+      "user": "Kullanıcı",
+      "typeRoles": "Tür / roller",
+      "status": "Durum",
+      "joined": "Katılım",
+      "action": "İşlem"
+    },
+    "rolesFor": "{email} rolleri",
+    "removeRoleTitle": "Bu rolü kaldır",
+    "removeRoleLabel": "{role} rolünü {email} hesabından kaldır",
+    "emailVerified": "E-posta doğrulandı",
+    "emailUnverified": "E-posta doğrulanmadı",
+    "approveEnrollment": "Kaydı onayla",
+    "view": "Kullanıcıyı görüntüle",
+    "viewLabel": "{email} kullanıcısını görüntüle",
+    "delete": "Kullanıcıyı sil",
+    "deleteLabel": "{email} kullanıcısını sil",
+    "assignRole": "Rol ata",
+    "assignRoleLabel": "{email} kullanıcısına rol ata",
+    "protected": "Korumalı",
+    "protectedTitle": "Ayrıcalıklı hesaplar veya kendi hesabınız burada değiştirilemez",
+    "statusAction": "{action, select, suspend {Kullanıcıyı askıya al} other {Kullanıcıyı etkinleştir}}",
+    "statusActionLabel": "{action, select, suspend {{email} kullanıcısını askıya al} other {{email} kullanıcısını etkinleştir}}",
+    "pagination": "Kullanıcı sayfaları",
+    "summary": "{count, plural, one {# kullanıcı} other {# kullanıcı}} • Sayfa {page}"
+  },
+  "mfa": {
+    "privilegedSession": "Kimlik doğrulama uygulaması kayıtlı · Ayrıcalıklı oturum aktif",
+    "enrolled": "Kimlik doğrulama uygulaması kayıtlı",
+    "enrollmentPending": "Kayıt bekliyor",
+    "enrollmentRequired": "Kayıt gerekli",
+    "standard": "Standart hesap"
+  },
+  "enrollment": {
+    "title": "<ltr>{email}</ltr> için kayıt onaylansın mı?",
+    "description": "Kişinin kimliğini yüz yüze veya önceden kayıtlı bir numarayı arayarak doğrulayın. Ekranında gösterilen kayıt referansını isteyin. Tek başına e-posta yeterli değildir.",
+    "reference": "Bağımsız olarak doğrulanmış kayıt referansı",
+    "confirm": "Doğrulanmış kaydı onayla",
+    "approved": "Kayıt onaylandı. Kullanıcı artık bir kimlik doğrulama uygulaması kurabilir."
+  },
+  "status": {
+    "title": "{action, select, suspend {<ltr>{email}</ltr> askıya alınsın mı?} other {<ltr>{email}</ltr> etkinleştirilsin mi?}}",
+    "description": "Bu işlem denetim kaydına işlenir. Ayrıcalıklı hesaplar burada değiştirilemez.",
+    "reason": "Gerekçe (zorunlu, en az 5 karakter)",
+    "suspend": "Kullanıcıyı askıya al",
+    "activate": "Kullanıcıyı etkinleştir",
+    "updated": "Kullanıcı durumu güncellendi ve denetim kaydına işlendi."
+  },
+  "account": {
+    "types": {
+      "superuser": "Süper kullanıcı",
+      "staff": "Personel",
+      "seller": "Satıcı",
+      "customer": "Müşteri"
+    },
+    "details": {
+      "userId": "Kullanıcı kimliği",
+      "fullName": "Ad soyad",
+      "email": "E-posta",
+      "type": "Hesap türü",
+      "roles": "Roller",
+      "status": "Durum",
+      "deletedAt": "Silinme zamanı",
+      "deletionReason": "Silme gerekçesi"
+    },
+    "unnamed": "Adsız",
+    "viewTitle": "Kullanıcı ayrıntıları",
+    "sellerHistory": "Ticari geçmiş, satıcı ayrılış incelemesi gerektirir. Hesap silme kullanılamaz.",
+    "openOffboarding": "Satıcı ayrılış sürecini aç",
+    "errors": {
+      "expired": "Doğrulanmış oturumunuzun süresi doldu. Yeniden giriş yapın.",
+      "forbidden": "Hesabınızın artık bu kullanıcıyı silme yetkisi yok.",
+      "notFound": "Bu kullanıcı bulunamadı. Kullanıcı listesini yenileyin.",
+      "rateLimited": "Çok fazla istek gönderildi. Yeniden denemeden önce bekleyin.",
+      "server": "Sunucu silme işlemini onaylayamadı. Yeniden denemeden önce kullanıcı listesini yenileyin."
+    },
+    "deleteTitle": "Kullanıcı hesabı silinsin mi?",
+    "deleteConfirm": "Hesabı sil",
+    "deleteDescription": "Kullanıcı erişimini hemen kaybeder ve oturumları iptal edilir. Siparişler, ödemeler ve denetim geçmişi saklanır.",
+    "deletionReason": "Silme gerekçesi",
+    "deletionHint": "İş gerekçesini kaydedin. Parola ve kimlik doğrulama kodlarını yazmayın.",
+    "confirmEmail": "Kullanıcının e-posta adresini onaylayın",
+    "deleteFailed": "Silme işlemi onaylanamadı",
+    "deleted": "Hesap silindi ve oturumlar iptal edildi."
+  },
+  "audit": {
+    "title": "Denetim kaydı",
+    "description": "API tarafından kaydedilen ayrıcalıklı değişiklikler, en yeniler önce. Kayıtlar salt okunurdur.",
+    "errorTitle": "Denetim geçmişi kullanılamıyor",
+    "retry": "Denetim sayfasını yeniden yükle",
+    "loading": "Denetim işlemleri yükleniyor…",
+    "emptyTitle": "Denetim işlemi bulunamadı",
+    "emptyDescription": "Bu konsolda yapılan ayrıcalıklı değişiklikler burada görünecek.",
+    "unknownActor": "Bilinmeyen kişi",
+    "target": "hedef",
+    "platform": "Platform",
+    "details": "Ayrıntılar",
+    "pagination": "Denetim kaydı sayfaları",
+    "summary": "{count, plural, one {# denetim işlemi} other {# denetim işlemi}} · Sayfa {page}/{pages}",
+    "previous": "Önceki denetim işlemleri",
+    "next": "Sonraki denetim işlemleri",
+    "actions": {
+      "assign_role": "Rol atama",
+      "remove_role": "Rol kaldırma",
+      "approve_seller": "Satıcı onaylama",
+      "reject_seller": "Satıcı reddetme",
+      "suspend_user": "Kullanıcıyı askıya alma",
+      "activate_user": "Kullanıcıyı etkinleştirme",
+      "change_permission": "Yetki değişikliği",
+      "create_role": "Rol oluşturma",
+      "delete_role": "Rol silme",
+      "delete_user": "Kullanıcı silme",
+      "update_role": "Rol güncelleme"
+    }
+  },
+  "products": {
+    "statusLabel": "Durum",
+    "hint": "Onay, ürünü vitrinde yayınlar; ret, gerekçenizle birlikte ürünü satıcıya geri gönderir.",
+    "errorTitle": "Ürün incelemesi kullanılamıyor",
+    "retry": "Ürünleri yeniden yükle",
+    "approved": "Ürün onaylandı.",
+    "rejected": "Ürün reddedildi.",
+    "loading": "Ürünler yükleniyor…",
+    "emptyTitle": "{status, select, pending {Bekleyen ürün yok} approved {Onaylanmış ürün yok} rejected {Reddedilmiş ürün yok} draft {Taslak ürün yok} other {Eşleşen ürün yok}}",
+    "emptyDescription": "Bu filtre için ürün bulunamadı. Önceki kararları incelemek için başka bir durum seçin.",
+    "listLabel": "Ürünler",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "pagination": "Ürün moderasyonu sayfaları",
+    "summary": "{count, plural, one {# eşleşen ürün} other {# eşleşen ürün}} · Sayfa {page}/{pages}",
+    "previous": "Önceki eşleşen ürünler",
+    "next": "Sonraki eşleşen ürünler",
+    "rejectTitle": "{name} reddedilsin mi?",
+    "rejectDescription": "Satıcı bu gerekçeyi görür ve yeniden göndermeden önce ürünü düzenleyebilir.",
+    "rejectReason": "Ret gerekçesi",
+    "rejectConfirm": "Ürünü reddet"
+  }
+}

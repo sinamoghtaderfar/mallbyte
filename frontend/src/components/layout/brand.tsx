@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 /** MallByte mark: two arcade arches form an "m"; the ember square is the byte. */
 export function BrandMark({ className = "size-8" }: { className?: string }) {
@@ -10,8 +11,9 @@ export function BrandMark({ className = "size-8" }: { className?: string }) {
 }
 
 export function Brand({ inverse = false }: { inverse?: boolean }) {
-  return <Link href="/" aria-label="MallByte home" className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-md text-[1.3125rem] font-semibold tracking-[-0.035em] ${inverse ? "text-white" : "text-ink"}`}>
+  const t = useTranslations("navigation");
+  return <Link href="/" aria-label={t("brandHome")} className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-md text-[1.3125rem] font-semibold tracking-[-0.035em] ${inverse ? "text-white" : "text-ink"}`}>
     <BrandMark className={`size-8 ${inverse ? "[&>rect:first-child]:fill-white [&>path]:stroke-editorial-ink" : ""}`} />
-    <span>mallbyte</span>
+    <span translate="no" dir="ltr">mallbyte</span>
   </Link>;
 }

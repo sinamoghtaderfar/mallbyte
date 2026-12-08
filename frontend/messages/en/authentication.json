@@ -1,0 +1,104 @@
+{
+  "page": {
+    "hero": "One account for <em>shopping</em> and <em>selling</em>.",
+    "featurePasswordless": "Passwordless sign-in with a one-time email code",
+    "featureOrders": "Orders, returns and support in one place",
+    "featureSell": "Apply to sell and manage your store",
+    "copyright": "© {year} MallByte",
+    "backToStore": "Back to store",
+    "metaTitle": "Sign in"
+  },
+  "otp": {
+    "titles": {
+      "email": "Sign in to MallByte",
+      "emailCode": "Verify your email",
+      "setupPassword": "Secure your admin account",
+      "setupCode": "Set up your authenticator",
+      "mfaCode": "Authenticator verification",
+      "recovery": "Use a recovery code",
+      "saveCodes": "Save your recovery codes"
+    },
+    "descriptions": {
+      "email": "Receive a one-time code to your email.",
+      "emailCode": "Enter the six-digit code sent to {email}.",
+      "setupPasswordNew": "Create a password to protect your privileged account.",
+      "setupPasswordExisting": "Confirm your existing admin password before enabling MFA.",
+      "setupCode": "Enter the account secret manually in Google Authenticator, Microsoft Authenticator or another TOTP app.",
+      "mfaCode": "Enter the six-digit code from your authenticator app.",
+      "recovery": "Enter one of your unused recovery codes.",
+      "saveCodes": "Store these one-time recovery codes securely. They will not be shown again."
+    },
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "sending": "Sending...",
+    "sendCode": "Send code",
+    "emailCodeLabel": "Email verification code",
+    "checking": "Checking...",
+    "verifyEmail": "Verify email",
+    "enrollmentInstructions": "Contact your Super Admin in person or on a known phone number. Ask them to verify your identity and approve this enrollment reference within five minutes.",
+    "enrollmentReference": "Enrollment reference",
+    "newPassword": "New password",
+    "existingPassword": "Existing admin password",
+    "verifying": "Verifying...",
+    "setUpAuthenticator": "Set up authenticator",
+    "qrAlt": "Scan with your authenticator app",
+    "setupKey": "Authenticator setup key",
+    "setupKeyHint": "Keep this key private. The setup URI is available for apps that support manual URI entry.",
+    "showUri": "Show provisioning URI",
+    "recoveryCodeLabel": "Recovery code",
+    "authenticatorCodeLabel": "Authenticator code",
+    "enableAndSignIn": "Enable MFA and sign in",
+    "verifyAndSignIn": "Verify and sign in",
+    "useRecoveryCode": "Use a recovery code",
+    "useAuthenticator": "Use authenticator instead",
+    "codesShownOnce": "These codes are shown only once. Store them in a password manager.",
+    "copyCodes": "Copy recovery codes",
+    "savedCodes": "I saved my recovery codes",
+    "startOver": "Start over with another email",
+    "errors": {
+      "emailCodeFormat": "Email verification code must be six digits.",
+      "factorFormat": "Enter a six-digit authenticator code or a valid recovery code."
+    },
+    "messages": {
+      "emailVerifiedMfa": "Email verified. An additional factor is required for privileged accounts.",
+      "addSecret": "Add the secret to an authenticator app, then confirm the generated code."
+    }
+  },
+  "guards": {
+    "checkingSession": "Checking your session...",
+    "checkingSessionShort": "Checking your session…",
+    "redirectingToSignIn": "Redirecting to sign in...",
+    "redirectingToProfile": "Redirecting to your profile...",
+    "checkingPermissions": "Checking permissions...",
+    "checkingPermissionsShort": "Checking permissions…",
+    "checkingSellerAccess": "Checking seller access...",
+    "checkingAnalytics": "Checking analytics permissions…",
+    "signInRequired": "Sign in required",
+    "adminSignIn": "You need to sign in before opening the admin panel.",
+    "sellerSignIn": "You need to sign in before opening the seller panel.",
+    "analyticsSignIn": "Sign in to view platform analytics.",
+    "workspacePermission": "Your account needs permission for this workspace.",
+    "analyticsPermission": "Your account does not have platform analytics permission.",
+    "superAdminOnly": "Super Admin only",
+    "notSuperuser": "Your account is not a superuser.",
+    "sellerRequiredEyebrow": "Seller account required",
+    "sellerRequiredTitle": "This page is for sellers",
+    "sellerRequiredDescription": "Apply to become a seller before using seller tools.",
+    "sellerStatusLink": "Go to seller status"
+  },
+  "accessDenied": {
+    "eyebrow": "Permission required",
+    "title": "Access denied",
+    "description": "You do not have permission to view this page.",
+    "home": "Back home",
+    "profile": "View profile"
+  },
+  "session": {
+    "expired": "Your session has expired. <link>Sign in again</link> to continue.",
+    "signedOutLocally": "You are signed out on this browser.",
+    "confirming": "Confirming server sign-out…",
+    "notConfirmed": "Server sign-out could not be confirmed.",
+    "signingOut": "Signing out…",
+    "retry": "Retry server sign-out"
+  }
+}

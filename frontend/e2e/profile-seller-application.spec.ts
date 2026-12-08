@@ -72,7 +72,7 @@ test("profile offers one application and shows its status when the customer retu
   await expect(page).toHaveURL(/\/profile$/);
   await expect(
     page.getByRole("link", { name: "View Application Status" }),
-  ).toHaveAttribute("href", "/seller/status");
+  ).toHaveAttribute("href", "/en/seller/status");
   await expect(apply).toHaveCount(0);
   expect(submissions).toBe(1);
 });

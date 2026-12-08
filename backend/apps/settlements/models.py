@@ -7,6 +7,7 @@ verified integrations should call the money-posting services.
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 
 
 class ItemAllocation(models.Model):
@@ -97,9 +98,9 @@ class RefundAllocation(models.Model):
 
 class SellerLedgerEntry(models.Model):
     class Kind(models.TextChoices):
-        SALE = "sale", "Sale credit"
-        REFUND = "refund", "Refund debit"
-        PAYOUT = "payout", "Confirmed payout debit"
+        SALE = "sale", _("Sale credit")
+        REFUND = "refund", _("Refund debit")
+        PAYOUT = "payout", _("Confirmed payout debit")
 
     seller = models.ForeignKey(
         settings.AUTH_USER_MODEL,

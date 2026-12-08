@@ -1,11 +1,16 @@
 from functools import wraps
 
 from django.db import IntegrityError, transaction
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.mediaopt.serializers import PublicImageSerializer, VariantField
-
 from apps.content.validators import validate_image_upload
+from apps.localization.content import active_language
+from apps.localization.serializers import LocalizedContentMixin
+from apps.mediaopt.serializers import PublicImageSerializer, VariantField, VariantSerializer
+from apps.mediaopt.services import variants
 
 from .models import (
     Attribute,
@@ -19,9 +24,6 @@ from .models import (
     Tag,
     Wishlist,
 )
-from drf_spectacular.utils import extend_schema_field
-from apps.mediaopt.serializers import VariantSerializer
-from apps.mediaopt.services import variants
 from .querysets import main_product_image, product_image_url
 
 
@@ -33,20 +35,52 @@ def catalog_write(func):
             with transaction.atomic():
                 return func(*args, **kwargs)
         except IntegrityError as exc:
-            raise serializers.ValidationError({"detail": "Catalog data conflicts with an existing SKU, image or variant constraint."}) from exc
+            raise serializers.ValidationError({"detail": gettext("Catalog data conflicts with an existing SKU, image or variant constraint.")}) from exc
     return wrapped
+
+
+PRODUCT_LABEL_NAMES = {
+    "new": _("New"),
+    "bestseller": _("Bestseller"),
+    "discounted": _("Discounted"),
+    "limited": _("Limited Edition"),
+    "preorder": _("Pre-order"),
+}
+
+
+def label_display(labels):
+    return [str(PRODUCT_LABEL_NAMES.get(label, label)) for label in (labels or [])]
+
+
+def validate_original_language(instance, language):
+    """A record's original language cannot be one it already has a translation for."""
+    if language and instance is not None and instance.pk and instance.translations.filter(language=language).exists():
+        raise serializers.ValidationError(
+            _("A translation already exists for this language. Remove it before making it the original language."),
+            code="translation_exists",
+        )
+    return language
+
+
+def with_original_language(validated_data):
+    """New records record the language they were written in; the request language by default."""
+    if not validated_data.get("original_language"):
+        validated_data["original_language"] = active_language()
+    return validated_data
 
 
 def validate_compare_price(attrs, instance):
     price = attrs.get("price", getattr(instance, "price", None))
     compare = attrs.get("compare_price", getattr(instance, "compare_price", None))
     if price is not None and compare is not None and compare < price:
-        raise serializers.ValidationError({"compare_price": "Compare price must be at least the current selling price."})
+        raise serializers.ValidationError({"compare_price": gettext("Compare price must be at least the current selling price.")})
     return attrs
 
 
-class CategorySerializer(PublicImageSerializer):
+class CategorySerializer(LocalizedContentMixin, PublicImageSerializer):
     """Serializer for Category model"""
+
+    localized_fields = {"name": "name", "description": "description", "parent_name": "parent.name"}
     
     # Match the model default for both JSON and HTML-style multipart input.
     is_active = serializers.BooleanField(default=True)
@@ -58,11 +92,18 @@ class CategorySerializer(PublicImageSerializer):
     class Meta:
         model = Category
         fields = ['image_variants', 'id', 'name', 'slug', 'parent', 'parent_name', 'children',
-                  'description', 'image', 'is_active', 'order', 'created_at']
+                  'description', 'image', 'is_active', 'order', 'created_at',
+                  'original_language', 'content_language']
         read_only_fields = ['id', 'slug', 'created_at']
     
     def validate_image(self, value):
         return validate_image_upload(value)
+
+    def validate_original_language(self, value):
+        return validate_original_language(self.instance, value)
+
+    def create(self, validated_data):
+        return super().create(with_original_language(validated_data))
 
     def get_children(self, obj):
         if self.context.get("flat_categories"):
@@ -81,21 +122,28 @@ class CategorySerializer(PublicImageSerializer):
         cursor = parent
         while cursor:
             if cursor.pk in seen or self.instance and cursor.pk == self.instance.pk:
-                raise serializers.ValidationError("Category hierarchy cannot contain a cycle.")
+                raise serializers.ValidationError(gettext("Category hierarchy cannot contain a cycle."))
             seen.add(cursor.pk)
             cursor = cursor.parent
         return parent
 
-class BrandSerializer(PublicImageSerializer):
+class BrandSerializer(LocalizedContentMixin, PublicImageSerializer):
     """Serializer for Brand model"""
-    
+
+    localized_fields = {"name": "name", "description": "description"}
     logo_variants = VariantField("logo")
 
     class Meta:
         model = Brand
         fields = ['logo_variants', 'id', 'name', 'slug', 'logo', 'description', 'website',
-                  'is_active', 'created_at']
+                  'is_active', 'created_at', 'original_language', 'content_language']
         read_only_fields = ['id', 'slug', 'created_at']
+
+    def validate_original_language(self, value):
+        return validate_original_language(self.instance, value)
+
+    def create(self, validated_data):
+        return super().create(with_original_language(validated_data))
 
 class ProductImageSerializer(PublicImageSerializer):
     """Serializer for ProductImage model"""
@@ -109,7 +157,7 @@ class ProductImageSerializer(PublicImageSerializer):
 
     def validate_image(self, image):
         if image.size > 8 * 1024 * 1024:
-            raise serializers.ValidationError("Maximum image upload size is 8 MB.")
+            raise serializers.ValidationError(gettext("Maximum image upload size is 8 MB."))
         return image
         
 class AttributeValueSerializer(serializers.ModelSerializer):
@@ -137,8 +185,10 @@ class TagSerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'slug', 'created_at']
         read_only_fields = ['id', 'slug', 'created_at']
 
-class ProductListSerializer(serializers.ModelSerializer):
+class ProductListSerializer(LocalizedContentMixin, serializers.ModelSerializer):
     """Optimized public catalog representation using optional queryset aggregates."""
+
+    localized_fields = {"name": "name", "brand_name": "brand.name", "category_name": "category.name"}
 
     main_image_variants = serializers.SerializerMethodField()
     main_image = serializers.SerializerMethodField()
@@ -158,6 +208,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "stock", "available_stock", "reserved_stock",
             "is_featured", "views_count", "created_at",
             "barcode", "labels", "label_display",
+            "original_language", "content_language",
         ]
 
     def get_stock(self, obj):
@@ -169,15 +220,8 @@ class ProductListSerializer(serializers.ModelSerializer):
     def get_available_stock(self, obj):
         return obj.available_stock
 
-    def get_label_display(self, obj):
-        labels_map = {
-            "new": "New",
-            "bestseller": "Bestseller",
-            "discounted": "Discounted",
-            "limited": "Limited Edition",
-            "preorder": "Pre-order",
-        }
-        return [labels_map.get(label, label) for label in (obj.labels or [])]
+    def get_label_display(self, obj) -> list[str]:
+        return label_display(obj.labels)
 
     @extend_schema_field(VariantSerializer(many=True))
     def get_main_image_variants(self, obj):
@@ -205,8 +249,18 @@ class NestedProductVariantSerializer(ProductVariantSerializer):
         extra_kwargs = {"sku": {"validators": []}}
 
 
-class ProductDetailSerializer(serializers.ModelSerializer):
+class ProductDetailSerializer(LocalizedContentMixin, serializers.ModelSerializer):
     """Detailed serializer for single product"""
+
+    localized_fields = {
+        "name": "name",
+        "description": "description",
+        "short_description": "short_description",
+        "meta_title": "meta_title",
+        "meta_description": "meta_description",
+        "category_name": "category.name",
+        "brand_name": "brand.name",
+    }
     seller_name = serializers.ReadOnlyField(source='seller.full_name')
     seller_email = serializers.ReadOnlyField(source="seller.email")
     category_name = serializers.ReadOnlyField(source='category.name')
@@ -243,7 +297,8 @@ class ProductDetailSerializer(serializers.ModelSerializer):
                 'low_stock_threshold', 'weight', 'length', 'width', 'height',
                 'status', 'is_active', 'is_featured', 'images', 'variants',
                 'attributes', 'tags', 'average_rating', 'reviews_count',
-                'views_count', 'created_at', 'updated_at', 'barcode','labels','label_display',]
+                'views_count', 'created_at', 'updated_at', 'barcode','labels','label_display',
+                'meta_title', 'meta_description', 'original_language', 'content_language']
         read_only_fields = ['id', 'slug', 'views_count', 'created_at', 'updated_at']
     
     def get_attributes(self, obj):
@@ -269,15 +324,8 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             return obj.brand.logo.url
         return None
     
-    def get_label_display(self, obj):
-        labels_map = {
-            'new': 'New',
-            'bestseller': 'Bestseller',
-            'discounted': 'Discounted',
-            'limited': 'Limited Edition',
-            'preorder': 'Pre-order',
-    }
-        return [labels_map.get(label, label) for label in (obj.labels or [])]
+    def get_label_display(self, obj) -> list[str]:
+        return label_display(obj.labels)
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -314,20 +362,23 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
             'stock', 'available_stock', 'reserved_stock',
             'low_stock_threshold', 'weight', 'length', 'width', 'height',
             'is_featured', 'images', 'variants', 'tags',
-            'barcode', 'labels',
+            'barcode', 'labels', 'original_language',
         ]
-    
+
     def validate(self, attrs):
         return validate_compare_price(attrs, self.instance)
 
+    def validate_original_language(self, value):
+        return validate_original_language(self.instance, value)
+
     def validate_labels(self, labels):
         if not isinstance(labels, list) or any(not isinstance(label, str) or label not in Product.LabelChoices.values for label in labels):
-            raise serializers.ValidationError("Labels must be a list of supported product label values.")
+            raise serializers.ValidationError(gettext("Labels must be a list of supported product label values."))
         return list(dict.fromkeys(labels))
 
     def validate_images(self, images):
         if sum(bool(image.get("is_main")) for image in images) > 1:
-            raise serializers.ValidationError("Only one main image is allowed.")
+            raise serializers.ValidationError(gettext("Only one main image is allowed."))
         return images
 
     def validate_variants(self, variants):
@@ -336,9 +387,9 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
         if self.instance:
             existing = existing.exclude(product=self.instance)
         if len(skus) != len(set(skus)) or existing.exists():
-            raise serializers.ValidationError("Variant SKUs must be unique.")
+            raise serializers.ValidationError(gettext("Variant SKUs must be unique."))
         if sum(bool(variant.get("is_default")) for variant in variants) > 1:
-            raise serializers.ValidationError("Only one default variant is allowed.")
+            raise serializers.ValidationError(gettext("Only one default variant is allowed."))
         return variants
 
     @catalog_write
@@ -346,8 +397,8 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
         images_data = validated_data.pop('images', [])
         variants_data = validated_data.pop('variants', [])
         tags_data = validated_data.pop('tags', [])
-        
-        product = Product.objects.create(**validated_data)
+
+        product = Product.objects.create(**with_original_language(validated_data))
         
         for image_data in images_data:
             ProductImage.objects.create(product=product, **image_data)
@@ -395,7 +446,8 @@ class ProductCreateUpdateSerializer(serializers.ModelSerializer):
         return instance
     
 
-class WishlistSerializer(serializers.ModelSerializer):
+class WishlistSerializer(LocalizedContentMixin, serializers.ModelSerializer):
+    localized_fields = {"product_name": "product.name"}
     product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.filter(status=Product.StatusChoices.APPROVED, is_active=True))
     product_name = serializers.ReadOnlyField(source='product.name')
     product_price = serializers.ReadOnlyField(source='product.price')
@@ -404,11 +456,11 @@ class WishlistSerializer(serializers.ModelSerializer):
     def validate_product(self, product):
         request = self.context.get("request")
         if self.instance and request and Wishlist.objects.filter(user=request.user, product=product).exclude(pk=self.instance.pk).exists():
-            raise serializers.ValidationError("This product is already in your wishlist.")
+            raise serializers.ValidationError(gettext("This product is already in your wishlist."))
         return product
 
     def create(self, validated_data):
-        item, _ = Wishlist.objects.get_or_create(**validated_data)
+        item, _created = Wishlist.objects.get_or_create(**validated_data)
         return item
     
     class Meta:
@@ -419,7 +471,8 @@ class WishlistSerializer(serializers.ModelSerializer):
     def get_product_image(self, obj):
         return product_image_url(obj.product, 320)
     
-class RecentlyViewedSerializer(serializers.ModelSerializer):
+class RecentlyViewedSerializer(LocalizedContentMixin, serializers.ModelSerializer):
+    localized_fields = {"product_name": "product.name"}
     product_name = serializers.ReadOnlyField(source="product.name")
     product_price = serializers.ReadOnlyField(source="product.price")
     product_image = serializers.SerializerMethodField()

@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "title": "MallByte — Independent makers, one considered marketplace",
+    "titleTemplate": "%s · MallByte",
+    "description": "Shop considered goods from independent sellers with secure checkout, order tracking and easy returns."
+  },
+  "learnMore": "Learn more",
+  "home": {
+    "announcements": "Announcements",
+    "hero": {
+      "eyebrow": "Welcome to MallByte",
+      "title": "Discover <em>better, from independent sellers.</em>",
+      "subtitle": "Shop thoughtful picks from marketplace stores. Simple browsing, secure checkout and a better buying experience.",
+      "cta": "Explore products",
+      "categories": "Shop by category",
+      "highlights": {
+        "checkout": {
+          "term": "Secure",
+          "detail": "checkout"
+        },
+        "deliveries": {
+          "term": "Tracked",
+          "detail": "deliveries"
+        },
+        "returns": {
+          "term": "Simple",
+          "detail": "returns"
+        }
+      }
+    },
+    "features": {
+      "label": "Why shop on MallByte",
+      "checkout": {
+        "title": "Secure checkout",
+        "text": "Payments are confirmed before an order is fulfilled."
+      },
+      "tracking": {
+        "title": "Order tracking",
+        "text": "Follow every shipment from your order history."
+      },
+      "returns": {
+        "title": "Straightforward returns",
+        "text": "Request a return for eligible orders from your account."
+      },
+      "support": {
+        "title": "Real support",
+        "text": "Open a ticket and follow the conversation in one place."
+      }
+    },
+    "categories": {
+      "eyebrow": "Browse",
+      "title": "Shop by <em>category</em>",
+      "action": "All products"
+    },
+    "featured": {
+      "eyebrow": "Curated",
+      "title": "Featured <em>this week</em>",
+      "action": "Shop all"
+    },
+    "arrivals": {
+      "eyebrow": "Just in",
+      "title": "New <em>arrivals</em>",
+      "action": "See what's new"
+    },
+    "deals": {
+      "eyebrow": "Price drops",
+      "title": "Quietly <em>reduced</em>",
+      "action": "All offers"
+    },
+    "sell": {
+      "eyebrow": "Sell on MallByte",
+      "title": "Open your store to <em>considered</em> shoppers.",
+      "description": "Apply as a seller, list your products and manage orders, returns and payouts from one workspace.",
+      "apply": "Become a seller"
+    },
+    "about": {
+      "eyebrow": "About",
+      "title": "The <em>MallByte</em> way"
+    },
+    "help": {
+      "eyebrow": "Help",
+      "title": "Good to <em>know</em>",
+      "action": "All FAQs"
+    },
+    "rail": {
+      "loading": "Loading products…",
+      "unavailable": "These products are temporarily unavailable. <link>Browse the full catalog</link>."
+    },
+    "extrasUnavailable": "Storefront extras are temporarily unavailable. You can still browse products and manage your orders."
+  },
+  "banners": {
+    "placements": {
+      "home_hero": "Homepage feature",
+      "home_top": "Homepage highlights",
+      "home_middle": "Marketplace collections",
+      "category_top": "Category highlights",
+      "product_detail": "Product highlights",
+      "checkout": "Checkout information",
+      "global": "Storefront promotions"
+    }
+  },
+  "faq": {
+    "meta": {
+      "title": "Frequently asked questions",
+      "description": "Help with orders, deliveries and shopping on MallByte."
+    },
+    "title": "How can we help?",
+    "description": "Search answers to common marketplace questions.",
+    "searchLabel": "Search FAQs",
+    "searchPlaceholder": "Search questions…",
+    "categoryLabel": "Filter FAQ category",
+    "allTopics": "All topics",
+    "loading": "Loading answers…",
+    "error": "FAQ service is unavailable.",
+    "empty": "No matching answers found. Try a different search, or <link>contact support</link>."
+  },
+  "contentPage": {
+    "types": {
+      "about": "About",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "help": "Help",
+      "landing": "Landing",
+      "custom": "Custom"
+    },
+    "loading": "Loading content…",
+    "error": {
+      "title": "This page is temporarily unavailable",
+      "description": "Please try again. You can still browse products."
+    }
+  }
+}

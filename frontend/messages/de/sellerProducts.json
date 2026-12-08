@@ -1,0 +1,194 @@
+{
+  "breadcrumbs": {
+    "products": "Produkte",
+    "newProduct": "Neues Produkt",
+    "product": "Produkt",
+    "edit": "Bearbeiten",
+    "productDetails": "Produktdetails"
+  },
+  "backToProducts": "Zurück zu den Produkten",
+  "backToDashboard": "Zurück zum Dashboard",
+  "deleting": "Wird gelöscht…",
+  "noCategory": "Keine Kategorie",
+  "noBrand": "Keine Marke",
+  "form": {
+    "basics": {
+      "title": "Grunddaten",
+      "description": "Was Kunden zuerst auf der Produktkarte und der Produktseite sehen."
+    },
+    "classification": {
+      "title": "Einordnung",
+      "description": "Die Kategorie ist erforderlich, die Marke optional. Blättern Sie weiter, falls eine Option fehlt."
+    },
+    "pricing": {
+      "title": "Preis & Bestand",
+      "description": "Beträge werden wie eingegeben gespeichert; der Shop zeigt sie an, ohne eine Währung hinzuzufügen."
+    },
+    "fields": {
+      "name": "Produktname",
+      "shortDescription": "Kurzbeschreibung",
+      "shortDescriptionHint": "Optionale Zusammenfassung für Produktlisten · {length}/{max} Zeichen",
+      "description": "Beschreibung",
+      "descriptionHint": "Material, Abmessungen, Pflege und alles Weitere, was Käufer für ihre Entscheidung brauchen.",
+      "price": "Preis",
+      "comparePrice": "Vergleichspreis",
+      "comparePriceHint": "Optionaler ursprünglicher Preis; wird durchgestrichen angezeigt, wenn er höher als der Preis ist.",
+      "sku": "SKU",
+      "skuHint": "Eindeutige Artikelnummer auf dem gesamten Marktplatz.",
+      "lowStockThreshold": "Meldebestand",
+      "lowStockThresholdHint": "Sie werden gewarnt, sobald der verfügbare Lagerbestand auf diesen Wert sinkt."
+    },
+    "checklist": {
+      "progress": "{complete} von {total} Pflichtangaben vollständig",
+      "name": "Name",
+      "description": "Beschreibung",
+      "category": "Kategorie",
+      "price": "Preis",
+      "sku": "SKU",
+      "complete": "vollständig",
+      "missing": "fehlt"
+    }
+  },
+  "create": {
+    "eyebrow": "Neues Shop-Produkt",
+    "title": "Produkt anlegen",
+    "description": "Fügen Sie ein neues Produkt hinzu. Es wird zur Genehmigung durch die Administration eingereicht.",
+    "errorTitle": "Das Produkt wurde nicht angelegt",
+    "asideTitle": "Bereit zum Einreichen?",
+    "submit": "Produkt anlegen",
+    "submitting": "Wird angelegt…",
+    "notes": {
+      "pending": "Neue Produkte werden mit dem Status „Ausstehend“ eingereicht.",
+      "approval": "Bevor Kunden sie kaufen können, ist eine Genehmigung durch die Administration erforderlich.",
+      "media": "Bilder und Varianten fügen Sie nach dem Anlegen auf der Produktseite hinzu."
+    }
+  },
+  "edit": {
+    "loading": "Bearbeitungsformular wird geladen…",
+    "loadErrorTitle": "Das Bearbeitungsformular konnte nicht geladen werden",
+    "eyebrow": "Shop-Produkt bearbeiten",
+    "title": "Produkt aktualisieren",
+    "description": "Aktualisieren Sie die Produktinformationen. Es werden nur geänderte Felder gesendet; eine Genehmigung durch die Administration kann dennoch erforderlich sein.",
+    "errorTitle": "Die Änderungen wurden nicht gespeichert",
+    "asideTitle": "Änderungen speichern",
+    "submit": "Produkt speichern",
+    "submitting": "Wird gespeichert…",
+    "notes": {
+      "approval": "Änderungen an zentralen Produktangaben können eine erneute Genehmigung erfordern.",
+      "media": "Bilder und Varianten verwalten Sie auf der Produktseite."
+    }
+  },
+  "detail": {
+    "loading": "Produkt wird geladen…",
+    "loadErrorTitle": "Das Produkt konnte nicht geladen werden",
+    "notFoundTitle": "Produkt nicht gefunden",
+    "notFoundDescription": "Es wurde möglicherweise gelöscht oder gehört zu einem anderen Shop.",
+    "eyebrow": "Shop-Produkt",
+    "editProduct": "Produkt bearbeiten",
+    "deleteProduct": "Produkt löschen",
+    "deleteConfirm": "Möchten Sie dieses Produkt wirklich löschen?",
+    "metricsLabel": "Produktkennzahlen",
+    "metrics": {
+      "price": "Preis",
+      "available": "Verfügbar",
+      "outOfStock": "Nicht vorrätig",
+      "reserved": "Reserviert",
+      "reservedHint": "Durch offene Bestellungen gebunden",
+      "views": "Aufrufe"
+    },
+    "descriptionTitle": "Beschreibung",
+    "statusTitle": "Status",
+    "statusHelp": {
+      "pending": "<term>Ausstehend:</term> wartet auf die Genehmigung durch die Administration.",
+      "approved": "<term>Genehmigt:</term> für Kunden sichtbar.",
+      "rejected": "<term>Abgelehnt:</term> muss vor der Genehmigung überarbeitet werden."
+    },
+    "detailsTitle": "Details",
+    "fields": {
+      "sku": "SKU",
+      "category": "Kategorie",
+      "brand": "Marke",
+      "barcode": "Barcode"
+    },
+    "notSet": "Nicht festgelegt"
+  },
+  "list": {
+    "eyebrow": "Ihre Shop-Produkte",
+    "title": "Produkte verwalten",
+    "description": "Sehen Sie die über Ihr Verkaufskonto eingereichten Produkte und legen Sie neue an.",
+    "newProduct": "Neues Produkt",
+    "pagesLabel": "Seiten der Shop-Produkte",
+    "summary": "{count, plural, one {# Produkt} other {# Produkte}} · Seite {page} von {pages}",
+    "previous": "Vorherige Produkte",
+    "next": "Nächste Produkte",
+    "loading": "Produkte werden geladen…",
+    "loadErrorTitle": "Die Produkte konnten nicht geladen werden",
+    "retry": "Produkte erneut laden",
+    "emptyTitle": "Noch keine Produkte",
+    "emptyDescription": "Legen Sie Ihr erstes Produkt an und reichen Sie es zur Genehmigung ein.",
+    "columns": {
+      "product": "Produkt",
+      "price": "Preis",
+      "stock": "Lagerbestand"
+    },
+    "classification": "{category} · {brand}",
+    "available": "{count, plural, one {# verfügbar} other {# verfügbar}}"
+  },
+  "images": {
+    "eyebrow": "Produktbilder",
+    "title": "Bilder verwalten",
+    "description": "Laden Sie Produktbilder hoch und legen Sie fest, welches Bild als Hauptbild dient.",
+    "fileLabel": "Bilddatei",
+    "selectedFile": "Ausgewählt: <file>{name}</file>",
+    "altLabel": "Alternativtext",
+    "altPlaceholder": "Tastatur, Vorderansicht",
+    "altHint": "Beschreiben Sie für Screenreader-Nutzer, was das Foto zeigt.",
+    "orderLabel": "Reihenfolge",
+    "setMain": "Als Hauptbild festlegen",
+    "upload": "Bild hochladen",
+    "uploading": "Wird hochgeladen…",
+    "selectFileError": "Bitte wählen Sie eine Bilddatei aus.",
+    "deleteConfirm": "Möchten Sie dieses Bild wirklich löschen?",
+    "loading": "Produktbilder werden geladen…",
+    "emptyTitle": "Noch keine Bilder",
+    "emptyDescription": "Laden Sie das erste Produktbild hoch.",
+    "fallbackAlt": "Produktbild",
+    "noImage": "Kein Bild",
+    "main": "Hauptbild",
+    "order": "Reihenfolge: {order}"
+  },
+  "variants": {
+    "eyebrow": "Produktvarianten",
+    "title": "Varianten verwalten",
+    "description": "Fügen Sie verschiedene Ausführungen desselben Produkts hinzu, etwa Größe, Farbe oder Switch-Typ.",
+    "editTitle": "Variante bearbeiten",
+    "addTitle": "Variante hinzufügen",
+    "fields": {
+      "name": "Variantenname",
+      "namePlaceholder": "Roter Switch",
+      "sku": "SKU",
+      "price": "Preis",
+      "comparePrice": "Vergleichspreis",
+      "stock": "Lagerbestand",
+      "isDefault": "Standardvariante"
+    },
+    "saving": "Wird gespeichert…",
+    "save": "Variante speichern",
+    "create": "Variante anlegen",
+    "cancelEdit": "Bearbeitung abbrechen",
+    "deleteConfirm": "Möchten Sie diese Variante wirklich löschen?",
+    "loading": "Produktvarianten werden geladen…",
+    "emptyTitle": "Noch keine Varianten",
+    "emptyDescription": "Legen Sie die erste Produktvariante an.",
+    "tableCaption": "Produktvarianten",
+    "columns": {
+      "variant": "Variante",
+      "price": "Preis",
+      "stock": "Lagerbestand",
+      "actions": "Aktionen"
+    },
+    "default": "Standard",
+    "sku": "SKU: <code>{sku}</code>",
+    "outOfStock": "(nicht vorrätig)"
+  }
+}

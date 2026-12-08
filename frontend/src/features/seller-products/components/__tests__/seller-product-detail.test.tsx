@@ -117,7 +117,8 @@ describe("SellerProductDetail", () => {
     render(<SellerProductDetail />);
 
     expect(await screen.findByText("Seller Demo Product")).toBeInTheDocument();
-    expect(screen.getByText("pending")).toBeInTheDocument();
+    // The canonical API status is translated by StatusBadge (common.status.pending).
+    expect(screen.getByText("Pending")).toBeInTheDocument();
     expect(screen.getByText("Seller demo")).toBeInTheDocument();
     expect(screen.getByText("SELLER-DEMO-001")).toBeInTheDocument();
     expect(screen.getByText("Accessories")).toBeInTheDocument();

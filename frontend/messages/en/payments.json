@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "title": "Payment"
+  },
+  "status": {
+    "pending": "Pending",
+    "success": "Success",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded"
+  },
+  "providers": {
+    "mock": "Mock payment",
+    "cash_on_delivery": "Cash on delivery",
+    "zarinpal": "Zarinpal",
+    "stripe": "Stripe"
+  },
+  "simulator": {
+    "loading": "Loading payment...",
+    "loadErrorTitle": "Could not load payment page",
+    "notFound": "Order not found",
+    "eyebrow": "Mock payment",
+    "title": "Pay order <ltr>{number}</ltr>",
+    "description": "This is a demo payment screen. It creates a mock payment attempt and lets you simulate success, failure, or cancellation.",
+    "messages": {
+      "created": "Payment attempt created.",
+      "succeeded": "Payment completed successfully.",
+      "failed": "Payment marked as failed.",
+      "cancelled": "Payment attempt cancelled."
+    },
+    "paid": {
+      "title": "This order is already paid",
+      "description": "You can go back to the order page and continue tracking it."
+    },
+    "cancelled": {
+      "title": "This order is cancelled",
+      "description": "Cancelled orders cannot be paid."
+    },
+    "attempt": {
+      "title": "Payment attempt",
+      "empty": "No payment attempt has been created in this session yet.",
+      "provider": "Provider: {provider}",
+      "created": "Created: {date}",
+      "gatewayReference": "Gateway reference: <ltr>{reference}</ltr>",
+      "failureReason": "Failure reason: {reason}"
+    },
+    "actions": {
+      "create": "Create mock payment",
+      "creating": "Creating...",
+      "markPaid": "Mark as paid",
+      "processing": "Processing...",
+      "markFailed": "Mark as failed",
+      "cancel": "Cancel payment",
+      "backToOrder": "Back to order",
+      "backToOrders": "Back to orders"
+    },
+    "events": {
+      "title": "Payment events",
+      "transition": "{from} → {to}",
+      "created": "Created → {to}"
+    },
+    "summary": {
+      "title": "Payment summary",
+      "orderStatus": "Order status",
+      "paymentStatus": "Payment status",
+      "total": "Total",
+      "amount": "{amount} {currency}",
+      "currentAttempt": "Current attempt"
+    }
+  }
+}

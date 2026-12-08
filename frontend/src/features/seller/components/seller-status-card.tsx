@@ -1,12 +1,16 @@
 "use client";
 
 import { AxiosError } from "axios";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { ContentText, Ltr } from "@/components/ui/ltr";
+import { Link } from "@/i18n/navigation";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getSellerStatus } from "../api";
+import { useSellerStatusLabel } from "../status-label";
 import type { Seller } from "../types";
 
 function getStatusClass(status: Seller["status"]) {
@@ -25,15 +29,12 @@ function getStatusClass(status: Seller["status"]) {
   return "bg-warning-soft text-warning";
 }
 
-function formatDate(value: string | null | undefined) {
-  if (!value) {
-    return "Not available";
-  }
-
-  return new Date(value).toLocaleString();
-}
+const meaningStatuses = ["pending", "approved", "rejected"] as const;
 
 export function SellerStatusCard() {
+  const t = useTranslations("sellerOnboarding.status");
+  const format = useFormat();
+  const statusLabel = useSellerStatusLabel();
   const [seller, setSeller] = useState<Seller | null>(null);
   const [hasNoApplication, setHasNoApplication] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -81,10 +82,14 @@ export function SellerStatusCard() {
     };
   }, []);
 
+  function formatDate(value: string | null | undefined) {
+    return value ? format.dateTime(value) : t("notAvailable");
+  }
+
   if (isLoading) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
-        <p className="text-sm text-slate-500">Loading seller status...</p>
+        <p className="text-sm text-slate-500">{t("loading")}</p>
       </div>
     );
   }
@@ -93,19 +98,18 @@ export function SellerStatusCard() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-2xl font-semibold text-slate-950">
-          No seller application yet
+          {t("noApplicationTitle")}
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          You have not applied to become a seller yet. Submit an application to
-          create your seller profile.
+          {t("noApplicationDescription")}
         </p>
 
         <Link
           href="/seller/apply"
           className="mt-6 mb-btn mb-btn-primary"
         >
-          Apply as seller
+          {t("apply")}
         </Link>
       </div>
     );
@@ -115,7 +119,7 @@ export function SellerStatusCard() {
     return (
       <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load seller status
+          {t("loadError")}
         </h1>
         <p className="mt-2 text-sm text-danger">{error}</p>
       </div>
@@ -126,7 +130,7 @@ export function SellerStatusCard() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
-          Seller profile not found
+          {t("notFound")}
         </h1>
       </div>
     );
@@ -138,50 +142,50 @@ export function SellerStatusCard() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="mb-eyebrow">
-              Seller status
+              {t("eyebrow")}
             </p>
 
-            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
+            <ContentText as="h1" className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
               {seller.store_name}
-            </h1>
+            </ContentText>
 
             <p className="mt-3 text-sm leading-6 text-slate-500">
-              {seller.description || "No store description yet."}
+              {seller.description ? <ContentText>{seller.description}</ContentText> : t("noDescription")}
             </p>
           </div>
 
           <span
             className={[
-              "rounded-full px-4 py-2 text-sm font-medium capitalize",
+              "rounded-full px-4 py-2 text-sm font-medium",
               getStatusClass(seller.status),
             ].join(" ")}
           >
-            {seller.status}
+            {statusLabel(seller.status)}
           </span>
         </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 p-4">
             <p className="mb-eyebrow">
-              Business email
+              {t("businessEmail")}
             </p>
             <p className="mt-2 text-sm font-medium text-slate-950">
-              {seller.business_email}
+              <Ltr>{seller.business_email}</Ltr>
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 p-4">
             <p className="mb-eyebrow">
-              Business phone
+              {t("businessPhone")}
             </p>
             <p className="mt-2 text-sm font-medium text-slate-950">
-              {seller.business_phone}
+              <Ltr>{seller.business_phone}</Ltr>
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 p-4">
             <p className="mb-eyebrow">
-              Applied at
+              {t("appliedAt")}
             </p>
             <p className="mt-2 text-sm font-medium text-slate-950">
               {formatDate(seller.applied_at)}
@@ -190,7 +194,7 @@ export function SellerStatusCard() {
 
           <div className="rounded-2xl border border-slate-200 p-4">
             <p className="mb-eyebrow">
-              Verified at
+              {t("verifiedAt")}
             </p>
             <p className="mt-2 text-sm font-medium text-slate-950">
               {formatDate(seller.verified_at)}
@@ -204,7 +208,7 @@ export function SellerStatusCard() {
               href="/seller/dashboard"
               className="mb-btn mb-btn-primary"
             >
-              Open dashboard
+              {t("openDashboard")}
             </Link>
           ) : null}
 
@@ -212,27 +216,22 @@ export function SellerStatusCard() {
             href="/products"
             className="mb-btn mb-btn-secondary"
           >
-            Back to products
+            {t("backToProducts")}
           </Link>
         </div>
       </section>
 
       <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-950">Status meaning</h2>
+        <h2 className="text-lg font-semibold text-slate-950">{t("meaningTitle")}</h2>
 
         <div className="mt-5 space-y-4 text-sm leading-6 text-slate-600">
-          <p>
-            <span className="font-semibold text-slate-950">Pending:</span> the
-            application is waiting for admin review.
-          </p>
-          <p>
-            <span className="font-semibold text-slate-950">Approved:</span> the
-            seller account is active.
-          </p>
-          <p>
-            <span className="font-semibold text-slate-950">Rejected:</span> the
-            application was rejected by admin.
-          </p>
+          {meaningStatuses.map((status) => (
+            <p key={status}>
+              {t.rich(`meaning.${status}`, {
+                strong: (chunks) => <span className="font-semibold text-slate-950">{chunks}</span>,
+              })}
+            </p>
+          ))}
         </div>
       </aside>
     </div>

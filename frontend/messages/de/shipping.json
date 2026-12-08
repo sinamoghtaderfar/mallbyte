@@ -1,0 +1,85 @@
+{
+  "status": {
+    "pending": "Ausstehend",
+    "ready_to_ship": "Versandbereit",
+    "shipped": "Versandt",
+    "in_transit": "Unterwegs",
+    "out_for_delivery": "In Zustellung",
+    "delivered": "Zugestellt",
+    "failed": "Fehlgeschlagen",
+    "returned": "Zurückgesendet",
+    "cancelled": "Storniert"
+  },
+  "carriers": {
+    "post": "Post",
+    "dhl": "DHL",
+    "tipax": "Tipax",
+    "snapbox": "Snapbox",
+    "other": "Sonstige"
+  },
+  "transition": "{from} → {to}",
+  "tracking": {
+    "title": "Sendungsverfolgung",
+    "loading": "Sendungsinformationen werden geladen…",
+    "loadError": "Sendungsinformationen konnten nicht geladen werden.",
+    "emptyTitle": "Es wurde noch keine Sendung erstellt.",
+    "emptyDescription": "Die Sendungsverfolgung erscheint hier, sobald Ihre Bestellung für den Versand vorbereitet ist.",
+    "count": "{count, plural, one {# Sendung} other {# Sendungen}} für diese Bestellung.",
+    "defaultTitle": "Sendung zur Bestellung",
+    "carrier": "Versanddienstleister",
+    "trackingNumber": "Sendungsnummer",
+    "trackShipment": "Sendung verfolgen",
+    "shippedAt": "Versandt am",
+    "deliveredAt": "Zugestellt am",
+    "updates": "Zustellungsupdates",
+    "noUpdates": "Noch keine Zustellungsupdates."
+  },
+  "addresses": {
+    "meta": {
+      "title": "Adressen"
+    },
+    "form": {
+      "title": "Adresse hinzufügen",
+      "description": "Speichern Sie eine Lieferadresse für künftige Bestellungen.",
+      "titlePlaceholder": "Zuhause",
+      "lettersOnly": "Verwenden Sie nur Buchstaben. Zahlen sind nicht erlaubt.",
+      "makeDefault": "Als Standardadresse festlegen",
+      "save": "Adresse speichern",
+      "saving": "Wird gespeichert…"
+    },
+    "fields": {
+      "title": "Bezeichnung",
+      "province": "Bundesland/Provinz",
+      "city": "Stadt",
+      "street": "Straße",
+      "alley": "Gasse",
+      "buildingNumber": "Gebäude / Hausnummer",
+      "floor": "Etage",
+      "unit": "Wohnung",
+      "postalCode": "Postleitzahl",
+      "receiverName": "Name des Empfängers",
+      "receiverPhone": "Telefon des Empfängers"
+    },
+    "list": {
+      "title": "Adressen",
+      "description": "Verwalten Sie Ihre gespeicherten Lieferadressen.",
+      "count": "{count, plural, one {# gespeicherte Adresse} other {# gespeicherte Adressen}}",
+      "retry": "Adressen erneut laden",
+      "loading": "Adressen werden geladen…",
+      "emptyTitle": "Keine gespeicherten Adressen",
+      "emptyDescription": "Fügen Sie Ihre erste Adresse über das Formular hinzu.",
+      "default": "Standard",
+      "postalCode": "Postleitzahl: <ltr>{code}</ltr>",
+      "receiver": "Empfänger: {name} · <ltr>{phone}</ltr>",
+      "setDefault": "Als Standard festlegen",
+      "delete": "Löschen",
+      "pagesLabel": "Adressseiten"
+    },
+    "line": {
+      "building": "Gebäude {value}",
+      "floor": "Etage {value}",
+      "unit": "Wohnung {value}",
+      "separator": ", "
+    }
+  }
+}

@@ -62,7 +62,8 @@ describe("SellerProductVariantsManager", () => {
     expect(await screen.findByText("Red Switch")).toBeInTheDocument();
     expect(screen.getByText("Brown Switch")).toBeInTheDocument();
     expect(screen.getByText("Default")).toBeInTheDocument();
-    expect(screen.getByText("SKU: KB-BROWN-001")).toBeInTheDocument();
+    // The SKU is isolated left-to-right inside the translated "SKU: …" label.
+    expect(screen.getByText("KB-BROWN-001").closest("p")).toHaveTextContent(/^SKU: KB-BROWN-001$/);
 
     expect(mockedGetSellerProductVariants).toHaveBeenCalledWith("10");
   });

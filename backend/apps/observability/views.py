@@ -1,6 +1,7 @@
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -44,7 +45,7 @@ class ObservabilityHealthView(APIView):
         # Read-only: periodic Celery Beat collection must own snapshot writes.
         snapshot = SystemHealthSnapshot.objects.order_by("-created_at").first()
         if snapshot is None:
-            return Response({"status": "unknown", "detail": "No health snapshot yet. Run the scheduled collector."},
+            return Response({"status": "unknown", "detail": _("No health snapshot yet. Run the scheduled collector.")},
                             status=status.HTTP_503_SERVICE_UNAVAILABLE)
         data = SystemHealthSnapshotSerializer(snapshot).data
         threshold = getattr(settings, "OBSERVABILITY_SNAPSHOT_STALE_SECONDS", 900)
@@ -219,7 +220,7 @@ class ObservabilityAlertViewSet(viewsets.ReadOnlyModelViewSet):
     def acknowledge(self, request, pk=None):
         alert = self.get_object()
         if alert.status != ObservabilityAlert.StatusChoices.OPEN:
-            return Response({"detail": "Only open alerts can be acknowledged."}, status=409)
+            return Response({"detail": _("Only open alerts can be acknowledged.")}, status=409)
         alert.acknowledge(user=request.user)
         create_audit_log(actor=request.user, action=AuditLog.ActionChoices.UPDATE,
                          description="Acknowledged observability alert",
@@ -238,7 +239,7 @@ class ObservabilityAlertViewSet(viewsets.ReadOnlyModelViewSet):
     def resolve(self, request, pk=None):
         alert = self.get_object()
         if alert.status == ObservabilityAlert.StatusChoices.RESOLVED:
-            return Response({"detail": "Alert is already resolved."}, status=409)
+            return Response({"detail": _("Alert is already resolved.")}, status=409)
         alert.resolve(user=request.user)
         create_audit_log(actor=request.user, action=AuditLog.ActionChoices.UPDATE,
                          description="Resolved observability alert",

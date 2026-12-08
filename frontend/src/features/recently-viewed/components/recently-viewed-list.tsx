@@ -1,8 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { getImageUrl } from "@/lib/media/image-url";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useFormat } from "@/i18n/use-format";
 import { useEffect, useState } from "react";
 
 import { getApiErrorMessage } from "@/lib/api/errors";
@@ -10,27 +13,9 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 import { getRecentlyViewedProducts } from "@/features/products/api";
 import type { RecentlyViewedProduct } from "@/features/products/types";
 
-function formatPrice(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
-
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleString();
-}
-
 export function RecentlyViewedList() {
+  const t = useTranslations("account.recentlyViewed");
+  const format = useFormat();
   const [items, setItems] = useState<RecentlyViewedProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -70,7 +55,7 @@ export function RecentlyViewedList() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <p className="text-sm text-slate-500">
-          Loading recently viewed products...
+          {t("loading")}
         </p>
       </div>
     );
@@ -80,7 +65,7 @@ export function RecentlyViewedList() {
     return (
       <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load recently viewed products
+          {t("loadError")}
         </h1>
         <p className="mt-2 text-sm text-danger">{error}</p>
       </div>
@@ -91,32 +76,32 @@ export function RecentlyViewedList() {
     <section className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
       <div>
         <p className="mb-eyebrow">
-          Recently viewed
+          {t("eyebrow")}
         </p>
 
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-          Browsing history
+          {t("title")}
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          Products you opened recently while browsing MallByte.
+          {t("description")}
         </p>
       </div>
 
       {!items.length ? (
         <div className="mt-8 rounded-3xl border border-dashed border-slate-300 p-5 sm:p-8">
           <h2 className="text-xl font-semibold text-slate-950">
-            No recently viewed products
+            {t("emptyTitle")}
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Open product detail pages and they will appear here.
+            {t("emptyDescription")}
           </p>
 
           <Link
             href="/products"
             className="mt-6 mb-btn mb-btn-primary"
           >
-            Browse products
+            {t("browseProducts")}
           </Link>
         </div>
       ) : (
@@ -139,26 +124,26 @@ export function RecentlyViewedList() {
                   }
                 >
                   {!imageUrl ? (
-                    <span className="text-xs text-slate-400">No image</span>
+                    <span className="text-xs text-slate-400">{t("noImage")}</span>
                   ) : null}
                 </div>
 
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-950">
+                  <h2 dir="auto" className="text-lg font-semibold text-slate-950">
                     {item.product_name}
                   </h2>
 
-                  <p className="mt-2 text-sm font-medium text-slate-700">
-                    {formatPrice(item.product_price)}
+                  <p data-numeric className="mt-2 text-sm font-medium text-slate-700">
+                    {format.amount(item.product_price)}
                   </p>
 
                   <p className="mt-2 text-sm text-slate-500">
-                    Viewed at {formatDate(item.viewed_at)}
+                    {t("viewedAt", { date: format.dateTime(item.viewed_at) })}
                   </p>
                 </div>
 
-                <p className="text-sm font-medium text-slate-500 sm:text-right">
-                  View product →
+                <p className="text-sm font-medium text-slate-500 sm:text-end">
+                  {t("viewProduct")}
                 </p>
               </Link>
             );

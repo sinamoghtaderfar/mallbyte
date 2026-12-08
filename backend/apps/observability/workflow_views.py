@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -63,7 +64,7 @@ class DiagnosisInput(serializers.Serializer):
 
     def validate_consent_to_external_processing(self, value):
         if not value:
-            raise serializers.ValidationError("Explicit external processing consent is required.")
+            raise serializers.ValidationError(_("Explicit external processing consent is required."))
         return value
 
 
@@ -139,7 +140,7 @@ class IncidentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         User = get_user_model()
         user = User.objects.filter(pk=data.validated_data["user_id"], is_active=True, is_deleted=False).first()
         if user is None or not allowed(user, "view_observability_incidents"):
-            raise ValidationError({"user_id": "Assignee must be an active observability team member."})
+            raise ValidationError({"user_id": _("Assignee must be an active observability team member.")})
         with transaction.atomic():
             obj = Incident.objects.select_for_update().get(pk=self.get_object().pk)
             before = str(obj.assigned_to_id or "")
@@ -159,9 +160,9 @@ class IncidentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         with transaction.atomic():
             obj = Incident.objects.select_for_update().get(pk=self.get_object().pk)
             if new not in TRANSITIONS.get(obj.status, set()):
-                return Response({"detail": "Invalid incident status transition."}, status=409)
+                return Response({"detail": _("Invalid incident status transition.")}, status=409)
             if new == Incident.Status.RESOLVED and len(note.strip()) < 10:
-                raise ValidationError({"note": "Resolution requires at least ten characters."})
+                raise ValidationError({"note": _("Resolution requires at least ten characters.")})
             before = obj.status
             obj.status = new
             obj.resolved_at = timezone.now() if new in (Incident.Status.RESOLVED, Incident.Status.CLOSED) else None
@@ -188,26 +189,28 @@ class IncidentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         data = DiagnosisInput(data=request.data)
         data.is_valid(raise_exception=True)
         if not ai_ready():
-            return Response({"detail": "Configure OBSERVABILITY_AI_API_KEY on web and Celery worker."}, status=503)
+            return Response({"detail": _("Configure OBSERVABILITY_AI_API_KEY on web and Celery worker.")}, status=503)
         obj = self.get_object()
         if not has_diagnostic_evidence(
             obj, include_description=data.validated_data["include_description"]
         ):
             raise ValidationError({
-                "detail": "Insufficient diagnostic evidence: attach an Error Log, or explicitly "
-                          "allow a meaningful incident description to be sent to AI."
+                "detail": _(
+                    "Insufficient diagnostic evidence: attach an Error Log, or explicitly "
+                    "allow a meaningful incident description to be sent to AI."
+                )
             })
         # Database row lock: cooldown remains valid even with per-process cache fallback.
         with transaction.atomic():
             obj = Incident.objects.select_for_update().get(pk=obj.pk)
             cutoff = timezone.now() - timedelta(minutes=10)
             if AIDiagnosis.objects.filter(incident=obj, created_at__gte=cutoff).exists():
-                return Response({"detail": "One diagnosis per incident every ten minutes."}, status=429)
+                return Response({"detail": _("One diagnosis per incident every ten minutes.")}, status=429)
             # Durable daily budget protects external API costs across app processes.
             limit = 10
             if AIDiagnosis.objects.filter(requested_by=request.user,
                 created_at__gte=timezone.now() - timedelta(days=1)).count() >= limit:
-                return Response({"detail": "Daily AI diagnosis limit reached."}, status=429)
+                return Response({"detail": _("Daily AI diagnosis limit reached.")}, status=429)
             item = AIDiagnosis.objects.create(
                 incident=obj, requested_by=request.user,
                 model_name="pending", response="",
@@ -270,13 +273,13 @@ class InfrastructureOperationViewSet(mixins.ListModelMixin, mixins.RetrieveModel
         with transaction.atomic():
             op = InfrastructureOperation.objects.select_for_update().get(pk=self.get_object().pk)
             if op.status != InfrastructureOperation.Status.PENDING:
-                return Response({"detail": "Only pending requests can be approved."}, status=409)
+                return Response({"detail": _("Only pending requests can be approved.")}, status=409)
             if op.expires_at <= timezone.now():
                 op.status = InfrastructureOperation.Status.EXPIRED
                 op.save(update_fields=["status"])
-                return Response({"detail": "This request has expired."}, status=409)
+                return Response({"detail": _("This request has expired.")}, status=409)
             if op.requested_by_id == request.user.pk:
-                raise PermissionDenied("A second person must approve the operation.")
+                raise PermissionDenied(_("A second person must approve the operation."))
             op.status = InfrastructureOperation.Status.APPROVED
             op.approved_by = request.user
             op.approved_at = timezone.now()
@@ -289,7 +292,7 @@ class InfrastructureOperationViewSet(mixins.ListModelMixin, mixins.RetrieveModel
         with transaction.atomic():
             op = InfrastructureOperation.objects.select_for_update().get(pk=self.get_object().pk)
             if op.status != InfrastructureOperation.Status.PENDING:
-                return Response({"detail": "Only pending requests can be rejected."}, status=409)
+                return Response({"detail": _("Only pending requests can be rejected.")}, status=409)
             op.status = InfrastructureOperation.Status.REJECTED
             op.save(update_fields=["status"])
             audit(request, "InfrastructureOperation", op, "Rejected restart request")
@@ -302,9 +305,9 @@ class InfrastructureOperationViewSet(mixins.ListModelMixin, mixins.RetrieveModel
             if op.requested_by_id != request.user.pk and not allowed(
                 request.user, "approve_observability_operations"
             ):
-                raise PermissionDenied("Only the requester or an approver may cancel.")
+                raise PermissionDenied(_("Only the requester or an approver may cancel."))
             if op.status not in (InfrastructureOperation.Status.PENDING, InfrastructureOperation.Status.APPROVED):
-                return Response({"detail": "Operation can no longer be cancelled."}, status=409)
+                return Response({"detail": _("Operation can no longer be cancelled.")}, status=409)
             op.status = InfrastructureOperation.Status.CANCELLED
             op.save(update_fields=["status"])
             audit(request, "InfrastructureOperation", op, "Cancelled restart request")

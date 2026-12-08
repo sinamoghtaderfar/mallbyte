@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "listTitle": "Bestellungen",
+    "detailTitle": "Bestelldetails"
+  },
+  "status": {
+    "pending_payment": "Zahlung ausstehend",
+    "paid": "Bezahlt",
+    "processing": "In Bearbeitung",
+    "shipped": "Versandt",
+    "delivered": "Zugestellt",
+    "cancelled": "Storniert",
+    "refunded": "Erstattet"
+  },
+  "paymentStatus": {
+    "unpaid": "Unbezahlt",
+    "paid": "Bezahlt",
+    "failed": "Fehlgeschlagen",
+    "refunded": "Erstattet"
+  },
+  "list": {
+    "loading": "Bestellungen werden geladen…",
+    "loadErrorTitle": "Bestellungen konnten nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "previousPage": "Vorherige Seite",
+    "emptyTitle": "Noch keine Bestellungen",
+    "emptyDescription": "Ihre Bestellungen erscheinen hier, sobald Sie eine Bestellung aufgegeben haben.",
+    "browseProducts": "Produkte ansehen",
+    "eyebrow": "Ihr Konto",
+    "title": "Bestellungen",
+    "pageSummary": "{shown} von {total} Bestellungen auf dieser Seite · {count, plural, one {# Bestellung} other {# Bestellungen}} in Ihrem Verlauf.",
+    "filtersActive": "Filter aktiv",
+    "stats": {
+      "all": "Bestellungen (alle Seiten)",
+      "pending": "Ausstehend (diese Seite)",
+      "total": "Gesamtbetrag (diese Seite)"
+    },
+    "filters": {
+      "label": "Diese Seite filtern",
+      "search": "Bestellungen durchsuchen",
+      "status": "Bestellstatus",
+      "allStatuses": "Alle Status",
+      "paymentStatus": "Zahlungsstatus",
+      "allPaymentStatuses": "Alle Zahlungsstatus",
+      "sort": "Diese Seite sortieren",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "totalHigh": "Gesamtbetrag: absteigend",
+      "totalLow": "Gesamtbetrag: aufsteigend",
+      "clear": "Filter zurücksetzen",
+      "hint": "Durchsuchen und sortieren Sie die Bestellungen auf dieser Seite. Mit der Seitennavigation blättern Sie durch Ihren gesamten Verlauf. Filter durchsuchen keine anderen Seiten."
+    },
+    "listLabel": "Bestellliste",
+    "noMatchesTitle": "Keine Bestellung auf dieser Seite entspricht Ihren Filtern",
+    "noMatchesDescription": "Ändern oder entfernen Sie die Filter oder blättern Sie zu einer anderen Seite.",
+    "itemCount": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "viewDetails": "Details ansehen",
+    "pagesLabel": "Bestellseiten"
+  },
+  "detail": {
+    "loading": "Bestellung wird geladen…",
+    "loadErrorTitle": "Bestellung konnte nicht geladen werden",
+    "notFound": "Bestellung nicht gefunden",
+    "breadcrumbOrders": "Bestellungen",
+    "breadcrumbOrder": "Bestellung",
+    "createdAt": "Erstellt am {date}",
+    "cancelConfirm": "Möchten Sie diese Bestellung wirklich stornieren?",
+    "cancelled": "Die Bestellung wurde storniert.",
+    "progress": {
+      "title": "Bestellfortschritt",
+      "cancelled": "Diese Bestellung wurde storniert.",
+      "step": "{label}<sr> ({state, select, completed {abgeschlossen} other {ausstehend}})</sr>"
+    },
+    "items": {
+      "title": "Artikel",
+      "sku": "SKU: <ltr>{sku}</ltr>",
+      "quantity": "Menge: {quantity}",
+      "warehouse": "Lager: {name}",
+      "warehouseUnassigned": "Lager: nicht zugewiesen",
+      "unitPrice": "Stückpreis: {price}",
+      "total": "Summe: {price}"
+    },
+    "notes": {
+      "customer": "Kundenhinweis",
+      "admin": "Admin-Hinweis"
+    },
+    "history": {
+      "title": "Statusverlauf",
+      "transition": "{from} → {to}",
+      "created": "Erstellt → {to}",
+      "changedBy": "Geändert von {name}"
+    },
+    "actions": {
+      "backToOrders": "Zurück zu den Bestellungen",
+      "continueShopping": "Weiter einkaufen",
+      "payNow": "Jetzt bezahlen",
+      "cancel": "Bestellung stornieren",
+      "cancelling": "Wird storniert…"
+    },
+    "summary": {
+      "title": "Übersicht",
+      "subtotal": "Zwischensumme",
+      "discount": "Rabatt",
+      "shipping": "Versand",
+      "tax": "Steuer",
+      "total": "Gesamtsumme",
+      "receiver": "Empfängerdaten",
+      "region": "{province}, {city}",
+      "dates": "Wichtige Daten",
+      "paid": "Bezahlt: {date}",
+      "cancelled": "Storniert: {date}",
+      "delivered": "Zugestellt: {date}"
+    }
+  }
+}

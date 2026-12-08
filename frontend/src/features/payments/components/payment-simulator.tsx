@@ -1,11 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { Ltr } from "@/components/ui/ltr";
 import { getOrder } from "@/features/orders/api";
+import { useOrderStatusLabels } from "@/features/orders/labels";
 import type { OrderDetail } from "@/features/orders/types";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import {
@@ -14,31 +18,12 @@ import {
   markPaymentFailed,
   markPaymentSuccess,
 } from "../api";
+import { usePaymentLabels } from "../labels";
 import type { PaymentDetail } from "../types";
 
-function formatPrice(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
+type ActionMessage = "created" | "succeeded" | "failed" | "cancelled";
 
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
-function formatDate(value: string | null | undefined) {
-  if (!value) {
-    return "Not available";
-  }
-
-  return new Date(value).toLocaleString();
-}
+const ltr = (chunks: ReactNode) => <Ltr>{chunks}</Ltr>;
 
 function getBadgeClass(status: string) {
   if (status.includes("success") || status.includes("paid")) {
@@ -54,6 +39,11 @@ function getBadgeClass(status: string) {
 
 export function PaymentSimulator() {
   const params = useParams<{ id: string }>();
+  const t = useTranslations("payments.simulator");
+  const tCommon = useTranslations("common");
+  const format = useFormat();
+  const orderLabels = useOrderStatusLabels();
+  const paymentLabels = usePaymentLabels();
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [payment, setPayment] = useState<PaymentDetail | null>(null);
@@ -62,7 +52,10 @@ export function PaymentSimulator() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
-  const [actionMessage, setActionMessage] = useState("");
+  const [actionMessage, setActionMessage] = useState<ActionMessage | null>(null);
+
+  const formatDate = (value: string | null | undefined) =>
+    value ? format.dateTime(value) : tCommon("states.notAvailable");
 
   useEffect(() => {
     let isMounted = true;
@@ -71,7 +64,7 @@ export function PaymentSimulator() {
       setIsLoading(true);
       setLoadError("");
       setActionError("");
-      setActionMessage("");
+      setActionMessage(null);
 
       try {
         const data = await getOrder(params.id);
@@ -108,7 +101,7 @@ export function PaymentSimulator() {
     }
 
     setActionError("");
-    setActionMessage("");
+    setActionMessage(null);
     setIsCreating(true);
 
     try {
@@ -118,7 +111,7 @@ export function PaymentSimulator() {
       });
 
       setPayment(createdPayment);
-      setActionMessage("Payment attempt created.");
+      setActionMessage("created");
     } catch (error) {
       setActionError(getApiErrorMessage(error));
     } finally {
@@ -132,7 +125,7 @@ export function PaymentSimulator() {
     }
 
     setActionError("");
-    setActionMessage("");
+    setActionMessage(null);
     setIsProcessing(true);
 
     try {
@@ -146,7 +139,7 @@ export function PaymentSimulator() {
 
       setPayment(updatedPayment);
       await refreshOrder();
-      setActionMessage("Payment completed successfully.");
+      setActionMessage("succeeded");
     } catch (error) {
       setActionError(getApiErrorMessage(error));
     } finally {
@@ -160,7 +153,7 @@ export function PaymentSimulator() {
     }
 
     setActionError("");
-    setActionMessage("");
+    setActionMessage(null);
     setIsProcessing(true);
 
     try {
@@ -174,7 +167,7 @@ export function PaymentSimulator() {
 
       setPayment(updatedPayment);
       await refreshOrder();
-      setActionMessage("Payment marked as failed.");
+      setActionMessage("failed");
     } catch (error) {
       setActionError(getApiErrorMessage(error));
     } finally {
@@ -188,7 +181,7 @@ export function PaymentSimulator() {
     }
 
     setActionError("");
-    setActionMessage("");
+    setActionMessage(null);
     setIsProcessing(true);
 
     try {
@@ -198,7 +191,7 @@ export function PaymentSimulator() {
 
       setPayment(updatedPayment);
       await refreshOrder();
-      setActionMessage("Payment attempt cancelled.");
+      setActionMessage("cancelled");
     } catch (error) {
       setActionError(getApiErrorMessage(error));
     } finally {
@@ -209,7 +202,7 @@ export function PaymentSimulator() {
   if (isLoading) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
-        <p className="text-sm text-slate-500">Loading payment...</p>
+        <p className="text-sm text-slate-500">{t("loading")}</p>
       </div>
     );
   }
@@ -218,7 +211,7 @@ export function PaymentSimulator() {
     return (
       <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load payment page
+          {t("loadErrorTitle")}
         </h1>
         <p className="mt-2 text-sm text-danger">{loadError}</p>
       </div>
@@ -229,7 +222,7 @@ export function PaymentSimulator() {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-slate-950">
-          Order not found
+          {t("notFound")}
         </h1>
       </div>
     );
@@ -253,16 +246,15 @@ export function PaymentSimulator() {
       <section className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
         <div>
           <p className="mb-eyebrow">
-            Mock payment
+            {t("eyebrow")}
           </p>
 
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-            Pay order {order.order_number}
+            {t.rich("title", { number: order.order_number, ltr })}
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            This is a demo payment screen. It creates a mock payment attempt and
-            lets you simulate success, failure, or cancellation.
+            {t("description")}
           </p>
         </div>
 
@@ -274,17 +266,17 @@ export function PaymentSimulator() {
 
         {actionMessage ? (
           <div className="mt-6 rounded-2xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
-            {actionMessage}
+            {t(`messages.${actionMessage}`)}
           </div>
         ) : null}
 
         {isOrderPaid ? (
           <div className="mt-8 rounded-3xl border border-success-line bg-success-soft p-5">
             <h2 className="text-lg font-semibold text-success">
-              This order is already paid
+              {t("paid.title")}
             </h2>
             <p className="mt-2 text-sm text-success">
-              You can go back to the order page and continue tracking it.
+              {t("paid.description")}
             </p>
           </div>
         ) : null}
@@ -292,35 +284,35 @@ export function PaymentSimulator() {
         {isOrderCancelled ? (
           <div className="mt-8 rounded-3xl border border-danger-line bg-danger-soft p-5">
             <h2 className="text-lg font-semibold text-danger">
-              This order is cancelled
+              {t("cancelled.title")}
             </h2>
             <p className="mt-2 text-sm text-danger">
-              Cancelled orders cannot be paid.
+              {t("cancelled.description")}
             </p>
           </div>
         ) : null}
 
         <div className="mt-8 rounded-3xl border border-slate-200 p-5">
           <h2 className="text-lg font-semibold text-slate-950">
-            Payment attempt
+            {t("attempt.title")}
           </h2>
 
           {!payment ? (
             <p className="mt-3 text-sm text-slate-500">
-              No payment attempt has been created in this session yet.
+              {t("attempt.empty")}
             </p>
           ) : (
             <div className="mt-5 space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-slate-950">
-                    {payment.payment_number}
+                    <Ltr>{payment.payment_number}</Ltr>
                   </p>
                   <p className="mt-1 text-sm text-slate-500">
-                    Provider: {payment.provider_display || payment.provider}
+                    {t("attempt.provider", { provider: paymentLabels.provider(payment.provider) })}
                   </p>
                   <p className="mt-1 text-sm text-slate-500">
-                    Created: {formatDate(payment.created_at)}
+                    {t("attempt.created", { date: formatDate(payment.created_at) })}
                   </p>
                 </div>
 
@@ -330,19 +322,19 @@ export function PaymentSimulator() {
                     getBadgeClass(payment.status),
                   ].join(" ")}
                 >
-                  {payment.status_display}
+                  {paymentLabels.status(payment.status)}
                 </span>
               </div>
 
               {payment.gateway_reference ? (
                 <p className="text-sm text-slate-500">
-                  Gateway reference: {payment.gateway_reference}
+                  {t.rich("attempt.gatewayReference", { reference: payment.gateway_reference, ltr })}
                 </p>
               ) : null}
 
               {payment.failure_reason ? (
                 <p className="text-sm text-danger">
-                  Failure reason: {payment.failure_reason}
+                  {t("attempt.failureReason", { reason: payment.failure_reason })}
                 </p>
               ) : null}
             </div>
@@ -356,7 +348,7 @@ export function PaymentSimulator() {
                 disabled={isCreating}
                 className="mb-btn mb-btn-primary"
               >
-                {isCreating ? "Creating..." : "Create mock payment"}
+                {isCreating ? t("actions.creating") : t("actions.create")}
               </button>
             ) : null}
 
@@ -368,7 +360,7 @@ export function PaymentSimulator() {
                   disabled={isProcessing}
                   className="mb-btn mb-btn-success"
                 >
-                  {isProcessing ? "Processing..." : "Mark as paid"}
+                  {isProcessing ? t("actions.processing") : t("actions.markPaid")}
                 </button>
 
                 <button
@@ -377,7 +369,7 @@ export function PaymentSimulator() {
                   disabled={isProcessing}
                   className="mb-btn mb-btn-secondary text-danger hover:bg-danger-soft"
                 >
-                  Mark as failed
+                  {t("actions.markFailed")}
                 </button>
 
                 <button
@@ -386,7 +378,7 @@ export function PaymentSimulator() {
                   disabled={isProcessing}
                   className="mb-btn mb-btn-secondary"
                 >
-                  Cancel payment
+                  {t("actions.cancel")}
                 </button>
               </>
             ) : null}
@@ -396,7 +388,7 @@ export function PaymentSimulator() {
         {payment?.events.length ? (
           <div className="mt-8 rounded-3xl border border-slate-200 p-5">
             <h2 className="text-lg font-semibold text-slate-950">
-              Payment events
+              {t("events.title")}
             </h2>
 
             <div className="mt-5 space-y-4">
@@ -407,7 +399,12 @@ export function PaymentSimulator() {
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-semibold text-slate-950">
-                      {event.old_status || "Created"} → {event.new_status}
+                      {event.old_status
+                        ? t("events.transition", {
+                            from: paymentLabels.status(event.old_status),
+                            to: paymentLabels.status(event.new_status),
+                          })
+                        : t("events.created", { to: paymentLabels.status(event.new_status) })}
                     </p>
 
                     <p className="text-xs text-slate-500">
@@ -416,7 +413,7 @@ export function PaymentSimulator() {
                   </div>
 
                   {event.message ? (
-                    <p className="mt-2 text-sm text-slate-600">
+                    <p dir="auto" className="mt-2 text-sm text-slate-600">
                       {event.message}
                     </p>
                   ) : null}
@@ -431,42 +428,42 @@ export function PaymentSimulator() {
             href={`/orders/${order.id}`}
             className="mb-btn mb-btn-primary"
           >
-            Back to order
+            {t("actions.backToOrder")}
           </Link>
 
           <Link
             href="/orders"
             className="mb-btn mb-btn-secondary"
           >
-            Back to orders
+            {t("actions.backToOrders")}
           </Link>
         </div>
       </section>
 
       <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">
-          Payment summary
+          {t("summary.title")}
         </h2>
 
         <div className="mt-5 space-y-3 border-t border-slate-100 pt-5">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Order status</p>
+            <p className="text-sm text-slate-500">{t("summary.orderStatus")}</p>
             <p className="text-sm font-medium text-slate-950">
-              {order.status_display}
+              {orderLabels.status(order.status)}
             </p>
           </div>
 
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Payment status</p>
+            <p className="text-sm text-slate-500">{t("summary.paymentStatus")}</p>
             <p className="text-sm font-medium text-slate-950">
-              {order.payment_status_display}
+              {orderLabels.paymentStatus(order.payment_status)}
             </p>
           </div>
 
           <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-            <p className="text-sm font-semibold text-slate-950">Total</p>
+            <p className="text-sm font-semibold text-slate-950">{t("summary.total")}</p>
             <p className="text-lg font-semibold text-slate-950">
-              {formatPrice(order.total_amount)} IRR
+              {t("summary.amount", { amount: format.amount(order.total_amount), currency: "IRR" })}
             </p>
           </div>
         </div>
@@ -474,14 +471,14 @@ export function PaymentSimulator() {
         {payment ? (
           <div className="mt-8 border-t border-slate-100 pt-5">
             <h3 className="text-sm font-semibold text-slate-950">
-              Current attempt
+              {t("summary.currentAttempt")}
             </h3>
 
             <div className="mt-3 space-y-2 text-sm text-slate-600">
-              <p>{payment.payment_number}</p>
-              <p>{payment.status_display}</p>
+              <p><Ltr>{payment.payment_number}</Ltr></p>
+              <p>{paymentLabels.status(payment.status)}</p>
               <p>
-                {formatPrice(payment.amount)} {payment.currency}
+                {t("summary.amount", { amount: format.amount(payment.amount), currency: payment.currency })}
               </p>
             </div>
           </div>

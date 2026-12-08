@@ -7,6 +7,7 @@ from django.core.cache import cache
 from django.db.models import Avg, Count, Sum
 from django.db.models.functions import TruncHour, TruncMinute
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from apps.mediaopt.models import ImageJob
@@ -36,7 +37,7 @@ def media_metrics():
 
 def build_metrics(window="24h"):
     if window not in WINDOWS:
-        raise ValidationError({"window": "Choose one of: 1h, 6h, 24h, 7d."})
+        raise ValidationError({"window": _("Choose one of: 1h, 6h, 24h, 7d.")})
 
     now = timezone.now()
     qs = RequestLog.objects.filter(created_at__gte=now - WINDOWS[window])

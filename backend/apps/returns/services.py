@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from apps.notifications.services import create_notification
 from apps.notifications.templates import render_notification_template
@@ -55,6 +57,8 @@ def create_return_notification(
     return create_notification(
         user=return_request.customer,
         title=template_data["title"],
+        template_key=template_key,
+        template_context=context,
         message=template_data["message"],
         notification_type=template_data["notification_type"],
         priority=template_data["priority"],
@@ -102,21 +106,21 @@ def create_return_request(
     order = Order.objects.select_for_update().get(pk=order.pk)
 
     if order.user_id != customer.id:
-        raise ValidationError("You can only return your own orders.")
+        raise ValidationError(_("You can only return your own orders."))
 
     if order.payment_status != Order.PaymentStatusChoices.PAID or order.status in {
         Order.StatusChoices.PENDING_PAYMENT,
         Order.StatusChoices.CANCELLED,
         Order.StatusChoices.REFUNDED,
     }:
-        raise ValidationError("Only paid, active orders with delivered items can be returned.")
+        raise ValidationError(_("Only paid, active orders with delivered items can be returned."))
 
     if not items:
-        raise ValidationError("At least one return item is required.")
+        raise ValidationError(_("At least one return item is required."))
 
     item_ids = [item["order_item"].pk for item in items]
     if len(item_ids) != len(set(item_ids)):
-        raise ValidationError("Each order item may appear only once in a return request.")
+        raise ValidationError(_("Each order item may appear only once in a return request."))
     net_amounts = merchandise_net_by_item(order)
 
     return_request = ReturnRequest.objects.create(
@@ -139,7 +143,7 @@ def create_return_request(
         )
 
         if order_item.order_id != order.id:
-            raise ValidationError("Return item does not belong to this order.")
+            raise ValidationError(_("Return item does not belong to this order."))
 
         seller_status = (
             SellerOrderFulfillment.objects.filter(
@@ -151,24 +155,29 @@ def create_return_request(
         if seller_status is not None:
             if seller_status != Order.StatusChoices.DELIVERED:
                 raise ValidationError(
-                    "Only items delivered by their seller can be returned."
+                    _("Only items delivered by their seller can be returned.")
                 )
         elif order.status != Order.StatusChoices.DELIVERED:
             # Legacy orders without seller fulfillment records retain their
             # whole-order delivery rule. Never infer delivery from payment.
-            raise ValidationError("Only delivered items can be returned.")
+            raise ValidationError(_("Only delivered items can be returned."))
 
         quantity = item_data["quantity"]
 
         if quantity <= 0:
-            raise ValidationError("Return quantity must be greater than zero.")
+            raise ValidationError(_("Return quantity must be greater than zero."))
 
         already_returned_quantity = get_already_returned_quantity(order_item)
         available_quantity = order_item.quantity - already_returned_quantity
 
         if quantity > available_quantity:
+            # Both English forms keep the established "item(s)" wording.
             raise ValidationError(
-                f"You can return at most {available_quantity} item(s) for {order_item.product_name}."
+                ngettext(
+                    "You can return at most %(count)s item(s) for %(product)s.",
+                    "You can return at most %(count)s item(s) for %(product)s.",
+                    available_quantity,
+                ) % {"count": available_quantity, "product": order_item.product_name}
             )
 
         requested_refund_amount = refund_amount_for_quantity(
@@ -213,14 +222,14 @@ def cancel_return_request(*, return_request, user, note=""):
     return_request = ReturnRequest.objects.select_for_update().get(pk=return_request.pk)
 
     if not can_manage(user, "returns") and return_request.customer_id != user.id:
-        raise ValidationError("You cannot cancel this return request.")
+        raise ValidationError(_("You cannot cancel this return request."))
 
     if return_request.status not in [
         ReturnRequest.Status.DRAFT,
         ReturnRequest.Status.SUBMITTED,
         ReturnRequest.Status.UNDER_REVIEW,
     ]:
-        raise ValidationError("This return request cannot be cancelled anymore.")
+        raise ValidationError(_("This return request cannot be cancelled anymore."))
 
     old_status = return_request.status
 
@@ -250,30 +259,30 @@ def approve_return_request(*, return_request, user, note="", approved_amount=Non
     return_request = ReturnRequest.objects.select_for_update().get(pk=return_request.pk)
 
     if not can_manage(user, "returns"):
-        raise ValidationError("Only admins can approve return requests.")
+        raise ValidationError(_("Only admins can approve return requests."))
 
     if return_request.status not in [
         ReturnRequest.Status.SUBMITTED,
         ReturnRequest.Status.UNDER_REVIEW,
     ]:
-        raise ValidationError("This return request cannot be approved.")
+        raise ValidationError(_("This return request cannot be approved."))
 
     old_status = return_request.status
 
     return_items = list(return_request.items.select_for_update().order_by("pk"))
     if not return_items:
-        raise ValidationError("A return request must have at least one item.")
+        raise ValidationError(_("A return request must have at least one item."))
     requested_total = sum(
         (item.requested_refund_amount for item in return_items), Decimal("0.00")
     )
     if requested_total != return_request.total_requested_amount:
-        raise ValidationError("Return item amounts do not match the request total.")
+        raise ValidationError(_("Return item amounts do not match the request total."))
     if approved_amount is None:
         approved_amount = requested_total
     else:
         approved_amount = Decimal(str(approved_amount))
     if approved_amount < 0 or approved_amount > requested_total:
-        raise ValidationError("Approved amount must be between zero and requested total.")
+        raise ValidationError(_("Approved amount must be between zero and requested total."))
     approved_amount = approved_amount.quantize(Decimal("0.01"))
 
     return_request.status = ReturnRequest.Status.APPROVED
@@ -330,13 +339,13 @@ def reject_return_request(*, return_request, user, note=""):
     return_request = ReturnRequest.objects.select_for_update().get(pk=return_request.pk)
 
     if not can_manage(user, "returns"):
-        raise ValidationError("Only admins can reject return requests.")
+        raise ValidationError(_("Only admins can reject return requests."))
 
     if return_request.status not in [
         ReturnRequest.Status.SUBMITTED,
         ReturnRequest.Status.UNDER_REVIEW,
     ]:
-        raise ValidationError("This return request cannot be rejected.")
+        raise ValidationError(_("This return request cannot be rejected."))
 
     old_status = return_request.status
 
@@ -386,13 +395,13 @@ def mark_return_item_received(*, return_request, user, note=""):
     return_request = ReturnRequest.objects.select_for_update().get(pk=return_request.pk)
 
     if not can_manage(user, "returns"):
-        raise ValidationError("Only admins can mark return requests as received.")
+        raise ValidationError(_("Only admins can mark return requests as received."))
 
     if return_request.status not in [
         ReturnRequest.Status.APPROVED,
         ReturnRequest.Status.WAITING_FOR_ITEM,
     ]:
-        raise ValidationError("This return request cannot be marked as received.")
+        raise ValidationError(_("This return request cannot be marked as received."))
 
     old_status = return_request.status
 
@@ -433,7 +442,7 @@ def mark_return_refunded(*, return_request, user, note=""):
     return_request = ReturnRequest.objects.select_for_update().get(pk=return_request.pk)
 
     if not can_manage(user, "returns"):
-        raise ValidationError("Only admins can mark return requests as refunded.")
+        raise ValidationError(_("Only admins can mark return requests as refunded."))
 
     if return_request.status not in [
         ReturnRequest.Status.ITEM_RECEIVED,
@@ -441,19 +450,19 @@ def mark_return_refunded(*, return_request, user, note=""):
         ReturnRequest.Status.REFUND_PENDING,
         ReturnRequest.Status.REFUNDED,
     ]:
-        raise ValidationError("This return request cannot be marked as refunded.")
+        raise ValidationError(_("This return request cannot be marked as refunded."))
 
     from apps.settlements.models import ConfirmedRefund
 
     if return_request.total_approved_amount <= 0:
-        raise ValidationError("A zero-value return cannot be recorded as a monetary refund.")
+        raise ValidationError(_("A zero-value return cannot be recorded as a monetary refund."))
     verified = ConfirmedRefund.objects.filter(
         return_request_id=return_request.pk,
         payment__order_id=return_request.order_id,
         payment__status__in=["success", "refunded"],
     ).aggregate(amount=Sum("amount"))["amount"] or Decimal("0")
     if verified != return_request.total_approved_amount:
-        raise ValidationError("The approved return amount must match verified refund evidence.")
+        raise ValidationError(_("The approved return amount must match verified refund evidence."))
 
     if return_request.status == ReturnRequest.Status.REFUNDED:
         return return_request

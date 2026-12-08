@@ -1,14 +1,17 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 
 import { ThumbsDown, ThumbsUp, BadgeCheck, MessageSquareText } from "lucide-react";
 
+import { StatusBadge, statusKey } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Rating } from "@/components/ui/price";
 import { Notice } from "@/components/ui/states";
 import { useAuthStore } from "@/features/auth/auth-store";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { PaginatedResponse } from "@/types/api";
 
@@ -46,6 +49,8 @@ const initialForm: ReviewFormState = {
   comment: "",
 };
 
+const ratingValues = [5, 4, 3, 2, 1] as const;
+
 function buildFilters(filters: typeof emptyFilters): ProductReviewFilters {
   const params: ProductReviewFilters = {};
 
@@ -58,26 +63,6 @@ function buildFilters(filters: typeof emptyFilters): ProductReviewFilters {
   }
 
   return params;
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(value));
-}
-
-function getStatusBadgeClass(status: string) {
-  if (status === "approved") {
-    return "bg-success-soft text-success ring-1 ring-inset ring-success-line";
-  }
-
-  if (status === "rejected") {
-    return "bg-danger-soft text-danger ring-1 ring-inset ring-danger-line";
-  }
-
-  if (status === "hidden") {
-    return "bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200";
-  }
-
-  return "bg-warning-soft text-warning ring-1 ring-inset ring-warning-line";
 }
 
 function updateReviewInList(
@@ -96,6 +81,9 @@ export function ProductReviewsSection({
 }
 
 function ProductReviews({ productId }: ProductReviewsSectionProps) {
+  const t = useTranslations("reviews");
+  const tc = useTranslations("common");
+  const format = useFormat();
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -205,7 +193,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
       });
 
       setForm(initialForm);
-      setSuccessMessage("Review submitted and is waiting for approval.");
+      setSuccessMessage(t("form.success"));
       // Refresh the current query through the guarded effect, rather than
       // installing results for a filter captured before submission completed.
       setPage(1);
@@ -246,46 +234,53 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
     }
   }
 
+  /** Review-specific statuses (`hidden`); shared lifecycle values come from `common.status`. */
+  function statusLabel(status: string) {
+    const key = `status.${statusKey(status)}`;
+    return t.has(key as "status.hidden") ? t(key as "status.hidden") : undefined;
+  }
+
+  const ratingOptions = ratingValues.map((value) => (
+    <option key={value} value={String(value)}>{t("ratingOption", { count: value })}</option>
+  ));
   const label = "text-sm font-medium text-slate-800";
   const totalForBars = summary ? Math.max(1, ...Object.values(summary.rating_breakdown)) : 1;
   return (
     <section aria-labelledby="customer-reviews-heading" className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
       <div className="min-w-0 lg:sticky lg:top-36 lg:self-start">
         <p className="mb-eyebrow">
-          Reviews
+          {t("eyebrow")}
         </p>
 
         <h2 id="customer-reviews-heading" className="mb-display mt-3 text-[2.25rem] text-ink">
-          Customer reviews
+          {t("title")}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-muted">
-          Read customer feedback, filter reviews, and leave your own review
-          after a delivered order.
+          {t("description")}
         </p>
 
         {summary ? (
           <div className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm">
             <div className="flex items-end gap-4">
               <p data-numeric className="text-5xl font-semibold leading-none tracking-tight text-ink">
-                {summary.average_rating}
+                {format.number(summary.average_rating, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
               <div className="pb-0.5">
                 <Rating value={summary.average_rating} size={15} />
                 <p className="mt-1 text-sm text-muted">
-                  {summary.reviews_count} approved review
-                  {summary.reviews_count === 1 ? "" : "s"}
+                  {t("summary.approvedCount", { count: summary.reviews_count })}
                 </p>
               </div>
             </div>
-            <ul className="mt-5 space-y-2" aria-label="Rating breakdown">
+            <ul className="mt-5 space-y-2" aria-label={t("summary.breakdownLabel")}>
               {(["5", "4", "3", "2", "1"] as const).map((rating) => (
                 <li key={rating} className="grid grid-cols-[3.25rem_1fr_2rem] items-center gap-3 text-sm">
-                  <span className="text-slate-700">{rating} star</span>
+                  <span className="text-slate-700">{t("summary.breakdownRow", { count: Number(rating) })}</span>
                   <span className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                     <span className="block h-full rounded-full bg-ink" style={{ width: `${(summary.rating_breakdown[rating] / totalForBars) * 100}%` }} />
                   </span>
-                  <span data-numeric className="text-right font-medium text-slate-900">{summary.rating_breakdown[rating]}</span>
+                  <span data-numeric className="text-end font-medium text-slate-900">{format.number(summary.rating_breakdown[rating])}</span>
                 </li>
               ))}
             </ul>
@@ -298,12 +293,11 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
             className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm"
           >
             <h3 className="flex items-center gap-2 text-base font-semibold text-slate-950">
-              <MessageSquareText size={17} aria-hidden="true" />Write a review
+              <MessageSquareText size={17} aria-hidden="true" />{t("form.title")}
             </h3>
 
             <p className="mt-1.5 text-xs leading-5 text-muted">
-              Reviews are submitted for moderation. The backend only accepts
-              reviews for delivered orders.
+              {t("form.note")}
             </p>
 
             {formError ? (
@@ -317,7 +311,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
             <div className="mt-4 grid gap-3.5">
               <label className="block">
                 <span className={label}>
-                  Review rating
+                  {t("form.rating")}
                 </span>
                 <select
                   name="rating"
@@ -325,17 +319,13 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                   onChange={handleFormChange}
                   className="mt-1.5 mb-control mb-select"
                 >
-                  <option value="5">5 stars</option>
-                  <option value="4">4 stars</option>
-                  <option value="3">3 stars</option>
-                  <option value="2">2 stars</option>
-                  <option value="1">1 star</option>
+                  {ratingOptions}
                 </select>
               </label>
 
               <label className="block">
                 <span className={label}>
-                  Review title
+                  {t("form.reviewTitle")}
                 </span>
                 <input
                   name="title"
@@ -343,13 +333,14 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                   onChange={handleFormChange}
                   required
                   maxLength={120}
+                  dir="auto"
                   className="mt-1.5 mb-control"
                 />
               </label>
 
               <label className="block">
                 <span className={label}>
-                  Review comment
+                  {t("form.comment")}
                 </span>
                 <textarea
                   name="comment"
@@ -357,13 +348,14 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                   onChange={handleFormChange}
                   required
                   rows={4}
+                  dir="auto"
                   className="mt-1.5 mb-control"
                 />
               </label>
             </div>
 
             <Button type="submit" loading={isSubmitting} className="mt-4 w-full">
-              {isSubmitting ? "Submitting..." : "Submit review"}
+              {isSubmitting ? t("form.submitting") : t("form.submit")}
             </Button>
           </form>
         ) : null}
@@ -372,7 +364,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
       <div className="min-w-0">
         {isLoading ? (
           <div role="status" className="space-y-4">
-            <span className="sr-only">Loading reviews...</span>
+            <span className="sr-only">{t("list.loading")}</span>
             {[0, 1, 2].map((i) => <div key={i} aria-hidden="true" className="mb-skeleton h-36 rounded-2xl" />)}
           </div>
         ) : null}
@@ -383,17 +375,17 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
             <button
               type="button"
               onClick={() => setReload((value) => value + 1)}
-              className="ml-3 font-semibold underline"
+              className="ms-3 font-semibold underline"
             >
-              Retry reviews
+              {t("list.retry")}
             </button>
             {page > 1 && (
               <button
                 type="button"
                 onClick={() => setPage((value) => value - 1)}
-                className="ml-3 font-semibold underline"
+                className="ms-3 font-semibold underline"
               >
-                Previous review page
+                {t("list.previousPage")}
               </button>
             )}
           </div>
@@ -404,7 +396,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
             <div className="flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end">
               <label className="block flex-1">
                 <span className={label}>
-                  Rating filter
+                  {t("filters.rating")}
                 </span>
                 <select
                   name="rating"
@@ -412,18 +404,14 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                   onChange={handleFilterChange}
                   className="mt-1.5 mb-control mb-select"
                 >
-                  <option value="">All ratings</option>
-                  <option value="5">5 stars</option>
-                  <option value="4">4 stars</option>
-                  <option value="3">3 stars</option>
-                  <option value="2">2 stars</option>
-                  <option value="1">1 star</option>
+                  <option value="">{t("filters.allRatings")}</option>
+                  {ratingOptions}
                 </select>
               </label>
 
               <label className="block flex-1">
                 <span className={label}>
-                  Verified filter
+                  {t("filters.verified")}
                 </span>
                 <select
                   name="is_verified_purchase"
@@ -431,135 +419,129 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                   onChange={handleFilterChange}
                   className="mt-1.5 mb-control mb-select"
                 >
-                  <option value="">All reviews</option>
-                  <option value="true">Verified purchases</option>
-                  <option value="false">Not verified</option>
+                  <option value="">{t("filters.allReviews")}</option>
+                  <option value="true">{t("filters.verifiedOnly")}</option>
+                  <option value="false">{t("filters.notVerified")}</option>
                 </select>
               </label>
 
               <div className="flex gap-2">
                 <Button onClick={handleApplyFilters}>
-                  Apply filters
+                  {t("filters.apply")}
                 </Button>
 
                 <Button variant="secondary" onClick={handleClearFilters}>
-                  Clear
+                  {tc("actions.clear")}
                 </Button>
               </div>
             </div>
 
             <p className="mt-5 text-sm text-muted">
-              {reviewPage.count} matching review
-              {reviewPage.count === 1 ? "" : "s"} · {reviews.length} on this
-              page. Ratings above reflect all approved reviews.
+              {t("list.summary", { count: reviewPage.count, pageCount: format.number(reviews.length) })}
             </p>
             {!reviews.length ? (
               <div className="mt-5 rounded-2xl border border-dashed border-line-strong px-6 py-12 text-center">
                 <h3 className="text-lg font-semibold text-slate-950">
                   {Object.keys(activeFilters).length
-                    ? "No reviews match your filters"
-                    : "No reviews yet"}
+                    ? t("list.emptyFilteredTitle")
+                    : t("list.emptyTitle")}
                 </h3>
                 <p className="mt-2 text-sm text-muted">
-                  Reviews will appear here after customers submit feedback.
+                  {t("list.emptyDescription")}
                 </p>
               </div>
             ) : (
               <div className="mt-2 divide-y divide-line">
-                {reviews.map((review) => (
-                  <article key={review.id} className="py-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold uppercase text-slate-700" aria-hidden="true">
-                          {(review.customer_display || "M").slice(0, 1)}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-slate-900">{review.customer_display || "MallByte customer"}</p>
-                          <p className="text-xs text-muted">{formatDate(review.created_at)}</p>
+                {reviews.map((review) => {
+                  const author = review.customer_display || t("review.anonymous");
+                  return (
+                    <article key={review.id} className="py-6">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold uppercase text-slate-700" aria-hidden="true">
+                            {author.slice(0, 1)}
+                          </span>
+                          <div className="min-w-0">
+                            <p dir="auto" className="truncate text-sm font-medium text-slate-900">{author}</p>
+                            <p className="text-xs text-muted">{format.date(review.created_at)}</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {review.is_verified_purchase ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success-line">
+                              <BadgeCheck size={13} aria-hidden="true" />{t("review.verifiedPurchase")}
+                            </span>
+                          ) : null}
+                          <StatusBadge status={review.status} label={statusLabel(review.status)} />
                         </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {review.is_verified_purchase ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success-line">
-                            <BadgeCheck size={13} aria-hidden="true" />Verified purchase
-                          </span>
-                        ) : null}
-                        <span
-                          className={[
-                            "rounded-full px-2.5 py-0.5 text-xs font-medium capitalize",
-                            getStatusBadgeClass(review.status),
-                          ].join(" ")}
-                        >
-                          {review.status}
-                        </span>
+
+                      <div className="mt-4 flex items-center gap-2">
+                        <Rating value={review.rating} />
+                        <span className="sr-only">{t("review.ratingBy", { rating: format.number(review.rating), name: author })}</span>
                       </div>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-2">
-                      <Rating value={review.rating} />
-                      <span className="sr-only">{review.rating} / 5 by {review.customer_display || "MallByte customer"}</span>
-                    </div>
-                    <h3 className="mt-2 text-base font-semibold text-slate-950">
-                      {review.title}
-                    </h3>
-                    <p className="mt-1.5 max-w-prose text-[0.9375rem] leading-7 text-slate-600">
-                      {review.comment}
-                    </p>
-
-                    {review.rejected_reason ? (
-                      <p className="mt-3 text-sm text-danger">
-                        Rejection reason: {review.rejected_reason}
+                      <h3 dir="auto" className="mt-2 text-base font-semibold text-slate-950">
+                        {review.title}
+                      </h3>
+                      <p dir="auto" className="mt-1.5 max-w-prose text-[0.9375rem] leading-7 text-slate-600">
+                        {review.comment}
                       </p>
-                    ) : null}
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-                      <span className="mr-1">Was this helpful?</span>
-                      <button
-                        type="button"
-                        onClick={() => void handleVote(review.id, "helpful")}
-                        disabled={votingReviewId === review.id}
-                        className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
-                      >
-                        <ThumbsUp size={14} aria-hidden="true" />Helpful ({review.helpful_count})
-                      </button>
+                      {review.rejected_reason ? (
+                        <p className="mt-3 text-sm text-danger">
+                          {t("review.rejectionReason", { reason: review.rejected_reason })}
+                        </p>
+                      ) : null}
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleVote(review.id, "not_helpful")
-                        }
-                        disabled={votingReviewId === review.id}
-                        className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
-                      >
-                        <ThumbsDown size={14} aria-hidden="true" />Not helpful ({review.not_helpful_count})
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
+                        <span className="me-1">{t("review.helpfulPrompt")}</span>
+                        <button
+                          type="button"
+                          onClick={() => void handleVote(review.id, "helpful")}
+                          disabled={votingReviewId === review.id}
+                          className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
+                        >
+                          <ThumbsUp size={14} aria-hidden="true" />{t("review.helpful", { count: format.number(review.helpful_count) })}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleVote(review.id, "not_helpful")
+                          }
+                          disabled={votingReviewId === review.id}
+                          className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
+                        >
+                          <ThumbsDown size={14} aria-hidden="true" />{t("review.notHelpful", { count: format.number(review.not_helpful_count) })}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
             <nav
-              aria-label="Review pages"
-              className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-5"
+              aria-label={t("pagination.label")}
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5"
             >
               <button
                 type="button"
                 disabled={!reviewPage.previous}
                 onClick={() => setPage((value) => Math.max(1, value - 1))}
-                className="mb-btn mb-btn-secondary mb-btn-sm"
+                className="mb-btn mb-btn-secondary mb-btn-sm min-w-0 max-w-full whitespace-normal text-center"
               >
-                Previous reviews
+                {t("pagination.previous")}
               </button>
               <p className="text-sm text-muted">
-                Page {page} of {Math.max(1, Math.ceil(reviewPage.count / 20))}
+                {tc("pagination.pageOf", { page: format.number(page), pages: format.number(Math.max(1, Math.ceil(reviewPage.count / 20))) })}
               </p>
               <button
                 type="button"
                 disabled={!reviewPage.next}
                 onClick={() => setPage((value) => value + 1)}
-                className="mb-btn mb-btn-secondary mb-btn-sm"
+                className="mb-btn mb-btn-secondary mb-btn-sm min-w-0 max-w-full whitespace-normal text-center"
               >
-                Next reviews
+                {t("pagination.next")}
               </button>
             </nav>
           </>

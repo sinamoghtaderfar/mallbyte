@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { useTranslations } from "next-intl";
 import { apiClient } from "@/lib/api/client";
 import type {
   AlertRow, AuditRow, ErrorRow, HealthHistory, HealthSnapshot,
@@ -6,17 +7,23 @@ import type {
 } from "./types";
 
 const root = "/api/observability";
-export function apiError(error: unknown): string {
-  if (!axios.isAxiosError(error)) return "An unexpected error occurred.";
+export type ObservabilityTranslator = ReturnType<typeof useTranslations<"observability">>;
+/**
+ * Safe, translated error text. Server `detail` strings (already localized by the API) are shown
+ * truncated; other bodies are never exposed. Pass the `observability` translator of the caller.
+ */
+export function apiError(error: unknown, t: ObservabilityTranslator): string {
+  if (!axios.isAxiosError(error)) return t("errors.unexpected");
   const data: unknown = error.response?.data;
   if (data && typeof data === "object" && "detail" in data) {
     const detail = (data as {detail?: unknown}).detail;
     if (typeof detail === "string") return detail.slice(0, 280);
   }
-  if (error.response?.status === 403) return "Access denied. Your Observability role does not allow this operation.";
-  if (error.response?.status === 401) return "Session expired. Please sign in again.";
-  if (error.response?.status === 503) return "No current health snapshot. Check the scheduled Celery collector.";
-  return `Request failed (${error.response?.status ?? "network error"}).`;
+  if (error.response?.status === 403) return t("errors.forbidden");
+  if (error.response?.status === 401) return t("errors.sessionExpired");
+  if (error.response?.status === 503) return t("errors.noSnapshot");
+  const status = error.response?.status;
+  return status == null ? t("errors.requestFailedNetwork") : t("errors.requestFailed", { status: String(status) });
 }
 
 // Always use a local page number, never follow user-provided remote pagination URLs.

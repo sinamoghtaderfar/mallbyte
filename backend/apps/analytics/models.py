@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.support.storage import PrivateMediaStorage
 
@@ -16,30 +17,30 @@ def analytics_report_upload_path(instance, filename):
 
 
 class AnalyticsReportType(models.TextChoices):
-    SALES = "sales", "Sales"
-    ORDERS = "orders", "Orders"
-    PAYMENTS = "payments", "Payments"
-    PRODUCTS = "products", "Products"
-    SUPPORT = "support", "Support"
-    RETURNS = "returns", "Returns"
-    REVIEWS = "reviews", "Reviews"
+    SALES = "sales", _("Sales")
+    ORDERS = "orders", _("Orders")
+    PAYMENTS = "payments", _("Payments")
+    PRODUCTS = "products", _("Products")
+    SUPPORT = "support", _("Support")
+    RETURNS = "returns", _("Returns")
+    REVIEWS = "reviews", _("Reviews")
 
 
 class AnalyticsReportPeriod(models.TextChoices):
-    YESTERDAY = "yesterday", "Yesterday"
-    LAST_7_DAYS = "last_7_days", "Last 7 Days"
-    LAST_30_DAYS = "last_30_days", "Last 30 Days"
-    THIS_MONTH = "this_month", "This Month"
-    PREVIOUS_MONTH = "previous_month", "Previous Month"
-    ALL = "all", "All Time"
+    YESTERDAY = "yesterday", _("Yesterday")
+    LAST_7_DAYS = "last_7_days", _("Last 7 Days")
+    LAST_30_DAYS = "last_30_days", _("Last 30 Days")
+    THIS_MONTH = "this_month", _("This Month")
+    PREVIOUS_MONTH = "previous_month", _("Previous Month")
+    ALL = "all", _("All Time")
 
 
 class AnalyticsReportSchedule(models.Model):
     class FrequencyChoices(models.TextChoices):
-        DAILY = "daily", "Daily"
-        WEEKLY = "weekly", "Weekly"
-        MONTHLY = "monthly", "Monthly"
-        EVERY_N_DAYS = "every_n_days", "Every N Days"
+        DAILY = "daily", _("Daily")
+        WEEKLY = "weekly", _("Weekly")
+        MONTHLY = "monthly", _("Monthly")
+        EVERY_N_DAYS = "every_n_days", _("Every N Days")
 
     name = models.CharField(max_length=120)
 
@@ -256,10 +257,10 @@ class AnalyticsReportSchedule(models.Model):
 
 class AnalyticsGeneratedReport(models.Model):
     class StatusChoices(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSING = "processing", "Processing"
-        SUCCESS = "success", "Success"
-        FAILED = "failed", "Failed"
+        PENDING = "pending", _("Pending")
+        PROCESSING = "processing", _("Processing")
+        SUCCESS = "success", _("Success")
+        FAILED = "failed", _("Failed")
 
     id = models.UUIDField(
         primary_key=True,

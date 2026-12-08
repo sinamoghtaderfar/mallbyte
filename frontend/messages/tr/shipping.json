@@ -1,0 +1,85 @@
+{
+  "status": {
+    "pending": "Beklemede",
+    "ready_to_ship": "Kargoya hazır",
+    "shipped": "Kargoya verildi",
+    "in_transit": "Yolda",
+    "out_for_delivery": "Dağıtımda",
+    "delivered": "Teslim edildi",
+    "failed": "Başarısız",
+    "returned": "İade edildi",
+    "cancelled": "İptal edildi"
+  },
+  "carriers": {
+    "post": "Posta",
+    "dhl": "DHL",
+    "tipax": "Tipax",
+    "snapbox": "Snapbox",
+    "other": "Diğer"
+  },
+  "transition": "{from} → {to}",
+  "tracking": {
+    "title": "Gönderi takibi",
+    "loading": "Gönderi bilgileri yükleniyor…",
+    "loadError": "Gönderi bilgileri yüklenemedi.",
+    "emptyTitle": "Henüz gönderi oluşturulmadı.",
+    "emptyDescription": "Siparişiniz kargoya hazırlandığında takip bilgileri burada görünür.",
+    "count": "Bu sipariş için {count, plural, one {# gönderi} other {# gönderi}}.",
+    "defaultTitle": "Sipariş gönderisi",
+    "carrier": "Kargo firması",
+    "trackingNumber": "Takip numarası",
+    "trackShipment": "Gönderiyi takip et",
+    "shippedAt": "Kargoya verilme",
+    "deliveredAt": "Teslim tarihi",
+    "updates": "Teslimat güncellemeleri",
+    "noUpdates": "Henüz teslimat güncellemesi yok."
+  },
+  "addresses": {
+    "meta": {
+      "title": "Adresler"
+    },
+    "form": {
+      "title": "Adres ekle",
+      "description": "Sonraki siparişleriniz için bir teslimat adresi kaydedin.",
+      "titlePlaceholder": "Ev",
+      "lettersOnly": "Yalnızca harf kullanın. Rakamlara izin verilmez.",
+      "makeDefault": "Varsayılan adres yap",
+      "save": "Adresi kaydet",
+      "saving": "Kaydediliyor…"
+    },
+    "fields": {
+      "title": "Başlık",
+      "province": "İl",
+      "city": "Şehir",
+      "street": "Cadde",
+      "alley": "Sokak",
+      "buildingNumber": "Bina / Kapı numarası",
+      "floor": "Kat",
+      "unit": "Daire",
+      "postalCode": "Posta kodu",
+      "receiverName": "Alıcı adı",
+      "receiverPhone": "Alıcı telefonu"
+    },
+    "list": {
+      "title": "Adresler",
+      "description": "Kayıtlı teslimat adreslerinizi yönetin.",
+      "count": "{count, plural, one {# kayıtlı adres} other {# kayıtlı adres}}",
+      "retry": "Adresleri yeniden dene",
+      "loading": "Adresler yükleniyor…",
+      "emptyTitle": "Kayıtlı adres yok",
+      "emptyDescription": "İlk adresinizi formu kullanarak ekleyin.",
+      "default": "Varsayılan",
+      "postalCode": "Posta kodu: <ltr>{code}</ltr>",
+      "receiver": "Alıcı: {name} · <ltr>{phone}</ltr>",
+      "setDefault": "Varsayılan yap",
+      "delete": "Sil",
+      "pagesLabel": "Adres sayfaları"
+    },
+    "line": {
+      "building": "Bina {value}",
+      "floor": "Kat {value}",
+      "unit": "Daire {value}",
+      "separator": ", "
+    }
+  }
+}

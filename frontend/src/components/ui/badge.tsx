@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 export type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "info" | "ink";
@@ -38,7 +39,12 @@ const statusTones: Record<string, Tone> = {
 
 export function statusTone(status: string | null | undefined): Tone {
   if (!status) return "neutral";
-  return statusTones[status.toLowerCase().replace(/[\s-]+/g, "_")] ?? "neutral";
+  return statusTones[statusKey(status)] ?? "neutral";
+}
+
+/** Canonical lookup key for an API status value (`In Transit` and `in-transit` become `in_transit`). */
+export function statusKey(status: string) {
+  return status.toLowerCase().replace(/[\s-]+/g, "_");
 }
 
 export function humanize(value: string) {
@@ -46,7 +52,13 @@ export function humanize(value: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Status pill: tone from the raw API value, label from the API display text when provided. */
+/**
+ * Status pill: tone from the raw API value. Without an explicit `label` the canonical value is
+ * translated through `common.status.<value>`; unknown values are humanized, never hidden.
+ */
 export function StatusBadge({ status, label, className }: { status: string | null | undefined; label?: string | null; className?: string }) {
-  return <Badge tone={statusTone(status)} dot className={className}>{label || (status ? humanize(status) : "Unknown")}</Badge>;
+  const t = useTranslations("common");
+  const key = status ? `status.${statusKey(status)}` : null;
+  const text = label || (key && t.has(key as "status.pending") ? t(key as "status.pending") : status ? humanize(status) : t("states.unknown"));
+  return <Badge tone={statusTone(status)} dot className={className}>{text}</Badge>;
 }

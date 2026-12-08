@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Count, Prefetch
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -168,7 +169,7 @@ class CartViewSet(viewsets.GenericViewSet):
             cart.clear()
 
         return Response(
-            {"message": "Cart cleared successfully."},
+            {"message": _("Cart cleared successfully.")},
             status=status.HTTP_200_OK,
         )
 
@@ -246,7 +247,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         Ensure current user is a seller.
         """
         if not getattr(user, "is_seller", False):
-            raise PermissionDenied("Only sellers can access seller orders.")
+            raise PermissionDenied(_("Only sellers can access seller orders."))
 
     def _get_seller_queryset(self, user):
         """
@@ -314,13 +315,13 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         if not can_manage(request.user, "orders"):
             if order.user != request.user:
                 return Response(
-                    {"detail": "You cannot cancel this order."},
+                    {"detail": _("You cannot cancel this order.")},
                     status=status.HTTP_403_FORBIDDEN,
                 )
 
             if order.status != Order.StatusChoices.PENDING_PAYMENT:
                 return Response(
-                    {"detail": "Only pending payment orders can be cancelled."},
+                    {"detail": _("Only pending payment orders can be cancelled.")},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
@@ -487,7 +488,8 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
                 order=order,
                 template_key="order_status_updated",
                 order_id=order.order_number,
-                status_display=order.get_status_display(),
+                # The lazy label is stored in English and translated for each reader.
+                status_display=Order.StatusChoices(order.status).label,
                 metadata={"status": order.status},
             )
 

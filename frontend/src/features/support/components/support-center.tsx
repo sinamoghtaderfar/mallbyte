@@ -3,14 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Inbox, MessageSquarePlus, MessagesSquare } from "lucide-react";
+import { useTranslations } from "next-intl";
 
+import { humanize } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { StatCard } from "@/components/ui/card";
+import { Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/states";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { AccessDenied } from "@/features/auth/components/access-denied";
 import { getMyPermissions } from "@/features/rbac/api";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 import type { PaginatedResponse } from "@/types/api";
@@ -38,12 +42,9 @@ import {
   downloadSupportAttachment,
 } from "../api";
 import {
-  SUPPORT_CATEGORY_OPTIONS,
-  SUPPORT_PRIORITY_OPTIONS,
-  SUPPORT_STATUS_OPTIONS,
-  getCategoryLabel,
-  getPriorityLabel,
-  getStatusLabel,
+  SUPPORT_CATEGORIES,
+  SUPPORT_PRIORITIES,
+  SUPPORT_STATUSES,
 } from "../constants";
 import {
   getSupportCapabilities,
@@ -89,13 +90,19 @@ const EMPTY_SUMMARY: SupportSummary = {
   unassigned: 0,
 };
 
-function formatDate(value: string | null) {
-  if (!value) return "—";
-
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
+/** Labels for canonical ticket enums; unknown API values are humanized, never hidden. */
+function useSupportLabels() {
+  const t = useTranslations("support");
+  const label = (group: "statuses" | "priorities" | "categories" | "auditActions", value: string) => {
+    const key = `${group}.${value}` as "statuses.open";
+    return t.has(key) ? t(key) : humanize(value);
+  };
+  return {
+    status: (value: string) => label("statuses", value),
+    priority: (value: string) => label("priorities", value),
+    category: (value: string) => label("categories", value),
+    auditAction: (value: string) => label("auditActions", value),
+  };
 }
 
 function badgeClass(value: string) {
@@ -124,6 +131,9 @@ function CreateTicketForm({
   onCreated,
   onCancel,
 }: CreateTicketFormProps) {
+  const t = useTranslations("support.create");
+  const tc = useTranslations("common.actions");
+  const labels = useSupportLabels();
   const [subject, setSubject] = useState("");
   const [category, setCategory] =
     useState<SupportTicketCategory>("other");
@@ -140,7 +150,7 @@ function CreateTicketForm({
     event.preventDefault();
 
     if (!subject.trim() || !message.trim()) {
-      setError("Subject and message are required.");
+      setError(t("required"));
       return;
     }
 
@@ -183,11 +193,11 @@ function CreateTicketForm({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-foreground">
-            New support ticket
+            {t("title")}
           </h2>
 
           <p className="mt-1 text-sm text-muted">
-            Describe the issue clearly so support can help faster.
+            {t("description")}
           </p>
         </div>
 
@@ -196,7 +206,7 @@ function CreateTicketForm({
           onClick={onCancel}
           className="mb-btn mb-btn-secondary mb-btn-sm"
         >
-          Cancel
+          {tc("cancel")}
         </button>
       </div>
 
@@ -212,27 +222,27 @@ function CreateTicketForm({
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <label className="md:col-span-2">
           <span className="text-sm font-medium text-slate-700">
-            Subject
+            {t("subject")}
           </span>
 
           <input
-            aria-label="Ticket subject"
+            aria-label={t("subjectLabel")}
             value={subject}
             onChange={(event) =>
               setSubject(event.target.value)
             }
             className="mt-1.5 w-full mb-control"
-            placeholder="Example: Payment succeeded but order is missing"
+            placeholder={t("subjectPlaceholder")}
           />
         </label>
 
         <label>
           <span className="text-sm font-medium text-slate-700">
-            Category
+            {t("category")}
           </span>
 
           <select
-            aria-label="Ticket category"
+            aria-label={t("categoryLabel")}
             value={category}
             onChange={(event) =>
               setCategory(
@@ -241,12 +251,12 @@ function CreateTicketForm({
             }
             className="mt-1.5 w-full mb-control mb-select"
           >
-            {SUPPORT_CATEGORY_OPTIONS.map((option) => (
+            {SUPPORT_CATEGORIES.map((value) => (
               <option
-                key={option.value}
-                value={option.value}
+                key={value}
+                value={value}
               >
-                {option.label}
+                {labels.category(value)}
               </option>
             ))}
           </select>
@@ -255,11 +265,11 @@ function CreateTicketForm({
         <div className="grid grid-cols-3 gap-2">
           <label>
             <span className="text-xs font-medium text-slate-600">
-              Order ID
+              {t("orderId")}
             </span>
 
             <input
-              aria-label="Order ID"
+              aria-label={t("orderId")}
               type="number"
               min="1"
               value={orderId}
@@ -272,11 +282,11 @@ function CreateTicketForm({
 
           <label>
             <span className="text-xs font-medium text-slate-600">
-              Product ID
+              {t("productId")}
             </span>
 
             <input
-              aria-label="Product ID"
+              aria-label={t("productId")}
               type="number"
               min="1"
               value={productId}
@@ -289,11 +299,11 @@ function CreateTicketForm({
 
           <label>
             <span className="text-xs font-medium text-slate-600">
-              Return ID
+              {t("returnId")}
             </span>
 
             <input
-              aria-label="Return request ID"
+              aria-label={t("returnIdLabel")}
               type="number"
               min="1"
               value={returnRequestId}
@@ -307,18 +317,18 @@ function CreateTicketForm({
 
         <label className="md:col-span-2">
           <span className="text-sm font-medium text-slate-700">
-            Message
+            {t("message")}
           </span>
 
           <textarea
-            aria-label="Initial message"
+            aria-label={t("messageLabel")}
             value={message}
             onChange={(event) =>
               setMessage(event.target.value)
             }
             rows={6}
             className="mt-1.5 w-full resize-y mb-control"
-            placeholder="What happened, what did you expect, and what have you already tried?"
+            placeholder={t("messagePlaceholder")}
           />
         </label>
       </div>
@@ -329,7 +339,7 @@ function CreateTicketForm({
           disabled={submitting}
           className="mb-btn mb-btn-primary"
         >
-          {submitting ? "Creating..." : "Create ticket"}
+          {submitting ? t("submitting") : t("submit")}
         </button>
       </div>
     </form>
@@ -349,6 +359,7 @@ function TagManager({
   page,
   onChanged,
 }: TagManagerProps) {
+  const t = useTranslations("support.tags");
   const [name, setName] = useState("");
   const [color, setColor] = useState("#6b675f");
   const [busyId, setBusyId] =
@@ -402,7 +413,7 @@ function TagManager({
   async function removeTag(tag: SupportTag) {
     if (
       !window.confirm(
-        `Delete support tag "${tag.name}"?`,
+        t("deleteConfirm", { name: tag.name }),
       )
     ) {
       return;
@@ -424,11 +435,11 @@ function TagManager({
   return (
     <section aria-labelledby="support-tag-management-heading" className="mb-card p-5 sm:p-6">
       <h2 id="support-tag-management-heading" className="text-lg font-semibold text-foreground">
-        Tag management
+        {t("title")}
       </h2>
 
       <p className="mt-1 text-sm text-muted">
-        Managers can maintain the shared support taxonomy here. Showing the current support tag page.
+        {t("description")}
       </p>
 
       {error ? (
@@ -445,17 +456,17 @@ function TagManager({
         className="mt-4 flex flex-wrap gap-2"
       >
         <input
-          aria-label="New tag name"
+          aria-label={t("nameLabel")}
           value={name}
           onChange={(event) =>
             setName(event.target.value)
           }
-          placeholder="New tag"
+          placeholder={t("namePlaceholder")}
           className="mb-control min-w-48 flex-1"
         />
 
         <input
-          aria-label="New tag color"
+          aria-label={t("colorLabel")}
           type="color"
           value={color}
           onChange={(event) =>
@@ -469,7 +480,7 @@ function TagManager({
           disabled={busyId === "new"}
           className="mb-btn mb-btn-primary"
         >
-          Add tag
+          {t("add")}
         </button>
       </form>
 
@@ -493,7 +504,7 @@ function TagManager({
 
             {!tag.is_active ? (
               <span className="text-xs text-muted">
-                inactive
+                {t("inactive")}
               </span>
             ) : null}
 
@@ -505,7 +516,7 @@ function TagManager({
               }
               className="text-xs font-medium text-muted hover:text-foreground"
             >
-              {tag.is_active ? "Disable" : "Enable"}
+              {tag.is_active ? t("disable") : t("enable")}
             </button>
 
             <button
@@ -516,7 +527,7 @@ function TagManager({
               }
               className="text-xs font-medium text-danger hover:text-danger"
             >
-              Delete
+              {t("delete")}
             </button>
           </div>
         ))}
@@ -548,6 +559,10 @@ function TicketDetail({
   onChanged,
   onClose,
 }: TicketDetailProps) {
+  const t = useTranslations("support");
+  const tc = useTranslations("common.actions");
+  const format = useFormat();
+  const labels = useSupportLabels();
   const isCustomer =
     ticket.customer === currentUserId;
 
@@ -634,7 +649,7 @@ function TicketDetail({
       !capabilities.canAddInternalNote
     ) {
       setError(
-        "You do not have permission to add internal notes.",
+        t("detail.errors.internalNotePermission"),
       );
       return;
     }
@@ -644,7 +659,7 @@ function TicketDetail({
       !canPublicReply
     ) {
       setError(
-        "You do not have permission to reply to this ticket.",
+        t("detail.errors.replyPermission"),
       );
       return;
     }
@@ -689,17 +704,18 @@ function TicketDetail({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-eyebrow">
-              {ticket.ticket_number}
+              <Ltr>{ticket.ticket_number}</Ltr>
             </p>
 
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <h2 dir="auto" className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {ticket.subject}
             </h2>
 
             <p className="mt-2 text-sm text-muted">
-              {getCategoryLabel(ticket.category)}
-              {" · opened "}
-              {formatDate(ticket.created_at)}
+              {t("detail.openedLine", {
+                category: labels.category(ticket.category),
+                date: format.dateTime(ticket.created_at),
+              })}
             </p>
           </div>
 
@@ -708,7 +724,7 @@ function TicketDetail({
             onClick={onClose}
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Close panel
+            {t("detail.closePanel")}
           </button>
         </div>
 
@@ -718,7 +734,7 @@ function TicketDetail({
               ticket.status,
             )}
           >
-            {getStatusLabel(ticket.status)}
+            {labels.status(ticket.status)}
           </span>
 
           <span
@@ -726,7 +742,7 @@ function TicketDetail({
               ticket.priority,
             )}
           >
-            {getPriorityLabel(
+            {labels.priority(
               ticket.priority,
             )}
           </span>
@@ -755,33 +771,35 @@ function TicketDetail({
         <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-muted">
-              Customer
+              {t("detail.customer")}
             </dt>
 
             <dd className="mt-1 font-medium text-slate-800">
-              {ticket.customer_display ||
-                `#${ticket.customer}`}
+              {ticket.customer_display
+                ? <bdi>{ticket.customer_display}</bdi>
+                : <Ltr>{`#${ticket.customer}`}</Ltr>}
             </dd>
           </div>
 
           <div>
             <dt className="text-muted">
-              Assigned to
+              {t("detail.assignedTo")}
             </dt>
 
             <dd className="mt-1 font-medium text-slate-800">
-              {ticket.assigned_to_display ||
-                "Unassigned"}
+              {ticket.assigned_to_display
+                ? <bdi>{ticket.assigned_to_display}</bdi>
+                : t("unassigned")}
             </dd>
           </div>
 
           <div>
             <dt className="text-muted">
-              Last message
+              {t("detail.lastMessage")}
             </dt>
 
             <dd className="mt-1 font-medium text-slate-800">
-              {formatDate(
+              {format.dateTime(
                 ticket.last_message_at,
               )}
             </dd>
@@ -803,10 +821,10 @@ function TicketDetail({
           {capabilities.canAssign ? (
             <div>
               <label className="mb-eyebrow">
-                Assign ticket
+                {t("detail.assign")}
 
                 <select
-                  aria-label="Assign ticket"
+                  aria-label={t("detail.assign")}
                   value={assignee}
                   onChange={(event) =>
                     setAssignee(
@@ -816,7 +834,7 @@ function TicketDetail({
                   className="mt-1.5 mb-control mb-select"
                 >
                   <option value="">
-                    Select agent
+                    {t("detail.selectAgent")}
                   </option>
 
                   {agents.map((agent) => (
@@ -849,7 +867,7 @@ function TicketDetail({
                 }
                 className="mt-2 w-full mb-btn mb-btn-primary mb-btn-sm"
               >
-                Save assignee
+                {t("detail.saveAssignee")}
               </button>
             </div>
           ) : null}
@@ -857,10 +875,10 @@ function TicketDetail({
           {capabilities.canChangePriority ? (
             <div>
               <label className="mb-eyebrow">
-                Priority
+                {t("detail.priority")}
 
                 <select
-                  aria-label="Ticket priority"
+                  aria-label={t("detail.priorityLabel")}
                   value={priority}
                   onChange={(event) =>
                     setPriority(
@@ -870,13 +888,13 @@ function TicketDetail({
                   }
                   className="mt-1.5 mb-control mb-select"
                 >
-                  {SUPPORT_PRIORITY_OPTIONS.map(
-                    (option) => (
+                  {SUPPORT_PRIORITIES.map(
+                    (value) => (
                       <option
-                        key={option.value}
-                        value={option.value}
+                        key={value}
+                        value={value}
                       >
-                        {option.label}
+                        {labels.priority(value)}
                       </option>
                     ),
                   )}
@@ -902,7 +920,7 @@ function TicketDetail({
                 }
                 className="mt-2 w-full mb-btn mb-btn-secondary mb-btn-sm"
               >
-                Update priority
+                {t("detail.updatePriority")}
               </button>
             </div>
           ) : null}
@@ -910,10 +928,10 @@ function TicketDetail({
           {capabilities.canManageTags ? (
             <div>
               <label className="mb-eyebrow">
-                Add tag
+                {t("detail.addTag")}
 
                 <select
-                  aria-label="Add ticket tag"
+                  aria-label={t("detail.addTagLabel")}
                   value={tagId}
                   disabled={!tagsReady || busy === "add-tag"}
                   onChange={(event) =>
@@ -922,7 +940,7 @@ function TicketDetail({
                   className="mt-1.5 mb-control mb-select"
                 >
                   <option value="">
-                    Select tag
+                    {t("detail.selectTag")}
                   </option>
 
                   {availableTags.map(
@@ -960,14 +978,14 @@ function TicketDetail({
                 }
                 className="mt-2 w-full mb-btn mb-btn-secondary mb-btn-sm"
               >
-                Add tag
+                {t("detail.addTag")}
               </button>
             </div>
           ) : null}
 
           <div>
             <p className="mb-eyebrow">
-              Lifecycle
+              {t("detail.lifecycle")}
             </p>
 
             <div className="mt-1.5 grid gap-2">
@@ -990,7 +1008,7 @@ function TicketDetail({
                   }
                   className="mb-btn mb-btn-sm border-success-line bg-success-soft text-success hover:bg-success-soft"
                 >
-                  Resolve
+                  {t("detail.resolve")}
                 </button>
               ) : null}
 
@@ -1012,7 +1030,7 @@ function TicketDetail({
                   }
                   className="mb-btn mb-btn-secondary mb-btn-sm"
                 >
-                  Close
+                  {t("detail.close")}
                 </button>
               ) : null}
 
@@ -1037,7 +1055,7 @@ function TicketDetail({
                   }
                   className="mb-btn mb-btn-sm border-info-line bg-info-soft text-info hover:bg-info-soft"
                 >
-                  Reopen
+                  {t("detail.reopen")}
                 </button>
               ) : null}
             </div>
@@ -1048,8 +1066,8 @@ function TicketDetail({
       {capabilities.canManageTags &&
       ticket.tags_detail.length ? (
         <div className="flex flex-wrap gap-2 border-b border-line px-6 py-4">
-          <span className="mr-1 mb-eyebrow">
-            Remove tag
+          <span className="me-1 mb-eyebrow">
+            {t("detail.removeTag")}
           </span>
 
           {ticket.tags_detail.map(
@@ -1071,6 +1089,7 @@ function TicketDetail({
                       ),
                   )
                 }
+                aria-label={t("detail.removeTagLabel", { name: tag.name })}
                 className="inline-flex min-h-8 items-center rounded-full border border-line px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-danger-line hover:bg-danger-soft hover:text-danger"
               >
                 {tag.name} ×
@@ -1082,10 +1101,10 @@ function TicketDetail({
 
       <div className="p-5 sm:p-6">
         <h3 className="mb-eyebrow">
-          Conversation
+          {t("detail.conversation")}
         </h3>
 
-        <ol className="mt-4 grid gap-3" aria-label="Messages">
+        <ol className="mt-4 grid gap-3" aria-label={t("detail.messagesLabel")}>
           {ticket.messages.map(
             (message) => (
               <li key={message.id} className={message.sender === currentUserId ? "flex justify-end" : "flex justify-start"}>
@@ -1095,36 +1114,37 @@ function TicketDetail({
                   message.is_internal_note
                     ? "border-warning-line bg-warning-soft"
                     : message.sender === currentUserId
-                      ? "rounded-br-md border-ink/10 bg-slate-100"
-                      : "rounded-bl-md border-line bg-surface shadow-xs",
+                      ? "rounded-ee-md border-ink/10 bg-slate-100"
+                      : "rounded-es-md border-line bg-surface shadow-xs",
                 ].join(" ")}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-[0.6875rem] font-semibold text-on-action">
-                      {(message.sender_display || "U").trim().charAt(0).toUpperCase()}
+                      {(message.sender_display || t("detail.avatarFallback")).trim().charAt(0).toUpperCase()}
                     </span>
                     <span className="text-sm font-medium text-foreground">
-                      {message.sender_display ||
-                        `User #${message.sender}`}
-                      {message.sender === currentUserId ? <span className="ml-1 font-normal text-muted">(you)</span> : null}
+                      {message.sender_display
+                        ? <bdi>{message.sender_display}</bdi>
+                        : t("detail.senderFallback", { id: String(message.sender) })}
+                      {message.sender === currentUserId ? <span className="ms-1 font-normal text-muted">{t("detail.you")}</span> : null}
                     </span>
 
                     {message.is_internal_note ? (
                       <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
-                        Internal note
+                        {t("detail.internalNote")}
                       </span>
                     ) : null}
                   </div>
 
                   <time dateTime={message.created_at} className="text-xs text-muted">
-                    {formatDate(
+                    {format.dateTime(
                       message.created_at,
                     )}
                   </time>
                 </div>
 
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800 [overflow-wrap:anywhere]">
+                <p dir="auto" className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-800 [overflow-wrap:anywhere]">
                   {message.message}
                 </p>
               </article>
@@ -1134,7 +1154,7 @@ function TicketDetail({
 
           {!ticket.messages.length ? (
             <li className="text-sm text-muted">
-              No messages yet.
+              {t("detail.noMessages")}
             </li>
           ) : null}
         </ol>
@@ -1151,7 +1171,7 @@ function TicketDetail({
             {capabilities.canAddInternalNote ? (
               <label className="mb-2 flex min-h-9 items-center gap-2 px-1 text-sm text-slate-700">
                 <input
-                  aria-label="Internal note"
+                  aria-label={t("detail.internalNote")}
                   type="checkbox"
                   checked={internalNote}
                   onChange={(event) =>
@@ -1161,12 +1181,12 @@ function TicketDetail({
                   }
                 />
 
-                Internal note
+                {t("detail.internalNote")}
               </label>
             ) : null}
 
             <textarea
-              aria-label="Ticket reply"
+              aria-label={t("detail.replyLabel")}
               value={reply}
               onChange={(event) =>
                 setReply(
@@ -1176,14 +1196,14 @@ function TicketDetail({
               rows={4}
               placeholder={
                 internalNote
-                  ? "Write an internal note..."
-                  : "Write a reply..."
+                  ? t("detail.notePlaceholder")
+                  : t("detail.replyPlaceholder")
               }
               className="block w-full resize-y border-0 bg-transparent px-1 py-1 text-base text-foreground placeholder:text-muted focus:outline-none sm:text-sm"
             />
 
             <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-3">
-              <p className="text-xs text-muted">{internalNote ? "Visible to support staff only." : "The customer is notified of replies."}</p>
+              <p className="text-xs text-muted">{internalNote ? t("detail.noteHint") : t("detail.replyHint")}</p>
               <button
                 type="submit"
                 disabled={
@@ -1193,30 +1213,28 @@ function TicketDetail({
                 className="mb-btn mb-btn-primary"
               >
                 {internalNote
-                  ? "Add note"
-                  : "Send reply"}
+                  ? t("detail.addNote")
+                  : t("detail.sendReply")}
               </button>
             </div>
           </form>
         ) : ticket.status ===
           "closed" ? (
           <p className="mt-6 rounded-xl border border-line bg-sunken/60 p-4 text-sm text-muted">
-            This ticket is closed.
-            Reopen it before adding new
-            replies or attachments.
+            {t("detail.closedNotice")}
           </p>
         ) : null}
 
         {canAccessAttachments ? (
           <div className="mt-6 border-t border-line pt-5">
             <p className="text-sm font-semibold text-slate-700">
-              Attachments
+              {t("detail.attachments")}
             </p>
 
             {canUpload ? (
               <div className="mt-2 flex flex-wrap gap-2">
                 <input
-                  aria-label="Ticket attachment"
+                  aria-label={t("detail.attachmentLabel")}
                   type="file"
                   onChange={(event) =>
                     setFile(
@@ -1250,15 +1268,13 @@ function TicketDetail({
                   }
                   className="mb-btn mb-btn-secondary mb-btn-sm"
                 >
-                  Upload
+                  {tc("upload")}
                 </button>
               </div>
             ) : ticket.status ===
               "closed" ? (
               <p className="mt-2 text-sm text-muted">
-                New attachments cannot be
-                uploaded while this ticket
-                is closed.
+                {t("detail.attachmentsClosed")}
               </p>
             ) : null}
 
@@ -1272,15 +1288,16 @@ function TicketDetail({
                       onClick={() => void run("download", () => downloadSupportAttachment(ticket.id, attachment.id, attachment.original_filename), false)}
                       className="mb-btn mb-btn-secondary mb-btn-sm text-xs font-medium text-slate-600 hover:text-foreground"
                     >
-                      {attachment.original_filename ||
-                        `Attachment #${attachment.id}`}
+                      {attachment.original_filename
+                        ? <bdi>{attachment.original_filename}</bdi>
+                        : t("detail.attachmentFallback", { id: String(attachment.id) })}
                     </button>
                   ),
                 )}
               </div>
             ) : (
               <p className="mt-3 text-sm text-muted">
-                No attachments.
+                {t("detail.noAttachments")}
               </p>
             )}
           </div>
@@ -1307,8 +1324,8 @@ function TicketDetail({
               className="mb-btn mb-btn-secondary mb-btn-sm"
             >
               {auditLogs
-                ? "Refresh audit log"
-                : "Load audit log"}
+                ? t("detail.refreshAuditLog")
+                : t("detail.loadAuditLog")}
             </button>
 
             {auditLogs ? (
@@ -1320,19 +1337,19 @@ function TicketDetail({
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-sm font-semibold text-slate-700">
-                        {log.action}
+                        {labels.auditAction(log.action)}
                       </span>
 
                       <span className="text-xs text-muted">
-                        {formatDate(
+                        {format.dateTime(
                           log.created_at,
                         )}
                       </span>
                     </div>
 
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p dir="auto" className="mt-1 text-sm text-slate-600">
                       {log.description ||
-                        "No description"}
+                        t("detail.noDescription")}
                     </p>
                   </div>
                 ))}
@@ -1352,6 +1369,10 @@ type SupportCenterProps = {
 export function SupportCenter({
   initialTicketId,
 }: SupportCenterProps) {
+  const t = useTranslations("support");
+  const tp = useTranslations("common.pagination");
+  const format = useFormat();
+  const labels = useSupportLabels();
   const user = useAuthStore(
     (state) => state.user,
   );
@@ -1741,7 +1762,7 @@ export function SupportCenter({
     return (
       <main className="grid gap-6" aria-busy="true">
         <p role="status" className="text-sm text-muted">
-          Loading support workspace...
+          {t("workspace.loading")}
         </p>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}</div>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]"><Skeleton className="h-96 rounded-2xl" /><Skeleton className="h-96 rounded-2xl" /></div>
@@ -1755,8 +1776,8 @@ export function SupportCenter({
   ) {
     return (
       <AccessDenied
-        title="Sign in required"
-        description="Sign in to create and manage your support tickets."
+        title={t("workspace.signInTitle")}
+        description={t("workspace.signInDescription")}
       />
     );
   }
@@ -1764,16 +1785,16 @@ export function SupportCenter({
   return (
     <main className="min-w-0">
       <PageHeader
-        eyebrow={capabilities.isSupportStaff ? "Support operations" : "Help center"}
-        title={capabilities.isSupportStaff ? "Support desk" : "Customer support"}
+        eyebrow={capabilities.isSupportStaff ? t("workspace.staffEyebrow") : t("workspace.customerEyebrow")}
+        title={capabilities.isSupportStaff ? t("workspace.staffTitle") : t("workspace.customerTitle")}
         description={capabilities.isSupportStaff
-          ? "Work the support queue with actions controlled by your RBAC permissions."
-          : "Create tickets, follow replies, and keep your support history in one place."}
+          ? t("workspace.staffDescription")
+          : t("workspace.customerDescription")}
         actions={!capabilities.isSupportStaff ? (
           <Button variant={showCreate ? "secondary" : "primary"} aria-expanded={showCreate}
             onClick={() => setShowCreate((current) => !current)}>
             {showCreate ? null : <MessageSquarePlus size={16} aria-hidden="true" />}
-            {showCreate ? "Hide form" : "New ticket"}
+            {showCreate ? t("workspace.hideForm") : t("workspace.newTicket")}
           </Button>
         ) : null} />
 
@@ -1803,45 +1824,28 @@ export function SupportCenter({
         </div>
       ) : null}
 
-      <section aria-label="Ticket summary" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <section aria-label={t("summary.label")} className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
-          [
-            "Total",
-            summary.status.total,
-          ],
-          [
-            "Open",
-            summary.status.open,
-          ],
-          [
-            "Pending",
-            summary.status.pending,
-          ],
-          [
-            capabilities.isSupportStaff
-              ? "Unassigned"
-              : "Resolved",
-            capabilities.isSupportStaff
-              ? summary.unassigned
-              : summary.status
-                  .resolved,
-          ],
-        ].map(
-          ([label, value]) => (
-            <StatCard key={String(label)} label={label} value={value} />
-          ),
-        )}
+          { key: "total", label: t("summary.total"), value: summary.status.total },
+          { key: "open", label: t("summary.open"), value: summary.status.open },
+          { key: "pending", label: t("summary.pending"), value: summary.status.pending },
+          capabilities.isSupportStaff
+            ? { key: "unassigned", label: t("unassigned"), value: summary.unassigned }
+            : { key: "resolved", label: t("summary.resolved"), value: summary.status.resolved },
+        ].map((item) => (
+          <StatCard key={item.key} label={item.label} value={format.number(item.value)} />
+        ))}
       </section>
 
-      <section aria-label="Ticket filters" className="mt-6 mb-card p-4 sm:p-5">
+      <section aria-label={t("filters.label")} className="mt-6 mb-card p-4 sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label>
             <span className="mb-eyebrow">
-              Status
+              {t("filters.status")}
             </span>
 
             <select
-              aria-label="Filter status"
+              aria-label={t("filters.statusLabel")}
               value={
                 filters.status ?? ""
               }
@@ -1857,16 +1861,16 @@ export function SupportCenter({
               className="mt-1.5 mb-control mb-select"
             >
               <option value="">
-                All statuses
+                {t("filters.allStatuses")}
               </option>
 
-              {SUPPORT_STATUS_OPTIONS.map(
-                (option) => (
+              {SUPPORT_STATUSES.map(
+                (value) => (
                   <option
-                    key={option.value}
-                    value={option.value}
+                    key={value}
+                    value={value}
                   >
-                    {option.label}
+                    {labels.status(value)}
                   </option>
                 ),
               )}
@@ -1877,11 +1881,11 @@ export function SupportCenter({
             <>
               <label>
                 <span className="mb-eyebrow">
-                  Priority
+                  {t("filters.priority")}
                 </span>
 
                 <select
-                  aria-label="Filter priority"
+                  aria-label={t("filters.priorityLabel")}
                   value={
                     filters.priority ??
                     ""
@@ -1898,22 +1902,16 @@ export function SupportCenter({
                   className="mt-1.5 mb-control mb-select"
                 >
                   <option value="">
-                    All priorities
+                    {t("filters.allPriorities")}
                   </option>
 
-                  {SUPPORT_PRIORITY_OPTIONS.map(
-                    (option) => (
+                  {SUPPORT_PRIORITIES.map(
+                    (value) => (
                       <option
-                        key={
-                          option.value
-                        }
-                        value={
-                          option.value
-                        }
+                        key={value}
+                        value={value}
                       >
-                        {
-                          option.label
-                        }
+                        {labels.priority(value)}
                       </option>
                     ),
                   )}
@@ -1922,11 +1920,11 @@ export function SupportCenter({
 
               <label>
                 <span className="mb-eyebrow">
-                  Category
+                  {t("filters.category")}
                 </span>
 
                 <select
-                  aria-label="Filter category"
+                  aria-label={t("filters.categoryLabel")}
                   value={
                     filters.category ??
                     ""
@@ -1943,22 +1941,16 @@ export function SupportCenter({
                   className="mt-1.5 mb-control mb-select"
                 >
                   <option value="">
-                    All categories
+                    {t("filters.allCategories")}
                   </option>
 
-                  {SUPPORT_CATEGORY_OPTIONS.map(
-                    (option) => (
+                  {SUPPORT_CATEGORIES.map(
+                    (value) => (
                       <option
-                        key={
-                          option.value
-                        }
-                        value={
-                          option.value
-                        }
+                        key={value}
+                        value={value}
                       >
-                        {
-                          option.label
-                        }
+                        {labels.category(value)}
                       </option>
                     ),
                   )}
@@ -1967,11 +1959,11 @@ export function SupportCenter({
 
               <label>
                 <span className="mb-eyebrow">
-                  Assignment
+                  {t("filters.assignment")}
                 </span>
 
                 <select
-                  aria-label="Filter assignment"
+                  aria-label={t("filters.assignmentLabel")}
                   value={
                     filters.assigned_to ??
                     ""
@@ -1989,11 +1981,11 @@ export function SupportCenter({
                   className="mt-1.5 mb-control mb-select"
                 >
                   <option value="">
-                    All assignments
+                    {t("filters.allAssignments")}
                   </option>
 
                   <option value="me">
-                    Assigned to me
+                    {t("filters.assignedToMe")}
                   </option>
                 </select>
               </label>
@@ -2004,15 +1996,15 @@ export function SupportCenter({
 
       {capabilities.canManageTags ? (
         <nav
-          aria-label="Support tag pages"
+          aria-label={t("tagPages.label")}
           className="mt-6 mb-card p-5 text-sm text-slate-700"
         >
-          <p className="font-semibold">{tagPage.data.count} support tags</p>
+          <p className="font-semibold">{t("tagPages.count", { count: tagPage.data.count })}</p>
           <p className="mt-1 text-muted">
-            This page supplies tag management and the ticket tag selector.
+            {t("tagPages.description")}
           </p>
           {tagPage.loading ? (
-            <p role="status" className="mt-2">Loading support tags...</p>
+            <p role="status" className="mt-2">{t("tagPages.loading")}</p>
           ) : null}
           {tagPage.error ? (
             <p role="alert" className="mt-2 text-danger">{tagPage.error}</p>
@@ -2024,10 +2016,13 @@ export function SupportCenter({
               onClick={() => void refreshTags(tagPage.page - 1)}
               className="mb-btn mb-btn-secondary mb-btn-sm"
             >
-              Previous tag page
+              {t("tagPages.previous")}
             </button>
             <span>
-              Page {tagPage.page} of {Math.max(1, Math.ceil(tagPage.data.count / 20))}
+              {tp("pageOf", {
+                page: format.number(tagPage.page),
+                pages: format.number(Math.max(1, Math.ceil(tagPage.data.count / 20))),
+              })}
             </span>
             <button
               type="button"
@@ -2035,7 +2030,7 @@ export function SupportCenter({
               onClick={() => void refreshTags(tagPage.page + 1)}
               className="mb-btn mb-btn-secondary mb-btn-sm"
             >
-              Next tag page
+              {t("tagPages.next")}
             </button>
             {tagPage.error ? (
               <button
@@ -2043,7 +2038,7 @@ export function SupportCenter({
                 onClick={() => void refreshTags()}
                 className="mb-btn mb-btn-secondary mb-btn-sm"
               >
-                Retry support tags
+                {t("tagPages.retry")}
               </button>
             ) : null}
           </div>
@@ -2051,25 +2046,21 @@ export function SupportCenter({
       ) : null}
 
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
-        <section aria-label="Tickets" className="mb-card overflow-hidden xl:sticky xl:top-24">
+        <section aria-label={t("list.label")} className="mb-card overflow-hidden xl:sticky xl:top-24">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>
               <h2 className="text-base font-semibold tracking-tight text-foreground">
-                Tickets
+                {t("list.title")}
               </h2>
 
               <p className="text-xs text-muted">
-                {ticketPage.count}{" "}
-                ticket
-                {ticketPage.count === 1
-                  ? ""
-                  : "s"}
+                {t("list.count", { count: ticketPage.count })}
               </p>
             </div>
 
             {loading ? (
               <span className="text-xs text-muted">
-                Refreshing...
+                {t("list.refreshing")}
               </span>
             ) : null}
           </div>
@@ -2088,29 +2079,25 @@ export function SupportCenter({
                   }
                   aria-current={selectedTicketId === ticket.id ? "true" : undefined}
                   className={[
-                    "relative w-full px-5 py-4 text-left transition-colors hover:bg-slate-50 focus-visible:z-10",
+                    "relative w-full px-5 py-4 text-start transition-colors hover:bg-slate-50 focus-visible:z-10",
                     selectedTicketId ===
                     ticket.id
-                      ? "bg-ember-50/60 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand"
+                      ? "bg-ember-50/60 before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-brand"
                       : "",
                   ].join(" ")}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-foreground">
+                      <p dir="auto" className="truncate text-sm font-medium text-foreground">
                         {
                           ticket.subject
                         }
                       </p>
 
                       <p className="mt-1 text-xs text-muted">
-                        <span className="font-mono">{
-                          ticket.ticket_number
-                        }</span>
+                        <Ltr className="font-mono">{ticket.ticket_number}</Ltr>
                         {" · "}
-                        {getCategoryLabel(
-                          ticket.category,
-                        )}
+                        {labels.category(ticket.category)}
                       </p>
                     </div>
 
@@ -2119,7 +2106,7 @@ export function SupportCenter({
                         ticket.status,
                       )}
                     >
-                      {getStatusLabel(
+                      {labels.status(
                         ticket.status,
                       )}
                     </span>
@@ -2131,20 +2118,21 @@ export function SupportCenter({
                         ticket.priority,
                       )}
                     >
-                      {getPriorityLabel(
+                      {labels.priority(
                         ticket.priority,
                       )}
                     </span>
 
                     {capabilities.isSupportStaff ? (
                       <span className="text-xs text-muted">
-                        {ticket.assigned_to_display ||
-                          "Unassigned"}
+                        {ticket.assigned_to_display
+                          ? <bdi>{ticket.assigned_to_display}</bdi>
+                          : t("unassigned")}
                       </span>
                     ) : null}
 
-                    <span className="ml-auto text-xs text-muted">
-                      {formatDate(
+                    <span className="ms-auto text-xs text-muted">
+                      {format.dateTime(
                         ticket.updated_at,
                       )}
                     </span>
@@ -2158,8 +2146,7 @@ export function SupportCenter({
               .length ? (
               <div className="px-5 py-12 text-center">
                 <Inbox size={22} className="mx-auto text-muted" aria-hidden="true" />
-                <p className="mt-3 text-sm text-muted">No tickets match these
-                filters.</p>
+                <p className="mt-3 text-sm text-muted">{t("list.empty")}</p>
               </div>
             ) : null}
           </div>
@@ -2176,11 +2163,11 @@ export function SupportCenter({
               }
               className={buttonStyles({ variant: "secondary", size: "small" })}
             >
-              Previous
+              {tp("previous")}
             </button>
 
             <span className="text-xs text-muted">
-              Page {page}
+              {t("list.page", { page: format.number(page) })}
             </span>
 
             <button
@@ -2193,7 +2180,7 @@ export function SupportCenter({
               }
               className={buttonStyles({ variant: "secondary", size: "small" })}
             >
-              Next
+              {tp("next")}
             </button>
           </div>
         </section>
@@ -2218,13 +2205,11 @@ export function SupportCenter({
             <div>
               <span className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 ring-8 ring-slate-50" aria-hidden="true"><MessagesSquare size={22} /></span>
               <p role={detailLoading ? "status" : undefined} className="font-semibold text-foreground">
-                {detailLoading ? "Loading conversation..." : "Select a ticket"}
+                {detailLoading ? t("placeholder.loading") : t("placeholder.title")}
               </p>
 
               <p className="mt-1 text-sm text-muted">
-                Open a ticket to view
-                the conversation and
-                available actions.
+                {t("placeholder.description")}
               </p>
             </div>
           </section>

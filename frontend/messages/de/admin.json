@@ -1,0 +1,35 @@
+{
+  "controlCenter": {
+    "eyebrow": "MallByte / Arbeitsbereich",
+    "title": "Admin-Kontrollzentrum",
+    "description": "Ein Arbeitsbereich für Marktplatzbetrieb, Inhaltsverwaltung und Finanzaufsicht. Jeder Bereich prüft seine eigenen Berechtigungen.",
+    "snapshotLabel": "Live-Momentaufnahme",
+    "loading": "Wird geladen",
+    "ordersThisMonth": "Bestellungen in diesem Monat",
+    "ordersFromAnalytics": "Aus der Plattformanalyse",
+    "ordersRequiresPermission": "Erfordert die Berechtigung für Plattformanalysen",
+    "pendingSellerApplications": "Ausstehende Verkäuferanträge",
+    "reviewApplications": "Anträge prüfen",
+    "returnRequests": "Rücksendeanträge",
+    "openReturnsQueue": "Rücksendewarteschlange öffnen",
+    "descriptions": {
+      "orders": "Kundenbestellungen und Bearbeitungsstatus.",
+      "productCategories": "Produktkategorien verwalten.",
+      "support": "Supportanfragen von Kunden verwalten.",
+      "returns": "Rücksendungen und verifizierte Rückerstattungsabläufe.",
+      "shipments": "Pakete und Zustellvorgänge.",
+      "inventory": "Lagerbestand, Reservierungen und Lageraktivität.",
+      "stockTransfers": "Umlagerungen zwischen Lagern.",
+      "sellers": "Anträge prüfen und Shops verifizieren.",
+      "financialOverview": "Alle Analyse-, Hauptbuch- und Prüfwerkzeuge an einem Ort.",
+      "cashFlowAnalytics": "Cashflow, Rückerstattungen und Trends über mehrere Währungen.",
+      "reconciliation": "Verkäuferhauptbuch, Abweichungsberichte und CSV-Exporte.",
+      "auditMonitoring": "Prüfprotokollverlauf, offene Warnungen und kontrollierte Prüfungen.",
+      "content": "Seiten, Banner, Ankündigungen, FAQs und Navigation. Erfordert eine Inhaltsrolle.",
+      "observability": "Systemzustand, API-Protokolle, Warnungen und Vorfälle. Erfordert eine Observability-Rolle.",
+      "opsWorkflows": "Genehmigte Betriebs-Workflows und Runbooks.",
+      "userManagement": "Konten anzeigen und autorisierte Kontoschließungen verwalten.",
+      "superAdmin": "Benutzer, Rollen, Produktmoderation und Prüfprotokoll. Nur für Superuser."
+    }
+  }
+}

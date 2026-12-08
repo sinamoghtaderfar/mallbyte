@@ -1,0 +1,81 @@
+{
+  "status": {
+    "unpaid": "Unbezahlt"
+  },
+  "list": {
+    "eyebrow": "Auftragsabwicklung",
+    "title": "Verkäuferbestellungen",
+    "description": "Verwalten Sie Bestellungen mit Ihren Produkten und führen Sie bezahlte Bestellungen durch den Abwicklungsprozess.",
+    "loading": "Verkäuferbestellungen werden geladen…",
+    "loadErrorTitle": "Verkäuferbestellungen konnten nicht geladen werden",
+    "retry": "Verkäuferbestellungen erneut laden",
+    "emptyTitle": "Noch keine Verkäuferbestellungen.",
+    "emptyDescription": "Bestellungen mit Ihren Produkten erscheinen hier, sobald Kunden ihren Kauf abschließen.",
+    "columns": {
+      "order": "Bestellung",
+      "fulfillment": "Abwicklung",
+      "payment": "Zahlung",
+      "sellerTotal": "Verkäufersumme",
+      "action": "Aktion"
+    },
+    "itemCount": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "pagesLabel": "Seiten der Verkäuferbestellungen",
+    "summary": "{count, plural, one {# Verkäuferbestellung} other {# Verkäuferbestellungen}} · Seite {page} von {pages}",
+    "pageOnly": "Seite {page}",
+    "previous": "Vorherige Verkäuferbestellungen",
+    "next": "Nächste Verkäuferbestellungen"
+  },
+  "detail": {
+    "eyebrow": "Verkäuferbestellung",
+    "breadcrumbs": {
+      "orders": "Verkäuferbestellungen",
+      "detail": "Bestelldetails"
+    },
+    "loading": "Verkäuferbestellung wird geladen…",
+    "loadErrorTitle": "Diese Bestellung konnte nicht geladen werden",
+    "backToOrders": "Zurück zu den Verkäuferbestellungen",
+    "notFoundTitle": "Bestellung nicht gefunden.",
+    "processingDescription": "Ihre Artikel werden vorbereitet. Das Versandteam aktualisiert die Status „Versandt“ und „Zugestellt“, sobald Ihre Sendung bearbeitet wird.",
+    "markProcessing": "Als „In Bearbeitung“ markieren",
+    "updating": "Wird aktualisiert…",
+    "updated": "Ihr Abwicklungsstatus wurde aktualisiert.",
+    "statusListLabel": "Bestellstatus",
+    "sellerStatus": "Ihre Abwicklung: {status}",
+    "orderStatus": "Gesamtbestellung: {status}",
+    "paymentStatus": "Zahlung: {status}",
+    "items": {
+      "title": "Ihre Artikel",
+      "description": "Nur die Artikel, die Ihr Shop in dieser Bestellung verkauft hat.",
+      "columns": {
+        "product": "Produkt",
+        "quantity": "Menge",
+        "total": "Summe"
+      },
+      "sku": "SKU: <code>{sku}</code>",
+      "quantityLabel": "Menge:",
+      "sellerTotal": "Verkäufersumme"
+    },
+    "history": {
+      "title": "Verlauf der Gesamtbestellung",
+      "description": "Dies ist der Verlauf der Gesamtbestellung, nicht der Abwicklungsverlauf einzelner Verkäufer.",
+      "empty": "Noch kein Statusverlauf.",
+      "transition": "{from} → {to}",
+      "created": "Erstellt"
+    },
+    "address": {
+      "title": "Lieferadresse",
+      "receiver": "Empfänger",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "full": "{address}, {postalCode} {city}, {province}",
+      "customerNote": "Kundenhinweis"
+    },
+    "dates": {
+      "title": "Wichtige Zeitpunkte",
+      "created": "Erstellt",
+      "paid": "Bezahlt",
+      "delivered": "Zugestellt",
+      "notSet": "Nicht festgelegt"
+    }
+  }
+}

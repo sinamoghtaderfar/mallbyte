@@ -1,0 +1,180 @@
+{
+  "labels": {
+    "new": "Yeni",
+    "bestseller": "Çok satan",
+    "discounted": "İndirimli",
+    "limited": "Sınırlı üretim",
+    "preorder": "Ön sipariş"
+  },
+  "noImage": "Görsel yok",
+  "featured": "Öne çıkan",
+  "unknownBrand": "Bilinmeyen marka",
+  "brandAndCategory": "{brand} · {category}",
+  "availability": {
+    "inStock": "Stokta",
+    "soldOut": "Tükendi",
+    "onlyLeft": "{count, plural, one {Son # ürün} other {Son # ürün}}",
+    "available": "{count, plural, one {# adet mevcut} other {# adet mevcut}}",
+    "outOfStock": "Stokta yok",
+    "unavailable": "Şu anda mevcut değil"
+  },
+  "detail": {
+    "loading": "Ürün yükleniyor…",
+    "loadError": "Ürün yüklenemedi",
+    "notFound": "Ürün bulunamadı",
+    "backToProducts": "Ürünlere dön",
+    "imagesLabel": "Ürün görselleri",
+    "showImage": "{total} görselden {index}. görseli göster",
+    "openImage": "{name} görselini tam boyutta aç",
+    "summaryLabel": "Ürün özeti",
+    "noRatings": "Henüz puan yok",
+    "ratingWithReviews": "{rating} · {count, plural, one {# değerlendirme} other {# değerlendirme}}",
+    "noRatingsWithReviews": "Henüz puan yok · {count, plural, one {# değerlendirme} other {# değerlendirme}}",
+    "variants": {
+      "title": "Satıcının sunduğu seçenekler",
+      "note": "Bilgi amaçlı gösterilir. Sipariş tamamlanırken ürün listelendiği şekliyle eklenir.",
+      "inStock": "{price} · Stok: {stock}",
+      "soldOut": "{price} · Tükendi",
+      "sku": "SKU: <code>{sku}</code>"
+    },
+    "assurances": {
+      "secureCheckout": "Güvenli ödeme",
+      "trackedShipping": "Takip edilebilir kargo",
+      "returns": "Hesabınızdan iade"
+    },
+    "facts": {
+      "seller": "Satıcı",
+      "sku": "SKU",
+      "rating": "Puan",
+      "ratingValue": "{rating} / 5",
+      "reviews": "Değerlendirmeler",
+      "popularity": "Popülerlik",
+      "views": "{count, plural, one {# görüntülenme} other {# görüntülenme}}"
+    },
+    "recentlyViewed": "Son görüntülenenler",
+    "contactSupport": "Sorularınız mı var? Destekle iletişime geçin",
+    "description": "Açıklama",
+    "noDescription": "Açıklama mevcut değil.",
+    "attributes": "Özellikler",
+    "specifications": "Teknik özellikler",
+    "weight": "Ağırlık",
+    "dimensions": "Boyutlar (U × G × Y)",
+    "dimensionsValue": "{length} × {width} × {height}"
+  },
+  "list": {
+    "eyebrow": "Pazaryeri",
+    "title": "Ürünler",
+    "resultsFor": "<em>“{query}”</em> için sonuçlar",
+    "description": "Bağımsız satıcılardan özenle seçilmiş ürünler. Kategori, marka, fiyat ve stok durumuna göre filtreleyin.",
+    "showFilters": "Filtreler",
+    "hideFilters": "Filtreleri gizle",
+    "resultCount": "{count, plural, one {# ürün bulundu} other {# ürün bulundu}}",
+    "sortBy": "Sırala",
+    "sort": {
+      "newestFirst": "Önce en yeniler",
+      "priceAsc": "Fiyat: düşükten yükseğe",
+      "priceDesc": "Fiyat: yüksekten düşüğe",
+      "mostViewed": "En çok görüntülenen",
+      "newest": "En yeni"
+    },
+    "activeFilters": "Etkin filtreler:",
+    "chips": {
+      "search": "Arama: {value}",
+      "category": "Kategori",
+      "brand": "Marka",
+      "minPrice": "En düşük fiyat: {value}",
+      "maxPrice": "En yüksek fiyat: {value}",
+      "inStock": "Stokta",
+      "onSale": "İndirimde",
+      "label": "Etiket: {value}",
+      "sort": "Sıralama: {value}",
+      "remove": "Filtreyi kaldır: {filter}"
+    },
+    "filters": {
+      "heading": "Ürünleri filtrele",
+      "search": "Ürün ara",
+      "searchPlaceholder": "Lamba, sırt çantası, …",
+      "priceRange": "Fiyat aralığı",
+      "minPrice": "En düşük fiyat",
+      "maxPrice": "En yüksek fiyat",
+      "maxPricePlaceholder": "Fark etmez",
+      "label": "Etiket",
+      "anyLabel": "Tüm etiketler",
+      "inStockOnly": "Yalnızca stoktakiler",
+      "hasDiscount": "İndirimli",
+      "apply": "Filtreleri uygula",
+      "priceRangeInvalid": "En düşük fiyat en yüksek fiyatı aşamaz."
+    },
+    "results": {
+      "label": "Ürün sonuçları",
+      "loading": "Ürünler yükleniyor…",
+      "error": "Ürünler yüklenemedi",
+      "emptyFilteredTitle": "Filtrelerinizle eşleşen ürün yok",
+      "emptyTitle": "Henüz ürün yok",
+      "emptyFilteredDescription": "Mevcut filtreleri değiştirmeyi veya temizlemeyi deneyin.",
+      "emptyDescription": "Ürünler satışa sunulduğunda burada görünecek."
+    },
+    "pagination": {
+      "label": "Ürün sayfaları",
+      "summary": "Sayfa {page}/{pages} · {count, plural, one {# ürün} other {# ürün}}",
+      "perPage": "Sayfa başına"
+    }
+  },
+  "referenceFields": {
+    "category": {
+      "label": "Kategori",
+      "filterBlank": "Tüm kategoriler",
+      "formBlank": "Kategori seçin",
+      "selected": "Seçili kategori #{id}",
+      "pages": "Kategori sayfaları",
+      "previous": "Önceki kategori seçenekleri",
+      "next": "Sonraki kategori seçenekleri",
+      "summary": "{count, plural, one {# ana kategori} other {# ana kategori}} · Sayfa {page}/{pages}"
+    },
+    "brand": {
+      "label": "Marka",
+      "filterBlank": "Tüm markalar",
+      "formBlank": "Marka yok",
+      "selected": "Seçili marka #{id}",
+      "pages": "Marka sayfaları",
+      "previous": "Önceki marka seçenekleri",
+      "next": "Sonraki marka seçenekleri",
+      "summary": "{count, plural, one {# marka} other {# marka}} · Sayfa {page}/{pages}"
+    },
+    "retry": "Seçenekleri yeniden yükle",
+    "loading": "Seçenekler yükleniyor…",
+    "unavailable": "Seçenekler kullanılamıyor"
+  },
+  "related": {
+    "eyebrow": "Benzer ürünler",
+    "title": "Bunları da <em>beğenebilirsiniz</em>",
+    "loading": "Benzer ürünler yükleniyor…",
+    "emptyTitle": "Henüz benzer ürün yok",
+    "emptyDescription": "Benzer ürünler mevcut olduğunda burada görünecek."
+  },
+  "categoryIntroduction": {
+    "label": "Seçili kategori"
+  },
+  "categoryManager": {
+    "title": "Ürün kategorileri",
+    "searchLabel": "Kategori bul",
+    "add": "Kategori ekle",
+    "empty": "Kategori bulunamadı.",
+    "editLabel": "Düzenle: {name}",
+    "pagesLabel": "Kategori sayfaları",
+    "editor": {
+      "editTitle": "Kategoriyi düzenle",
+      "addTitle": "Kategori ekle",
+      "name": "Ad",
+      "description": "Açıklama",
+      "parent": "Üst kategori kimliği",
+      "order": "Görüntüleme sırası",
+      "active": "Etkin",
+      "image": "Kategori görseli",
+      "imageTooLarge": "En fazla 8 MB boyutunda bir görsel seçin.",
+      "preview": "Kategori önizlemesi",
+      "removeImage": "Görseli kaldır",
+      "save": "Kategoriyi kaydet"
+    }
+  }
+}

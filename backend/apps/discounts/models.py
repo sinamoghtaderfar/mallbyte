@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from apps.orders.models import Cart, Order
 from apps.products.models import Category, Product
@@ -24,8 +26,8 @@ class Discount(models.Model):
     """
 
     class DiscountTypeChoices(models.TextChoices):
-        PERCENTAGE = "percentage", "Percentage"
-        FIXED_AMOUNT = "fixed_amount", "Fixed Amount"
+        PERCENTAGE = "percentage", _("Percentage")
+        FIXED_AMOUNT = "fixed_amount", _("Fixed Amount")
 
     code = models.CharField(
         max_length=50,
@@ -134,13 +136,13 @@ class Discount(models.Model):
 
     def clean(self):
         if self.discount_type == self.DiscountTypeChoices.PERCENTAGE and self.value > 100:
-            raise ValidationError({"value": "Percentage discount cannot be more than 100."})
+            raise ValidationError({"value": gettext("Percentage discount cannot be more than 100.")})
 
         if self.end_at and self.start_at and self.end_at <= self.start_at:
-            raise ValidationError({"end_at": "End date must be after start date."})
+            raise ValidationError({"end_at": gettext("End date must be after start date.")})
 
         if self.max_discount_amount is not None and self.max_discount_amount < 0:
-            raise ValidationError({"max_discount_amount": "Maximum discount amount cannot be negative."})
+            raise ValidationError({"max_discount_amount": gettext("Maximum discount amount cannot be negative.")})
 
     def save(self, *args, **kwargs):
         self.code = self.code.strip().upper()
@@ -183,7 +185,7 @@ class Discount(models.Model):
         """
 
         if not isinstance(cart, Cart):
-            raise ValidationError("Invalid cart.")
+            raise ValidationError(gettext("Invalid cart."))
 
         product_ids = set(self.applicable_products.values_list("id", flat=True))
         category_ids = set(self.applicable_categories.values_list("id", flat=True))
@@ -227,27 +229,27 @@ class Discount(models.Model):
 
     def validate_for_cart(self, user, cart):
         if not self.is_active:
-            raise ValidationError("This discount is not active.")
+            raise ValidationError(gettext("This discount is not active."))
 
         if not self.is_started:
-            raise ValidationError("This discount has not started yet.")
+            raise ValidationError(gettext("This discount has not started yet."))
 
         if self.is_expired:
-            raise ValidationError("This discount has expired.")
+            raise ValidationError(gettext("This discount has expired."))
 
         if not self.has_total_usage_left:
-            raise ValidationError("This discount usage limit has been reached.")
+            raise ValidationError(gettext("This discount usage limit has been reached."))
 
         if not self.has_user_usage_left(user):
-            raise ValidationError("You have already used this discount too many times.")
+            raise ValidationError(gettext("You have already used this discount too many times."))
 
         if cart.subtotal < self.min_order_amount:
-            raise ValidationError("Cart subtotal is lower than the minimum order amount.")
+            raise ValidationError(gettext("Cart subtotal is lower than the minimum order amount."))
 
         discount_amount = self.calculate_discount_amount(cart)
 
         if discount_amount <= 0:
-            raise ValidationError("This discount is not applicable to this cart.")
+            raise ValidationError(gettext("This discount is not applicable to this cart."))
 
         return discount_amount
 

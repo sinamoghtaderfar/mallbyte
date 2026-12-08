@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import faCommon from "../../../../../messages/fa/common.json";
+import faShipping from "../../../../../messages/fa/shipping.json";
 import { getOrderShipments, type ShipmentDetail } from "../../api";
 
 import { OrderShipmentTracking } from "../order-shipment-tracking";
@@ -166,6 +170,26 @@ describe("OrderShipmentTracking", () => {
     expect(screen.getByText("Shipped → Delivered")).toBeInTheDocument();
 
     expect(screen.getByText("Shipment delivered.")).toBeInTheDocument();
+  });
+
+  it("renders Persian labels with an RTL transition and isolated tracking number", async () => {
+    mockedGetOrderShipments.mockResolvedValue([makeShipment()]);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <NextIntlClientProvider locale="fa" messages={{ common: faCommon, shipping: faShipping }} onError={(error) => { throw error; }}>
+        {children}
+      </NextIntlClientProvider>
+    );
+
+    render(<OrderShipmentTracking orderId={9} />, { wrapper });
+
+    expect(await screen.findByText(faShipping.status.shipped)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: faShipping.tracking.title })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: faShipping.tracking.trackShipment })).toHaveAttribute("href", "https://tracking.example.com/TPX-123456");
+    expect(screen.getByText(faShipping.carriers.post)).toBeInTheDocument();
+    expect(screen.getByText(`${faShipping.status.pending} ← ${faShipping.status.shipped}`)).toBeInTheDocument();
+    expect(screen.getByText("TPX-123456")).toHaveAttribute("dir", "ltr");
+    expect(screen.getByText("SHP-20260917-44F730")).toHaveAttribute("dir", "ltr");
+    expect(screen.queryByText("Shipped")).not.toBeInTheDocument();
   });
 
   it("shows an error when shipment loading fails", async () => {

@@ -71,6 +71,13 @@ class Notification(models.Model):
 
     metadata = models.JSONField(default=dict, blank=True)
 
+    # Template-based notifications keep their key and data, so the in-app list can show
+    # them in the language the person is reading. ``language`` is the language of the
+    # stored title and message (the recipient's language when it was created).
+    template_key = models.CharField(max_length=80, blank=True, default="", db_default="")
+    template_context = models.JSONField(default=dict, blank=True, db_default={})
+    language = models.CharField(max_length=8, blank=True, default="", db_default="")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

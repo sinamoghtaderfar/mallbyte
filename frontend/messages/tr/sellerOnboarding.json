@@ -1,0 +1,81 @@
+{
+  "sellerStatus": {
+    "pending": "İnceleme bekliyor",
+    "approved": "Onaylandı",
+    "rejected": "Reddedildi",
+    "suspended": "Askıya alındı",
+    "offboarded": "Ayrılış tamamlandı"
+  },
+  "application": {
+    "eyebrow": "Satıcı başvurusu",
+    "title": "MallByte'ta satış yapmak için başvurun",
+    "description": "Bir satıcı profili oluşturun. Onaydan sonra satıcı paneli ve mağaza ayarları kullanılabilir hâle gelir.",
+    "fields": {
+      "storeName": "Mağaza adı",
+      "storeNamePlaceholder": "MallByte Örnek Mağaza",
+      "description": "Açıklama",
+      "descriptionPlaceholder": "Bu mağazanın ne sattığını bize anlatın.",
+      "businessPhone": "İş telefonu",
+      "businessPhonePlaceholder": "+905321234567",
+      "businessEmail": "İş e-postası",
+      "website": "Web sitesi",
+      "accountHolder": "Hesap sahibi",
+      "accountHolderPlaceholder": "Ayşe Yılmaz",
+      "iban": "IBAN",
+      "ibanPlaceholder": "TR..."
+    },
+    "submit": "Başvuruyu gönder",
+    "submitting": "Gönderiliyor…",
+    "checkStatus": "Durumu kontrol et",
+    "nextTitle": "Sırada ne var?",
+    "nextSteps": {
+      "created": "1. Satıcı başvurunuz “İnceleme bekliyor” durumuyla oluşturulur.",
+      "review": "2. Bir yönetici başvurunuzu yönetim panelinden onaylayabilir veya reddedebilir.",
+      "approved": "3. Onaydan sonra satıcı paneli ve mağaza ayarları açılır."
+    }
+  },
+  "status": {
+    "loading": "Satıcı durumu yükleniyor…",
+    "noApplicationTitle": "Henüz satıcı başvurusu yok",
+    "noApplicationDescription": "Henüz satıcı olmak için başvurmadınız. Satıcı profilinizi oluşturmak için başvuru gönderin.",
+    "apply": "Satıcı olarak başvur",
+    "loadError": "Satıcı durumu yüklenemedi",
+    "notFound": "Satıcı profili bulunamadı",
+    "eyebrow": "Satıcı durumu",
+    "noDescription": "Henüz mağaza açıklaması yok.",
+    "businessEmail": "İş e-postası",
+    "businessPhone": "İş telefonu",
+    "appliedAt": "Başvuru tarihi",
+    "verifiedAt": "Doğrulanma tarihi",
+    "notAvailable": "Mevcut değil",
+    "openDashboard": "Paneli aç",
+    "backToProducts": "Ürünlere dön",
+    "meaningTitle": "Durumların anlamı",
+    "meaning": {
+      "pending": "<strong>İnceleme bekliyor:</strong> başvuru, yönetici incelemesini bekliyor.",
+      "approved": "<strong>Onaylandı:</strong> satıcı hesabı aktif.",
+      "rejected": "<strong>Reddedildi:</strong> başvuru yönetici tarafından reddedildi."
+    }
+  },
+  "profileAction": {
+    "title": "MallByte'ta satış yapın",
+    "checking": "Satıcı durumunuz kontrol ediliyor…",
+    "error": "Satıcı durumunuz kontrol edilemedi. Lütfen tekrar deneyin.",
+    "retry": "Satıcı durumunu yeniden kontrol et",
+    "labels": {
+      "applicationStatus": "Başvuru durumunu görüntüle",
+      "dashboard": "Satıcı paneline git",
+      "closureHistory": "Kapanış geçmişini görüntüle",
+      "sellerStatus": "Satıcı durumunu görüntüle",
+      "apply": "Satıcı olun"
+    },
+    "descriptions": {
+      "pending": "Başvurunuz inceleme bekliyor.",
+      "rejected": "Satıcı başvurunuzla ilgili kararı inceleyin.",
+      "approved": "Mağazanızı, ürünlerinizi ve siparişlerinizi yönetin.",
+      "offboarded": "Mağazanız kapatıldı. Süreç geçmişinize buradan ulaşabilirsiniz.",
+      "suspended": "Satıcı hesabınız askıya alındı. Ayrıntılar için durumunuzu görüntüleyin.",
+      "none": "Satıcı profilinizi oluşturun ve incelenmek üzere başvuru gönderin."
+    }
+  }
+}

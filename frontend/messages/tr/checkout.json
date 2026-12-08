@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "title": "Siparişi tamamla"
+  },
+  "loading": "Sipariş sayfası yükleniyor…",
+  "loadErrorTitle": "Sipariş sayfası yüklenemedi",
+  "empty": {
+    "title": "Sepetiniz boş",
+    "description": "Siparişi tamamlamadan önce sepetinize ürün ekleyin.",
+    "browseProducts": "Ürünlere göz atın"
+  },
+  "header": {
+    "back": "Sepet",
+    "step": "Siparişi tamamla · Adım 2/2",
+    "title": "Teslimat bilgileri",
+    "description": "Kayıtlı bir adres seçin, indirim kodu uygulayın ve siparişinizi verin."
+  },
+  "cart": {
+    "syncError": "Sepet değişiklikleri eşitlenemedi. Sipariş vermeden önce sepete dönüp sayfayı yeniden yükleyin.",
+    "pending": "Sipariş verilmeden önce sepet değişikliklerinin tamamlanması bekleniyor."
+  },
+  "address": {
+    "title": "Teslimat adresi",
+    "saved": "Kayıtlı adres",
+    "manual": "Adresi elle girin",
+    "option": "{title} - {city}",
+    "optionDefault": "{title} (Varsayılan) - {city}",
+    "optionSelected": "{title} (Seçili) - {city}",
+    "pagesLabel": "Kayıtlı adres sayfaları",
+    "previous": "Önceki kayıtlı adresler",
+    "next": "Sonraki kayıtlı adresler",
+    "pageSummary": "Sayfa {page}/{pages} · {count, plural, one {# kayıtlı adres} other {# kayıtlı adres}}",
+    "manage": "Adresleri yönet",
+    "loading": "Kayıtlı adresler yükleniyor… Adresi elle de girebilirsiniz.",
+    "loadError": "Kayıtlı adresler yüklenemedi. Adresi elle girin veya yeniden deneyin.",
+    "retry": "Kayıtlı adresleri yeniden dene",
+    "empty": "Henüz kayıtlı adresiniz yok. Adresler sayfasından bir adres oluşturabilir veya elle devam edebilirsiniz."
+  },
+  "fields": {
+    "receiverName": "Alıcı adı",
+    "receiverPhone": "Alıcı telefonu",
+    "province": "İl",
+    "city": "Şehir",
+    "address": "Adres",
+    "postalCode": "Posta kodu",
+    "lettersOnly": "Yalnızca harf kullanın. Rakamlara izin verilmez."
+  },
+  "discount": {
+    "title": "İndirim",
+    "code": "İndirim kodu",
+    "apply": "Kodu uygula",
+    "checking": "Kontrol ediliyor…",
+    "required": "Önce bir indirim kodu girin.",
+    "applied": "{title} uygulandı",
+    "amount": "İndirim: {amount}",
+    "remove": "Kaldır"
+  },
+  "note": {
+    "title": "Satıcıya not",
+    "label": "Müşteri notu"
+  },
+  "summary": {
+    "title": "Sipariş özeti",
+    "quantity": "Adet: {quantity}",
+    "subtotal": "Ara toplam",
+    "discount": "İndirim (<ltr>{code}</ltr>)",
+    "total": "Toplam",
+    "placeOrder": "Siparişi ver",
+    "placing": "Sipariş oluşturuluyor…",
+    "paymentHint": "Ödemeyi bir sonraki ekranda onaylayacaksınız. Stok, sipariş oluşturulduğunda ayrılır.",
+    "backToCart": "Sepete dön"
+  }
+}

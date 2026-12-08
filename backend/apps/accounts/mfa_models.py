@@ -100,6 +100,9 @@ class AdminMFAChallenge(models.Model):
 class SecurityNotice(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     recipient = models.EmailField()
+    # English source text of the event; it is translated when the email is sent.
     event = models.CharField(max_length=160)
+    # Recipient language captured when the notice was queued, so retries send the same email.
+    language = models.CharField(max_length=8, blank=True, default="", db_default="")
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(null=True, db_index=True)

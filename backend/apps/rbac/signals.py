@@ -4,6 +4,7 @@ from django.db.models import F
 from django.db.models.signals import m2m_changed, post_delete, post_save, pre_delete, pre_save
 from django.dispatch import receiver
 from django.utils import timezone
+from django.utils.translation import gettext_noop as N_
 
 from apps.accounts.mfa_models import AdminMFAChallenge
 from apps.accounts.models import OTP, User
@@ -46,7 +47,8 @@ def revoke_changes(snapshot):
             continue
         OTP.objects.filter(email=user.email, is_used=False).update(is_used=True)
         AdminMFAChallenge.objects.filter(user=user, used_at=None).update(used_at=timezone.now(), pending_password="")
-        event = "Privileged access granted or changed. A fresh MFA sign-in is required." if current - previous else "Privileged access removed or reduced."
+        event = (N_("Privileged access granted or changed. A fresh MFA sign-in is required.")
+                 if current - previous else N_("Privileged access removed or reduced."))
         AdminLog.objects.create(admin=None, action="change_permission", target_user=user,
                                 details={"granted": sorted(current - previous), "removed": sorted(previous - current)})
         queue_notice(user, event)

@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "django_celery_beat",
     "apps.observability",
     "apps.settlements",
+    "apps.localization",
 ]
 
 MIDDLEWARE = [
@@ -73,6 +74,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Resolves the request language: lang parameter, Accept-Language, account, English.
+    "apps.localization.middleware.RequestLanguageMiddleware",
     "apps.observability.middleware.RequestLogMiddleware",
     "apps.accounts.mfa_authentication.BearerTransactionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -148,7 +151,13 @@ AUTH_PASSWORD_VALIDATORS = [
 AUTH_USER_MODEL = "accounts.User"
 
 # Internationalization
-LANGUAGE_CODE = "en-us"
+# Interface languages mirror frontend/src/i18n/locales.ts; see docs/i18n/README.md.
+from apps.localization.languages import DEFAULT_LANGUAGE  # noqa: E402
+from apps.localization.languages import LANGUAGES as SUPPORTED_LANGUAGE_NAMES  # noqa: E402
+
+LANGUAGE_CODE = DEFAULT_LANGUAGE
+LANGUAGES = list(SUPPORTED_LANGUAGE_NAMES)
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True

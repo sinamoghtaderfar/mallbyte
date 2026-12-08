@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { getOrder } from "@/features/orders/api";
@@ -10,11 +10,15 @@ import { getReturnAvailability } from "../eligibility";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { controlStyles } from "@/components/ui/input";
+import { ContentText, Ltr } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { createReturnRequest } from "../api";
+import { useReturnLabels } from "../labels";
 import type { ReturnItemCondition, ReturnReason } from "../types";
 
 type ItemFormState = {
@@ -26,28 +30,18 @@ type ItemFormState = {
   customer_note: string;
 };
 
-const reasonOptions: Array<{ value: ReturnReason; label: string }> = [
-  { value: "damaged", label: "Damaged item" },
-  { value: "wrong_item", label: "Wrong item" },
-  { value: "defective", label: "Defective" },
-  { value: "not_as_described", label: "Not as described" },
-  { value: "size_or_fit", label: "Size or fit issue" },
-  { value: "changed_mind", label: "Changed mind" },
-  { value: "late_delivery", label: "Late delivery" },
-  { value: "other", label: "Other" },
+const reasonOptions: ReturnReason[] = [
+  "damaged",
+  "wrong_item",
+  "defective",
+  "not_as_described",
+  "size_or_fit",
+  "changed_mind",
+  "late_delivery",
+  "other",
 ];
 
-const conditionOptions: Array<{ value: ReturnItemCondition; label: string }> = [
-  { value: "new", label: "New" },
-  { value: "opened", label: "Opened" },
-  { value: "used", label: "Used" },
-  { value: "damaged", label: "Damaged" },
-  { value: "unknown", label: "Unknown" },
-];
-
-function formatMoney(value: string) {
-  return `${Number(value).toLocaleString()} IRR`;
-}
+const conditionOptions: ReturnItemCondition[] = ["new", "opened", "used", "damaged", "unknown"];
 
 function clampQuantity(value: number, maxQuantity: number) {
   if (!Number.isFinite(value)) {
@@ -60,6 +54,9 @@ function clampQuantity(value: number, maxQuantity: number) {
 export function ReturnRequestForm() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const t = useTranslations("returns.form");
+  const format = useFormat();
+  const labels = useReturnLabels();
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [items, setItems] = useState<Record<number, ItemFormState>>({});
@@ -160,7 +157,7 @@ export function ReturnRequestForm() {
     if (!order) return;
 
     if (selectedItems.length === 0) {
-      setFormError("Select at least one item to return.");
+      setFormError(t("selectAtLeastOne"));
       return;
     }
 
@@ -188,7 +185,7 @@ export function ReturnRequestForm() {
   if (isLoading) {
     return (
       <div className="grid gap-6" aria-busy="true">
-        <p role="status" className="sr-only">Loading return form...</p>
+        <p role="status" className="sr-only">{t("loading")}</p>
         <Skeleton className="h-20 max-w-md" />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-56 rounded-2xl" /></div>
       </div>
@@ -197,22 +194,22 @@ export function ReturnRequestForm() {
 
   if (error) {
     return (
-      <Notice tone="danger" title="We couldn't load the return form">{error}</Notice>
+      <Notice tone="danger" title={t("loadError")}>{error}</Notice>
     );
   }
 
   if (!order) {
     return (
-      <EmptyState title="Order not found." action={<Link href="/orders" className={buttonStyles({ variant: "secondary" })}>View your orders</Link>} />
+      <EmptyState title={t("orderNotFound")} action={<Link href="/orders" className={buttonStyles({ variant: "secondary" })}>{t("viewOrders")}</Link>} />
     );
   }
 
   if (!Object.values(items).some((item) => item.maxQuantity > 0)) {
     return (
       <section className="grid max-w-2xl gap-4">
-        <h1>This order is not returnable yet</h1>
-        <Notice tone="warning">No delivered items with remaining returnable quantity were found.</Notice>
-        <div><Link href={`/orders/${order.id}`} className={buttonStyles({ variant: "secondary" })}>Back to order</Link></div>
+        <h1>{t("notReturnableTitle")}</h1>
+        <Notice tone="warning">{t("notReturnableDescription")}</Notice>
+        <div><Link href={`/orders/${order.id}`} className={buttonStyles({ variant: "secondary" })}>{t("backToOrder")}</Link></div>
       </section>
     );
   }
@@ -222,15 +219,15 @@ export function ReturnRequestForm() {
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-6">
-      <PageHeader eyebrow="Return request" title="Request a return"
-        description={<>Order <span className="font-mono text-foreground">{order.order_number}</span> · choose the items to send back and tell us why.</>}
-        crumbs={[{ href: "/orders", label: "Orders" }, { href: `/orders/${order.id}`, label: "Order details" }, { label: "Return" }]} />
+      <PageHeader eyebrow={t("eyebrow")} title={t("title")}
+        description={t.rich("description", { number: order.order_number, ltr: (chunks) => <Ltr className="font-mono text-foreground">{chunks}</Ltr> })}
+        crumbs={[{ href: "/orders", label: t("breadcrumbOrders") }, { href: `/orders/${order.id}`, label: t("breadcrumbOrder") }, { label: t("breadcrumbReturn") }]} />
 
       {formError ? <Notice tone="danger">{formError}</Notice> : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>
-          <CardHeader eyebrow="Step 1" title="Select items" description="Only delivered items with a returnable quantity can be selected." />
+          <CardHeader eyebrow={t("stepOne")} title={t("selectTitle")} description={t("selectDescription")} />
           <ul className="mt-5 grid gap-3">
             {order.items.map((item) => {
               const itemState = items[item.id];
@@ -243,49 +240,55 @@ export function ReturnRequestForm() {
                       onChange={(event) => updateItem(item.id, { enabled: event.target.checked })}
                       className="mt-1 size-4 shrink-0" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-foreground">{item.product_name}</span>
-                      <span className="mt-0.5 block text-xs text-muted"><span className="font-mono">SKU: {item.product_sku}</span> · Ordered quantity: {item.quantity}</span>
+                      <ContentText className="block font-medium text-foreground">{item.product_name}</ContentText>
+                      <span className="mt-0.5 block text-xs text-muted">
+                        {t.rich("itemMeta", {
+                          sku: item.product_sku,
+                          quantity: format.number(item.quantity),
+                          ltr: (chunks) => <Ltr className="font-mono">{chunks}</Ltr>,
+                        })}
+                      </span>
                       <span className={`mt-1.5 block text-xs ${returnable ? "text-success" : "text-muted"}`}>
-                        {itemState?.maxQuantity ? `${itemState.maxQuantity} returnable` : "Not yet delivered or no returnable quantity left"}
+                        {itemState?.maxQuantity ? t("returnable", { count: itemState.maxQuantity }) : t("notReturnable")}
                       </span>
                     </span>
-                    <span className="text-sm font-semibold text-foreground" data-numeric>{formatMoney(item.total_price)}</span>
+                    <span className="text-sm font-semibold text-foreground" data-numeric>{labels.amount(item.total_price)}</span>
                   </label>
 
                   {itemState?.enabled ? (
                     <div className="grid gap-4 border-t border-line bg-sunken/40 p-4 md:grid-cols-2">
                       {itemState.maxQuantity > 1 ? (
                         <label className="grid gap-1.5 text-sm">
-                          <span className="font-medium text-foreground">Quantity</span>
+                          <span className="font-medium text-foreground">{t("quantity")}</span>
                           <input type="number" inputMode="numeric" min={1} max={itemState.maxQuantity} value={itemState.quantity}
                             onChange={(event) => updateItem(item.id, { quantity: Number(event.target.value) })} className={controlStyles} />
-                          <span className="text-xs text-muted">Max: {itemState.maxQuantity}</span>
+                          <span className="text-xs text-muted">{t("max", { max: format.number(itemState.maxQuantity) })}</span>
                         </label>
                       ) : (
                         <div className="grid gap-1.5 text-sm">
-                          <span className="font-medium text-foreground">Quantity</span>
-                          <p className="flex min-h-11 items-center rounded-xl border border-line bg-surface px-3.5 text-slate-700">1 item will be returned.</p>
+                          <span className="font-medium text-foreground">{t("quantity")}</span>
+                          <p className="flex min-h-11 items-center rounded-xl border border-line bg-surface px-3.5 text-slate-700">{t("singleUnit", { count: 1 })}</p>
                         </div>
                       )}
                       <label className="grid gap-1.5 text-sm">
-                        <span className="font-medium text-foreground">Item condition</span>
-                        <select value={itemState.condition} className={`${controlStyles} mb-select pr-10`}
+                        <span className="font-medium text-foreground">{t("condition")}</span>
+                        <select value={itemState.condition} className={`${controlStyles} mb-select pe-10`}
                           onChange={(event) => updateItem(item.id, { condition: event.target.value as ReturnItemCondition })}>
-                          {conditionOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                          {conditionOptions.map((option) => <option key={option} value={option}>{labels.condition(option)}</option>)}
                         </select>
                       </label>
                       <label className="grid gap-1.5 text-sm md:col-span-2">
-                        <span className="font-medium text-foreground">Why are you returning this item?</span>
-                        <select value={itemState.reason} className={`${controlStyles} mb-select pr-10`}
+                        <span className="font-medium text-foreground">{t("reason")}</span>
+                        <select value={itemState.reason} className={`${controlStyles} mb-select pe-10`}
                           onChange={(event) => updateItem(item.id, { reason: event.target.value as ReturnReason })}>
-                          {reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                          {reasonOptions.map((option) => <option key={option} value={option}>{labels.reason(option)}</option>)}
                         </select>
                       </label>
                       <label className="grid gap-1.5 text-sm md:col-span-2">
-                        <span className="font-medium text-foreground">Describe the issue</span>
-                        <textarea value={itemState.customer_note} rows={3} className={`${controlStyles} min-h-24 resize-y`}
+                        <span className="font-medium text-foreground">{t("note")}</span>
+                        <textarea value={itemState.customer_note} rows={3} dir="auto" className={`${controlStyles} min-h-24 resize-y`}
                           onChange={(event) => updateItem(item.id, { customer_note: event.target.value })}
-                          placeholder="Example: The item arrived damaged, is missing parts, or does not work as expected." />
+                          placeholder={t("notePlaceholder")} />
                       </label>
                     </div>
                   ) : null}
@@ -297,23 +300,20 @@ export function ReturnRequestForm() {
 
         <aside className="lg:sticky lg:top-24">
           <Card>
-            <CardHeader eyebrow="Step 2" title="Return details" />
+            <CardHeader eyebrow={t("stepTwo")} title={t("summaryTitle")} />
             <p className="mt-4 text-sm text-foreground" aria-live="polite" data-numeric>
               {chosenItems.length
-                ? `${chosenItems.length} product${chosenItems.length === 1 ? "" : "s"} selected · ${chosenUnits} unit${chosenUnits === 1 ? "" : "s"}`
-                : "No items selected yet."}
+                ? t("selection", { products: chosenItems.length, units: chosenUnits })
+                : t("noSelection")}
             </p>
             <div className="mt-4 rounded-xl border border-line bg-sunken/60 p-4 text-sm text-slate-700">
-              <p className="font-medium text-foreground">Refund review</p>
-              <p className="mt-1 leading-6">
-                MallByte support will review this request. If it is approved,
-                the refund will be sent back to the original payment method.
-              </p>
+              <p className="font-medium text-foreground">{t("reviewTitle")}</p>
+              <p className="mt-1 leading-6">{t("reviewDescription")}</p>
             </div>
             <Button type="submit" className="mt-5 w-full" loading={isSubmitting}>
-              {isSubmitting ? "Submitting..." : "Submit return request"}
+              {isSubmitting ? t("submitting") : t("submit")}
             </Button>
-            <Link href={`/orders/${order.id}`} className={buttonStyles({ variant: "quiet", className: "mt-2 w-full" })}>Back to order</Link>
+            <Link href={`/orders/${order.id}`} className={buttonStyles({ variant: "quiet", className: "mt-2 w-full" })}>{t("backToOrder")}</Link>
           </Card>
         </aside>
       </div>

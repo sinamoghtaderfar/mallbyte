@@ -1,6 +1,7 @@
 """Serializers for order-level and seller-specific shipments."""
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.orders.models import Order, SellerOrderFulfillment
@@ -238,7 +239,7 @@ class ShipmentCreateSerializer(serializers.Serializer):
     def validate_order(self, order):
         user = self.context["request"].user
         if not can_manage(user, "shipments"):
-            raise serializers.ValidationError("Shipment management permission is required.")
+            raise serializers.ValidationError(_("Shipment management permission is required."))
         if (
             order.status
             not in {
@@ -247,7 +248,7 @@ class ShipmentCreateSerializer(serializers.Serializer):
             }
             or order.payment_status != Order.PaymentStatusChoices.PAID
         ):
-            raise serializers.ValidationError("Shipment requires a paid order.")
+            raise serializers.ValidationError(_("Shipment requires a paid order."))
         return order
 
     def validate(self, attrs):
@@ -263,35 +264,35 @@ class ShipmentCreateSerializer(serializers.Serializer):
         # A legacy, order-wide shipment cannot coexist with seller shipments.
         if active_shipments.filter(seller_fulfillment__isnull=True).exists():
             raise serializers.ValidationError(
-                {"order": "This order already has an active shipment."}
+                {"order": _("This order already has an active shipment.")}
             )
 
         if not seller_ids:
             if seller_id is not None:
                 raise serializers.ValidationError(
-                    {"seller": "This order has no seller items."}
+                    {"seller": _("This order has no seller items.")}
                 )
             if active_shipments.exists():
                 raise serializers.ValidationError(
-                    {"order": "This order already has an active shipment."}
+                    {"order": _("This order already has an active shipment.")}
                 )
             return attrs
 
         if seller_id is None:
             if len(seller_ids) > 1:
                 raise serializers.ValidationError(
-                    {"seller": "Choose a seller for this multi-seller order."}
+                    {"seller": _("Choose a seller for this multi-seller order.")}
                 )
             seller_id = next(iter(seller_ids))
             attrs["seller"] = seller_id
         elif seller_id not in seller_ids:
             raise serializers.ValidationError(
-                {"seller": "This seller has no items in the order."}
+                {"seller": _("This seller has no items in the order.")}
             )
 
         if active_shipments.filter(seller_fulfillment__seller_id=seller_id).exists():
             raise serializers.ValidationError(
-                {"seller": "This seller already has an active shipment."}
+                {"seller": _("This seller already has an active shipment.")}
             )
 
         seller_status = (
@@ -304,7 +305,7 @@ class ShipmentCreateSerializer(serializers.Serializer):
             Order.StatusChoices.PROCESSING,
         }:
             raise serializers.ValidationError(
-                {"seller": "This seller's order cannot enter shipping."}
+                {"seller": _("This seller's order cannot enter shipping.")}
             )
         return attrs
 
@@ -330,7 +331,7 @@ class ShipmentMarkReadySerializer(serializers.Serializer):
         shipment = self.context["shipment"]
         if shipment.status != Shipment.StatusChoices.PENDING:
             raise serializers.ValidationError(
-                "Only pending shipments can be marked as ready."
+                _("Only pending shipments can be marked as ready.")
             )
         return attrs
 
@@ -349,7 +350,7 @@ class ShipmentMarkShippedSerializer(serializers.Serializer):
             Shipment.StatusChoices.READY_TO_SHIP,
         }:
             raise serializers.ValidationError(
-                "Shipment cannot be marked as shipped from this status."
+                _("Shipment cannot be marked as shipped from this status.")
             )
         return attrs
 
@@ -365,7 +366,7 @@ class ShipmentMarkDeliveredSerializer(serializers.Serializer):
             Shipment.StatusChoices.OUT_FOR_DELIVERY,
         }:
             raise serializers.ValidationError(
-                "Shipment cannot be delivered from this status."
+                _("Shipment cannot be delivered from this status.")
             )
         return attrs
 
@@ -380,6 +381,6 @@ class ShipmentCancelSerializer(serializers.Serializer):
             Shipment.StatusChoices.CANCELLED,
         }:
             raise serializers.ValidationError(
-                "Delivered or already cancelled shipments cannot be cancelled."
+                _("Delivered or already cancelled shipments cannot be cancelled.")
             )
         return attrs

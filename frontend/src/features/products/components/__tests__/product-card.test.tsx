@@ -55,12 +55,14 @@ describe("ProductCard", () => {
     expect(screen.getByText("Mechanical Keyboard")).toBeInTheDocument();
     expect(screen.getByText(/MallByte · Accessories/i)).toBeInTheDocument();
     expect(screen.getByText("Featured")).toBeInTheDocument();
-    expect(screen.getByText("New arrival")).toBeInTheDocument();
+    // Canonical label codes are translated in the UI; the API's display text is not shown.
+    expect(screen.getByText("New")).toBeInTheDocument();
+    expect(screen.queryByText("New arrival")).not.toBeInTheDocument();
     expect(screen.getByText("1,900,000")).toBeInTheDocument();
     expect(screen.getByText("In stock")).toBeInTheDocument();
   });
 
-  it("falls back to labels when label_display is empty", () => {
+  it("translates known label codes and shows unknown codes as-is when label_display is empty", () => {
     render(
       <ProductCard
         product={makeProduct({
@@ -71,7 +73,17 @@ describe("ProductCard", () => {
     );
 
     expect(screen.getByText("discount")).toBeInTheDocument();
-    expect(screen.getByText("limited")).toBeInTheDocument();
+    expect(screen.getByText("Limited Edition")).toBeInTheDocument();
+  });
+
+  it("uses the API display text for label codes the UI does not know", () => {
+    render(
+      <ProductCard
+        product={makeProduct({ labels: ["gift"], label_display: ["Gift idea"] })}
+      />,
+    );
+
+    expect(screen.getByText("Gift idea")).toBeInTheDocument();
   });
 
   it("shows fallback text when product has no image and unknown brand", () => {

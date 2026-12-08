@@ -5,7 +5,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.db import IntegrityError, OperationalError, transaction
 from django.http import Http404
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
 from rest_framework import generics, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -19,11 +20,12 @@ from apps.accounts.cookies import (
     get_refresh_cookie_name,
     set_refresh_cookie,
 )
+from apps.localization.recipients import interactive_language
 
 from .auth_tokens import identity_token_valid, issue_user_tokens
 from .lifecycle import retire_locked_account, with_seller_history
-from .mfa_authentication import MFAGuardedJWTAuthentication
 from .mfa import approval_required, is_privileged, privileged_token_valid
+from .mfa_authentication import MFAGuardedJWTAuthentication
 from .mfa_models import AdminMFAChallenge
 from .models import OTP, Address, Profile, Seller
 from .otp_delivery import OTPDeliveryError, mask_email, send_otp_email
@@ -76,7 +78,7 @@ class RegisterView(generics.CreateAPIView):
             {
                 "user": UserSerializer(user).data,
                 "verification_required": True,
-                "message": "Verify your email with OTP to activate this account. Set a password after verification if needed.",
+                "message": _("Verify your email with OTP to activate this account. Set a password after verification if needed."),
             },
             status=status.HTTP_201_CREATED,
         )
@@ -139,6 +141,7 @@ class OTPRequestView(generics.GenericAPIView):
                 to_email=email,
                 code=otp.code,
                 expires_in_seconds=settings.OTP_CODE_EXPIRY_SECONDS,
+                language=interactive_language(request, email=email),
             )
 
         except OTPDeliveryError:
@@ -147,14 +150,14 @@ class OTPRequestView(generics.GenericAPIView):
 
             return Response(
                 {
-                    "error": "OTP email could not be sent.",
+                    "error": _("OTP email could not be sent."),
                 },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
         return Response(
             {
-                "message": "OTP sent successfully",
+                "message": _("OTP sent successfully"),
                 "delivery_channel": "email",
                 "email": mask_email(email),
                 "expires_in": settings.OTP_CODE_EXPIRY_SECONDS,
@@ -208,7 +211,7 @@ class OTPVerifyView(generics.GenericAPIView):
         )
         if user is not None and (not user.is_active or user.is_deleted):
             return Response(
-                {"error": "Account unavailable. Please contact support."},
+                {"error": _("Account unavailable. Please contact support.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         update_fields = []
@@ -272,7 +275,7 @@ class SellerApplyView(generics.CreateAPIView):
                 # OneToOne lookup cannot serialize competing create requests.
                 user = User.objects.select_for_update(no_key=True).get(pk=self.request.user.pk)
                 if Seller.objects.filter(user_id=user.pk).exists():
-                    raise serializers.ValidationError({"error": "You already have a seller profile"})
+                    raise serializers.ValidationError({"error": _("You already have a seller profile")})
                 serializer.save(user=user)
         except IntegrityError as exc:
             cause = exc.__cause__
@@ -286,7 +289,7 @@ class SellerApplyView(generics.CreateAPIView):
             # Store name/slug may also be claimed by a different applicant
             # after serializer validation. Keep those uniqueness races in the
             # validation contract without exposing database constraint details.
-            raise serializers.ValidationError({"store_name": "A seller profile or store identity already exists. Choose another store name or retry."}) from exc
+            raise serializers.ValidationError({"store_name": _("A seller profile or store identity already exists. Choose another store name or retry.")}) from exc
 
 
 class SellerStatusView(generics.RetrieveAPIView):
@@ -300,7 +303,7 @@ class SellerStatusView(generics.RetrieveAPIView):
             return self.request.user.seller
 
         except Seller.DoesNotExist as exc:
-            raise Http404("No seller profile found") from exc
+            raise Http404(_("No seller profile found")) from exc
 
 
 class IsSellerPermission(permissions.BasePermission):
@@ -409,7 +412,7 @@ class AdminSellerVerifyView(generics.GenericAPIView):
         except Seller.DoesNotExist:
             return Response(
                 {
-                    "error": "Seller not found",
+                    "error": _("Seller not found"),
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -417,7 +420,7 @@ class AdminSellerVerifyView(generics.GenericAPIView):
         if seller.status != Seller.StatusChoices.PENDING:
             return Response(
                 {
-                    "error": "Only pending seller applications can be approved",
+                    "error": _("Only pending seller applications can be approved"),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -430,7 +433,7 @@ class AdminSellerVerifyView(generics.GenericAPIView):
 
         return Response(
             {
-                "message": f"Seller {seller.store_name} approved successfully",
+                "message": _("Seller %(store_name)s approved successfully") % {"store_name": seller.store_name},
                 "seller": SellerSerializer(
                     seller,
                     context={
@@ -459,7 +462,7 @@ class AdminSellerRejectView(generics.GenericAPIView):
         except Seller.DoesNotExist:
             return Response(
                 {
-                    "error": "Seller not found",
+                    "error": _("Seller not found"),
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -467,7 +470,7 @@ class AdminSellerRejectView(generics.GenericAPIView):
         if seller.status != Seller.StatusChoices.PENDING:
             return Response(
                 {
-                    "error": "Only pending seller applications can be rejected",
+                    "error": _("Only pending seller applications can be rejected"),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -482,7 +485,7 @@ class AdminSellerRejectView(generics.GenericAPIView):
 
         return Response(
             {
-                "message": f"Seller {seller.store_name} rejected",
+                "message": _("Seller %(store_name)s rejected") % {"store_name": seller.store_name},
                 "seller": SellerSerializer(
                     seller,
                     context={
@@ -508,7 +511,7 @@ class PasswordResetRequestView(generics.CreateAPIView):
         email = serializer.validated_data["email"]
         if not User.objects.filter(email=email, is_active=True).exists():
             return Response({
-                "message": "If this account is available, a password reset OTP has been sent.",
+                "message": _("If this account is available, a password reset OTP has been sent."),
                 "delivery_channel": "email", "email": mask_email(email), "expires_in": settings.OTP_CODE_EXPIRY_SECONDS,
             })
         otp = OTP.generate_otp(email=email)
@@ -518,6 +521,7 @@ class PasswordResetRequestView(generics.CreateAPIView):
                 to_email=email,
                 code=otp.code,
                 expires_in_seconds=settings.OTP_CODE_EXPIRY_SECONDS,
+                language=interactive_language(request, email=email),
             )
 
         except OTPDeliveryError:
@@ -526,14 +530,14 @@ class PasswordResetRequestView(generics.CreateAPIView):
 
             return Response(
                 {
-                    "error": "Password reset email could not be sent.",
+                    "error": _("Password reset email could not be sent."),
                 },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
         return Response(
             {
-                "message": "If this account is available, a password reset OTP has been sent.",
+                "message": _("If this account is available, a password reset OTP has been sent."),
                 "delivery_channel": "email",
                 "email": mask_email(email),
                 "expires_in": settings.OTP_CODE_EXPIRY_SECONDS,
@@ -579,7 +583,7 @@ class PasswordResetVerifyView(generics.GenericAPIView):
         except User.DoesNotExist:
             return Response(
                 {
-                    "error": "User not found",
+                    "error": _("User not found"),
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -587,7 +591,7 @@ class PasswordResetVerifyView(generics.GenericAPIView):
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk=user.pk)
             if is_privileged(user) and not user.has_usable_password():
-                return Response({"detail": "Establish your first password during approved MFA enrollment."}, status=403)
+                return Response({"detail": _("Establish your first password during approved MFA enrollment.")}, status=403)
             user.set_password(new_password)
             user.email_verified = True
             user.email_verified_at = user.email_verified_at or timezone.now()
@@ -595,7 +599,7 @@ class PasswordResetVerifyView(generics.GenericAPIView):
 
         return Response(
             {
-                "message": "Password reset successful",
+                "message": _("Password reset successful"),
             },
             status=status.HTTP_200_OK,
         )
@@ -618,13 +622,13 @@ class ChangePasswordView(generics.GenericAPIView):
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk=user.pk)
             if not user.check_password(old_password):
-                return Response({"old_password": "Wrong password"}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"old_password": _("Wrong password")}, status=status.HTTP_400_BAD_REQUEST)
             user.set_password(new_password)
             user.save(update_fields=["password"])
 
         return Response(
             {
-                "message": "Password changed successfully",
+                "message": _("Password changed successfully"),
             },
             status=status.HTTP_200_OK,
         )
@@ -643,14 +647,14 @@ class DeleteAccountView(generics.GenericAPIView):
 
         user = with_seller_history(User.objects.select_for_update()).get(pk=request.user.pk)
         if user.seller_history:
-            return Response({"detail": "Seller accounts require reviewed marketplace offboarding."}, status=409)
+            return Response({"detail": _("Seller accounts require reviewed marketplace offboarding.")}, status=409)
         if is_privileged(user):
-            return Response({"detail": "Privileged accounts require independent administrative review."}, status=403)
+            return Response({"detail": _("Privileged accounts require independent administrative review.")}, status=403)
         retire_locked_account(user)
 
         return Response(
             {
-                "message": "Your account has been deleted successfully",
+                "message": _("Your account has been deleted successfully"),
             },
             status=status.HTTP_200_OK,
         )
@@ -675,23 +679,23 @@ class AdminDeleteUserView(generics.GenericAPIView):
         except OperationalError as exc:
             if getattr(exc.__cause__, "pgcode", None) != "55P03":
                 raise
-            return Response({"detail": "This account is being updated. Refresh and retry."}, status=409)
+            return Response({"detail": _("This account is being updated. Refresh and retry.")}, status=409)
         if not has_permission(request.user, "delete_user"):
-            return Response({"detail": "Deletion permission is required."}, status=403)
+            return Response({"detail": _("Deletion permission is required.")}, status=403)
         if user is None:
-            return Response({"detail": "User not found."}, status=404)
+            return Response({"detail": _("User not found.")}, status=404)
         if user.pk == request.user.pk:
-            return Response({"detail": "You cannot delete your own account."}, status=400)
+            return Response({"detail": _("You cannot delete your own account.")}, status=400)
         if user.is_superuser or (not request.user.is_superuser and is_privileged(user)):
-            return Response({"detail": "Cannot delete protected accounts."}, status=400)
+            return Response({"detail": _("Cannot delete protected accounts.")}, status=400)
         if with_seller_history(User.objects.all_with_deleted()).filter(pk=user.pk, seller_history=True).exists():
-            return Response({"detail": "Seller accounts require reviewed marketplace offboarding."}, status=409)
+            return Response({"detail": _("Seller accounts require reviewed marketplace offboarding.")}, status=409)
         if user.is_deleted:
-            return Response({"detail": "This account has already been deleted."}, status=409)
+            return Response({"detail": _("This account has already been deleted.")}, status=409)
         data = self.get_serializer(data=request.data)
         data.is_valid(raise_exception=True)
         if data.validated_data["confirm_email"].casefold() != user.email.casefold():
-            return Response({"confirm_email": ["Enter the target account's email address."]}, status=400)
+            return Response({"confirm_email": [_("Enter the target account's email address.")]}, status=400)
         previous = "active" if user.is_active else "suspended"
         retire_locked_account(user)
         log_admin_action(request.user, "delete_user", target_user=user, request=request, details={
@@ -699,7 +703,7 @@ class AdminDeleteUserView(generics.GenericAPIView):
             "authorization": "superuser" if request.user.is_superuser else "delete_user",
             "request_id": getattr(request, "observability_request_id", ""),
         })
-        return Response({"message": "Account deleted and sessions revoked."})
+        return Response({"message": _("Account deleted and sessions revoked.")})
 
 
 class EmailVerifyRequestView(generics.GenericAPIView):
@@ -717,21 +721,26 @@ class EmailVerifyRequestView(generics.GenericAPIView):
 
         token = generate_email_verification_token(user, email=new_email)
 
-        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000")
-        verification_link = f"{frontend_url}/verify-email?token={token}"
+        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000").rstrip("/")
+        language = interactive_language(request, user=user)
+        # The link opens the storefront in the language the email is written in.
+        verification_link = f"{frontend_url}/{language}/verify-email?token={token}"
 
         try:
-            send_mail(
-                subject="Verify Your Email - MallByte",
-                message=(
-                    f"Hello {user.full_name or user.email},\n\n"
+            with translation.override(language):
+                subject = _("Verify your email - MallByte")
+                body = _(
+                    "Hello %(name)s,\n\n"
                     "Please click the link below to verify your email address:\n\n"
-                    f"{verification_link}\n\n"
+                    "%(link)s\n\n"
                     "This link will expire in 1 hour.\n\n"
                     "If you did not request this, please ignore this email.\n\n"
                     "Best regards,\n"
                     "MallByte Team"
-                ),
+                ) % {"name": user.full_name or user.email, "link": verification_link}
+            send_mail(
+                subject=subject,
+                message=body,
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[new_email],
                 fail_silently=False,
@@ -741,14 +750,14 @@ class EmailVerifyRequestView(generics.GenericAPIView):
             clear_email_verification_token(user)
             return Response(
                 {
-                    "error": "Verification email could not be sent.",
+                    "error": _("Verification email could not be sent."),
                 },
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
         return Response(
             {
-                "message": "Verification email sent",
+                "message": _("Verification email sent"),
                 "email": new_email,
             },
             status=status.HTTP_200_OK,
@@ -771,20 +780,20 @@ class EmailVerifyConfirmView(generics.GenericAPIView):
                 user = User.objects.select_for_update().get(pk=request.user.pk)
                 new_email = pending_email_for_token(user, token)
                 if not new_email:
-                    raise serializers.ValidationError({"token": "Invalid or expired token."})
+                    raise serializers.ValidationError({"token": _("Invalid or expired token.")})
                 if User.objects.all_with_deleted().filter(email__iexact=new_email).exclude(pk=user.pk).exists():
-                    raise serializers.ValidationError({"email": "This email is unavailable."})
+                    raise serializers.ValidationError({"email": _("This email is unavailable.")})
                 user.email = new_email
                 user.email_verified = True
                 user.email_verified_at = timezone.now()
                 user.save(update_fields=["email", "email_verified", "email_verified_at"])
                 transaction.on_commit(lambda: clear_email_verification_token(user))
         except IntegrityError as exc:
-            raise serializers.ValidationError({"email": "This email is unavailable."}) from exc
+            raise serializers.ValidationError({"email": _("This email is unavailable.")}) from exc
 
         return Response(
             {
-                "message": "Email verified successfully",
+                "message": _("Email verified successfully"),
             },
             status=status.HTTP_200_OK,
         )
@@ -799,7 +808,7 @@ class ThrottledTokenObtainPairView(TokenObtainPairView):
         candidate = User.objects.filter(email__iexact=email, is_active=True).first()
         if candidate and is_privileged(candidate):
             return Response(
-                {"detail": "Privileged accounts must use email OTP and authenticator MFA."},
+                {"detail": _("Privileged accounts must use email OTP and authenticator MFA.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         response = super().post(request, *args, **kwargs)
@@ -827,7 +836,7 @@ class CookieTokenRefreshView(generics.GenericAPIView):
         if not raw_refresh_token:
             return Response(
                 {
-                    "detail": "Refresh token cookie was not provided.",
+                    "detail": _("Refresh token cookie was not provided."),
                 },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
@@ -837,7 +846,7 @@ class CookieTokenRefreshView(generics.GenericAPIView):
             user = User.objects.all_with_deleted().filter(pk=refresh.get("user_id")).first()
             if not user or not identity_token_valid(user, refresh) or not privileged_token_valid(user, refresh):
                 response = Response(
-                    {"detail": "Session expired or additional verification is required."},
+                    {"detail": _("Session expired or additional verification is required.")},
                     status=status.HTTP_401_UNAUTHORIZED,
                 )
                 clear_refresh_cookie(response)
@@ -847,7 +856,7 @@ class CookieTokenRefreshView(generics.GenericAPIView):
         except TokenError:
             response = Response(
                 {
-                    "detail": "Refresh token is invalid or expired.",
+                    "detail": _("Refresh token is invalid or expired."),
                 },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
@@ -886,7 +895,7 @@ class LogoutView(generics.GenericAPIView):
                     break
         response = Response(
             {
-                "message": "Logged out successfully",
+                "message": _("Logged out successfully"),
             },
             status=status.HTTP_200_OK,
         )

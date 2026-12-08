@@ -1,0 +1,117 @@
+{
+  "money": "{amount} {currency}",
+  "periods": {
+    "label": "Berichtszeitraum",
+    "today": "Heute",
+    "week": "7 Tage",
+    "month": "30 Tage",
+    "year": "1 Jahr"
+  },
+  "chart": {
+    "legend": "Diagrammlegende",
+    "emptyTitle": "Keine erfassten Aktivitäten",
+    "emptyDescription": "Im gewählten Zeitraum wurde in {currency} nichts erfasst oder erstattet. Wählen Sie einen längeren Zeitraum.",
+    "emptyDescriptionNoCurrency": "Im gewählten Zeitraum wurde in dieser Währung nichts erfasst oder erstattet. Wählen Sie einen längeren Zeitraum.",
+    "dailyAmountsIn": "Tagesbeträge in <unit>{currency}</unit>",
+    "ariaLabel": "Trenddiagramm: tägliche Werte für {primary} und {secondary} in {currency}, {from} bis {to}. Die Werte stehen in der Datentabelle darunter.",
+    "tableCaption": "Tägliche Werte für {primary} und {secondary} in {currency}",
+    "tableSummary": "Datentabelle anzeigen ({count, plural, one {# Tag} other {# Tage}})",
+    "dateColumn": "Datum"
+  },
+  "filters": {
+    "label": "Berichtsfilter",
+    "currency": "Währung",
+    "noCurrency": "Noch keine Währung"
+  },
+  "loadError": "Analysen konnten nicht geladen werden",
+  "downloadCsv": "Angezeigte Diagrammdaten als CSV herunterladen",
+  "admin": {
+    "eyebrow": "Plattformleistung",
+    "title": "Analyseübersicht",
+    "description": "Werten Sie erfassten Cashflow, Erstattungen und Bestellaktivität mit nach Währung getrennten Finanzberichten aus.",
+    "currencyLabel": "Berichtswährung",
+    "loading": "Analysen werden aktualisiert…",
+    "metricsLabel": "Wichtige Plattformkennzahlen",
+    "stats": {
+      "captured": "Erfasste Zahlungen",
+      "capturedHint": "Bestätigte Erfassungen · {period}",
+      "refunded": "Erstattete Beträge",
+      "refundedHint": "Im Zeitraum verbuchte Erstattungen",
+      "net": "Netto-Cashflow",
+      "netHint": "Erfassungen abzüglich Erstattungen; kein Gewinn",
+      "orders": "Bestellungen",
+      "ordersHint": "Alle Status, gewählter Zeitraum"
+    },
+    "series": {
+      "captured": "Erfasst",
+      "refunded": "Erstattet"
+    },
+    "activity": {
+      "title": "Finanzaktivität",
+      "description": "Tägliche Erfassungen und erstattete Beträge in der gewählten Währung."
+    },
+    "composition": {
+      "title": "Zusammensetzung des Cashflows",
+      "description": "Nur die gewählte Währung; Beträge verschiedener Währungen werden nie zusammengerechnet.",
+      "paymentEvents": "Bestätigte Zahlungsereignisse",
+      "openBalances": "Verkäufersalden öffnen",
+      "emptyTitle": "Keine Cashflow-Ereignisse",
+      "emptyDescription": "In diesem Zeitraum wurde nichts erfasst oder erstattet."
+    },
+    "dataQuality": {
+      "title": "Warnungen zur Datenqualität",
+      "body": "Die Prüfungen der Finanzdatenqualität haben mögliche fehlende Ereignisdaten, doppelte Erfassungen oder Bestellabweichungen gefunden. Prüfen Sie den internen Abgleichsbericht, bevor Sie diese Zahlen verwenden."
+    },
+    "notice": "Diese Ansicht nutzt den Cashflow-Vertrag des Backends. Die Werte sind nach Währung gruppiert und stellen weder Plattformgewinn noch Verkäuferauszahlung oder einen unabhängigen Bankabgleich dar.",
+    "links": {
+      "monitoring": "Finanzüberwachung",
+      "reconciliation": "Abgleich und Salden"
+    }
+  },
+  "seller": {
+    "eyebrow": "Shop-Leistung",
+    "title": "Ihre Verkaufsanalysen",
+    "description": "Prüfen Sie die Warenaktivität Ihres Shops einschließlich Rabatten und Erstattungen. Summen werden nach Währung getrennt.",
+    "breadcrumbs": {
+      "overview": "Verkäuferübersicht",
+      "analytics": "Analysen"
+    },
+    "currencyLabel": "Berichtswährung des Verkäufers",
+    "loading": "Verkäuferanalysen werden geladen…",
+    "metricsLabel": "Verkäuferkennzahlen",
+    "stats": {
+      "gross": "Bruttowarenwert",
+      "grossHint": "Vor Rabatt, Steuern und Versand · {period}",
+      "net": "Nettowarenwert",
+      "netHint": "Nach Rabatten im Bestellvorgang und bestätigten Erstattungen",
+      "refunded": "Erstatteter Warenwert",
+      "refundedHint": "Einschließlich bestätigter Teilerstattungen",
+      "units": "Verkaufte Einheiten",
+      "unitsHint": "Aktive Produkte: {count}"
+    },
+    "series": {
+      "gross": "Bruttowarenwert",
+      "refunds": "Bestätigte Erstattungen"
+    },
+    "trend": {
+      "title": "Warenwert-Entwicklung",
+      "description": "Täglicher Brutto- und erstatteter Warenwert in der gewählten Währung."
+    },
+    "top": {
+      "title": "Meistverkaufte Produkte",
+      "description": "Sortiert nach Bruttowarenwert.",
+      "line": "<code>{sku}</code> · {count, plural, one {# Einheit} other {# Einheiten}}",
+      "emptyTitle": "Keine Verkäufe in diesem Zeitraum",
+      "emptyDescription": "Wählen Sie einen längeren Zeitraum oder prüfen Sie, ob Ihre Produkte veröffentlicht sind."
+    },
+    "partialRefunds": "Dieses Backend meldet bestätigte Teilerstattungen nicht in den Warenanalysen für Verkäufer. Die Zahlen können unvollständig sein, bis die Verbesserungen der Finanz-API zusammengeführt und bereitgestellt sind.",
+    "howToRead": {
+      "title": "So lesen Sie diese Zahlen",
+      "body": "Verkäuferkennzahlen verwenden, sofern vorhanden, Eigentums-Snapshots aus dem Bestellvorgang und für ältere Bestellungen eine bisherige Ersatzlogik. Der Nettowarenwert berücksichtigt Rabatte im Bestellvorgang und bestätigte Warenerstattungen, ist aber KEIN Gewinn und keine Verkäuferauszahlung. Bestätigte Hauptbuchsalden und die Auszahlungsberechtigung finden Sie auf der Finanzseite."
+    },
+    "links": {
+      "statement": "Kontoauszug anzeigen",
+      "manageProducts": "Produkte verwalten"
+    }
+  }
+}

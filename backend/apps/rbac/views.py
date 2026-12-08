@@ -2,7 +2,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as ModelValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from rest_framework import serializers, generics, status, viewsets
+from django.utils.translation import gettext as _
+from rest_framework import generics, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -58,7 +59,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         if role.is_system_role and "name" in request.data:
             return Response(
                 {
-                    "error": "System role name cannot be changed"
+                    "error": _("System role name cannot be changed")
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -71,7 +72,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         if role.is_system_role and "name" in request.data:
             return Response(
                 {
-                    "error": "System role name cannot be changed"
+                    "error": _("System role name cannot be changed")
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -84,7 +85,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         if role.is_system_role:
             return Response(
                 {
-                    "error": "System roles cannot be deleted"
+                    "error": _("System roles cannot be deleted")
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -105,7 +106,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         """Add a permission to a role."""
         role = self.get_object()
         if role.is_system_role:
-            return Response({"detail": "System role permissions are protected."}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": _("System role permissions are protected.")}, status=status.HTTP_403_FORBIDDEN)
         payload = RolePermissionIdSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         permission_id = payload.validated_data["permission_id"]
@@ -116,7 +117,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         except Permission.DoesNotExist:
             return Response(
                 {
-                    "error": "Permission not found"
+                    "error": _("Permission not found")
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -131,14 +132,14 @@ class RoleViewSet(viewsets.ModelViewSet):
         if created:
             return Response(
                 {
-                    "message": "Permission added"
+                    "message": _("Permission added")
                 },
                 status=status.HTTP_201_CREATED,
             )
 
         return Response(
             {
-                "message": "Permission already exists"
+                "message": _("Permission already exists")
             },
             status=status.HTTP_200_OK,
         )
@@ -148,7 +149,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         """Remove a permission from a role."""
         role = self.get_object()
         if role.is_system_role:
-            return Response({"detail": "System role permissions are protected."}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": _("System role permissions are protected.")}, status=status.HTTP_403_FORBIDDEN)
         payload = RolePermissionIdSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         permission_id = payload.validated_data["permission_id"]
@@ -159,7 +160,7 @@ class RoleViewSet(viewsets.ModelViewSet):
         except Permission.DoesNotExist:
             return Response(
                 {
-                    "error": "Permission not found"
+                    "error": _("Permission not found")
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -173,7 +174,7 @@ class RoleViewSet(viewsets.ModelViewSet):
 
         return Response(
             {
-                "message": "Permission removed"
+                "message": _("Permission removed")
             },
             status=status.HTTP_200_OK,
         )
@@ -301,7 +302,7 @@ class RemoveRoleView(generics.GenericAPIView):
         except (User.DoesNotExist, Role.DoesNotExist):
             return Response(
                 {
-                    "error": "User or role not found"
+                    "error": _("User or role not found")
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -321,7 +322,7 @@ class RemoveRoleView(generics.GenericAPIView):
 
         return Response(
             {
-                "message": "Role removed successfully"
+                "message": _("Role removed successfully")
             },
             status=status.HTTP_200_OK,
         )
@@ -339,7 +340,7 @@ class UserPermissionsView(generics.GenericAPIView):
         except User.DoesNotExist:
             return Response(
                 {
-                    "error": "User not found"
+                    "error": _("User not found")
                 },
                 status=status.HTTP_404_NOT_FOUND,
             )
@@ -457,7 +458,7 @@ class BulkAssignRolesView(generics.GenericAPIView):
 
         results = []
         if any(role_requires_mfa(role) for role in roles) and any(not (user.is_active and user.email_verified) for user in users):
-            raise serializers.ValidationError({"user_ids": "Privileged roles require active, email-verified users."})
+            raise serializers.ValidationError({"user_ids": _("Privileged roles require active, email-verified users.")})
 
         for user in users:
             for role in roles:

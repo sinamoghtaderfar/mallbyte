@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from apps.inventory.models import Stock, StockMovement
 from apps.orders.models import (
@@ -26,17 +28,17 @@ class Payment(models.Model):
     """
 
     class ProviderChoices(models.TextChoices):
-        MOCK = "mock", "Mock Payment"
-        CASH_ON_DELIVERY = "cash_on_delivery", "Cash on Delivery"
+        MOCK = "mock", _("Mock Payment")
+        CASH_ON_DELIVERY = "cash_on_delivery", _("Cash on Delivery")
         ZARINPAL = "zarinpal", "Zarinpal"
         STRIPE = "stripe", "Stripe"
 
     class StatusChoices(models.TextChoices):
-        PENDING = "pending", "Pending"
-        SUCCESS = "success", "Success"
-        FAILED = "failed", "Failed"
-        CANCELLED = "cancelled", "Cancelled"
-        REFUNDED = "refunded", "Refunded"
+        PENDING = "pending", _("Pending")
+        SUCCESS = "success", _("Success")
+        FAILED = "failed", _("Failed")
+        CANCELLED = "cancelled", _("Cancelled")
+        REFUNDED = "refunded", _("Refunded")
 
     payment_number = models.CharField(
         max_length=40,
@@ -173,7 +175,7 @@ class Payment(models.Model):
             payment = Payment.objects.select_for_update().get(pk=self.pk)
 
             if payment.status != self.StatusChoices.PENDING:
-                raise ValidationError("Only pending payments can be completed.")
+                raise ValidationError(gettext("Only pending payments can be completed."))
 
             if (
                 order.status != Order.StatusChoices.PENDING_PAYMENT
@@ -183,7 +185,7 @@ class Payment(models.Model):
                     Order.PaymentStatusChoices.FAILED,
                 }
             ):
-                raise ValidationError("This order is no longer awaiting payment.")
+                raise ValidationError(gettext("This order is no longer awaiting payment."))
 
             if (
                 Payment.objects.filter(
@@ -193,19 +195,19 @@ class Payment(models.Model):
                 .exclude(pk=payment.pk)
                 .exists()
             ):
-                raise ValidationError("This order already has a successful payment.")
+                raise ValidationError(gettext("This order already has a successful payment."))
 
             if payment.amount != order.total_amount:
-                raise ValidationError("Payment amount does not match the order total.")
+                raise ValidationError(gettext("Payment amount does not match the order total."))
 
             if order.reservation_expires_at and order.reservation_expires_at <= timezone.now():
-                raise ValidationError("The order stock reservation has expired. Please check out again.")
+                raise ValidationError(gettext("The order stock reservation has expired. Please check out again."))
 
             old_order_status = order.status
 
             for item in order.items.select_related("product", "warehouse").order_by("product_id", "warehouse_id", "pk"):
                 if not item.warehouse_id:
-                    raise ValidationError("The order item has no assigned warehouse.")
+                    raise ValidationError(gettext("The order item has no assigned warehouse."))
 
                 stock = Stock.objects.select_for_update().get(
                     product=item.product,
@@ -230,7 +232,7 @@ class Payment(models.Model):
 
             now = confirmed_at or timezone.now()
             if timezone.is_naive(now):
-                raise ValidationError("Capture timestamp must be timezone-aware.")
+                raise ValidationError(gettext("Capture timestamp must be timezone-aware."))
 
             payment.status = self.StatusChoices.SUCCESS
             payment.gateway_reference = gateway_reference
@@ -344,7 +346,7 @@ class Payment(models.Model):
             payment = Payment.objects.select_for_update().get(pk=self.pk)
 
             if payment.status != self.StatusChoices.PENDING:
-                raise ValidationError("Only pending payments can be marked as failed.")
+                raise ValidationError(gettext("Only pending payments can be marked as failed."))
 
             payment.status = self.StatusChoices.FAILED
             payment.failure_reason = reason
@@ -382,7 +384,7 @@ class Payment(models.Model):
                 self.StatusChoices.FAILED,
             }:
                 raise ValidationError(
-                    "Only pending or failed payments can be cancelled."
+                    gettext("Only pending or failed payments can be cancelled.")
                 )
 
             payment.status = self.StatusChoices.CANCELLED

@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useCallback, useId, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 import {
   Area,
@@ -14,6 +15,9 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/states";
+import { EMPTY_VALUE, type Formatters } from "@/i18n/format";
+import { localeDirection } from "@/i18n/locales";
+import { useFormat } from "@/i18n/use-format";
 
 import type { Period } from "../types";
 
@@ -41,41 +45,49 @@ export const chartTooltipStyle = {
 
 export const chartTick = { fontSize: 11, fill: CHART_COLORS.axis } as const;
 
-export function money(value: string | number, currency: string) {
-  // Backend sends decimal strings. Never round them through IEEE-754 Number.
-  if (typeof value === "string") {
-    const match = /^(-?)(\d+)(\.\d+)?$/.exec(value.trim());
-    if (match) {
-      const grouped = match[2].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-      return `${match[1]}${grouped}${match[3] ?? ""} ${currency}`;
-    }
-    return `${value} ${currency}`;
-  }
-  if (!Number.isFinite(value)) return `— ${currency}`;
-  return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value)} ${currency}`;
+/**
+ * Backend decimal string with the locale's digits and separators. Every digit is kept: the value
+ * is mapped character by character and never rounded through IEEE-754 Number.
+ */
+function exactDecimal(format: Formatters, value: string): string | null {
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value.trim());
+  if (!match) return null;
+  const symbols = (sample: number) => format.number(sample).replace(/\p{Nd}/gu, "");
+  const group = symbols(1_000_000).charAt(0);
+  const decimal = symbols(1.5);
+  const integer = match[2].replace(/\B(?=(\d{3})+(?!\d))/g, "|");
+  const text = match[3] === undefined ? integer : `${integer}.${match[3]}`;
+  const localized = text.replace(/[\d|.]/g, (char) => (char === "|" ? group : char === "." ? decimal : format.number(Number(char))));
+  return `${match[1] ? symbols(-1) : ""}${localized}`;
 }
 
-export function readableDate(value: string | null) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+/** Amount next to the API's own currency code. Nothing is converted and no currency symbol is invented. */
+export function useMoney() {
+  const t = useTranslations("analytics");
+  const format = useFormat();
+  return useCallback((value: string | number, currency: string) => {
+    const amount = typeof value === "string"
+      ? exactDecimal(format, value) ?? value
+      : Number.isFinite(value) ? format.number(value, { maximumFractionDigits: 2 }) : EMPTY_VALUE;
+    return t("money", { amount, currency });
+  }, [t, format]);
 }
 
-export const PERIOD_OPTIONS: Array<[Period, string]> = [
-  ["today", "Today"], ["week", "7 days"], ["month", "30 days"], ["year", "1 year"],
-];
+export const PERIODS = ["today", "week", "month", "year"] as const satisfies readonly Period[];
 
-export function periodLabel(period: Period) {
-  return PERIOD_OPTIONS.find(([value]) => value === period)?.[1] ?? period;
+export function usePeriodLabel() {
+  const t = useTranslations("analytics.periods");
+  return useCallback((period: Period) => t(period), [t]);
 }
 
 /** Segmented toggle group for the reporting period. Buttons expose aria-pressed. */
-export function PeriodPicker({ value, onChange, disabled = false, label = "Reporting period" }: {
+export function PeriodPicker({ value, onChange, disabled = false, label }: {
   value: Period; onChange: (period: Period) => void; disabled?: boolean; label?: string;
 }) {
+  const t = useTranslations("analytics.periods");
   return (
-    <ToggleGroup label={label} value={value} onChange={onChange} disabled={disabled}
-      options={PERIOD_OPTIONS.map(([id, text]) => ({ id, label: text }))} />
+    <ToggleGroup label={label ?? t("label")} value={value} onChange={onChange} disabled={disabled}
+      options={PERIODS.map((id) => ({ id, label: t(id) }))} />
   );
 }
 
@@ -100,13 +112,14 @@ export function ToggleGroup<T extends string>({ label, value, options, onChange,
   );
 }
 
-export function RefreshButton({ onClick, busy = false, disabled = false, label = "Refresh" }: {
+export function RefreshButton({ onClick, busy = false, disabled = false, label }: {
   onClick: () => void; busy?: boolean; disabled?: boolean; label?: string;
 }) {
+  const t = useTranslations("common.actions");
   return (
     <Button variant="secondary" onClick={onClick} disabled={disabled} loading={busy}>
       {!busy && <RefreshCw size={16} aria-hidden="true" />}
-      {label}
+      {label ?? t("refresh")}
     </Button>
   );
 }
@@ -125,9 +138,10 @@ export type LegendItem = { label: string; color: string; dashed?: boolean };
 
 /** Visible legend: identity is carried by label + line style, never colour alone. */
 export function ChartLegend({ items, note }: { items: LegendItem[]; note?: ReactNode }) {
+  const t = useTranslations("analytics.chart");
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs text-muted">
-      <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Chart legend">
+      <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label={t("legend")}>
         {items.map((item) => (
           <li key={item.label} className="inline-flex items-center gap-2 text-slate-700">
             <svg width="22" height="8" aria-hidden="true" className="shrink-0">
@@ -164,14 +178,21 @@ export function FinancialAreaChart({ points, currency, primaryName, secondaryNam
   points: ChartPoint[]; currency: string; primaryName: string; secondaryName: string;
 }) {
   const gradientId = useId().replaceAll(":", "");
+  const t = useTranslations("analytics.chart");
+  const format = useFormat();
+  const money = useMoney();
+  const direction = localeDirection(useLocale());
   if (!points.length || points.every((p) => p.primary === 0 && p.secondary === 0)) {
     return (
       <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-slate-50/60 px-5 text-center">
-        <p className="text-sm font-medium text-foreground">No recorded activity</p>
-        <p className="mt-1 max-w-sm text-sm text-muted">Nothing was captured or refunded in {currency || "this currency"} for the selected period. Try a longer period.</p>
+        <p className="text-sm font-medium text-foreground">{t("emptyTitle")}</p>
+        <p className="mt-1 max-w-sm text-sm text-muted">{currency ? t("emptyDescription", { currency }) : t("emptyDescriptionNoCurrency")}</p>
       </div>
     );
   }
+  // Points are calendar days (YYYY-MM-DD); format them in UTC so no day shifts across time zones.
+  const day = (value: string, options: Intl.DateTimeFormatOptions) => format.dateParts(value, { ...options, timeZone: "UTC" });
+  const longDay = (value: string) => day(value, { dateStyle: "medium" });
   const first = points[0].date;
   const last = points[points.length - 1].date;
   return (
@@ -181,10 +202,11 @@ export function FinancialAreaChart({ points, currency, primaryName, secondaryNam
           { label: primaryName, color: CHART_COLORS.ember },
           { label: secondaryName, color: CHART_COLORS.ink, dashed: true },
         ]}
-        note={<>Daily amounts in <span className="font-medium text-slate-700">{currency}</span></>}
+        note={t.rich("dailyAmountsIn", { currency, unit: (chunks) => <span className="font-medium text-slate-700">{chunks}</span> })}
       />
-      <div className="mt-4 h-72 w-full min-w-0 sm:h-80" role="img"
-        aria-label={`Trend chart: daily ${primaryName} and ${secondaryName} in ${currency}, ${first} to ${last}. Values are listed in the data table below.`}>
+      {/* Time runs left to right in every locale; tooltips still follow the page direction. */}
+      <div dir="ltr" className="mt-4 h-72 w-full min-w-0 sm:h-80" role="img"
+        aria-label={t("ariaLabel", { primary: primaryName, secondary: secondaryName, currency, from: longDay(first), to: longDay(last) })}>
         <ResponsiveContainer width="100%" height="100%" minHeight={256}>
           <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
@@ -194,11 +216,12 @@ export function FinancialAreaChart({ points, currency, primaryName, secondaryNam
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 4" vertical={false} stroke={CHART_COLORS.grid} />
-            <XAxis dataKey="date" tickFormatter={(value: string) => value.slice(5)} tickLine={false} axisLine={{ stroke: CHART_COLORS.grid }}
+            <XAxis dataKey="date" tickFormatter={(value: string) => day(value, { month: "short", day: "numeric" })} tickLine={false} axisLine={{ stroke: CHART_COLORS.grid }}
               tick={chartTick} minTickGap={24} />
             <YAxis tickLine={false} axisLine={false} tick={chartTick} width={56}
-              tickFormatter={(value: number) => new Intl.NumberFormat("en", { notation: "compact" }).format(value)} />
-            <Tooltip cursor={{ stroke: CHART_COLORS.neutral, strokeDasharray: "3 3" }} contentStyle={chartTooltipStyle}
+              tickFormatter={(value: number) => format.compact(value)} />
+            <Tooltip cursor={{ stroke: CHART_COLORS.neutral, strokeDasharray: "3 3" }} contentStyle={{ ...chartTooltipStyle, direction }}
+              labelFormatter={(label) => (typeof label === "string" ? longDay(label) : label)}
               formatter={(value, name) => [money(Number(value ?? 0), currency), name === "primary" ? primaryName : secondaryName]} />
             <Area type="monotone" name="primary" dataKey="primary" stroke={CHART_COLORS.ember} fill={`url(#${gradientId})`}
               strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#ffffff" }} isAnimationActive={false} />
@@ -207,20 +230,20 @@ export function FinancialAreaChart({ points, currency, primaryName, secondaryNam
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <ChartDataTable caption={`Daily ${primaryName} and ${secondaryName} in ${currency}`} summary={`View data table (${points.length} days)`}>
+      <ChartDataTable caption={t("tableCaption", { primary: primaryName, secondary: secondaryName, currency })} summary={t("tableSummary", { count: points.length })}>
         <thead>
           <tr>
-            <th scope="col">Date</th>
-            <th scope="col" className="text-right">{primaryName}</th>
-            <th scope="col" className="text-right">{secondaryName}</th>
+            <th scope="col">{t("dateColumn")}</th>
+            <th scope="col" className="text-end">{primaryName}</th>
+            <th scope="col" className="text-end">{secondaryName}</th>
           </tr>
         </thead>
         <tbody>
           {points.map((row) => (
             <tr key={row.date}>
-              <th scope="row" className="bg-transparent font-medium text-foreground">{row.date}</th>
-              <td className="text-right">{money(row.primary, currency)}</td>
-              <td className="text-right">{money(row.secondary, currency)}</td>
+              <th scope="row" className="bg-transparent font-medium text-foreground">{longDay(row.date)}</th>
+              <td className="text-end">{money(row.primary, currency)}</td>
+              <td className="text-end">{money(row.secondary, currency)}</td>
             </tr>
           ))}
         </tbody>

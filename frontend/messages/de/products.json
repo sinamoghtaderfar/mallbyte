@@ -1,0 +1,180 @@
+{
+  "labels": {
+    "new": "Neu",
+    "bestseller": "Bestseller",
+    "discounted": "Reduziert",
+    "limited": "Limitierte Edition",
+    "preorder": "Vorbestellung"
+  },
+  "noImage": "Kein Bild",
+  "featured": "Empfohlen",
+  "unknownBrand": "Unbekannte Marke",
+  "brandAndCategory": "{brand} · {category}",
+  "availability": {
+    "inStock": "Auf Lager",
+    "soldOut": "Ausverkauft",
+    "onlyLeft": "{count, plural, one {Nur noch # verfügbar} other {Nur noch # verfügbar}}",
+    "available": "{count, plural, one {# verfügbar} other {# verfügbar}}",
+    "outOfStock": "Nicht auf Lager",
+    "unavailable": "Derzeit nicht verfügbar"
+  },
+  "detail": {
+    "loading": "Produkt wird geladen…",
+    "loadError": "Produkt konnte nicht geladen werden",
+    "notFound": "Produkt nicht gefunden",
+    "backToProducts": "Zurück zu den Produkten",
+    "imagesLabel": "Produktbilder",
+    "showImage": "Bild {index} von {total} anzeigen",
+    "openImage": "Bild von {name} in voller Größe öffnen",
+    "summaryLabel": "Produktübersicht",
+    "noRatings": "Noch keine Bewertungen",
+    "ratingWithReviews": "{rating} · {count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "noRatingsWithReviews": "Noch keine Sternebewertung · {count, plural, one {# Bewertung} other {# Bewertungen}}",
+    "variants": {
+      "title": "Vom Verkäufer angebotene Optionen",
+      "note": "Nur zur Orientierung. An der Kasse wird das Produkt wie angeboten hinzugefügt.",
+      "inStock": "{price} · Lagerbestand: {stock}",
+      "soldOut": "{price} · Ausverkauft",
+      "sku": "SKU: <code>{sku}</code>"
+    },
+    "assurances": {
+      "secureCheckout": "Sicherer Bezahlvorgang",
+      "trackedShipping": "Versand mit Sendungsverfolgung",
+      "returns": "Rücksendung über Ihr Konto"
+    },
+    "facts": {
+      "seller": "Verkäufer",
+      "sku": "SKU",
+      "rating": "Sternebewertung",
+      "ratingValue": "{rating} / 5",
+      "reviews": "Bewertungen",
+      "popularity": "Beliebtheit",
+      "views": "{count, plural, one {# Aufruf} other {# Aufrufe}}"
+    },
+    "recentlyViewed": "Zuletzt angesehen",
+    "contactSupport": "Fragen? Kontaktieren Sie den Support",
+    "description": "Beschreibung",
+    "noDescription": "Keine Beschreibung verfügbar.",
+    "attributes": "Merkmale",
+    "specifications": "Technische Daten",
+    "weight": "Gewicht",
+    "dimensions": "Abmessungen (L × B × H)",
+    "dimensionsValue": "{length} × {width} × {height}"
+  },
+  "list": {
+    "eyebrow": "Der Marktplatz",
+    "title": "Produkte",
+    "resultsFor": "Ergebnisse für <em>„{query}“</em>",
+    "description": "Durchdachte Produkte unabhängiger Verkäufer. Filtern Sie nach Kategorie, Marke, Preis und Verfügbarkeit.",
+    "showFilters": "Filter",
+    "hideFilters": "Filter ausblenden",
+    "resultCount": "{count, plural, one {# Produkt gefunden} other {# Produkte gefunden}}",
+    "sortBy": "Sortieren nach",
+    "sort": {
+      "newestFirst": "Neueste zuerst",
+      "priceAsc": "Preis: aufsteigend",
+      "priceDesc": "Preis: absteigend",
+      "mostViewed": "Meistgesehen",
+      "newest": "Neueste"
+    },
+    "activeFilters": "Aktive Filter:",
+    "chips": {
+      "search": "Suche: {value}",
+      "category": "Kategorie",
+      "brand": "Marke",
+      "minPrice": "Mindestpreis: {value}",
+      "maxPrice": "Höchstpreis: {value}",
+      "inStock": "Auf Lager",
+      "onSale": "Im Angebot",
+      "label": "Label: {value}",
+      "sort": "Sortierung: {value}",
+      "remove": "Filter „{filter}“ entfernen"
+    },
+    "filters": {
+      "heading": "Produkte filtern",
+      "search": "Produkte suchen",
+      "searchPlaceholder": "Lampe, Rucksack, …",
+      "priceRange": "Preisspanne",
+      "minPrice": "Mindestpreis",
+      "maxPrice": "Höchstpreis",
+      "maxPricePlaceholder": "Beliebig",
+      "label": "Label",
+      "anyLabel": "Alle Labels",
+      "inStockOnly": "Nur verfügbare Produkte",
+      "hasDiscount": "Mit Rabatt",
+      "apply": "Filter anwenden",
+      "priceRangeInvalid": "Der Mindestpreis darf den Höchstpreis nicht überschreiten."
+    },
+    "results": {
+      "label": "Produktergebnisse",
+      "loading": "Produkte werden geladen…",
+      "error": "Produkte konnten nicht geladen werden",
+      "emptyFilteredTitle": "Keine Produkte entsprechen Ihren Filtern",
+      "emptyTitle": "Noch keine Produkte",
+      "emptyFilteredDescription": "Ändern Sie die aktuellen Filter oder setzen Sie sie zurück.",
+      "emptyDescription": "Produkte erscheinen hier, sobald sie verfügbar sind."
+    },
+    "pagination": {
+      "label": "Seitennavigation der Produkte",
+      "summary": "Seite {page} von {pages} · {count, plural, one {# Produkt} other {# Produkte}}",
+      "perPage": "Pro Seite"
+    }
+  },
+  "referenceFields": {
+    "category": {
+      "label": "Kategorie",
+      "filterBlank": "Alle Kategorien",
+      "formBlank": "Kategorie auswählen",
+      "selected": "Ausgewählte Kategorie #{id}",
+      "pages": "Kategorieseiten",
+      "previous": "Vorherige Kategorieoptionen",
+      "next": "Nächste Kategorieoptionen",
+      "summary": "{count, plural, one {# Hauptkategorie} other {# Hauptkategorien}} · Seite {page} von {pages}"
+    },
+    "brand": {
+      "label": "Marke",
+      "filterBlank": "Alle Marken",
+      "formBlank": "Keine Marke",
+      "selected": "Ausgewählte Marke #{id}",
+      "pages": "Markenseiten",
+      "previous": "Vorherige Markenoptionen",
+      "next": "Nächste Markenoptionen",
+      "summary": "{count, plural, one {# Marke} other {# Marken}} · Seite {page} von {pages}"
+    },
+    "retry": "Auswahloptionen erneut laden",
+    "loading": "Optionen werden geladen…",
+    "unavailable": "Optionen nicht verfügbar"
+  },
+  "related": {
+    "eyebrow": "Ähnliche Produkte",
+    "title": "Das könnte Ihnen auch <em>gefallen</em>",
+    "loading": "Ähnliche Produkte werden geladen…",
+    "emptyTitle": "Noch keine ähnlichen Produkte",
+    "emptyDescription": "Ähnliche Produkte erscheinen hier, sobald vergleichbare Produkte verfügbar sind."
+  },
+  "categoryIntroduction": {
+    "label": "Ausgewählte Kategorie"
+  },
+  "categoryManager": {
+    "title": "Produktkategorien",
+    "searchLabel": "Kategorien suchen",
+    "add": "Kategorie hinzufügen",
+    "empty": "Keine Kategorien gefunden.",
+    "editLabel": "{name} bearbeiten",
+    "pagesLabel": "Kategorieseiten",
+    "editor": {
+      "editTitle": "Kategorie bearbeiten",
+      "addTitle": "Kategorie hinzufügen",
+      "name": "Name",
+      "description": "Beschreibung",
+      "parent": "ID der übergeordneten Kategorie",
+      "order": "Anzeigereihenfolge",
+      "active": "Aktiv",
+      "image": "Kategoriebild",
+      "imageTooLarge": "Wählen Sie ein Bild mit höchstens 8 MB.",
+      "preview": "Kategorievorschau",
+      "removeImage": "Bild entfernen",
+      "save": "Kategorie speichern"
+    }
+  }
+}

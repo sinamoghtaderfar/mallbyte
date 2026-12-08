@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.inventory.models import Stock, StockMovement, StockTransfer, Warehouse
@@ -122,7 +123,7 @@ class StockSerializer(serializers.ModelSerializer):
         # silently ignoring them.
         for field in ("quantity", "reserved_quantity"):
             if field in self.initial_data:
-                errors[field] = (
+                errors[field] = _(
                     "This field cannot be modified directly. "
                     "Use the appropriate inventory workflow."
                 )
@@ -131,7 +132,7 @@ class StockSerializer(serializers.ModelSerializer):
         # with its original product and warehouse.
         if self.instance is not None:
             if "product" in attrs and attrs["product"].pk != self.instance.product_id:
-                errors["product"] = (
+                errors["product"] = _(
                     "The product of an existing stock " "record cannot be changed."
                 )
 
@@ -139,7 +140,7 @@ class StockSerializer(serializers.ModelSerializer):
                 "warehouse" in attrs
                 and attrs["warehouse"].pk != self.instance.warehouse_id
             ):
-                errors["warehouse"] = (
+                errors["warehouse"] = _(
                     "The warehouse of an existing stock "
                     "record cannot be changed. "
                     "Use a stock transfer instead."
@@ -269,7 +270,7 @@ class StockMovementSerializer(serializers.ModelSerializer):
         if movement_type not in self.MANUAL_MOVEMENT_TYPES:
             raise serializers.ValidationError(
                 {
-                    "movement_type": (
+                    "movement_type": _(
                         "This movement type cannot be created "
                         "manually. Use its dedicated workflow."
                     )
@@ -277,7 +278,7 @@ class StockMovementSerializer(serializers.ModelSerializer):
             )
 
         if quantity == 0:
-            raise serializers.ValidationError({"quantity": "Quantity cannot be zero."})
+            raise serializers.ValidationError({"quantity": _("Quantity cannot be zero.")})
 
         increase_types = {
             StockMovement.MovementType.PURCHASE,
@@ -290,12 +291,12 @@ class StockMovementSerializer(serializers.ModelSerializer):
 
         if movement_type in increase_types and quantity < 0:
             raise serializers.ValidationError(
-                {"quantity": ("This movement type requires " "a positive quantity.")}
+                {"quantity": _("This movement type requires " "a positive quantity.")}
             )
 
         if movement_type in decrease_types and quantity > 0:
             raise serializers.ValidationError(
-                {"quantity": ("This movement type requires " "a negative quantity.")}
+                {"quantity": _("This movement type requires " "a negative quantity.")}
             )
 
         reason = attrs.get("reason", "").strip()
@@ -303,7 +304,7 @@ class StockMovementSerializer(serializers.ModelSerializer):
         if not reason:
             raise serializers.ValidationError(
                 {
-                    "reason": (
+                    "reason": _(
                         "A reason is required for every " "manual inventory movement."
                     )
                 }
@@ -477,7 +478,7 @@ class StockTransferSerializer(serializers.ModelSerializer):
         if from_warehouse and to_warehouse and from_warehouse == to_warehouse:
             raise serializers.ValidationError(
                 {
-                    "to_warehouse": (
+                    "to_warehouse": _(
                         "Source and destination warehouses " "cannot be the same."
                     )
                 }
@@ -485,17 +486,17 @@ class StockTransferSerializer(serializers.ModelSerializer):
 
         if quantity is not None and quantity <= 0:
             raise serializers.ValidationError(
-                {"quantity": ("Transfer quantity must be greater than zero.")}
+                {"quantity": _("Transfer quantity must be greater than zero.")}
             )
 
         if from_warehouse and not from_warehouse.is_active:
             raise serializers.ValidationError(
-                {"from_warehouse": ("Source warehouse must be active.")}
+                {"from_warehouse": _("Source warehouse must be active.")}
             )
 
         if to_warehouse and not to_warehouse.is_active:
             raise serializers.ValidationError(
-                {"to_warehouse": ("Destination warehouse must be active.")}
+                {"to_warehouse": _("Destination warehouse must be active.")}
             )
 
         if (
@@ -513,7 +514,7 @@ class StockTransferSerializer(serializers.ModelSerializer):
             except Stock.DoesNotExist as exc:
                 raise serializers.ValidationError(
                     {
-                        "product": (
+                        "product": _(
                             "This product has no stock record "
                             "in the source warehouse."
                         )
@@ -523,11 +524,12 @@ class StockTransferSerializer(serializers.ModelSerializer):
             if stock.available_quantity < quantity:
                 raise serializers.ValidationError(
                     {
-                        "quantity": (
+                        "quantity": _(
                             "Transfer quantity cannot exceed "
-                            f"available stock "
-                            f"({stock.available_quantity})."
+                            "available stock "
+                            "(%(available)s)."
                         )
+                        % {"available": stock.available_quantity}
                     }
                 )
 
@@ -618,11 +620,11 @@ class StockReserveSerializer(serializers.Serializer):
             stock = Stock.objects.get(product=product, warehouse=warehouse)
         except Stock.DoesNotExist as exc:
             raise serializers.ValidationError(
-                "Stock record does not exist for this product and warehouse."
+                _("Stock record does not exist for this product and warehouse.")
             ) from exc
 
         if stock.available_quantity < quantity:
-            raise serializers.ValidationError("Not enough available stock to reserve.")
+            raise serializers.ValidationError(_("Not enough available stock to reserve."))
 
         attrs["stock"] = stock
         return attrs
@@ -644,12 +646,12 @@ class StockReleaseReservationSerializer(serializers.Serializer):
             stock = Stock.objects.get(product=product, warehouse=warehouse)
         except Stock.DoesNotExist as exc:
             raise serializers.ValidationError(
-                "Stock record does not exist for this product and warehouse."
+                _("Stock record does not exist for this product and warehouse.")
             ) from exc
 
         if stock.reserved_quantity < quantity:
             raise serializers.ValidationError(
-                "Cannot release more than reserved quantity."
+                _("Cannot release more than reserved quantity.")
             )
 
         attrs["stock"] = stock

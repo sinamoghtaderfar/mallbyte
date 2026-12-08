@@ -1,0 +1,35 @@
+{
+  "controlCenter": {
+    "eyebrow": "MallByte / Workspace",
+    "title": "Admin control center",
+    "description": "One workspace for marketplace operations, content management and financial oversight. Every section enforces its own permissions.",
+    "snapshotLabel": "Live snapshot",
+    "loading": "Loading",
+    "ordersThisMonth": "Orders this month",
+    "ordersFromAnalytics": "From platform analytics",
+    "ordersRequiresPermission": "Requires platform analytics permission",
+    "pendingSellerApplications": "Seller applications pending",
+    "reviewApplications": "Review applications",
+    "returnRequests": "Return requests",
+    "openReturnsQueue": "Open returns queue",
+    "descriptions": {
+      "orders": "Customer orders and fulfilment states.",
+      "productCategories": "Manage product categories.",
+      "support": "Manage customer support tickets.",
+      "returns": "Returns and verified refund workflows.",
+      "shipments": "Parcels and delivery operations.",
+      "inventory": "Stock, reservations and warehouse activity.",
+      "stockTransfers": "Warehouse-to-warehouse stock transfers.",
+      "sellers": "Review applications and verify stores.",
+      "financialOverview": "All analytics, ledger and audit tools in one place.",
+      "cashFlowAnalytics": "Cash flow, refunds and multi-currency trends.",
+      "reconciliation": "Seller ledger, discrepancy reports and CSV exports.",
+      "auditMonitoring": "Audit history, open alerts and controlled checks.",
+      "content": "Pages, banners, announcements, FAQs and navigation. Requires a content role.",
+      "observability": "System health, API logs, alerts and incidents. Requires an Observability role.",
+      "opsWorkflows": "Approved operational workflows and runbooks.",
+      "userManagement": "View accounts and manage authorized account closures.",
+      "superAdmin": "Users, roles, product moderation and audit history. Superusers only."
+    }
+  }
+}

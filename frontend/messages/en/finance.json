@@ -1,0 +1,228 @@
+{
+  "actions": {
+    "exportCsv": "Export CSV",
+    "exporting": "Exporting...",
+    "retry": "Retry"
+  },
+  "nav": {
+    "label": "Financial workspace",
+    "overview": "Overview",
+    "analytics": "Cash-flow analytics",
+    "reconciliation": "Reconciliation",
+    "monitoring": "Audit monitoring"
+  },
+  "findings": {
+    "captured_items_missing_snapshot": "Captured items missing snapshot",
+    "order_snapshot_total_mismatch": "Order snapshot total mismatch",
+    "captured_allocations_missing_sale_credit": "Captured allocations missing sale credit",
+    "duplicate_sale_credits_per_allocation": "Duplicate sale credits per allocation",
+    "sale_credit_snapshot_mismatch": "Sale credit snapshot mismatch",
+    "refund_total_allocation_mismatch": "Refund total allocation mismatch",
+    "refund_missing_or_incorrect_seller_debit": "Refund missing or incorrect seller debit",
+    "payout_missing_or_incorrect_seller_debit": "Payout missing or incorrect seller debit",
+    "captured_payment_order_amount_mismatch": "Captured payment order amount mismatch",
+    "legacy_refunded_payment_without_evidence": "Legacy refunded payment without evidence",
+    "return_refunded_without_verified_evidence": "Return refunded without verified evidence",
+    "negative_seller_balance": "Negative seller balance"
+  },
+  "ledgerKinds": {
+    "sale": "Sale",
+    "refund": "Refund",
+    "payout": "Payout"
+  },
+  "workspace": {
+    "eyebrow": "Financial workspace",
+    "title": "Financial operations, in context",
+    "description": "Browse currency-separated reports, verified seller ledger activity and persistent database audit results. Each report has a distinct accounting meaning.",
+    "toolsLabel": "Financial tools",
+    "cards": {
+      "analytics": {
+        "title": "Cash-flow analytics",
+        "description": "Explore captured payments and confirmed refunds by period and currency.",
+        "detail": "Read-only reporting"
+      },
+      "reconciliation": {
+        "title": "Seller ledger & reconciliation",
+        "description": "Inspect immutable ledger balances, reconciliation findings and authenticated exports.",
+        "detail": "Internal financial evidence"
+      },
+      "monitoring": {
+        "title": "Audit monitoring",
+        "description": "Review historical audit runs, open alerts and manual checks when authorized.",
+        "detail": "Operational controls"
+      }
+    },
+    "notice": "Internal records do not independently prove payment processor settlement or bank transfers. Charts represent cash flow or merchandise value, not platform profit."
+  },
+  "admin": {
+    "eyebrow": "Settlements",
+    "title": "Financial control center",
+    "description": "Read-only financial reconciliation and seller ledger balances. Database checks do not confirm external bank settlements.",
+    "reconciliation": {
+      "title": "Reconciliation findings",
+      "description": "Internal consistency checks across orders, payments, refunds and ledger allocations.",
+      "checking": "Checking financial records...",
+      "detected": "{count, plural, one {# detected finding} other {# detected findings}}",
+      "none": "No detected mismatches",
+      "checked": "Checked: {date}",
+      "refreshing": "Refreshing report...",
+      "sampleIds": "Sample IDs: <code>{ids}</code>",
+      "overlapNote": "Counts may overlap. This report is not an independent bank or processor audit."
+    },
+    "balances": {
+      "title": "Seller ledger balances",
+      "description": "Immutable ledger totals grouped by seller and currency.",
+      "exportCsv": "Export balances CSV",
+      "loading": "Loading seller balances...",
+      "columns": {
+        "sellerId": "Seller ID",
+        "currency": "Currency",
+        "balance": "Ledger balance",
+        "entries": "Entries"
+      },
+      "emptyTitle": "No seller balances match these filters",
+      "emptyDescription": "Clear the seller or currency filter to see every ledger group.",
+      "pagesLabel": "Seller balance pages",
+      "summary": "{count, plural, one {# seller/currency group} other {# seller/currency groups}} · Page {page} of {pages}"
+    },
+    "filters": {
+      "sellerId": "Seller ID",
+      "sellerPlaceholder": "All sellers",
+      "currency": "Currency",
+      "currencyPlaceholder": "All currencies",
+      "apply": "Apply filters",
+      "errors": {
+        "sellerId": "Seller ID must be a positive integer.",
+        "currency": "Currency must contain 3–10 letters."
+      }
+    },
+    "back": "Back to financial workspace"
+  },
+  "seller": {
+    "eyebrow": "Seller finances",
+    "title": "Financial statement",
+    "description": "Confirmed seller ledger entries and payout eligibility.",
+    "breadcrumbs": {
+      "overview": "Seller overview",
+      "finance": "Finance"
+    },
+    "salesAnalytics": "Sales analytics",
+    "loading": "Loading financial statement...",
+    "currencyToolbar": "Statement currency",
+    "currency": "Currency",
+    "totalsLabel": "Ledger totals",
+    "stats": {
+      "sales": "Sales credits",
+      "refunds": "Refund reversals",
+      "payouts": "Payouts",
+      "balance": "Ledger balance"
+    },
+    "eligibility": {
+      "title": "Payout eligibility",
+      "description": "What the ledger currently allows you to withdraw after the release hold.",
+      "checking": "Checking available amount...",
+      "withdrawable": "Withdrawable amount (informational only)",
+      "hold": "Release hold: {count, plural, one {# day} other {# days}}",
+      "noTransfer": "No bank transfer is initiated from this page."
+    },
+    "empty": {
+      "title": "No ledger entries yet",
+      "description": "Complete a test checkout and payment to populate the statement.",
+      "manageProducts": "Manage products"
+    },
+    "activity": {
+      "title": "Recent ledger activity",
+      "description": "Most recent confirmed ledger entries across currencies.",
+      "empty": "No activity yet.",
+      "columns": {
+        "date": "Date",
+        "type": "Type",
+        "amount": "Amount"
+      }
+    },
+    "back": "Back to seller dashboard"
+  },
+  "monitoring": {
+    "eyebrow": "Financial controls",
+    "title": "Audit monitoring",
+    "description": "Inspect persistent internal reconciliation runs, alerts and permissions. No processor or bank settlement is verified here.",
+    "currentReconciliation": "Current reconciliation",
+    "queueing": "Queueing…",
+    "queued": "Audit queued",
+    "run": "Run manual audit",
+    "statuses": {
+      "running": "Running",
+      "clean": "Clean",
+      "warnings": "Warnings",
+      "error": "Error"
+    },
+    "sources": {
+      "manual": "Manual",
+      "scheduled": "Scheduled"
+    },
+    "messages": {
+      "queuedTask": "Audit queued (task {taskId}). Waiting for its saved result…",
+      "completed": "Audit #{id} completed: {status, select, clean {clean} warnings {warnings} error {error} running {running} other {{status}}}.",
+      "finished": "Audit #{id} finished: {status, select, clean {clean} warnings {warnings} error {error} running {running} other {{status}}}.",
+      "checkFailed": "Audit queued. Status check failed: {error}. Retrying…",
+      "unrecognized": "The audit API returned an unrecognized response. Refresh history to verify its state.",
+      "timeout": "Audit not finished or worker unavailable. Review worker logs and refresh history."
+    },
+    "historyUnavailable": "Audit history unavailable",
+    "loading": "Loading audit history…",
+    "metricsLabel": "Audit metrics",
+    "stats": {
+      "runs": "Audit runs",
+      "runsHint": "Saved history",
+      "alerts": "Open alert types",
+      "alertsHint": "Distinct active checks",
+      "latestStatus": "Latest status on this page",
+      "latestStatusHint": "Most recent displayed run",
+      "latestFindings": "Findings in latest displayed run",
+      "latestFindingsHint": "Overlapping findings possible"
+    },
+    "history": {
+      "title": "Audit history",
+      "description": "Open any saved run to see individual checks.",
+      "columns": {
+        "date": "Date",
+        "source": "Source",
+        "status": "Status",
+        "findings": "Findings",
+        "details": "Details"
+      },
+      "inspect": "Inspect",
+      "inspectLabel": "Inspect audit {id}",
+      "emptyTitle": "No saved audit runs",
+      "emptyDescription": "The Celery worker and Beat schedule must be configured for automated audits.",
+      "pagesLabel": "Audit history pages"
+    },
+    "alerts": {
+      "title": "Open financial alerts",
+      "description": "Active issues requiring investigation; resolved alerts are excluded.",
+      "findingsCount": "{count, plural, one {# finding} other {# findings}}",
+      "lastSeen": "Last seen: {date}",
+      "noneTitle": "No open findings",
+      "noneDescription": "This does not verify external settlement.",
+      "pagesLabel": "Alert pages",
+      "summary": "Alert page {page} of {pages}"
+    },
+    "notice": "Only database consistency is examined. \"Clean\" does not mean a bank or payment provider has independently reconciled funds.",
+    "detail": {
+      "title": "Selected audit run",
+      "description": "Individual internal reconciliation checks for this run.",
+      "loading": "Loading run details…",
+      "retry": "Retry audit details",
+      "runTitle": "Run #{id}",
+      "failed": "Audit failed: {error}",
+      "tableCaption": "Internal reconciliation checks",
+      "columns": {
+        "check": "Check",
+        "findings": "Findings",
+        "samples": "Sample IDs"
+      },
+      "noFindings": "No individual findings saved for this run.",
+      "rawJson": "Show raw audit JSON"
+    }
+  }
+}

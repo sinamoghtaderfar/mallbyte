@@ -1,0 +1,54 @@
+{
+  "transport": {
+    "timeout": "İstek zaman aşımına uğradı. Lütfen tekrar deneyin.",
+    "network": "Sunucuya bağlanılamadı. Lütfen arka uç hizmetinin çalıştığını kontrol edin.",
+    "server": "İstek işlenirken bir sorun oluştu.",
+    "unknown": "Bir sorun oluştu."
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "Sayfa bulunamadı",
+    "description": "Aradığınız sayfa mevcut değil ya da taşınmış olabilir.",
+    "home": "Mağazaya dön",
+    "products": "Ürünlere göz at"
+  },
+  "boundary": {
+    "title": "Bir sorun oluştu",
+    "description": "Bu sayfa görüntülenemedi. Tekrar deneyin veya mağazaya dönün.",
+    "retry": "Tekrar dene",
+    "home": "Mağazaya dön"
+  },
+  "fields": {
+    "email": "E-posta",
+    "full_name": "Ad soyad",
+    "phone": "Telefon",
+    "phone_number": "Telefon numarası",
+    "password": "Şifre",
+    "code": "Kod",
+    "address": "Adres",
+    "city": "Şehir",
+    "province": "İl",
+    "postal_code": "Posta kodu",
+    "country": "Ülke",
+    "quantity": "Adet",
+    "price": "Fiyat",
+    "name": "Ad",
+    "title": "Başlık",
+    "description": "Açıklama",
+    "reason": "Neden",
+    "message": "Mesaj",
+    "subject": "Konu",
+    "category": "Kategori",
+    "store_name": "Mağaza adı",
+    "stock": "Stok",
+    "image": "Görsel",
+    "rating": "Puan",
+    "comment": "Yorum",
+    "status": "Durum",
+    "amount": "Tutar",
+    "notes": "Notlar",
+    "recipient_name": "Alıcı adı",
+    "tracking_number": "Takip numarası",
+    "carrier": "Kargo firması"
+  }
+}

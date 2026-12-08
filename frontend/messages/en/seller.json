@@ -1,0 +1,84 @@
+{
+  "dashboard": {
+    "accountStatusLink": "Seller account status",
+    "loading": "Loading seller dashboard...",
+    "unavailableTitle": "Seller dashboard is not available",
+    "viewReturns": "View returns",
+    "checkStatus": "Check seller status",
+    "apply": "Apply as seller",
+    "notFound": "Seller profile not found",
+    "eyebrow": "Seller dashboard",
+    "noDescription": "No store description yet.",
+    "editStore": "Edit store settings",
+    "newProduct": "New product",
+    "stats": {
+      "totalSales": "Total sales",
+      "totalSalesHint": "Lifetime, as reported by the store record",
+      "orders": "Orders",
+      "ordersHint": "Total orders containing your products",
+      "balance": "Balance",
+      "balanceHint": "See Finance for ledger details",
+      "commission": "Commission",
+      "commissionHint": "Platform commission rate"
+    },
+    "workspaceTitle": "Workspace",
+    "workspaceDescription": "Everything you need to run your store.",
+    "actions": {
+      "addProduct": {
+        "label": "Add a product",
+        "text": "Create a listing with images and variants"
+      },
+      "products": {
+        "label": "Manage products",
+        "text": "Edit catalog, pricing and stock"
+      },
+      "orders": {
+        "label": "View orders",
+        "text": "Fulfil and update order items"
+      },
+      "returns": {
+        "label": "View returns",
+        "text": "Review return requests"
+      },
+      "analytics": {
+        "label": "Sales analytics",
+        "text": "Sales trends and top products"
+      },
+      "finance": {
+        "label": "Financial statement",
+        "text": "Ledger balances, payout eligibility"
+      }
+    },
+    "profileTitle": "Store profile",
+    "businessEmail": "Business email",
+    "businessPhone": "Business phone",
+    "verifiedAt": "Verified at",
+    "notAvailable": "Not available",
+    "viewStatus": "View status"
+  },
+  "store": {
+    "updated": "Store settings updated successfully.",
+    "loading": "Loading store settings...",
+    "unavailableTitle": "Store settings are not available",
+    "checkStatus": "Check seller status",
+    "eyebrow": "Store settings",
+    "title": "Edit seller store",
+    "description": "Update public store information and payout details.",
+    "fields": {
+      "description": "Description",
+      "businessPhone": "Business phone",
+      "businessEmail": "Business email",
+      "website": "Website",
+      "accountHolder": "Account holder",
+      "iban": "IBAN"
+    },
+    "save": "Save store settings",
+    "saving": "Saving...",
+    "backToDashboard": "Back to dashboard",
+    "noteTitle": "Seller note",
+    "approvedOnly": "Only approved sellers can access this page.",
+    "logoAlt": "Store logo",
+    "bannerAlt": "Store banner",
+    "scope": "For now, this page edits core store information."
+  }
+}

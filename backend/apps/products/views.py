@@ -4,11 +4,13 @@ import zipfile
 import pandas as pd
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
 from django.db import transaction
-from django.db.models import F, Prefetch, Q
+from django.db.models import F, FloatField, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.deletion import ProtectedError
+from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
 from openpyxl import Workbook
 from rest_framework import filters, generics, serializers, status, viewsets
@@ -20,6 +22,9 @@ from rest_framework.response import Response
 from apps.accounts.commercial_access import require_commercial_access
 from apps.common.exports import safe_spreadsheet_value
 from apps.content.models import Banner
+from apps.localization.content import active_language, published_translations_prefetch
+from apps.localization.models import TranslationStatus
+from apps.localization.search import SearchFold, fold_search_text
 from apps.products.services import create_product_notification, requeue_product_for_review
 from apps.rbac.permissions import CanManageCategories, IsProductAdmin, IsVendor, user_has_active_role
 
@@ -28,16 +33,19 @@ from .models import (
     Attribute,
     AttributeValue,
     Brand,
+    BrandTranslation,
     Category,
+    CategoryTranslation,
     Product,
     ProductAttribute,
     ProductImage,
+    ProductTranslation,
     ProductVariant,
     RecentlyViewed,
     Tag,
     Wishlist,
 )
-from .querysets import catalog_queryset, product_images_prefetch
+from .querysets import catalog_queryset, catalog_translations_prefetch, product_images_prefetch
 from .serializers import (
     AttributeSerializer,
     AttributeValueSerializer,
@@ -59,7 +67,8 @@ class CatalogOrderingFilter(filters.OrderingFilter):
     """Relevance-first search unless the customer explicitly chooses a sort order."""
 
     def get_ordering(self, request, queryset, view):
-        if request.query_params.get("search", "").strip() and not request.query_params.get("ordering"):
+        # Same folding as the relevance annotation, so both agree on "is there a search".
+        if fold_search_text(request.query_params.get("search", "")) and not request.query_params.get("ordering"):
             return ["-_catalog_relevance", "-created_at", "-id"]
         ordering = super().get_ordering(request, queryset, view)
         return [*ordering, "-pk"] if ordering else ordering
@@ -70,11 +79,18 @@ def remove_catalog_record(instance):
         instance.delete()
     except ProtectedError as exc:
         if any(isinstance(item, Banner) for item in exc.protected_objects):
-            raise serializers.ValidationError({"detail": "Clear the target from the CMS banner before deleting this item."}) from exc
+            raise serializers.ValidationError({"detail": _("Clear the target from the CMS banner before deleting this item.")}) from exc
         raise
 
 
 # ==================== Category Views ====================
+
+
+def category_translations_prefetch():
+    return (
+        published_translations_prefetch(CategoryTranslation),
+        published_translations_prefetch(CategoryTranslation, "parent__translations"),
+    )
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -114,17 +130,25 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
+        if self.action not in ("list", "retrieve"):
+            # Category management always edits the original text, never a translation.
+            context["source_content"] = True
         if self.action == "manage" or self.action == "list" and self.request.query_params.get("flat") == "true":
             context["flat_categories"] = True
         elif self.action in ("list", "retrieve"):
             children = {}
-            for category in Category.objects.filter(is_active=True).select_related("parent").order_by("order", "pk"):
+            categories = Category.objects.filter(is_active=True).select_related("parent").prefetch_related(
+                *category_translations_prefetch(),
+            ).order_by("order", "pk")
+            for category in categories:
                 children.setdefault(category.parent_id, []).append(category)
             context["category_children"] = children
         return context
 
     def get_queryset(self):
         queryset = (Category.objects.all() if self.action not in ("list", "retrieve") else super().get_queryset()).select_related("parent")
+        if self.action in ("list", "retrieve"):
+            queryset = queryset.prefetch_related(*category_translations_prefetch())
         if self.action in ("update", "partial_update"):
             queryset = queryset.select_for_update(of=("self",))
         if self.action != "list" or self.request.query_params.get("flat") == "true":
@@ -155,7 +179,15 @@ class BrandViewSet(viewsets.ModelViewSet):
         return [IsAuthenticated(), IsProductAdmin()]
 
     def get_queryset(self):
-        return Brand.objects.all() if self.action not in ("list", "retrieve") else super().get_queryset()
+        if self.action not in ("list", "retrieve"):
+            return Brand.objects.all()
+        return super().get_queryset().prefetch_related(published_translations_prefetch(BrandTranslation))
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.action not in ("list", "retrieve"):
+            context["source_content"] = True
+        return context
 
 
 # ==================== Attribute Views ====================
@@ -200,13 +232,12 @@ class TagViewSet(viewsets.ModelViewSet):
 # ==================== Product Views ====================
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
+    # ProductFilter handles ?search= across the original text and published translations.
     filter_backends = [
         DjangoFilterBackend,
-        filters.SearchFilter,
         CatalogOrderingFilter,
     ]
     filterset_class = ProductFilter
-    search_fields = ["name", "description", "sku", "brand__name"]
     ordering_fields = ["price", "created_at", "views_count"]
     ordering = ["-created_at"]
 
@@ -214,6 +245,13 @@ class ProductViewSet(viewsets.ModelViewSet):
     def perform_destroy(self, instance):
         require_commercial_access(instance.seller_id)
         remove_catalog_record(instance)
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.action in ("create", "update", "partial_update", "my_products"):
+            # Seller workspaces edit the original text; translations have their own endpoints.
+            context["source_content"] = True
+        return context
 
     def get_serializer_class(self):
         if self.action == "list":
@@ -249,16 +287,28 @@ class ProductViewSet(viewsets.ModelViewSet):
             # One aggregate query plus one image prefetch replaces per-product stock
             # and image lookups. Public visibility is always enforced first.
             queryset = catalog_queryset(queryset.filter(publicly_visible))
-            search = self.request.query_params.get("search", "").strip()
+            search = fold_search_text(self.request.query_params.get("search", ""))
             if search:
+                query = SearchQuery(search, search_type="websearch", config="simple")
+                # Ranking reads only short fields. The filter already matched descriptions
+                # (through the trigram indexes); folding every matched description again
+                # just to rank it cost about a second per request on 20,000 products.
+                # Description-only matches tie at zero and fall back to newest first.
                 vector = (
-                    SearchVector("name", weight="A", config="simple")
-                    + SearchVector("sku", weight="A", config="simple")
-                    + SearchVector("brand__name", weight="B", config="simple")
-                    + SearchVector("description", weight="C", config="simple")
+                    SearchVector(SearchFold("name"), weight="A", config="simple")
+                    + SearchVector(SearchFold("sku"), weight="A", config="simple")
+                    + SearchVector(SearchFold("brand__name"), weight="B", config="simple")
                 )
-                queryset = queryset.annotate(
-                    _catalog_relevance=SearchRank(vector, SearchQuery(search, search_type="websearch", config="simple"))
+                # A name published in the language being read ranks like the original name.
+                translated = ProductTranslation.objects.filter(
+                    product=OuterRef("pk"), language=active_language(), status=TranslationStatus.PUBLISHED,
+                ).annotate(_rank=SearchRank(
+                    SearchVector(SearchFold("name"), weight="A", config="simple"), query,
+                )).values("_rank")[:1]
+                # An alias, not an annotation: ordering uses it, but the page count never computes it.
+                queryset = queryset.alias(
+                    _catalog_relevance=SearchRank(vector, query)
+                    + Coalesce(Subquery(translated, output_field=FloatField()), Value(0.0)),
                 )
             return queryset
 
@@ -266,6 +316,7 @@ class ProductViewSet(viewsets.ModelViewSet):
             return queryset.filter(publicly_visible)
 
         if action == "retrieve":
+            queryset = queryset.select_related("brand", "category").prefetch_related(*catalog_translations_prefetch())
             # Sellers need to inspect their own drafts, but not other sellers'
             # unpublished products. Product admins can moderate all statuses.
             if user.is_authenticated:
@@ -312,7 +363,7 @@ class ProductViewSet(viewsets.ModelViewSet):
             product_name=product.name,
         )
 
-        return Response({"message": "Product approved successfully"})
+        return Response({"message": _("Product approved successfully")})
 
     @action(detail=True, methods=["post"])
     @transaction.atomic
@@ -336,7 +387,7 @@ class ProductViewSet(viewsets.ModelViewSet):
             },
         )
 
-        return Response({"message": f"Product rejected. Reason: {reason}"})
+        return Response({"message": _("Product rejected. Reason: %(reason)s") % {"reason": reason}})
 
     @action(detail=True, methods=["post"])
     @transaction.atomic
@@ -393,9 +444,11 @@ class ProductViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"])
     def recently_viewed(self, request):
         if not request.user.is_authenticated:
-            return Response({"error": "Authentication required"}, status=401)
+            return Response({"error": _("Authentication required")}, status=401)
 
-        recent = RecentlyViewed.objects.filter(user=request.user, product__status="approved", product__is_active=True).select_related("product").prefetch_related(product_images_prefetch("product__"))[:20]
+        recent = RecentlyViewed.objects.filter(user=request.user, product__status="approved", product__is_active=True).select_related("product").prefetch_related(
+            product_images_prefetch("product__"), published_translations_prefetch(ProductTranslation, "product__translations"),
+        )[:20]
 
         serializer = RecentlyViewedSerializer(
             recent,
@@ -427,7 +480,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     def my_products(self, request):
         seller = getattr(request.user, "seller", None)
         if seller is None or seller.exit_cases.filter(stage="completed").exists():
-            return Response({"error": "Seller workspace access is unavailable."}, status=403)
+            return Response({"error": _("Seller workspace access is unavailable.")}, status=403)
 
         products = catalog_queryset(Product.objects.filter(seller=request.user))
         page = self.paginate_queryset(products)
@@ -435,7 +488,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         serializer = ProductListSerializer(
             page if page is not None else products,
             many=True,
-            context={"request": request},
+            context={"request": request, "source_content": True},
         )
 
         return self.get_paginated_response(serializer.data) if page is not None else Response(serializer.data)
@@ -458,7 +511,7 @@ class SellerProductComponentMixin:
             if not 0 < product_id <= 2 ** 63 - 1:
                 raise ValueError
         except (TypeError, ValueError) as exc:
-            raise ValidationError({"product": "A valid product ID is required."}) from exc
+            raise ValidationError({"product": _("A valid product ID is required.")}) from exc
         require_commercial_access(self.request.user.pk)
         product = get_object_or_404(Product.objects.select_for_update(), pk=product_id, seller=self.request.user)
         serializer.save(product=product)
@@ -506,7 +559,9 @@ class WishlistViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Wishlist.objects.filter(user=self.request.user, product__status=Product.StatusChoices.APPROVED, product__is_active=True).select_related("product").prefetch_related(product_images_prefetch("product__"))
+        return Wishlist.objects.filter(user=self.request.user, product__status=Product.StatusChoices.APPROVED, product__is_active=True).select_related("product").prefetch_related(
+            product_images_prefetch("product__"), published_translations_prefetch(ProductTranslation, "product__translations"),
+        )
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -515,7 +570,7 @@ class WishlistViewSet(viewsets.ModelViewSet):
     def remove(self, request):
         product_id = request.data.get("product_id")
         Wishlist.objects.filter(user=request.user, product_id=product_id).delete()
-        return Response({"message": "Removed from wishlist"})
+        return Response({"message": _("Removed from wishlist")})
 
 
 class RecentlyViewedViewSet(viewsets.GenericViewSet, viewsets.mixins.ListModelMixin):
@@ -525,7 +580,9 @@ class RecentlyViewedViewSet(viewsets.GenericViewSet, viewsets.mixins.ListModelMi
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return RecentlyViewed.objects.filter(user=self.request.user, product__status="approved", product__is_active=True).select_related("product").prefetch_related(product_images_prefetch("product__"))[:20]
+        return RecentlyViewed.objects.filter(user=self.request.user, product__status="approved", product__is_active=True).select_related("product").prefetch_related(
+            product_images_prefetch("product__"), published_translations_prefetch(ProductTranslation, "product__translations"),
+        )[:20]
 
 
 class ProductExportView(generics.GenericAPIView):
@@ -542,7 +599,7 @@ class ProductExportView(generics.GenericAPIView):
         elif format_type == "excel":
             return self.export_excel(products)
         else:
-            return Response({"error": "Invalid format. Use csv or excel"}, status=400)
+            return Response({"error": _("Invalid format. Use csv or excel")}, status=400)
 
     def export_csv(self, products):
         response = HttpResponse(content_type="text/csv")
@@ -628,25 +685,25 @@ class BulkProductUploadView(generics.CreateAPIView):
     def post(self, request):
         file = request.FILES.get("file")
         if not file:
-            return Response({"error": "No file provided"}, status=400)
+            return Response({"error": _("No file provided")}, status=400)
 
         if file.size > 8 * 1024 * 1024:
-            return Response({"error": "Maximum import size is 8 MB."}, status=400)
+            return Response({"error": _("Maximum import size is 8 MB.")}, status=400)
         try:
             if file.name.lower().endswith(".csv"):
                 df = pd.read_csv(file, nrows=1001)
             elif file.name.lower().endswith(".xlsx"):
                 with zipfile.ZipFile(file) as archive:
                     if sum(entry.file_size for entry in archive.infolist()) > 64 * 1024 * 1024:
-                        return Response({"error": "Expanded XLSX size exceeds 64 MB."}, status=400)
+                        return Response({"error": _("Expanded XLSX size exceeds 64 MB.")}, status=400)
                 file.seek(0)
                 df = pd.read_excel(file, nrows=1001)
             else:
-                return Response({"error": "Invalid file format. Use CSV or XLSX."}, status=400)
+                return Response({"error": _("Invalid file format. Use CSV or XLSX.")}, status=400)
         except Exception:
-            return Response({"error": "Unable to read the import file."}, status=400)
+            return Response({"error": _("Unable to read the import file.")}, status=400)
         if len(df) > 1000:
-            return Response({"error": "Maximum import size is 1000 products."}, status=400)
+            return Response({"error": _("Maximum import size is 1000 products.")}, status=400)
 
         results = {"created": 0, "errors": []}
 
@@ -686,7 +743,7 @@ class ProductComparisonView(generics.GenericAPIView):
             if any(not 0 < value <= 2 ** 63 - 1 for value in product_ids) or len(product_ids) != len(set(product_ids)):
                 raise ValueError
         except ValueError:
-            return Response({"error": "Provide 1 to 20 distinct positive product IDs."}, status=400)
+            return Response({"error": _("Provide 1 to 20 distinct positive product IDs.")}, status=400)
 
         products = list(catalog_queryset(Product.objects.filter(
             id__in=product_ids, status="approved", is_active=True,
@@ -694,7 +751,7 @@ class ProductComparisonView(generics.GenericAPIView):
             "product_attributes", queryset=ProductAttribute.objects.select_related("attribute_value__attribute"),
         )))
         if len(products) != len(product_ids):
-            return Response({"error": "Some products not found"}, status=404)
+            return Response({"error": _("Some products not found")}, status=404)
 
         comparison_data = {"products": [], "attributes": {}}
 
@@ -727,12 +784,12 @@ class ProductQRCodeView(generics.GenericAPIView):
             product = Product.objects.get(id=product_id, status="approved", is_active=True)
         except Product.DoesNotExist:
             return Response(
-                {"error": "Product not found"}, status=status.HTTP_404_NOT_FOUND
+                {"error": _("Product not found")}, status=status.HTTP_404_NOT_FOUND
             )
 
         if not product.qr_code:
             return Response(
-                {"error": "QR code not found"}, status=status.HTTP_404_NOT_FOUND
+                {"error": _("QR code not found")}, status=status.HTTP_404_NOT_FOUND
             )
 
         return FileResponse(product.qr_code.open("rb"), content_type="image/png")
@@ -745,10 +802,10 @@ class ProductLabelsView(generics.GenericAPIView):
 
     def get(self, request):
         labels = [
-            {"value": "new", "display": " New", "icon": "🆕"},
-            {"value": "bestseller", "display": "Bestseller", "icon": "⭐"},
-            {"value": "discounted", "display": "Discounted", "icon": "💰"},
-            {"value": "limited", "display": "Limited Edition", "icon": "🔒"},
-            {"value": "preorder", "display": "Pre-order", "icon": "📦"},
+            {"value": "new", "display": " " + _("New"), "icon": "🆕"},
+            {"value": "bestseller", "display": _("Bestseller"), "icon": "⭐"},
+            {"value": "discounted", "display": _("Discounted"), "icon": "💰"},
+            {"value": "limited", "display": _("Limited Edition"), "icon": "🔒"},
+            {"value": "preorder", "display": _("Pre-order"), "icon": "📦"},
         ]
         return Response(labels)

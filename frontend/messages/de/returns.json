@@ -1,0 +1,204 @@
+{
+  "amount": "{amount} IRR",
+  "status": {
+    "draft": "Entwurf",
+    "submitted": "Eingereicht",
+    "under_review": "In Prüfung",
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt",
+    "waiting_for_item": "Warten auf Artikel",
+    "item_received": "Artikel eingegangen",
+    "inspecting": "In Begutachtung",
+    "refund_pending": "Rückerstattung ausstehend",
+    "refunded": "Rückerstattet",
+    "replaced": "Ersetzt",
+    "cancelled": "Storniert",
+    "closed": "Geschlossen"
+  },
+  "itemStatus": {
+    "requested": "Beantragt",
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt",
+    "received": "Eingegangen",
+    "accepted": "Angenommen",
+    "refunded": "Rückerstattet",
+    "replaced": "Ersetzt"
+  },
+  "reason": {
+    "damaged": "Beschädigter Artikel",
+    "wrong_item": "Falscher Artikel",
+    "defective": "Defekt",
+    "not_as_described": "Entspricht nicht der Beschreibung",
+    "size_or_fit": "Problem mit Größe oder Passform",
+    "changed_mind": "Meinung geändert",
+    "late_delivery": "Verspätete Lieferung",
+    "other": "Sonstiges"
+  },
+  "condition": {
+    "new": "Neu",
+    "opened": "Geöffnet",
+    "used": "Gebraucht",
+    "damaged": "Beschädigt",
+    "unknown": "Unbekannt"
+  },
+  "resolution": {
+    "refund": "Rückerstattung",
+    "replacement": "Ersatz",
+    "store_credit": "Guthaben",
+    "repair": "Reparatur",
+    "other": "Sonstiges"
+  },
+  "refundMethod": {
+    "original_payment": "Ursprüngliche Zahlungsmethode",
+    "store_credit": "Guthaben",
+    "manual": "Manuelle Rückerstattung",
+    "none": "Keine Rückerstattung"
+  },
+  "list": {
+    "loading": "Rücksendeanträge werden geladen…",
+    "loadError": "Ihre Rücksendungen konnten nicht geladen werden",
+    "eyebrow": "Kundenservice",
+    "title": "Rücksendeanträge",
+    "description": "Verfolgen Sie Ihre Rücksende- und Rückerstattungsanträge zu zugestellten Bestellungen.",
+    "emptyTitle": "Noch keine Rücksendeanträge.",
+    "emptyDescription": "Sie können für eine zugestellte Bestellung eine Rücksendung beantragen, solange die Rücksendefrist läuft.",
+    "viewOrders": "Ihre Bestellungen ansehen",
+    "meta": "{date} · Bestellung <ltr>{number}</ltr>"
+  },
+  "detail": {
+    "loading": "Rücksendeantrag wird geladen…",
+    "loadError": "Diese Rücksendung konnte nicht geladen werden",
+    "backToReturns": "Zurück zu den Rücksendungen",
+    "notFound": "Rücksendeantrag nicht gefunden.",
+    "eyebrow": "Rücksendeantrag",
+    "breadcrumbReturns": "Rücksendungen",
+    "breadcrumbDetail": "Details zur Rücksendung",
+    "cancelReturn": "Rücksendung stornieren",
+    "cancelling": "Wird storniert…",
+    "order": "Bestellung: <ltr>{number}</ltr>",
+    "cancelled": "Rücksendeantrag storniert.",
+    "itemsTitle": "Artikel der Rücksendung",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Menge: {quantity}",
+    "status": "Status",
+    "reason": "Grund",
+    "condition": "Zustand",
+    "requestedRefund": "Beantragte Rückerstattung",
+    "approvedRefund": "Genehmigte Rückerstattung",
+    "historyTitle": "Statusverlauf",
+    "historyEmpty": "Noch kein Statusverlauf vorhanden.",
+    "historyCreated": "Erstellt",
+    "transition": "{from} → {to}",
+    "requestTitle": "Antragsdetails",
+    "resolution": "Gewünschte Lösung",
+    "refundMethod": "Rückerstattungsmethode",
+    "customerNote": "Anmerkung des Kunden",
+    "datesTitle": "Wichtige Daten",
+    "createdAt": "Erstellt",
+    "reviewedAt": "Geprüft",
+    "closedAt": "Abgeschlossen",
+    "notSet": "Nicht festgelegt",
+    "cancelDialog": {
+      "title": "Diesen Rücksendeantrag stornieren?",
+      "description": "Der Antrag wird zurückgezogen. Solange die Bestellung berechtigt ist, können Sie über die Bestellung eine neue Rücksendung starten.",
+      "keep": "Antrag behalten"
+    }
+  },
+  "form": {
+    "selectAtLeastOne": "Wählen Sie mindestens einen Artikel für die Rücksendung aus.",
+    "loading": "Rücksendeformular wird geladen…",
+    "loadError": "Das Rücksendeformular konnte nicht geladen werden",
+    "orderNotFound": "Bestellung nicht gefunden.",
+    "viewOrders": "Ihre Bestellungen ansehen",
+    "notReturnableTitle": "Diese Bestellung kann noch nicht zurückgesendet werden",
+    "notReturnableDescription": "Es wurden keine zugestellten Artikel gefunden, von denen noch eine Menge zurückgesendet werden kann.",
+    "backToOrder": "Zurück zur Bestellung",
+    "eyebrow": "Rücksendeantrag",
+    "title": "Rücksendung beantragen",
+    "description": "Bestellung <ltr>{number}</ltr> · Wählen Sie die Artikel aus, die Sie zurücksenden möchten, und nennen Sie uns den Grund.",
+    "breadcrumbOrders": "Bestellungen",
+    "breadcrumbOrder": "Bestelldetails",
+    "breadcrumbReturn": "Rücksendung",
+    "stepOne": "Schritt 1",
+    "selectTitle": "Artikel auswählen",
+    "selectDescription": "Nur zugestellte Artikel, von denen noch eine Menge zurückgesendet werden kann, sind auswählbar.",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Bestellte Menge: {quantity}",
+    "returnable": "{count, plural, one {# Stück kann zurückgesendet werden} other {# Stück können zurückgesendet werden}}",
+    "notReturnable": "Noch nicht zugestellt oder keine Menge mehr für eine Rücksendung verfügbar",
+    "quantity": "Menge",
+    "max": "Max.: {max}",
+    "singleUnit": "{count, plural, one {# Artikel wird zurückgesendet.} other {# Artikel werden zurückgesendet.}}",
+    "condition": "Zustand des Artikels",
+    "reason": "Warum senden Sie diesen Artikel zurück?",
+    "note": "Beschreiben Sie das Problem",
+    "notePlaceholder": "Beispiel: Der Artikel kam beschädigt an, es fehlen Teile oder er funktioniert nicht wie erwartet.",
+    "stepTwo": "Schritt 2",
+    "summaryTitle": "Details zur Rücksendung",
+    "selection": "{products, plural, one {# Produkt} other {# Produkte}} ausgewählt · {units, plural, one {# Stück} other {# Stück}}",
+    "noSelection": "Noch keine Artikel ausgewählt.",
+    "reviewTitle": "Prüfung der Rückerstattung",
+    "reviewDescription": "Der MallByte-Support prüft diesen Antrag. Wird er genehmigt, erfolgt die Rückerstattung über die ursprüngliche Zahlungsmethode.",
+    "submit": "Rücksendeantrag absenden",
+    "submitting": "Wird gesendet…"
+  },
+  "orderStatus": {
+    "eyebrow": "Rücksendestatus",
+    "request": "Antrag <ltr>{number}</ltr>",
+    "viewReturn": "Rücksendung ansehen",
+    "requestReturn": "Rücksendung beantragen",
+    "fallbackDescription": "Der Status des Rücksendeantrags ist verfügbar.",
+    "states": {
+      "submitted": {
+        "label": "Rücksendung eingereicht",
+        "description": "Der MallByte-Support hat den Rücksendeantrag erhalten."
+      },
+      "under_review": {
+        "label": "Rücksendung in Prüfung",
+        "description": "Der MallByte-Support prüft den Rücksendeantrag."
+      },
+      "approved": {
+        "label": "Rücksendung genehmigt",
+        "description": "Die Rücksendung wurde genehmigt. Der Artikel kann zurückgeschickt werden."
+      },
+      "waiting_for_item": {
+        "label": "Warten auf den zurückgesendeten Artikel",
+        "description": "MallByte wartet auf den Eingang des zurückgesendeten Artikels."
+      },
+      "item_received": {
+        "label": "Artikel eingegangen",
+        "description": "Der zurückgesendete Artikel ist eingegangen."
+      },
+      "inspecting": {
+        "label": "Begutachtung der Rücksendung",
+        "description": "Der zurückgesendete Artikel wird begutachtet."
+      },
+      "refund_pending": {
+        "label": "Rückerstattung ausstehend",
+        "description": "Die Rückerstattung wird vorbereitet."
+      },
+      "refunded": {
+        "label": "Rückerstattet",
+        "description": "Die Rückerstattung ist abgeschlossen."
+      },
+      "rejected": {
+        "label": "Rücksendung abgelehnt",
+        "description": "Der Rücksendeantrag wurde abgelehnt."
+      },
+      "cancelled": {
+        "label": "Rücksendung storniert",
+        "description": "Der Rücksendeantrag wurde storniert."
+      },
+      "closed": {
+        "label": "Rücksendung abgeschlossen",
+        "description": "Der Rücksendeantrag ist abgeschlossen."
+      }
+    }
+  },
+  "history": {
+    "landmark": "Rücksendeverlauf der Bestellung",
+    "loading": "Rücksendeverlauf wird geprüft…",
+    "error": "Der Rücksendeverlauf konnte nicht geprüft werden: {error}",
+    "partial": "Die Rücksendestatus beruhen auf {checked} von {total, plural, one {# geprüften Antrag} other {# geprüften Anträgen}}. Der weitere Rücksendeverlauf wurde noch nicht geprüft.",
+    "retry": "Rücksendeverlauf erneut prüfen",
+    "loadMore": "Weiteren Rücksendeverlauf prüfen"
+  }
+}

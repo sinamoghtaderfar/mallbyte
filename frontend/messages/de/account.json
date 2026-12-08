@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "profileTitle": "Profil",
+    "wishlistTitle": "Wunschliste",
+    "recentlyViewedTitle": "Zuletzt angesehen"
+  },
+  "profile": {
+    "eyebrow": "Profil",
+    "fallbackName": "MallByte-Konto",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "phoneMissing": "Nicht hinterlegt",
+    "emailVerified": "E-Mail bestätigt",
+    "accountType": "Kontotyp",
+    "accountTypes": {
+      "admin": "Plattform-Admin",
+      "seller": "Verkaufskonto",
+      "customer": "Kundenkonto"
+    }
+  },
+  "language": {
+    "eyebrow": "Sprache",
+    "title": "Bevorzugte Sprache",
+    "description": "Wählen Sie die Sprache für MallByte auf diesem Gerät. Wenn Sie angemeldet sind, wird sie auch in Ihrem Konto gespeichert. Preise und Währung bleiben unverändert."
+  },
+  "session": {
+    "checking": "Ihre Sitzung wird geprüft…",
+    "signedOutTitle": "Sie sind nicht angemeldet",
+    "signedOutDescription": "Melden Sie sich mit Ihrer E-Mail-Adresse an, um MallByte weiter zu nutzen.",
+    "signIn": "Anmelden",
+    "signedIn": "Angemeldet",
+    "signOut": "Abmelden",
+    "signingOut": "Abmeldung läuft…"
+  },
+  "wishlist": {
+    "loading": "Wunschliste wird geladen…",
+    "loadError": "Die Wunschliste konnte nicht geladen werden",
+    "retry": "Wunschliste erneut laden",
+    "eyebrow": "Wunschliste",
+    "title": "Gespeicherte Produkte",
+    "description": "Produkte, die Sie für später gespeichert haben.",
+    "count": "{count, plural, one {# gespeichertes Produkt} other {# gespeicherte Produkte}}",
+    "emptyTitle": "Ihre Wunschliste ist leer",
+    "emptyDescription": "Speichern Sie Produkte auf der Produktdetailseite.",
+    "browseProducts": "Produkte entdecken",
+    "noImage": "Kein Bild",
+    "remove": "Entfernen",
+    "removing": "Wird entfernt…",
+    "paginationLabel": "Seiten der Wunschliste",
+    "button": {
+      "add": "Zur Wunschliste hinzufügen",
+      "remove": "Von der Wunschliste entfernen",
+      "checking": "Wunschliste wird geprüft…",
+      "retry": "Speicherstatus erneut prüfen",
+      "checkMore": "Weitere gespeicherte Artikel prüfen",
+      "checkedProgress": "{checked} von {count, plural, one {# gespeicherten Produkt} other {# gespeicherten Produkten}} geprüft. Dieses Produkt befindet sich möglicherweise unter Ihren weiteren gespeicherten Artikeln. <link>Wunschliste ansehen</link>",
+      "unconfirmed": "Der Speicherstatus wurde noch nicht bestätigt. <link>Wunschliste ansehen</link>"
+    }
+  },
+  "recentlyViewed": {
+    "loading": "Zuletzt angesehene Produkte werden geladen…",
+    "loadError": "Zuletzt angesehene Produkte konnten nicht geladen werden",
+    "eyebrow": "Zuletzt angesehen",
+    "title": "Verlauf",
+    "description": "Produkte, die Sie sich zuletzt auf MallByte angesehen haben.",
+    "emptyTitle": "Keine zuletzt angesehenen Produkte",
+    "emptyDescription": "Öffnen Sie Produktdetailseiten, dann erscheinen sie hier.",
+    "browseProducts": "Produkte entdecken",
+    "noImage": "Kein Bild",
+    "viewedAt": "Angesehen am {date}",
+    "viewProduct": "Produkt ansehen →"
+  }
+}

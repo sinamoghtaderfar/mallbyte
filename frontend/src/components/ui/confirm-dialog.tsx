@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, type ReactNode } from "react";
 
 import { AccessibleDialog } from "./accessible-dialog";
@@ -14,13 +15,14 @@ export const dialogPanelClass = "max-h-[92dvh] w-full overflow-y-auto rounded-t-
  * must meet `reasonMinLength` before the confirm action becomes available.
  */
 export function ConfirmDialog({
-  title, description, confirmLabel, cancelLabel = "Cancel", tone = "primary", busy = false,
+  title, description, confirmLabel, cancelLabel, tone = "primary", busy = false,
   reasonLabel, reasonMinLength = 0, reasonMaxLength, confirmDisabled = false, reasonHint, onConfirm, onCancel, children,
 }: {
   title: ReactNode; description?: ReactNode; confirmLabel: string; cancelLabel?: string;
   tone?: "primary" | "danger"; busy?: boolean; reasonLabel?: string; reasonMinLength?: number; reasonMaxLength?: number; confirmDisabled?: boolean; reasonHint?: ReactNode;
   onConfirm: (reason: string) => void; onCancel: () => void; children?: ReactNode;
 }) {
+  const t = useTranslations("common");
   const id = useId();
   const [reason, setReason] = useState("");
   const reasonValid = !reasonLabel || reason.trim().length >= reasonMinLength;
@@ -31,12 +33,12 @@ export function ConfirmDialog({
       {description && <div id={`${id}-desc`} className="mt-2 text-sm leading-6 text-muted">{description}</div>}
       {children}
       {reasonLabel && <Field className="mt-5" label={reasonLabel} htmlFor={`${id}-reason`} hintId={`${id}-hint`}
-        hint={reasonHint ?? (reasonMinLength ? `At least ${reasonMinLength} characters.` : undefined)} required={reasonMinLength > 0}>
+        hint={reasonHint ?? (reasonMinLength ? t("dialog.reasonMinLength", { count: reasonMinLength }) : undefined)} required={reasonMinLength > 0}>
         <Textarea id={`${id}-reason`} data-dialog-initial-focus value={reason} rows={3} maxLength={reasonMaxLength} aria-describedby={`${id}-hint`}
           onChange={(event) => setReason(event.target.value)} />
       </Field>}
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button variant="secondary" onClick={onCancel} disabled={busy}>{cancelLabel}</Button>
+        <Button variant="secondary" onClick={onCancel} disabled={busy}>{cancelLabel ?? t("actions.cancel")}</Button>
         <Button type="submit" variant={tone === "danger" ? "danger" : "primary"} loading={busy} disabled={!reasonValid || confirmDisabled}>{confirmLabel}</Button>
       </div>
     </form>

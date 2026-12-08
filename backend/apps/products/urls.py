@@ -3,6 +3,14 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from .translation_views import (
+    BrandTranslationDetailView,
+    BrandTranslationListView,
+    CategoryTranslationDetailView,
+    CategoryTranslationListView,
+    ProductTranslationDetailView,
+    ProductTranslationListView,
+)
 from .views import AttributeValueViewSet, AttributeViewSet, BrandViewSet, BulkProductUploadView, CategoryViewSet, ProductComparisonView, ProductExportView, ProductImageViewSet, ProductLabelsView, ProductQRCodeView, ProductVariantViewSet, ProductViewSet, RecentlyViewedViewSet, TagViewSet, WishlistViewSet
 
 router = DefaultRouter()
@@ -20,6 +28,13 @@ router.register('recently-viewed', RecentlyViewedViewSet, basename='recently-vie
 
 
 urlpatterns = [
+    # Translation management (see apps/localization/translation_api.py).
+    path('products/<int:pk>/translations/', ProductTranslationListView.as_view(), name='product-translations'),
+    path('products/<int:pk>/translations/<str:language>/', ProductTranslationDetailView.as_view(), name='product-translation'),
+    path('categories/<int:pk>/translations/', CategoryTranslationListView.as_view(), name='category-translations'),
+    path('categories/<int:pk>/translations/<str:language>/', CategoryTranslationDetailView.as_view(), name='category-translation'),
+    path('brands/<int:pk>/translations/', BrandTranslationListView.as_view(), name='brand-translations'),
+    path('brands/<int:pk>/translations/<str:language>/', BrandTranslationDetailView.as_view(), name='brand-translation'),
     path('', include(router.urls)),
     
     

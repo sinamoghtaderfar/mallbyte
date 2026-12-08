@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F, Prefetch, Q, Window
 from django.db.models.functions import RowNumber
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -36,8 +37,17 @@ from apps.content.serializers import (
     NavigationItemSerializer,
     NavigationMenuSerializer,
 )
+from apps.content.translation_models import (
+    AnnouncementTranslation,
+    BannerTranslation,
+    ContentPageTranslation,
+    FAQCategoryTranslation,
+    FAQItemTranslation,
+    NavigationItemTranslation,
+)
 from apps.content.validators import validate_publication_window
 from apps.content.visibility import can_view_unpublished, visible_nav_items
+from apps.localization.content import published_translations_prefetch
 from apps.observability.models import AuditLog
 from apps.products.models import Category, Product
 
@@ -49,7 +59,7 @@ def cms_write(func):
             with transaction.atomic():
                 return func(*args, **kwargs)
         except IntegrityError as exc:
-            raise serializers.ValidationError({"detail": "CMS data conflicts with an existing record or constraint."}) from exc
+            raise serializers.ValidationError({"detail": _("CMS data conflicts with an existing record or constraint.")}) from exc
     return wrapped
 
 
@@ -64,7 +74,23 @@ def numeric_query_param(request, name):
 
 
 def navigation_items_for(user):
-    return visible_nav_items(NavigationItem.objects.select_related("page", "menu", "parent"), user).order_by("order", "label", "pk")
+    return visible_nav_items(
+        NavigationItem.objects.select_related("page", "menu", "parent").prefetch_related(*navigation_translations()), user,
+    ).order_by("order", "label", "pk")
+
+
+def navigation_translations():
+    return (
+        published_translations_prefetch(NavigationItemTranslation),
+        published_translations_prefetch(ContentPageTranslation, "page__translations"),
+    )
+
+
+def faq_item_translations():
+    return (
+        published_translations_prefetch(FAQItemTranslation),
+        published_translations_prefetch(FAQCategoryTranslation, "category__translations"),
+    )
 
 
 def visible_now_queryset(qs):
@@ -102,6 +128,13 @@ class CMSViewSet(viewsets.ModelViewSet):
         codename = PUBLISH if self.action in ("publish", "archive") else EDIT
         return [IsAuthenticated(), ContentPermission(codename)]
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.action not in ("list", "retrieve", "storefront"):
+            # Editorial writes always return the original text, never a translation.
+            context["source_content"] = True
+        return context
+
     @cms_write
     def create(self, request, *args, **kwargs):
         return super().create(request, *args, **kwargs)
@@ -125,7 +158,7 @@ class CMSViewSet(viewsets.ModelViewSet):
         if hasattr(model, "is_active") and not content_has(self.request.user, PUBLISH):
             if serializer.validated_data.get("is_active", False):
                 raise serializers.ValidationError({
-                    "is_active": "Publishing an active CMS item requires publish_content."
+                    "is_active": _("Publishing an active CMS item requires publish_content.")
                 })
             obj = serializer.save(is_active=False)
         else:
@@ -136,7 +169,7 @@ class CMSViewSet(viewsets.ModelViewSet):
         if (serializer.validated_data.get("is_active") is True
                 and not content_has(self.request.user, PUBLISH)):
             raise serializers.ValidationError({
-                "is_active": "Activating CMS content requires publish_content."
+                "is_active": _("Activating CMS content requires publish_content.")
             })
         obj = serializer.save()
         log_cms_action(self.request, obj, AuditLog.ActionChoices.UPDATE)
@@ -172,7 +205,9 @@ class ContentPageViewSet(PublishableCMSViewSet):
     lookup_field = "slug"
 
     def get_queryset(self):
-        qs = ContentPage.objects.select_related("created_by", "updated_by")
+        qs = ContentPage.objects.select_related("created_by", "updated_by").prefetch_related(
+            published_translations_prefetch(ContentPageTranslation),
+        )
         viewer = can_view_unpublished(self.request.user)
         if not viewer:
             qs = visible_now_queryset(qs)
@@ -201,7 +236,7 @@ class BannerViewSet(PublishableCMSViewSet):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_queryset(self):
-        qs = Banner.objects.all()
+        qs = Banner.objects.prefetch_related(published_translations_prefetch(BannerTranslation))
         viewer = can_view_unpublished(self.request.user)
         if not viewer:
             qs = visible_now_queryset(qs)
@@ -222,7 +257,9 @@ class BannerViewSet(PublishableCMSViewSet):
         placement = serializers.ChoiceField(choices=Banner.PlacementChoices.values).run_validation(
             request.query_params.get("placement"),
         )
-        banners = visible_now_queryset(Banner.objects.filter(placement=placement))
+        banners = visible_now_queryset(Banner.objects.filter(placement=placement).prefetch_related(
+            published_translations_prefetch(BannerTranslation),
+        ))
         general = banners.filter(category__isnull=True, product__isnull=True)
         candidates = []
         if placement == Banner.PlacementChoices.CATEGORY_TOP:
@@ -255,8 +292,12 @@ class FAQCategoryViewSet(CMSViewSet):
     lookup_field = "slug"
 
     def get_queryset(self):
-        qs = FAQCategory.objects.prefetch_related(Prefetch(
-            "items", queryset=FAQItem.objects.select_related("category").order_by("order", "question", "pk"), to_attr="_cms_items",
+        qs = FAQCategory.objects.prefetch_related(published_translations_prefetch(FAQCategoryTranslation), Prefetch(
+            "items",
+            queryset=FAQItem.objects.select_related("category").prefetch_related(*faq_item_translations()).order_by(
+                "order", "question", "pk",
+            ),
+            to_attr="_cms_items",
         ))
         viewer = can_view_unpublished(self.request.user)
         if not viewer:
@@ -271,7 +312,7 @@ class FAQItemViewSet(CMSViewSet):
     serializer_class = FAQItemSerializer
 
     def get_queryset(self):
-        qs = FAQItem.objects.select_related("category")
+        qs = FAQItem.objects.select_related("category").prefetch_related(*faq_item_translations())
         viewer = can_view_unpublished(self.request.user)
         if not viewer:
             qs = qs.filter(is_active=True, category__is_active=True)
@@ -291,7 +332,7 @@ class AnnouncementViewSet(PublishableCMSViewSet):
     serializer_class = AnnouncementSerializer
 
     def get_queryset(self):
-        qs = Announcement.objects.all()
+        qs = Announcement.objects.prefetch_related(published_translations_prefetch(AnnouncementTranslation))
         viewer = can_view_unpublished(self.request.user)
         if not viewer:
             qs = visible_now_queryset(qs)
@@ -354,17 +395,19 @@ class HomepageContentView(APIView):
         banners = visible_now_queryset(Banner.objects.filter(placement__in=[
             Banner.PlacementChoices.HOME_HERO, Banner.PlacementChoices.HOME_TOP,
             Banner.PlacementChoices.HOME_MIDDLE, Banner.PlacementChoices.GLOBAL,
-        ], category__isnull=True, product__isnull=True)).annotate(slot_rank=Window(
+        ], category__isnull=True, product__isnull=True)).prefetch_related(
+            published_translations_prefetch(BannerTranslation),
+        ).annotate(slot_rank=Window(
             expression=RowNumber(), partition_by=[F("placement")],
             order_by=[F("order").asc(), F("created_at").desc(), F("pk").asc()],
         )).filter(slot_rank__lte=banner_limit()).order_by("placement", "order", "-created_at", "pk")
         announcements = visible_now_queryset(Announcement.objects.filter(placement__in=[
             Announcement.PlacementChoices.GLOBAL, Announcement.PlacementChoices.HOME,
-        ])).order_by("order", "-created_at")
+        ])).prefetch_related(published_translations_prefetch(AnnouncementTranslation)).order_by("order", "-created_at")
         pages = visible_now_queryset(ContentPage.objects.select_related("created_by", "updated_by").filter(
             is_featured=True
-        )).order_by("order", "title")
-        faqs = FAQItem.objects.select_related("category").filter(
+        )).prefetch_related(published_translations_prefetch(ContentPageTranslation)).order_by("order", "title")
+        faqs = FAQItem.objects.select_related("category").prefetch_related(*faq_item_translations()).filter(
             is_active=True, is_featured=True, category__is_active=True,
         ).order_by("category__order", "order", "question")
         limit = max(1, min(int(getattr(settings, "CMS_HOMEPAGE_ITEM_LIMIT", 20)), 100))

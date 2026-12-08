@@ -1,0 +1,228 @@
+{
+  "actions": {
+    "exportCsv": "CSV dışa aktar",
+    "exporting": "Dışa aktarılıyor…",
+    "retry": "Tekrar dene"
+  },
+  "nav": {
+    "label": "Finans çalışma alanı",
+    "overview": "Genel bakış",
+    "analytics": "Nakit akışı analizi",
+    "reconciliation": "Mutabakat",
+    "monitoring": "Denetim izleme"
+  },
+  "findings": {
+    "captured_items_missing_snapshot": "Anlık görüntüsü eksik tahsil edilmiş kalemler",
+    "order_snapshot_total_mismatch": "Sipariş anlık görüntüsü toplam uyuşmazlığı",
+    "captured_allocations_missing_sale_credit": "Satış alacağı eksik tahsil edilmiş dağıtımlar",
+    "duplicate_sale_credits_per_allocation": "Dağıtım başına yinelenen satış alacakları",
+    "sale_credit_snapshot_mismatch": "Satış alacağı ile anlık görüntü uyuşmazlığı",
+    "refund_total_allocation_mismatch": "İade toplamı ile dağıtım uyuşmazlığı",
+    "refund_missing_or_incorrect_seller_debit": "İade için eksik veya hatalı satıcı borç kaydı",
+    "payout_missing_or_incorrect_seller_debit": "Ödeme aktarımı için eksik veya hatalı satıcı borç kaydı",
+    "captured_payment_order_amount_mismatch": "Tahsil edilen ödeme ile sipariş tutarı uyuşmazlığı",
+    "legacy_refunded_payment_without_evidence": "Kanıtı olmayan eski iade edilmiş ödeme",
+    "return_refunded_without_verified_evidence": "Doğrulanmış kanıt olmadan ücreti iade edilen iade talebi",
+    "negative_seller_balance": "Negatif satıcı bakiyesi"
+  },
+  "ledgerKinds": {
+    "sale": "Satış",
+    "refund": "İade",
+    "payout": "Ödeme aktarımı"
+  },
+  "workspace": {
+    "eyebrow": "Finans çalışma alanı",
+    "title": "Finansal işlemler, bağlamıyla birlikte",
+    "description": "Para birimine göre ayrılmış raporları, doğrulanmış satıcı defter hareketlerini ve kalıcı veritabanı denetim sonuçlarını inceleyin. Her raporun ayrı bir muhasebe anlamı vardır.",
+    "toolsLabel": "Finans araçları",
+    "cards": {
+      "analytics": {
+        "title": "Nakit akışı analizi",
+        "description": "Tahsil edilen ödemeleri ve onaylanmış iadeleri döneme ve para birimine göre inceleyin.",
+        "detail": "Salt okunur raporlama"
+      },
+      "reconciliation": {
+        "title": "Satıcı defteri ve mutabakat",
+        "description": "Değiştirilemez defter bakiyelerini, mutabakat bulgularını ve kimliği doğrulanmış dışa aktarımları inceleyin.",
+        "detail": "Dahili finansal kanıt"
+      },
+      "monitoring": {
+        "title": "Denetim izleme",
+        "description": "Geçmiş denetim çalıştırmalarını, açık uyarıları ve yetkiniz varsa manuel kontrolleri inceleyin.",
+        "detail": "Operasyonel kontroller"
+      }
+    },
+    "notice": "Dahili kayıtlar, ödeme kuruluşunun hakedişini veya banka havalelerini bağımsız olarak kanıtlamaz. Grafikler platform kârını değil, nakit akışını veya ürün değerini gösterir."
+  },
+  "admin": {
+    "eyebrow": "Hakedişler",
+    "title": "Finansal kontrol merkezi",
+    "description": "Salt okunur finansal mutabakat ve satıcı defter bakiyeleri. Veritabanı kontrolleri harici banka hakedişlerini doğrulamaz.",
+    "reconciliation": {
+      "title": "Mutabakat bulguları",
+      "description": "Siparişler, ödemeler, iadeler ve defter dağıtımları arasında dahili tutarlılık kontrolleri.",
+      "checking": "Finansal kayıtlar kontrol ediliyor…",
+      "detected": "{count, plural, one {# bulgu tespit edildi} other {# bulgu tespit edildi}}",
+      "none": "Uyuşmazlık tespit edilmedi",
+      "checked": "Kontrol zamanı: {date}",
+      "refreshing": "Rapor yenileniyor…",
+      "sampleIds": "Örnek kimlikler: <code>{ids}</code>",
+      "overlapNote": "Sayılar örtüşebilir. Bu rapor, banka veya ödeme kuruluşu tarafından yapılmış bağımsız bir denetim değildir."
+    },
+    "balances": {
+      "title": "Satıcı defter bakiyeleri",
+      "description": "Satıcıya ve para birimine göre gruplanmış değiştirilemez defter toplamları.",
+      "exportCsv": "Bakiyeleri CSV olarak dışa aktar",
+      "loading": "Satıcı bakiyeleri yükleniyor…",
+      "columns": {
+        "sellerId": "Satıcı kimliği",
+        "currency": "Para birimi",
+        "balance": "Defter bakiyesi",
+        "entries": "Kayıtlar"
+      },
+      "emptyTitle": "Bu filtrelere uyan satıcı bakiyesi yok",
+      "emptyDescription": "Tüm defter gruplarını görmek için satıcı veya para birimi filtresini temizleyin.",
+      "pagesLabel": "Satıcı bakiyesi sayfaları",
+      "summary": "{count, plural, one {# satıcı/para birimi grubu} other {# satıcı/para birimi grubu}} · Sayfa {page}/{pages}"
+    },
+    "filters": {
+      "sellerId": "Satıcı kimliği",
+      "sellerPlaceholder": "Tüm satıcılar",
+      "currency": "Para birimi",
+      "currencyPlaceholder": "Tüm para birimleri",
+      "apply": "Filtreleri uygula",
+      "errors": {
+        "sellerId": "Satıcı kimliği pozitif bir tam sayı olmalıdır.",
+        "currency": "Para birimi 3–10 harften oluşmalıdır."
+      }
+    },
+    "back": "Finans çalışma alanına dön"
+  },
+  "seller": {
+    "eyebrow": "Satıcı finansı",
+    "title": "Hesap ekstresi",
+    "description": "Onaylanmış satıcı defter kayıtları ve ödeme aktarımı uygunluğu.",
+    "breadcrumbs": {
+      "overview": "Satıcı genel bakışı",
+      "finance": "Finans"
+    },
+    "salesAnalytics": "Satış analizi",
+    "loading": "Hesap ekstresi yükleniyor…",
+    "currencyToolbar": "Ekstre para birimi",
+    "currency": "Para birimi",
+    "totalsLabel": "Defter toplamları",
+    "stats": {
+      "sales": "Satış alacakları",
+      "refunds": "İade ters kayıtları",
+      "payouts": "Ödeme aktarımları",
+      "balance": "Defter bakiyesi"
+    },
+    "eligibility": {
+      "title": "Ödeme aktarımı uygunluğu",
+      "description": "Bekletme süresinden sonra defterin şu anda çekmenize izin verdiği tutar.",
+      "checking": "Kullanılabilir tutar kontrol ediliyor…",
+      "withdrawable": "Çekilebilir tutar (yalnızca bilgi amaçlı)",
+      "hold": "Bekletme süresi: {count, plural, one {# gün} other {# gün}}",
+      "noTransfer": "Bu sayfadan herhangi bir banka havalesi başlatılmaz."
+    },
+    "empty": {
+      "title": "Henüz defter kaydı yok",
+      "description": "Ekstreyi doldurmak için bir test satın alma ve ödeme işlemi tamamlayın.",
+      "manageProducts": "Ürünleri yönet"
+    },
+    "activity": {
+      "title": "Son defter hareketleri",
+      "description": "Tüm para birimlerindeki en yeni onaylanmış defter kayıtları.",
+      "empty": "Henüz hareket yok.",
+      "columns": {
+        "date": "Tarih",
+        "type": "Tür",
+        "amount": "Tutar"
+      }
+    },
+    "back": "Satıcı paneline dön"
+  },
+  "monitoring": {
+    "eyebrow": "Finansal kontroller",
+    "title": "Denetim izleme",
+    "description": "Kalıcı dahili mutabakat çalıştırmalarını, uyarıları ve izinleri inceleyin. Burada ödeme kuruluşu veya banka hakedişi doğrulanmaz.",
+    "currentReconciliation": "Güncel mutabakat",
+    "queueing": "Kuyruğa ekleniyor…",
+    "queued": "Denetim kuyrukta",
+    "run": "Manuel denetim başlat",
+    "statuses": {
+      "running": "Çalışıyor",
+      "clean": "Temiz",
+      "warnings": "Uyarılı",
+      "error": "Hata"
+    },
+    "sources": {
+      "manual": "Manuel",
+      "scheduled": "Zamanlanmış"
+    },
+    "messages": {
+      "queuedTask": "Denetim kuyruğa alındı (görev {taskId}). Kaydedilen sonucu bekleniyor…",
+      "completed": "Denetim #{id} tamamlandı: {status, select, clean {temiz} warnings {uyarılı} error {hata} running {çalışıyor} other {{status}}}.",
+      "finished": "Denetim #{id} bitti: {status, select, clean {temiz} warnings {uyarılı} error {hata} running {çalışıyor} other {{status}}}.",
+      "checkFailed": "Denetim kuyrukta. Durum kontrolü başarısız oldu: {error}. Yeniden deneniyor…",
+      "unrecognized": "Denetim API'si tanınmayan bir yanıt döndürdü. Durumu doğrulamak için geçmişi yenileyin.",
+      "timeout": "Denetim tamamlanmadı veya çalışan süreç kullanılamıyor. Çalışan günlüklerini inceleyip geçmişi yenileyin."
+    },
+    "historyUnavailable": "Denetim geçmişi kullanılamıyor",
+    "loading": "Denetim geçmişi yükleniyor…",
+    "metricsLabel": "Denetim ölçümleri",
+    "stats": {
+      "runs": "Denetim çalıştırmaları",
+      "runsHint": "Kaydedilmiş geçmiş",
+      "alerts": "Açık uyarı türleri",
+      "alertsHint": "Farklı etkin kontroller",
+      "latestStatus": "Bu sayfadaki son durum",
+      "latestStatusHint": "Gösterilen en yeni çalıştırma",
+      "latestFindings": "Gösterilen son çalıştırmadaki bulgular",
+      "latestFindingsHint": "Bulgular örtüşebilir"
+    },
+    "history": {
+      "title": "Denetim geçmişi",
+      "description": "Tek tek kontrolleri görmek için kaydedilmiş bir çalıştırmayı açın.",
+      "columns": {
+        "date": "Tarih",
+        "source": "Kaynak",
+        "status": "Durum",
+        "findings": "Bulgular",
+        "details": "Ayrıntılar"
+      },
+      "inspect": "İncele",
+      "inspectLabel": "Denetim {id} incele",
+      "emptyTitle": "Kaydedilmiş denetim çalıştırması yok",
+      "emptyDescription": "Otomatik denetimler için Celery çalışanı ve Beat zamanlaması yapılandırılmalıdır.",
+      "pagesLabel": "Denetim geçmişi sayfaları"
+    },
+    "alerts": {
+      "title": "Açık finansal uyarılar",
+      "description": "İncelenmesi gereken etkin sorunlar; çözülen uyarılar gösterilmez.",
+      "findingsCount": "{count, plural, one {# bulgu} other {# bulgu}}",
+      "lastSeen": "Son görülme: {date}",
+      "noneTitle": "Açık bulgu yok",
+      "noneDescription": "Bu, harici hakedişi doğrulamaz.",
+      "pagesLabel": "Uyarı sayfaları",
+      "summary": "Uyarı sayfası {page}/{pages}"
+    },
+    "notice": "Yalnızca veritabanı tutarlılığı incelenir. “Temiz”, bir bankanın veya ödeme kuruluşunun fonları bağımsız olarak mutabık kıldığı anlamına gelmez.",
+    "detail": {
+      "title": "Seçili denetim çalıştırması",
+      "description": "Bu çalıştırmaya ait dahili mutabakat kontrolleri.",
+      "loading": "Çalıştırma ayrıntıları yükleniyor…",
+      "retry": "Denetim ayrıntılarını yeniden yükle",
+      "runTitle": "Çalıştırma #{id}",
+      "failed": "Denetim başarısız oldu: {error}",
+      "tableCaption": "Dahili mutabakat kontrolleri",
+      "columns": {
+        "check": "Kontrol",
+        "findings": "Bulgular",
+        "samples": "Örnek kimlikler"
+      },
+      "noFindings": "Bu çalıştırma için ayrı bulgu kaydedilmedi.",
+      "rawJson": "Ham denetim JSON'unu göster"
+    }
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import { AppearanceSelector } from "@/features/appearance/appearance-selector";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { LanguageSelector } from "@/features/language/language-selector";
+import { Link, getPathname, usePathname, useRouter } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, Search, Heart, UserRound, LogOut, Store, ShieldCheck, LineChart, PenSquare } from "lucide-react";
 import { Brand } from "./brand";
@@ -17,13 +18,13 @@ import { getMyPermissions } from "@/features/rbac/api";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 const commonLinks = [
-  { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
-  { href: "/orders", label: "Orders" },
-  { href: "/support", label: "Support" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/profile", label: "Profile" },
-];
+  { href: "/", labelKey: "home" },
+  { href: "/products", labelKey: "products" },
+  { href: "/orders", labelKey: "orders" },
+  { href: "/support", labelKey: "support" },
+  { href: "/faq", labelKey: "faq" },
+  { href: "/profile", labelKey: "profile" },
+] as const;
 const workspaceIcons: Record<string, typeof Store> = {
   "/seller/dashboard": Store, "/admin": ShieldCheck, "/admin/financial": LineChart, "/admin/content": PenSquare,
 };
@@ -38,6 +39,8 @@ function workspaceClass(active: boolean) {
 }
 type Access = { userId: number; finance: boolean; cms: boolean };
 export function SiteHeader() {
+  const t = useTranslations("navigation");
+  const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
@@ -80,10 +83,10 @@ export function SiteHeader() {
   }, [mobileOpen]);
 
   const workspaceLinks = [
-    ...(authenticated && isSellerUser(user) ? [{ href: "/seller/dashboard", label: "Seller" }] : []),
-    ...(authenticated && isAdminUser(user) ? [{ href: "/admin", label: "Admin" }] : []),
-    ...(authenticated && userId != null && access?.userId === userId && access.finance ? [{ href: "/admin/financial", label: "Finance" }] : []),
-    ...(authenticated && userId != null && access?.userId === userId && access.cms ? [{ href: "/admin/content", label: "CMS" }] : []),
+    ...(authenticated && isSellerUser(user) ? [{ href: "/seller/dashboard", label: t("workspaceLinks.seller") }] : []),
+    ...(authenticated && isAdminUser(user) ? [{ href: "/admin", label: t("workspaceLinks.admin") }] : []),
+    ...(authenticated && userId != null && access?.userId === userId && access.finance ? [{ href: "/admin/financial", label: t("workspaceLinks.finance") }] : []),
+    ...(authenticated && userId != null && access?.userId === userId && access.cms ? [{ href: "/admin/content", label: t("workspaceLinks.cms") }] : []),
   ];
   function isActive(href: string) {
     if (href === "/") return pathname === "/";
@@ -106,50 +109,56 @@ export function SiteHeader() {
   return <header className="sticky top-0 z-50 border-b border-line bg-background/90 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/80">
     <div className="mx-auto grid w-full max-w-[88rem] grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 px-4 pb-3 pt-3 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-10 lg:px-8 lg:pb-2">
       <Brand />
-      <form action="/products" method="get" role="search" aria-label="Marketplace search" className="group relative order-3 col-span-2 lg:order-2 lg:col-span-1 lg:mx-auto lg:w-full lg:max-w-2xl">
-        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-ink" aria-hidden="true" />
-        <input type="search" name="search" aria-label="Search marketplace" placeholder="Search products, brands and makers"
-          className="h-12 w-full min-w-0 rounded-full border border-control-line bg-surface pl-11 pr-14 text-base text-foreground shadow-xs placeholder:text-slate-500 transition-[border-color,box-shadow] hover:border-slate-400 focus:border-ink focus:shadow-[0_0_0_4px_rgb(18_18_17/0.06)] focus:outline-none sm:text-sm" />
-        <button type="submit" aria-label="Search" className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-on-action transition-colors hover:bg-ink-hover"><Search size={17} aria-hidden="true" /></button>
+      <form action={getPathname({ href: "/products", locale })} method="get" role="search" aria-label={t("header.searchLandmark")} className="group relative order-3 col-span-2 lg:order-2 lg:col-span-1 lg:mx-auto lg:w-full lg:max-w-2xl">
+        <Search size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-ink" aria-hidden="true" />
+        <input type="search" name="search" aria-label={t("header.searchLabel")} placeholder={t("header.searchPlaceholder")}
+          className="h-12 w-full min-w-0 rounded-full border border-control-line bg-surface ps-11 pe-14 text-base text-foreground shadow-xs placeholder:text-slate-500 transition-[border-color,box-shadow] hover:border-slate-400 focus:border-ink focus:shadow-[0_0_0_4px_rgb(18_18_17/0.06)] focus:outline-none sm:text-sm" />
+        <button type="submit" aria-label={t("header.searchSubmit")} className="absolute end-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-on-action transition-colors hover:bg-ink-hover"><Search size={17} aria-hidden="true" /></button>
       </form>
       <div className="order-2 flex items-center justify-end gap-0.5 lg:order-3">
-        <Link href="/wishlist" aria-label="Wishlist" className={buttonStyles({ variant: "quiet", size: "icon", className: "hidden rounded-full md:inline-flex" })}><Heart size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
+        <Link href="/wishlist" aria-label={t("header.wishlist")} className={buttonStyles({ variant: "quiet", size: "icon", className: "hidden rounded-full md:inline-flex" })}><Heart size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
         {authenticated ? <NotificationBell /> : null}
         <CartLink />
         {authenticated && user ? <>
-          <Link href="/profile" className={buttonStyles({ variant: "quiet", className: "hidden rounded-full pl-1.5 sm:inline-flex" })}>
+          <Link href="/profile" className={buttonStyles({ variant: "quiet", className: "hidden rounded-full ps-1.5 sm:inline-flex" })}>
             <span className="flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold uppercase text-slate-800" aria-hidden="true">{(firstName ?? user.email).slice(0, 1)}</span>
-            <span className="max-w-28 truncate">Account</span>
+            <span className="max-w-28 truncate">{t("header.account")}</span>
           </Link>
-          <Button variant="quiet" size="icon" onClick={() => void handleLogout()} loading={loggingOut} className="hidden rounded-full lg:inline-flex" aria-label={loggingOut ? "Signing out…" : "Sign out"}>{!loggingOut && <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />}</Button>
-        </> : <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ml-1 rounded-full px-4" })}><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">Sign in</span></Link>}
-        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen((v) => !v)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
+          <Button variant="quiet" size="icon" onClick={() => void handleLogout()} loading={loggingOut} className="hidden rounded-full lg:inline-flex" aria-label={loggingOut ? t("header.signingOut") : t("header.signOut")}>{!loggingOut && <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />}</Button>
+        </> : <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></Link>}
+        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen((v) => !v)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
       </div>
     </div>
     <div className="hidden lg:block">
-      <nav aria-label="Main navigation" className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-1 gap-y-1 px-5 pb-1 lg:px-6">
-        {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(isActive(item.href))}>{item.label}</Link>)}
+      <nav aria-label={t("header.mainNavigation")} className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-1 gap-y-1 px-5 pb-1 lg:px-6">
+        {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
         <CmsNavLinks />
-        <AppearanceSelector className="ms-auto" />
-        {workspaceLinks.length > 0 && <span className="ml-auto flex flex-wrap items-center gap-1.5 py-1">
+        <span className="ms-auto flex items-center gap-2">
+          <LanguageSelector compact />
+          <AppearanceSelector compact />
+        </span>
+        {workspaceLinks.length > 0 && <span className="ms-auto flex flex-wrap items-center gap-1.5 py-1">
           {workspaceLinks.map((item) => { const Icon = workspaceIcons[item.href]; return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={workspaceClass(isActive(item.href))}>{Icon && <Icon size={14} aria-hidden="true" />}{item.label}</Link>; })}
         </span>}
       </nav>
     </div>
     {error && <p role="alert" className="mx-auto max-w-[88rem] px-4 pb-3 text-sm text-danger sm:px-6">{error}</p>}
-    {mobileOpen && <nav id="mobile-site-nav" aria-label="Mobile navigation" className="max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-t border-line bg-surface px-4 pb-6 pt-4 shadow-lg lg:hidden">
+    {mobileOpen && <nav id="mobile-site-nav" aria-label={t("header.mobileNavigation")} className="max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-t border-line bg-surface px-4 pb-6 pt-4 shadow-lg lg:hidden">
       <div className="mx-auto flex max-w-[88rem] flex-col gap-1">
-        <p className="mb-eyebrow px-3 pb-1">Shop</p>
-        {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{item.label}</Link>)}
-        <Link href="/wishlist" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/wishlist"))}>Wishlist</Link>
-        <Link href="/addresses" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/addresses"))}>Addresses</Link>
-        <AppearanceSelector className="my-2 self-start" />
+        <p className="mb-eyebrow px-3 pb-1">{t("header.shop")}</p>
+        {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
+        <Link href="/wishlist" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/wishlist"))}>{t("header.wishlist")}</Link>
+        <Link href="/addresses" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/addresses"))}>{t("header.addresses")}</Link>
+        <div role="group" aria-label={t("header.preferences")} className="my-2 flex flex-wrap gap-2 px-1">
+          <LanguageSelector />
+          <AppearanceSelector />
+        </div>
         <CmsNavLinks mobile onNavigate={() => setMobileOpen(false)} />
         {workspaceLinks.length > 0 && <>
-          <p className="mb-eyebrow mt-4 px-3 pb-1">Workspaces</p>
+          <p className="mb-eyebrow mt-4 px-3 pb-1">{t("header.workspaces")}</p>
           {workspaceLinks.map((item) => { const Icon = workspaceIcons[item.href]; return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{Icon && <Icon size={17} aria-hidden="true" />}{item.label}</Link>; })}
         </>}
-        {authenticated && <Button variant="quiet" loading={loggingOut} onClick={() => void handleLogout()} className="mt-3 min-h-12 justify-start rounded-xl border-line text-danger hover:bg-danger-soft hover:text-danger"><LogOut size={17} aria-hidden="true" />{loggingOut ? "Signing out…" : "Sign out"}</Button>}
+        {authenticated && <Button variant="quiet" loading={loggingOut} onClick={() => void handleLogout()} className="mt-3 min-h-12 justify-start rounded-xl border-line text-danger hover:bg-danger-soft hover:text-danger"><LogOut size={17} aria-hidden="true" />{loggingOut ? t("header.signingOut") : t("header.signOut")}</Button>}
       </div>
     </nav>}
   </header>;

@@ -5,8 +5,10 @@ from django.db.models import Exists, F, OuterRef, Q
 from django_filters import rest_framework as filters
 
 from apps.inventory.models import Stock
+from apps.localization.models import TranslationStatus
+from apps.localization.search import SearchFold, fold_search_text
 
-from .models import Brand, Category, Product
+from .models import Brand, Category, Product, ProductTranslation
 
 
 class ProductFilter(filters.FilterSet):
@@ -79,12 +81,21 @@ class ProductFilter(filters.FilterSet):
         return queryset
 
     def filter_search(self, queryset, name, value):
-        if value:
-            return queryset.filter(
-                Q(name__icontains=value) |
-                Q(description__icontains=value) |
-                Q(brand__name__icontains=value) |
-                Q(sku__icontains=value)
-            )
+        """Folded substring search over the original text and every published translation.
 
-        return queryset
+        Each branch is an independent subquery, so each can use its own expression
+        index; the catalog query itself only probes the resulting id sets.
+        """
+        term = fold_search_text(value)
+        if not term:
+            return queryset
+        own_text = Product.objects.alias(
+            _search_name=SearchFold("name"), _search_sku=SearchFold("sku"),
+        ).filter(
+            Q(_search_name__contains=term) | Q(description_folded__contains=term) | Q(_search_sku__contains=term)
+        ).values("pk")
+        brands = Brand.objects.alias(_search_name=SearchFold("name")).filter(_search_name__contains=term).values("pk")
+        translations = ProductTranslation.objects.filter(status=TranslationStatus.PUBLISHED).alias(
+            _search_name=SearchFold("name"),
+        ).filter(Q(_search_name__contains=term) | Q(description_folded__contains=term)).values("product_id")
+        return queryset.filter(Q(pk__in=own_text) | Q(brand_id__in=brands) | Q(pk__in=translations))

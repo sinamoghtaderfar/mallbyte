@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect } from "react";
 
 import { useAuthStore } from "../auth-store";
@@ -10,6 +11,7 @@ type ProtectedRouteProps = {
 };
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
+  const t = useTranslations("authentication.guards");
   const router = useRouter();
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -28,7 +30,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (shouldWait) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <p className="text-sm text-slate-500">Checking your session...</p>
+        <p className="text-sm text-slate-500">{t("checkingSession")}</p>
       </div>
     );
   }
@@ -36,7 +38,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (shouldRedirect) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <p className="text-sm text-slate-500">Redirecting to sign in...</p>
+        <p className="text-sm text-slate-500">{t("redirectingToSignIn")}</p>
       </div>
     );
   }

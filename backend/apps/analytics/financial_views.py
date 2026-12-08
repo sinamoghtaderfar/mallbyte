@@ -1,3 +1,5 @@
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework import serializers
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -9,11 +11,11 @@ from apps.analytics.permissions import CanViewPlatformAnalytics
 
 class FinancialAnalyticsQuerySerializer(serializers.Serializer):
     PERIOD_CHOICES = [
-        ("today", "Today"),
-        ("week", "Last 7 calendar days"),
-        ("month", "Last 30 calendar days"),
-        ("year", "Last 365 calendar days"),
-        ("all", "All time"),
+        ("today", gettext_lazy("Today")),
+        ("week", gettext_lazy("Last 7 calendar days")),
+        ("month", gettext_lazy("Last 30 calendar days")),
+        ("year", gettext_lazy("Last 365 calendar days")),
+        ("all", gettext_lazy("All time")),
     ]
 
     period = serializers.ChoiceField(
@@ -36,12 +38,12 @@ class FinancialAnalyticsQuerySerializer(serializers.Serializer):
 
         if (start_date is None) != (end_date is None):
             raise serializers.ValidationError(
-                {"date_range": ("Both start_date and end_date " "are required.")}
+                {"date_range": _("Both start_date and end_date are required.")}
             )
 
         if start_date is not None and end_date is not None and start_date > end_date:
             raise serializers.ValidationError(
-                {"date_range": ("start_date cannot be after end_date.")}
+                {"date_range": _("start_date cannot be after end_date.")}
             )
 
         return attrs

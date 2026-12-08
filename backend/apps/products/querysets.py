@@ -1,8 +1,9 @@
 from django.db.models import F, IntegerField, Prefetch, Q, Sum, Value
 from django.db.models.functions import Coalesce
 
+from apps.localization.content import published_translations_prefetch
 from apps.mediaopt.services import preferred
-from apps.products.models import ProductImage
+from apps.products.models import BrandTranslation, CategoryTranslation, ProductImage, ProductTranslation
 
 
 def ordered_product_images(queryset):
@@ -38,8 +39,19 @@ def product_image_urls(product):
     return list(dict.fromkeys(url for image in images for url in (preferred(image, "image", 160), image.image.url)))
 
 
+def catalog_translations_prefetch(prefix=""):
+    """Published product, brand and category text for the request language, one query each."""
+    return (
+        published_translations_prefetch(ProductTranslation, prefix + "translations"),
+        published_translations_prefetch(BrandTranslation, prefix + "brand__translations"),
+        published_translations_prefetch(CategoryTranslation, prefix + "category__translations"),
+    )
+
+
 def catalog_queryset(queryset):
-    return queryset.select_related("brand", "category").prefetch_related(product_images_prefetch()).annotate(
+    return queryset.select_related("brand", "category").prefetch_related(
+        product_images_prefetch(), *catalog_translations_prefetch(),
+    ).annotate(
         _catalog_stock=Coalesce(Sum("stock_items__quantity"), Value(0), output_field=IntegerField()),
         _catalog_reserved=Coalesce(Sum("stock_items__reserved_quantity"), Value(0), output_field=IntegerField()),
         _catalog_available=Coalesce(

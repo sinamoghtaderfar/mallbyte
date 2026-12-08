@@ -8,6 +8,8 @@ export type AuthUser = {
   is_staff?: boolean;
   is_superuser?: boolean;
   email_verified: boolean;
+  /** Saved interface language (`en`, `fa`, `de`, `tr`) or null when the user never chose one. */
+  preferred_language?: string | null;
 };
 
 export type OtpRequestPayload = {

@@ -1,0 +1,127 @@
+{
+  "list": {
+    "summaryLabel": "Rücksendeübersicht",
+    "refundedOnPage": "Rückerstattet (diese Seite)",
+    "filterDescription": "Statusfilter und Übersichten gelten für diese Seite. Nutzen Sie die Navigation, um alle Anträge zu durchsuchen.",
+    "statusFilter": "Status auf dieser Seite",
+    "allStatuses": "Alle Status",
+    "loading": "Rücksendungen werden geladen…",
+    "retry": "Rücksendungen erneut laden",
+    "empty": "Auf dieser Seite entspricht kein Rücksendeantrag dem ausgewählten Status.",
+    "columns": {
+      "request": "Antrag",
+      "customer": "Kunde",
+      "status": "Status",
+      "requested": "Beantragt",
+      "created": "Erstellt",
+      "action": "Aktion"
+    },
+    "order": "Bestellung <ltr>{number}</ltr>",
+    "pagination": "Rücksendeseiten",
+    "previous": "Vorherige Rücksendungen",
+    "next": "Nächste Rücksendungen"
+  },
+  "detail": {
+    "loading": "Rücksendeantrag wird geladen…",
+    "loadError": "Diese Rücksendung konnte nicht geladen werden",
+    "breadcrumbReturn": "Rücksendung",
+    "breadcrumbDetail": "Details zur Rücksendung",
+    "orderCustomer": "Bestellung <ltr>{number}</ltr> · Kunde <bdi>{customer}</bdi>",
+    "contents": "Inhalt der Rücksendung",
+    "itemCount": "{count, plural, one {# Artikel in diesem Antrag} other {# Artikel in diesem Antrag}}",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Menge: {quantity}",
+    "condition": "Zustand",
+    "requestedRefund": "Beantragte Rückerstattung",
+    "approvedRefund": "Genehmigte Rückerstattung",
+    "customerNote": "Anmerkung des Kunden",
+    "historyTitle": "Statusverlauf",
+    "historyEmpty": "Noch keine Verlaufseinträge.",
+    "transition": "{from} → {to}",
+    "historyMeta": "{date} · <bdi>{actor}</bdi>",
+    "refundSummary": "Übersicht der Rückerstattung",
+    "summary": {
+      "requested": "Beantragt",
+      "approved": "Genehmigt",
+      "refundMethod": "Rückerstattungsmethode",
+      "reviewedBy": "Geprüft von",
+      "reviewedAt": "Geprüft am"
+    }
+  },
+  "admin": {
+    "list": {
+      "eyebrow": "Verwaltung",
+      "title": "Rücksendeverwaltung",
+      "description": "Prüfen Sie Rücksendeanträge von Kunden, genehmigen oder lehnen Sie sie ab, bestätigen Sie eingegangene Artikel und markieren Sie Rückerstattungen als abgeschlossen.",
+      "customerReturns": "Kundenrücksendungen",
+      "total": "Anträge gesamt (alle Seiten)",
+      "open": "Offene Anträge (diese Seite)",
+      "cardTitle": "Rücksendeanträge",
+      "review": "Prüfen"
+    },
+    "detail": {
+      "breadcrumbReturns": "Rücksendungen",
+      "backToList": "Zurück zur Rücksendeverwaltung",
+      "eyebrow": "Rücksendeantrag",
+      "itemsTitle": "Zurückgesendete Artikel",
+      "reason": "Grund",
+      "actionTitle": "Verwaltungsaktion",
+      "actionDescription": "Entscheidungen werden im Rücksendeverlauf festgehalten.",
+      "note": "Interne Notiz",
+      "notePlaceholder": "Fügen Sie eine kurze Notiz zu dieser Entscheidung hinzu.",
+      "approvedAmount": "Genehmigter Rückerstattungsbetrag",
+      "requestedHint": "Beantragt: {amount}",
+      "approve": "Rücksendung genehmigen",
+      "reject": "Rücksendung ablehnen",
+      "markReceived": "Artikel als eingegangen markieren",
+      "markRefunded": "Als rückerstattet markieren",
+      "noAction": "Für den aktuellen Status ist keine Verwaltungsaktion verfügbar.",
+      "success": {
+        "approve": "Rücksendeantrag genehmigt.",
+        "reject": "Rücksendeantrag abgelehnt.",
+        "received": "Zurückgesendeter Artikel als eingegangen markiert.",
+        "refunded": "Rücksendeantrag als rückerstattet markiert."
+      },
+      "confirm": {
+        "approve": {
+          "title": "<ltr>{number}</ltr> genehmigen?",
+          "descriptionWithAmount": "Der genehmigte Rückerstattungsbetrag beträgt {amount}. Der Kunde wird aufgefordert, den Artikel zurückzusenden.",
+          "description": "Der Kunde wird aufgefordert, den Artikel zurückzusenden."
+        },
+        "reject": {
+          "title": "<ltr>{number}</ltr> ablehnen?",
+          "description": "Der Kunde sieht die Entscheidung und Ihre Notiz. Damit wird der Rücksendeantrag beendet."
+        },
+        "received": {
+          "title": "Artikel als eingegangen markieren?",
+          "description": "Bestätigt, dass der zurückgesendete Artikel im Lager eingegangen ist."
+        },
+        "refunded": {
+          "title": "Diese Rücksendung als rückerstattet markieren?",
+          "description": "Hält fest, dass die Rückerstattung abgeschlossen ist. Stellen Sie sicher, dass die Rückerstattung beim Zahlungsanbieter veranlasst wurde."
+        }
+      }
+    }
+  },
+  "seller": {
+    "list": {
+      "eyebrow": "Verkäufer",
+      "title": "Rücksendeanträge",
+      "description": "Sehen Sie Rücksendeanträge zu Ihren Produkten ein. Genehmigung und Rückerstattung übernimmt der MallByte-Support.",
+      "sellerOrders": "Verkäuferbestellungen",
+      "total": "Rücksendungen gesamt (alle Seiten)",
+      "open": "Offene Rücksendungen (diese Seite)",
+      "cardTitle": "Produktrücksendungen",
+      "view": "Ansehen"
+    },
+    "detail": {
+      "breadcrumbReturns": "Verkäufer-Rücksendungen",
+      "backToList": "Zurück zu den Verkäufer-Rücksendungen",
+      "eyebrow": "Rücksendeansicht für Verkäufer",
+      "notice": "Genehmigung, Ablehnung, Wareneingang und Rückerstattungen übernimmt der MallByte-Support. Verkäufer können die Details der Rücksendung einsehen, aber keine Rückerstattungen abschließen.",
+      "itemsTitle": "Zurückgesendete Produkte",
+      "reason": "Rücksendegrund",
+      "permissionsTitle": "Verkäuferberechtigungen",
+      "permissionsDescription": "Diese Ansicht ist schreibgeschützt. Die endgültige Entscheidung über die Rücksendung und den Abschluss der Rückerstattung trifft der Plattformadministrator."
+    }
+  }
+}

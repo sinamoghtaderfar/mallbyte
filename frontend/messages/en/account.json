@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "profileTitle": "Profile",
+    "wishlistTitle": "Wishlist",
+    "recentlyViewedTitle": "Recently viewed"
+  },
+  "profile": {
+    "eyebrow": "Profile",
+    "fallbackName": "MallByte User",
+    "email": "Email",
+    "phone": "Phone",
+    "phoneMissing": "Not added",
+    "emailVerified": "Email verified",
+    "accountType": "Account type",
+    "accountTypes": {
+      "admin": "Platform admin",
+      "seller": "Seller account",
+      "customer": "Customer account"
+    }
+  },
+  "language": {
+    "eyebrow": "Language",
+    "title": "Language preference",
+    "description": "Choose the language for MallByte on this device. When you are signed in, it is also saved to your account. Prices and currency are not affected."
+  },
+  "session": {
+    "checking": "Checking your session...",
+    "signedOutTitle": "You are not signed in",
+    "signedOutDescription": "Sign in with your email to continue using MallByte.",
+    "signIn": "Sign in",
+    "signedIn": "Signed in",
+    "signOut": "Sign out",
+    "signingOut": "Signing out..."
+  },
+  "wishlist": {
+    "loading": "Loading wishlist...",
+    "loadError": "Could not load wishlist",
+    "retry": "Retry wishlist",
+    "eyebrow": "Wishlist",
+    "title": "Saved products",
+    "description": "Products you saved for later.",
+    "count": "{count, plural, one {# saved product} other {# saved products}}",
+    "emptyTitle": "Your wishlist is empty",
+    "emptyDescription": "Save products from the product detail page.",
+    "browseProducts": "Browse products",
+    "noImage": "No image",
+    "remove": "Remove",
+    "removing": "Removing...",
+    "paginationLabel": "Wishlist pages",
+    "button": {
+      "add": "Add to wishlist",
+      "remove": "Remove from wishlist",
+      "checking": "Checking wishlist…",
+      "retry": "Retry saved status",
+      "checkMore": "Check more saved items",
+      "checkedProgress": "Checked {checked} of {count, plural, one {# saved product} other {# saved products}}. This product may be in your other saved items. <link>View wishlist</link>",
+      "unconfirmed": "Saved status has not been confirmed. <link>View wishlist</link>"
+    }
+  },
+  "recentlyViewed": {
+    "loading": "Loading recently viewed products...",
+    "loadError": "Could not load recently viewed products",
+    "eyebrow": "Recently viewed",
+    "title": "Browsing history",
+    "description": "Products you opened recently while browsing MallByte.",
+    "emptyTitle": "No recently viewed products",
+    "emptyDescription": "Open product detail pages and they will appear here.",
+    "browseProducts": "Browse products",
+    "noImage": "No image",
+    "viewedAt": "Viewed at {date}",
+    "viewProduct": "View product →"
+  }
+}

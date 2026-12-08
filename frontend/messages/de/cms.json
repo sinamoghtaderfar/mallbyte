@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "title": "Inhaltsverwaltung"
+  },
+  "workspace": {
+    "eyebrow": "Redaktion",
+    "title": "Inhaltsverwaltung",
+    "description": "Veröffentlichen Sie vertrauenswürdige Shop-Inhalte, ohne den Anwendungscode zu ändern. Inhalte werden als reiner Text dargestellt; HTML wird nie ausgeführt.",
+    "permissionsLabel": "Ihre Inhaltsberechtigungen",
+    "yourRole": "Ihre Rolle:",
+    "capabilities": {
+      "viewDrafts": "Entwürfe ansehen",
+      "editContent": "Inhalte bearbeiten",
+      "publish": "Veröffentlichen"
+    },
+    "capabilityAllowed": "{capability}: erlaubt",
+    "capabilityDenied": "{capability}: nicht erlaubt",
+    "sectionsLabel": "CMS-Bereiche",
+    "library": "Bibliothek"
+  },
+  "route": {
+    "checkingAccount": "Ihr Konto wird geprüft…",
+    "signInTitle": "Anmeldung erforderlich",
+    "signInDescription": "Melden Sie sich an, um den Inhaltsbereich zu öffnen.",
+    "errorTitle": "CMS-Zugriff konnte nicht geprüft werden",
+    "errorDescription": "Der Berechtigungsdienst ist nicht verfügbar. Es wurde nichts geändert.",
+    "retry": "Erneut versuchen",
+    "loadingPermissions": "CMS-Berechtigungen werden geladen…",
+    "noRole": "Bitten Sie einen Administrator, Ihrem Konto eine Inhaltsrolle zuzuweisen."
+  },
+  "resources": {
+    "pages": {
+      "title": "Inhaltsseiten",
+      "description": "Über uns, Richtlinien und eigene Informationsseiten.",
+      "new": "Neue Seite",
+      "create": "Seite erstellen",
+      "edit": "Seite bearbeiten",
+      "emptyCreate": "Erstellen Sie die erste Seite, um loszulegen.",
+      "filterLabel": "Inhaltsseiten filtern",
+      "paginationLabel": "Seitennavigation für Inhaltsseiten",
+      "previewNotice": "Private Vorschau · Seite · keine öffentliche Seite"
+    },
+    "banners": {
+      "title": "Banner",
+      "description": "Responsive Kampagnengrafiken für den Shop.",
+      "new": "Neues Banner",
+      "create": "Banner erstellen",
+      "edit": "Banner bearbeiten",
+      "emptyCreate": "Erstellen Sie das erste Banner, um loszulegen.",
+      "filterLabel": "Banner filtern",
+      "paginationLabel": "Seitennavigation für Banner",
+      "previewNotice": "Private Vorschau · Banner · keine öffentliche Seite"
+    },
+    "faq-categories": {
+      "title": "FAQ-Kategorien",
+      "description": "Organisieren Sie Hilfethemen für Kunden.",
+      "new": "Neue FAQ-Kategorie",
+      "create": "FAQ-Kategorie erstellen",
+      "edit": "FAQ-Kategorie bearbeiten",
+      "emptyCreate": "Erstellen Sie die erste FAQ-Kategorie, um loszulegen.",
+      "filterLabel": "FAQ-Kategorien filtern",
+      "paginationLabel": "Seitennavigation für FAQ-Kategorien",
+      "previewNotice": "Private Vorschau · FAQ-Kategorie · keine öffentliche Seite"
+    },
+    "faqs": {
+      "title": "FAQ-Fragen",
+      "description": "Beantworten Sie häufige Kundenfragen.",
+      "new": "Neuer FAQ-Eintrag",
+      "create": "FAQ-Eintrag erstellen",
+      "edit": "FAQ-Eintrag bearbeiten",
+      "emptyCreate": "Erstellen Sie den ersten FAQ-Eintrag, um loszulegen.",
+      "filterLabel": "FAQ-Fragen filtern",
+      "paginationLabel": "Seitennavigation für FAQ-Fragen",
+      "previewNotice": "Private Vorschau · FAQ-Eintrag · keine öffentliche Seite"
+    },
+    "announcements": {
+      "title": "Ankündigungen",
+      "description": "Wichtige Neuigkeiten und kontextbezogene Hinweise.",
+      "new": "Neue Ankündigung",
+      "create": "Ankündigung erstellen",
+      "edit": "Ankündigung bearbeiten",
+      "emptyCreate": "Erstellen Sie die erste Ankündigung, um loszulegen.",
+      "filterLabel": "Ankündigungen filtern",
+      "paginationLabel": "Seitennavigation für Ankündigungen",
+      "previewNotice": "Private Vorschau · Ankündigung · keine öffentliche Seite"
+    },
+    "navigation": {
+      "title": "Navigationsmenüs",
+      "description": "Konfigurieren Sie Menüs für Kopfzeile, Fußzeile und Mobilgeräte.",
+      "new": "Neues Menü",
+      "create": "Menü erstellen",
+      "edit": "Menü bearbeiten",
+      "emptyCreate": "Erstellen Sie das erste Menü, um loszulegen.",
+      "filterLabel": "Navigationsmenüs filtern",
+      "paginationLabel": "Seitennavigation für Navigationsmenüs",
+      "previewNotice": "Private Vorschau · Menü · keine öffentliche Seite"
+    },
+    "navigation-items": {
+      "title": "Navigationseinträge",
+      "description": "Verwalten Sie über- und untergeordnete Links, Seitenverweise und Reihenfolge.",
+      "new": "Neuer Menüeintrag",
+      "create": "Menüeintrag erstellen",
+      "edit": "Menüeintrag bearbeiten",
+      "emptyCreate": "Erstellen Sie den ersten Menüeintrag, um loszulegen.",
+      "filterLabel": "Navigationseinträge filtern",
+      "paginationLabel": "Seitennavigation für Navigationseinträge",
+      "previewNotice": "Private Vorschau · Menüeintrag · keine öffentliche Seite"
+    }
+  },
+  "fields": {
+    "pageTitle": "Seitentitel",
+    "slug": "URL-Slug (wird automatisch erzeugt, wenn leer)",
+    "pageType": "Seitentyp",
+    "excerpt": "Kurzbeschreibung",
+    "pageContent": "Seiteninhalt (reiner Text)",
+    "featuredOnHomepage": "Auf der Startseite hervorheben",
+    "displayOrder": "Anzeigereihenfolge",
+    "visibleFrom": "Sichtbar ab",
+    "visibleUntil": "Sichtbar bis",
+    "seoTitle": "SEO-Titel",
+    "seoDescription": "SEO-Beschreibung",
+    "seoKeywords": "SEO-Schlüsselwörter",
+    "title": "Titel",
+    "subtitle": "Untertitel",
+    "desktopImage": "Desktop-Bild",
+    "mobileImage": "Optionales Mobilbild",
+    "placement": "Platzierung",
+    "targetCategory": "Zielkategorie",
+    "targetProduct": "Zielprodukt",
+    "buttonLabel": "Schaltflächentext",
+    "buttonLink": "Schaltflächenlink",
+    "backgroundColor": "Hintergrundfarbe (#RRGGBB)",
+    "textColor": "Textfarbe (#RRGGBB)",
+    "clickable": "Anklickbar",
+    "categoryName": "Kategoriename",
+    "description": "Beschreibung",
+    "activeRequiresPublishing": "Aktiv (erfordert Veröffentlichungsrechte)",
+    "category": "Kategorie",
+    "question": "Frage",
+    "answer": "Antwort (reiner Text)",
+    "message": "Nachricht",
+    "style": "Stil",
+    "linkLabel": "Linktext",
+    "linkUrl": "Link-URL",
+    "dismissible": "Ausblendbar",
+    "menuName": "Menüname",
+    "menu": "Menü",
+    "parent": "Übergeordnet (optional; nur zwei Ebenen)",
+    "label": "Bezeichnung",
+    "linkUrlOverride": "Link-URL (ersetzt die ausgewählte Seite)",
+    "internalPage": "Interne Inhaltsseite",
+    "iconName": "Symbolname",
+    "requiresSignIn": "Anmeldung erforderlich",
+    "openInNewTab": "In neuem Tab öffnen"
+  },
+  "fieldHelp": {
+    "plainTextContent": "HTML wird nicht ausgeführt. Trennen Sie Absätze durch Zeilenumbrüche.",
+    "bannerImage": "JPEG, PNG oder WebP; max. 8 MB. Beim Erstellen erforderlich.",
+    "targetCategory": "Optional für Kategorie- und Produktdetail-Banner.",
+    "targetProduct": "Optional für Produktdetail-Banner. Wählen Sie ein Produkt oder eine Kategorie.",
+    "bannerLink": "Relativer Pfad oder https://-URL."
+  },
+  "choices": {
+    "page_type": {
+      "about": "Über uns",
+      "terms": "AGB",
+      "privacy": "Datenschutz",
+      "help": "Hilfe",
+      "landing": "Landingpage",
+      "custom": "Benutzerdefiniert"
+    },
+    "placement": {
+      "home_hero": "Startseite – Hero",
+      "home_top": "Startseite oben",
+      "home_middle": "Startseite Mitte",
+      "category_top": "Kategorie oben",
+      "product_detail": "Produktdetails",
+      "checkout": "Kasse",
+      "global": "Global",
+      "home": "Startseite",
+      "product": "Produkt",
+      "account": "Konto",
+      "header": "Kopfzeile",
+      "footer": "Fußzeile",
+      "mobile": "Mobil",
+      "help": "Hilfe"
+    },
+    "level": {
+      "info": "Info",
+      "success": "Erfolg",
+      "warning": "Warnung",
+      "danger": "Gefahr"
+    }
+  },
+  "columns": {
+    "title": "Titel",
+    "page_type": "Typ",
+    "status": "Status",
+    "is_visible": "Sichtbar",
+    "updated_at": "Aktualisiert",
+    "placement": "Platzierung",
+    "name": "Name",
+    "slug": "Slug",
+    "is_active": "Aktiv",
+    "order": "Reihenfolge",
+    "question": "Frage",
+    "category_name": "Kategorie",
+    "is_featured": "Hervorgehoben",
+    "level": "Stufe",
+    "label": "Bezeichnung",
+    "menu": "Menü",
+    "parent": "Übergeordnet",
+    "page_title": "Seite"
+  },
+  "panel": {
+    "eyebrow": "Inhaltsbibliothek",
+    "searchPlaceholder": "Diese Seite filtern…",
+    "summary": "{total} insgesamt · Seite {page} · Filter gilt nur für die geladene Seite",
+    "errorTitle": "Inhalte konnten nicht geladen oder geändert werden",
+    "retry": "Erneut versuchen",
+    "loading": "Inhalte werden geladen…",
+    "noMatchesTitle": "Keine Treffer auf dieser Seite",
+    "noRecordsTitle": "Keine Einträge auf dieser Seite",
+    "noMatchesDescription": "Setzen Sie den Filter zurück oder wechseln Sie zu einer anderen Seite.",
+    "readOnlyEmpty": "Hier wurde noch nichts erstellt.",
+    "clearFilter": "Filter zurücksetzen",
+    "actions": "Aktionen",
+    "previewLabel": "Vorschau von {label}",
+    "previewTitle": "Private Vorschau",
+    "editLabel": "{label} bearbeiten",
+    "editTitle": "Bearbeiten",
+    "publishLabel": "{label} veröffentlichen",
+    "publishTitle": "Veröffentlichen",
+    "archiveLabel": "{label} archivieren",
+    "archiveTitle": "Archivieren",
+    "deleteLabel": "{label} löschen",
+    "deleteTitle": "Löschen",
+    "pageSummary": "Seite {page}",
+    "confirm": {
+      "publish": {
+        "title": "„{label}“ veröffentlichen?",
+        "description": "Der Inhalt wird gemäß Zeitplan und Platzierung im Shop sichtbar.",
+        "confirm": "Veröffentlichen",
+        "done": "{label} wurde erfolgreich veröffentlicht."
+      },
+      "archive": {
+        "title": "„{label}“ archivieren?",
+        "description": "Der Inhalt wird aus dem Shop entfernt, bleibt aber in der Bibliothek erhalten.",
+        "confirm": "Archivieren",
+        "done": "{label} wurde erfolgreich archiviert."
+      },
+      "delete": {
+        "title": "„{label}“ endgültig löschen?",
+        "description": "Dies kann nicht rückgängig gemacht werden.",
+        "confirm": "Endgültig löschen",
+        "done": "{label} wurde erfolgreich gelöscht."
+      }
+    }
+  },
+  "editor": {
+    "groupTitles": {
+      "content": "Inhalt",
+      "media": "Medien",
+      "visibility": "Sichtbarkeit & Zeitplan",
+      "seo": "Darstellung in Suchmaschinen"
+    },
+    "groupDescriptions": {
+      "media": "Hochgeladene Dateien ersetzen beim Speichern die aktuelle Grafik.",
+      "visibility": "Lassen Sie die Datumsfelder leer, um Inhalte ohne Zeitfenster anzuzeigen.",
+      "seo": "Optionale Angaben für Suchmaschinen und Linkvorschauen."
+    },
+    "fieldsRequired": "Mit * markierte Felder sind Pflichtfelder.",
+    "close": "Editor schließen",
+    "publishingNotice": "Änderungen werden als redaktionelle Inhalte gespeichert. Veröffentlichen oder Archivieren ist eine separate Aktion, für die die Herausgeberrolle erforderlich ist; zum Bearbeiten veröffentlichter Einträge benötigen Sie Herausgeberrechte.",
+    "relationsTruncated": "Sehr umfangreiche Verweisliste: Die ersten 20 Seiten werden angezeigt.",
+    "chooseItem": "Eintrag auswählen",
+    "relationOption": "{label} (#{id})",
+    "selectedFile": "Ausgewählt: <file>{name}</file>",
+    "currentFile": "Aktuelle Datei: <file>{path}</file>",
+    "errors": {
+      "linkScheme": "Links müssen einen internen /Pfad oder eine http(s)-URL verwenden.",
+      "linkOrPage": "Wählen Sie eine interne Seite aus oder geben Sie eine Link-URL ein.",
+      "imageRequired": "Ein Desktop-Bannerbild ist erforderlich.",
+      "endBeforeStart": "Das Enddatum muss nach dem Startdatum liegen.",
+      "activationNeedsPublisher": "Zum Aktivieren von Inhalten ist eine Veröffentlichungsberechtigung erforderlich.",
+      "imageTooLarge": "Bilder dürfen höchstens 8 MB groß sein."
+    }
+  },
+  "preview": {
+    "close": "Vorschau schließen",
+    "status": "Status: {status}",
+    "imageAlt": "Bannervorschau"
+  },
+  "catalogTarget": {
+    "category": {
+      "searchLabel": "Zielkategorien durchsuchen",
+      "searchPlaceholder": "Nach Kategoriename suchen",
+      "current": "Aktuelle Kategorie #{id}"
+    },
+    "product": {
+      "searchLabel": "Zielprodukte durchsuchen",
+      "searchPlaceholder": "Nach Produktname suchen",
+      "current": "Aktuelles Produkt #{id}"
+    },
+    "general": "Allgemeines Banner",
+    "unavailable": "Katalogziele sind vorübergehend nicht verfügbar."
+  }
+}

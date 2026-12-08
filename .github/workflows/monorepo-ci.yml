@@ -70,8 +70,22 @@ jobs:
         run: |
           docker compose exec -T web python manage.py shell -c \
             'from apps.content.models import ContentPage; ContentPage.objects.create(slug="ci-integration", title="Full stack CI", content="mallbyte-integration-proof", status="published")'
-          curl -fsS --max-time 120 http://localhost:3000/pages/ci-integration -o "$RUNNER_TEMP/cms.html"
+          # Localized route: Next.js renders the PostgreSQL-backed CMS page through Django.
+          curl -fsS --max-time 120 http://localhost:3000/en/pages/ci-integration -o "$RUNNER_TEMP/cms.html"
           grep -Fq 'mallbyte-integration-proof' "$RUNNER_TEMP/cms.html"
+          grep -Eq '<html lang="en" dir="ltr"' "$RUNNER_TEMP/cms.html"
+          # The pre-i18n unprefixed URL keeps working: one same-origin temporary redirect to the
+          # negotiated language (English without a preference), which renders the same content.
+          test "$(curl -sS --max-time 60 -o /dev/null -D "$RUNNER_TEMP/legacy.headers" -w '%{http_code}' http://localhost:3000/pages/ci-integration)" = 307
+          tr -d '\r' < "$RUNNER_TEMP/legacy.headers" | grep -Fix 'location: /en/pages/ci-integration'
+          curl -fsSL --max-redirs 1 --max-time 120 http://localhost:3000/pages/ci-integration -o "$RUNNER_TEMP/legacy.html"
+          grep -Fq 'mallbyte-integration-proof' "$RUNNER_TEMP/legacy.html"
+          # A Persian browser is sent to the RTL route, which serves the same stored content.
+          curl -sS --max-time 60 -o /dev/null -D "$RUNNER_TEMP/fa.headers" -H 'Accept-Language: fa-IR,fa;q=0.9' http://localhost:3000/pages/ci-integration
+          tr -d '\r' < "$RUNNER_TEMP/fa.headers" | grep -Fix 'location: /fa/pages/ci-integration'
+          curl -fsS --max-time 120 http://localhost:3000/fa/pages/ci-integration -o "$RUNNER_TEMP/cms-fa.html"
+          grep -Fq 'mallbyte-integration-proof' "$RUNNER_TEMP/cms-fa.html"
+          grep -Eq '<html lang="fa" dir="rtl"' "$RUNNER_TEMP/cms-fa.html"
       - name: Show container state and worker startup logs on failure
         if: failure()
         run: |

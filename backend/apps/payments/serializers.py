@@ -1,5 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework import serializers
 
 from apps.orders.models import Order
@@ -169,7 +171,7 @@ class PaymentCreateSerializer(serializers.Serializer):
     # The public demo endpoint currently supports mock only.
     provider = serializers.ChoiceField(
         choices=[
-            (Payment.ProviderChoices.MOCK, "Mock Payment"),
+            (Payment.ProviderChoices.MOCK, gettext_lazy("Mock Payment")),
         ],
         default=Payment.ProviderChoices.MOCK,
     )
@@ -180,7 +182,7 @@ class PaymentCreateSerializer(serializers.Serializer):
 
         if not can_manage(user, "payments"):
             if order.user_id != user.pk:
-                raise serializers.ValidationError("You cannot pay for this order.")
+                raise serializers.ValidationError(_("You cannot pay for this order."))
 
         if (
             order.status != Order.StatusChoices.PENDING_PAYMENT
@@ -191,14 +193,14 @@ class PaymentCreateSerializer(serializers.Serializer):
             }
         ):
             raise serializers.ValidationError(
-                "This order is no longer awaiting payment."
+                _("This order is no longer awaiting payment.")
             )
 
         if order.total_amount <= 0:
-            raise serializers.ValidationError("Order total must be greater than zero.")
+            raise serializers.ValidationError(_("Order total must be greater than zero."))
 
         if order.reservation_expires_at and order.reservation_expires_at <= timezone.now():
-            raise serializers.ValidationError("The order stock reservation has expired. Please check out again.")
+            raise serializers.ValidationError(_("The order stock reservation has expired. Please check out again."))
 
         return order
 
@@ -225,8 +227,7 @@ class PaymentCreateSerializer(serializers.Serializer):
             if existing:
                 if existing.amount != order.total_amount:
                     raise serializers.ValidationError(
-                        "The active payment amount no longer "
-                        "matches the order total."
+                        _("The active payment amount no longer matches the order total.")
                     )
 
                 return existing
@@ -292,11 +293,11 @@ class PaymentSuccessSerializer(serializers.Serializer):
 
         if payment.provider != Payment.ProviderChoices.MOCK:
             raise serializers.ValidationError(
-                "Only mock payments can be completed manually."
+                _("Only mock payments can be completed manually.")
             )
 
         if payment.status != Payment.StatusChoices.PENDING:
-            raise serializers.ValidationError("Only pending payments can be completed.")
+            raise serializers.ValidationError(_("Only pending payments can be completed."))
 
         return attrs
 
@@ -332,7 +333,7 @@ class PaymentFailSerializer(serializers.Serializer):
 
         if payment.status != Payment.StatusChoices.PENDING:
             raise serializers.ValidationError(
-                "Only pending payments can be marked as failed."
+                _("Only pending payments can be marked as failed.")
             )
 
         return attrs
@@ -362,12 +363,12 @@ class PaymentCancelSerializer(serializers.Serializer):
         payment = self.context["payment"]
 
         if payment.status == Payment.StatusChoices.SUCCESS:
-            raise serializers.ValidationError("Successful payment cannot be cancelled.")
+            raise serializers.ValidationError(_("Successful payment cannot be cancelled."))
 
         if payment.status == Payment.StatusChoices.REFUNDED:
-            raise serializers.ValidationError("Refunded payment cannot be cancelled.")
+            raise serializers.ValidationError(_("Refunded payment cannot be cancelled."))
 
         if payment.status == Payment.StatusChoices.CANCELLED:
-            raise serializers.ValidationError("Payment is already cancelled.")
+            raise serializers.ValidationError(_("Payment is already cancelled."))
 
         return attrs

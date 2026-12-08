@@ -1,0 +1,204 @@
+{
+  "amount": "{amount} IRR",
+  "status": {
+    "draft": "پیش‌نویس",
+    "submitted": "ثبت‌شده",
+    "under_review": "در حال بررسی",
+    "approved": "تأییدشده",
+    "rejected": "ردشده",
+    "waiting_for_item": "در انتظار دریافت کالا",
+    "item_received": "کالا دریافت شد",
+    "inspecting": "در حال کارشناسی",
+    "refund_pending": "در انتظار بازپرداخت وجه",
+    "refunded": "بازپرداخت‌شده",
+    "replaced": "تعویض‌شده",
+    "cancelled": "لغوشده",
+    "closed": "بسته‌شده"
+  },
+  "itemStatus": {
+    "requested": "درخواست‌شده",
+    "approved": "تأییدشده",
+    "rejected": "ردشده",
+    "received": "دریافت‌شده",
+    "accepted": "پذیرفته‌شده",
+    "refunded": "بازپرداخت‌شده",
+    "replaced": "تعویض‌شده"
+  },
+  "reason": {
+    "damaged": "کالای آسیب‌دیده",
+    "wrong_item": "کالای اشتباه",
+    "defective": "معیوب",
+    "not_as_described": "مغایرت با توضیحات",
+    "size_or_fit": "مناسب نبودن اندازه",
+    "changed_mind": "انصراف از خرید",
+    "late_delivery": "تأخیر در تحویل",
+    "other": "سایر"
+  },
+  "condition": {
+    "new": "نو",
+    "opened": "بازشده",
+    "used": "کارکرده",
+    "damaged": "آسیب‌دیده",
+    "unknown": "نامشخص"
+  },
+  "resolution": {
+    "refund": "بازپرداخت وجه",
+    "replacement": "تعویض کالا",
+    "store_credit": "اعتبار خرید",
+    "repair": "تعمیر",
+    "other": "سایر"
+  },
+  "refundMethod": {
+    "original_payment": "روش پرداخت اولیه",
+    "store_credit": "اعتبار خرید",
+    "manual": "بازپرداخت دستی",
+    "none": "بدون بازپرداخت"
+  },
+  "list": {
+    "loading": "در حال بارگذاری درخواست‌های مرجوعی…",
+    "loadError": "بارگذاری مرجوعی‌های شما ممکن نشد",
+    "eyebrow": "خدمات مشتریان",
+    "title": "درخواست‌های مرجوعی",
+    "description": "درخواست‌های مرجوعی و بازپرداخت وجه مربوط به سفارش‌های تحویل‌شده را پیگیری کنید.",
+    "emptyTitle": "هنوز درخواست مرجوعی ندارید.",
+    "emptyDescription": "تا زمانی که مهلت مرجوعی سفارش تحویل‌شده به پایان نرسیده است، می‌توانید از صفحه همان سفارش درخواست مرجوعی ثبت کنید.",
+    "viewOrders": "مشاهده سفارش‌ها",
+    "meta": "{date} · سفارش <ltr>{number}</ltr>"
+  },
+  "detail": {
+    "loading": "در حال بارگذاری درخواست مرجوعی…",
+    "loadError": "بارگذاری این مرجوعی ممکن نشد",
+    "backToReturns": "بازگشت به مرجوعی‌ها",
+    "notFound": "درخواست مرجوعی پیدا نشد.",
+    "eyebrow": "درخواست مرجوعی",
+    "breadcrumbReturns": "مرجوعی‌ها",
+    "breadcrumbDetail": "جزئیات مرجوعی",
+    "cancelReturn": "لغو مرجوعی",
+    "cancelling": "در حال لغو…",
+    "order": "سفارش: <ltr>{number}</ltr>",
+    "cancelled": "درخواست مرجوعی لغو شد.",
+    "itemsTitle": "اقلام مرجوعی",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · تعداد: {quantity}",
+    "status": "وضعیت",
+    "reason": "دلیل",
+    "condition": "وضعیت کالا",
+    "requestedRefund": "مبلغ بازپرداخت درخواستی",
+    "approvedRefund": "مبلغ بازپرداخت تأییدشده",
+    "historyTitle": "تاریخچه وضعیت",
+    "historyEmpty": "هنوز تغییری در وضعیت ثبت نشده است.",
+    "historyCreated": "ایجادشده",
+    "transition": "{from} ← {to}",
+    "requestTitle": "جزئیات درخواست",
+    "resolution": "راه‌حل درخواستی",
+    "refundMethod": "روش بازپرداخت",
+    "customerNote": "یادداشت مشتری",
+    "datesTitle": "تاریخ‌های مهم",
+    "createdAt": "تاریخ ثبت",
+    "reviewedAt": "تاریخ بررسی",
+    "closedAt": "تاریخ بسته شدن",
+    "notSet": "تعیین نشده",
+    "cancelDialog": {
+      "title": "این درخواست مرجوعی لغو شود؟",
+      "description": "درخواست پس گرفته می‌شود. تا زمانی که سفارش شرایط مرجوعی را داشته باشد، می‌توانید از صفحه سفارش مرجوعی جدیدی ثبت کنید.",
+      "keep": "نگه داشتن درخواست"
+    }
+  },
+  "form": {
+    "selectAtLeastOne": "دست‌کم یک کالا را برای مرجوعی انتخاب کنید.",
+    "loading": "در حال بارگذاری فرم مرجوعی…",
+    "loadError": "بارگذاری فرم مرجوعی ممکن نشد",
+    "orderNotFound": "سفارش پیدا نشد.",
+    "viewOrders": "مشاهده سفارش‌ها",
+    "notReturnableTitle": "این سفارش هنوز قابل مرجوعی نیست",
+    "notReturnableDescription": "هیچ کالای تحویل‌شده‌ای با تعداد باقی‌مانده قابل مرجوعی پیدا نشد.",
+    "backToOrder": "بازگشت به سفارش",
+    "eyebrow": "درخواست مرجوعی",
+    "title": "ثبت درخواست مرجوعی",
+    "description": "سفارش <ltr>{number}</ltr> · کالاهایی را که می‌خواهید بازگردانید انتخاب کنید و دلیلش را به ما بگویید.",
+    "breadcrumbOrders": "سفارش‌ها",
+    "breadcrumbOrder": "جزئیات سفارش",
+    "breadcrumbReturn": "مرجوعی",
+    "stepOne": "مرحله ۱",
+    "selectTitle": "انتخاب کالاها",
+    "selectDescription": "فقط کالاهای تحویل‌شده‌ای را می‌توانید انتخاب کنید که تعداد قابل مرجوعی داشته باشند.",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · تعداد سفارش: {quantity}",
+    "returnable": "{count, plural, one {# عدد قابل مرجوعی} other {# عدد قابل مرجوعی}}",
+    "notReturnable": "هنوز تحویل نشده یا تعدادی برای مرجوعی باقی نمانده است",
+    "quantity": "تعداد",
+    "max": "حداکثر: {max}",
+    "singleUnit": "{count, plural, one {# عدد مرجوع می‌شود.} other {# عدد مرجوع می‌شود.}}",
+    "condition": "وضعیت کالا",
+    "reason": "چرا این کالا را مرجوع می‌کنید؟",
+    "note": "شرح مشکل",
+    "notePlaceholder": "مثال: کالا آسیب‌دیده به دستم رسیده، قطعاتی از آن کم است یا آن‌طور که انتظار می‌رفت کار نمی‌کند.",
+    "stepTwo": "مرحله ۲",
+    "summaryTitle": "جزئیات مرجوعی",
+    "selection": "{products, plural, one {# محصول} other {# محصول}} انتخاب شده · {units, plural, one {# عدد} other {# عدد}}",
+    "noSelection": "هنوز کالایی انتخاب نشده است.",
+    "reviewTitle": "بررسی بازپرداخت وجه",
+    "reviewDescription": "پشتیبانی MallByte این درخواست را بررسی می‌کند. در صورت تأیید، وجه به روش پرداخت اولیه بازگردانده می‌شود.",
+    "submit": "ثبت درخواست مرجوعی",
+    "submitting": "در حال ثبت…"
+  },
+  "orderStatus": {
+    "eyebrow": "وضعیت مرجوعی",
+    "request": "درخواست <ltr>{number}</ltr>",
+    "viewReturn": "مشاهده مرجوعی",
+    "requestReturn": "درخواست مرجوعی",
+    "fallbackDescription": "وضعیت درخواست مرجوعی در دسترس است.",
+    "states": {
+      "submitted": {
+        "label": "مرجوعی ثبت شد",
+        "description": "پشتیبانی MallByte درخواست مرجوعی را دریافت کرده است."
+      },
+      "under_review": {
+        "label": "مرجوعی در حال بررسی",
+        "description": "پشتیبانی MallByte در حال بررسی درخواست مرجوعی است."
+      },
+      "approved": {
+        "label": "مرجوعی تأیید شد",
+        "description": "مرجوعی تأیید شد. اکنون می‌توانید کالا را ارسال کنید."
+      },
+      "waiting_for_item": {
+        "label": "در انتظار دریافت کالای مرجوعی",
+        "description": "MallByte منتظر دریافت کالای مرجوعی است."
+      },
+      "item_received": {
+        "label": "کالا دریافت شد",
+        "description": "کالای مرجوعی دریافت شده است."
+      },
+      "inspecting": {
+        "label": "کارشناسی کالای مرجوعی",
+        "description": "کالای مرجوعی در حال کارشناسی است."
+      },
+      "refund_pending": {
+        "label": "در انتظار بازپرداخت وجه",
+        "description": "بازپرداخت وجه در حال آماده‌سازی است."
+      },
+      "refunded": {
+        "label": "وجه بازپرداخت شد",
+        "description": "بازپرداخت وجه انجام شده است."
+      },
+      "rejected": {
+        "label": "مرجوعی رد شد",
+        "description": "درخواست مرجوعی رد شد."
+      },
+      "cancelled": {
+        "label": "مرجوعی لغو شد",
+        "description": "درخواست مرجوعی لغو شد."
+      },
+      "closed": {
+        "label": "مرجوعی بسته شد",
+        "description": "درخواست مرجوعی بسته شده است."
+      }
+    }
+  },
+  "history": {
+    "landmark": "تاریخچه مرجوعی سفارش",
+    "loading": "در حال بررسی تاریخچه مرجوعی…",
+    "error": "بررسی تاریخچه مرجوعی ممکن نشد: {error}",
+    "partial": "وضعیت‌های مرجوعی بر اساس {checked} مورد از {total, plural, one {# درخواست بررسی‌شده} other {# درخواست بررسی‌شده}} نمایش داده می‌شود. بقیه تاریخچه مرجوعی هنوز بررسی نشده است.",
+    "retry": "تلاش دوباره برای بررسی تاریخچه مرجوعی",
+    "loadMore": "بررسی بیشتر تاریخچه مرجوعی"
+  }
+}

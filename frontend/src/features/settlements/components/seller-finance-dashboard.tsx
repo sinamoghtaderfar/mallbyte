@@ -1,26 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Clock3, Download, Undo2, Wallet } from "lucide-react";
 
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { Card, CardHeader, StatCard } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
+import { ContentText } from "@/components/ui/ltr";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
-import { DashboardSkeleton, RefreshButton, Toolbar } from "@/features/insights/components/insight-kit";
+import { DashboardSkeleton, RefreshButton, Toolbar, useMoney } from "@/features/insights/components/insight-kit";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import {
   downloadFinancialCsv,
   fetchPayoutEligibility,
   fetchSellerStatement,
 } from "../api";
-import { displayDate, displayMoney } from "../format";
 import type { PayoutEligibility, SellerStatement } from "../types";
 
 export function SellerFinanceDashboard() {
+  const t = useTranslations("finance");
+  const format = useFormat();
+  const money = useMoney();
+  const ledgerKind = (kind: string) => {
+    const key = `ledgerKinds.${kind}` as "ledgerKinds.sale";
+    return t.has(key) ? t(key) : undefined;
+  };
   const [statement, setStatement] = useState<SellerStatement | null>(null);
   const [statementVersion, setStatementVersion] = useState(0);
   const [currency, setCurrency] = useState("");
@@ -111,25 +120,25 @@ export function SellerFinanceDashboard() {
 
   return (
     <main className="grid gap-6">
-      <PageHeader eyebrow="Seller finances" title="Financial statement"
-        description="Confirmed seller ledger entries and payout eligibility."
-        crumbs={[{ href: "/seller/dashboard", label: "Seller overview" }, { label: "Finance" }]}
+      <PageHeader eyebrow={t("seller.eyebrow")} title={t("seller.title")}
+        description={t("seller.description")}
+        crumbs={[{ href: "/seller/dashboard", label: t("seller.breadcrumbs.overview") }, { label: t("seller.breadcrumbs.finance") }]}
         actions={<>
-          <Link href="/seller/analytics" className={buttonStyles({ variant: "secondary" })}>Sales analytics</Link>
+          <Link href="/seller/analytics" className={buttonStyles({ variant: "secondary" })}>{t("seller.salesAnalytics")}</Link>
           <RefreshButton onClick={refresh} busy={loading && Boolean(statement)} disabled={loading} />
           <Button onClick={() => void exportCsv()} disabled={exporting || !statement} loading={exporting}>
-            {!exporting && <Download size={15} aria-hidden="true" />}{exporting ? "Exporting..." : "Export CSV"}
+            {!exporting && <Download size={15} aria-hidden="true" />}{exporting ? t("actions.exporting") : t("actions.exportCsv")}
           </Button>
         </>} />
 
-      {error && <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={refresh}>Retry</Button>}>{error}</Notice>}
-      {loading && !statement ? <DashboardSkeleton label="Loading financial statement..." /> : null}
+      {error && <Notice tone="danger" action={<Button size="small" variant="secondary" onClick={refresh}>{t("actions.retry")}</Button>}>{error}</Notice>}
+      {loading && !statement ? <DashboardSkeleton label={t("seller.loading")} /> : null}
       {statement ? (
         <>
           {statement.currencies.length ? (
             <>
-              <Toolbar label="Statement currency">
-                <label htmlFor="seller-finance-currency" className="text-sm font-medium text-foreground">Currency</label>
+              <Toolbar label={t("seller.currencyToolbar")}>
+                <label htmlFor="seller-finance-currency" className="text-sm font-medium text-foreground">{t("seller.currency")}</label>
                 <Select id="seller-finance-currency" className="w-32" value={currency} onChange={(e) => {
                   setEligibility(null);
                   setEligibilityLoading(true);
@@ -139,57 +148,62 @@ export function SellerFinanceDashboard() {
                   {statement.currencies.map((entry) => <option key={entry.currency} value={entry.currency}>{entry.currency}</option>)}
                 </Select>
               </Toolbar>
-              {selected && <section aria-label="Ledger totals" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-                <StatCard label="Sales credits" value={displayMoney(selected.sales, currency)} icon={<ArrowDownLeft size={16} />} />
-                <StatCard label="Refund reversals" value={displayMoney(selected.refunds, currency)} icon={<Undo2 size={16} />} />
-                <StatCard label="Payouts" value={displayMoney(selected.payouts, currency)} icon={<ArrowUpRight size={16} />} />
-                <StatCard label="Ledger balance" value={displayMoney(selected.balance, currency)} icon={<Wallet size={16} />} tone="ink" />
+              {selected && <section aria-label={t("seller.totalsLabel")} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+                <StatCard label={t("seller.stats.sales")} value={money(selected.sales, currency)} icon={<ArrowDownLeft size={16} />} />
+                <StatCard label={t("seller.stats.refunds")} value={money(selected.refunds, currency)} icon={<Undo2 size={16} />} />
+                <StatCard label={t("seller.stats.payouts")} value={money(selected.payouts, currency)} icon={<ArrowUpRight size={16} />} />
+                <StatCard label={t("seller.stats.balance")} value={money(selected.balance, currency)} icon={<Wallet size={16} />} tone="ink" />
               </section>}
               <Card>
-                <CardHeader title="Payout eligibility" description="What the ledger currently allows you to withdraw after the release hold." />
+                <CardHeader title={t("seller.eligibility.title")} description={t("seller.eligibility.description")} />
                 <div className="mt-5" aria-live="polite">
-                  {eligibilityLoading && <div role="status" className="grid gap-2"><span className="sr-only">Checking available amount...</span><Skeleton className="h-4 w-56" /><Skeleton className="h-8 w-40" /></div>}
+                  {eligibilityLoading && <div role="status" className="grid gap-2"><span className="sr-only">{t("seller.eligibility.checking")}</span><Skeleton className="h-4 w-56" /><Skeleton className="h-8 w-40" /></div>}
                   {eligibilityError && <Notice tone="danger">{eligibilityError}</Notice>}
                   {eligibility && eligibility.currency === currency && (
                     <div className="flex flex-wrap items-end justify-between gap-5 rounded-xl border border-line bg-sunken/50 p-4 sm:p-5">
                       <div>
-                        <p className="text-sm text-muted">Withdrawable amount (informational only)</p>
-                        <p data-numeric className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{displayMoney(eligibility.withdrawable_amount, currency)}</p>
+                        <p className="text-sm text-muted">{t("seller.eligibility.withdrawable")}</p>
+                        <p data-numeric className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{money(eligibility.withdrawable_amount, currency)}</p>
                       </div>
-                      <Badge tone="neutral"><Clock3 size={12} aria-hidden="true" />Release hold: {eligibility.hold_days} days</Badge>
+                      <Badge tone="neutral"><Clock3 size={12} aria-hidden="true" />{t("seller.eligibility.hold", { count: eligibility.hold_days })}</Badge>
                     </div>
                   )}
                 </div>
-                <p className="mt-4 text-xs text-muted">No bank transfer is initiated from this page.</p>
+                <p className="mt-4 text-xs text-muted">{t("seller.eligibility.noTransfer")}</p>
               </Card>
             </>
           ) : (
-            <EmptyState icon={<Wallet size={24} />} title="No ledger entries yet"
-              description="Complete a test checkout and payment to populate the statement."
-              action={<Link href="/seller/products" className={buttonStyles({ variant: "secondary" })}>Manage products</Link>} />
+            <EmptyState icon={<Wallet size={24} />} title={t("seller.empty.title")}
+              description={t("seller.empty.description")}
+              action={<Link href="/seller/products" className={buttonStyles({ variant: "secondary" })}>{t("seller.empty.manageProducts")}</Link>} />
           )}
           <Card padded={false} className="overflow-hidden">
-            <CardHeader className="p-5 sm:p-6" title="Recent ledger activity" description="Most recent confirmed ledger entries across currencies." />
-            {statement.recent_entries.length === 0 ? <p className="border-t border-line px-5 py-6 text-sm text-muted sm:px-6">No activity yet.</p> : (
+            <CardHeader className="p-5 sm:p-6" title={t("seller.activity.title")} description={t("seller.activity.description")} />
+            {statement.recent_entries.length === 0 ? <p className="border-t border-line px-5 py-6 text-sm text-muted sm:px-6">{t("seller.activity.empty")}</p> : (
               <div className="overflow-x-auto border-t border-line">
                 <table className="mb-table min-w-[30rem]">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col" className="text-right">Amount</th></tr></thead>
+                  <thead><tr>
+                    <th scope="col">{t("seller.activity.columns.date")}</th>
+                    <th scope="col">{t("seller.activity.columns.type")}</th>
+                    <th scope="col" className="text-end">{t("seller.activity.columns.amount")}</th>
+                  </tr></thead>
                   <tbody>{statement.recent_entries.map((entry, index) => (
                     <tr key={`${entry.occurred_at}-${entry.kind}-${index}`}>
-                      <td className="whitespace-nowrap text-muted">{displayDate(entry.occurred_at)}</td>
-                      <td><StatusBadge status={entry.kind} /></td>
-                      <td className="text-right font-semibold text-foreground">{displayMoney(entry.amount, entry.currency)}</td>
+                      <td className="whitespace-nowrap text-muted">{format.dateTime(entry.occurred_at)}</td>
+                      <td><StatusBadge status={entry.kind} label={ledgerKind(entry.kind)} /></td>
+                      <td className="text-end font-semibold text-foreground">{money(entry.amount, entry.currency)}</td>
                     </tr>
                   ))}</tbody>
                 </table>
               </div>
             )}
           </Card>
-          <p className="text-xs leading-5 text-muted">{statement.notice}</p>
+          {/* Backend-supplied accounting notice; shown as sent, in its own language. */}
+          <ContentText as="p" className="text-xs leading-5 text-muted">{statement.notice}</ContentText>
         </>
       ) : null}
       <Link className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-slate-700 underline-offset-4 hover:text-foreground hover:underline" href="/seller/dashboard">
-        <ArrowLeft size={15} aria-hidden="true" />Back to seller dashboard
+        <ArrowLeft size={15} aria-hidden="true" />{t("seller.back")}
       </Link>
     </main>
   );

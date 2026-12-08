@@ -3,18 +3,22 @@
 import { OrderReturnHistory } from "@/features/returns/components/order-return-history";
 
 import { OrderReturnBadge } from "@/features/returns/components/order-return-badge";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
 import { ChevronRight, Package, Search } from "lucide-react";
 
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
+import { Ltr } from "@/components/ui/ltr";
 import { Skeleton } from "@/components/ui/states";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { PaginatedResponse } from "@/types/api";
 
 import { getOrders } from "../api";
+import { useOrderStatusLabels } from "../labels";
 import type { OrderListItem } from "../types";
 
 type OrderFilters = {
@@ -31,27 +35,6 @@ const emptyFilters: OrderFilters = {
   sort: "newest",
 };
 
-function formatPrice(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
-
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleString();
-}
-
-
 // OrderViewSet currently supports pagination, but no server-side filtering or
 // ordering. Keep these controls explicitly scoped to the loaded page.
 const statusOptions = [
@@ -62,10 +45,8 @@ const statusOptions = [
   "delivered",
   "cancelled",
   "refunded",
-].map((value) => ({ value, label: value.replaceAll("_", " ") }));
-const paymentStatusOptions = ["unpaid", "paid", "failed", "refunded"].map(
-  (value) => ({ value, label: value }),
-);
+];
+const paymentStatusOptions = ["unpaid", "paid", "failed", "refunded"];
 
 function filterOrders(orders: OrderListItem[], filters: OrderFilters) {
   const searchTerm = filters.search.trim().toLowerCase();
@@ -113,6 +94,10 @@ export function OrdersList() {
 }
 
 function OrdersListContent() {
+  const t = useTranslations("orders.list");
+  const tPagination = useTranslations("common.pagination");
+  const format = useFormat();
+  const labels = useOrderStatusLabels();
   const [data, setData] = useState<PaginatedResponse<OrderListItem>>({
     count: 0,
     next: null,
@@ -194,7 +179,7 @@ function OrdersListContent() {
   if (isLoading) {
     return (
       <div role="status" className="space-y-4">
-        <span className="sr-only">Loading orders...</span>
+        <span className="sr-only">{t("loading")}</span>
         <Skeleton className="h-10 w-48" />
         {[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}
       </div>
@@ -205,7 +190,7 @@ function OrdersListContent() {
     return (
       <div className="rounded-3xl border border-danger-line bg-danger-soft p-5 sm:p-8 shadow-sm">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load orders
+          {t("loadErrorTitle")}
         </h1>
         <p className="mt-2 text-sm text-danger">{error}</p>
         <button
@@ -213,15 +198,15 @@ function OrdersListContent() {
           onClick={() => setRetry((value) => value + 1)}
           className="mt-4 rounded-xl border px-4 py-2 text-danger"
         >
-          Retry
+          {t("retry")}
         </button>
         {page > 1 && (
           <button
             type="button"
             onClick={() => setPage((value) => value - 1)}
-            className="ml-3 rounded-xl border px-4 py-2 text-danger"
+            className="ms-3 rounded-xl border px-4 py-2 text-danger"
           >
-            Previous page
+            {t("previousPage")}
           </button>
         )}
       </div>
@@ -232,17 +217,17 @@ function OrdersListContent() {
     return (
       <div className="flex flex-col items-center rounded-3xl border border-dashed border-line-strong px-6 py-16 text-center">
         <span className="flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-700" aria-hidden="true"><Package size={24} strokeWidth={1.6} /></span>
-        <h1 className="mb-display mt-6 text-[2.25rem] text-ink">No orders yet</h1>
+        <h1 className="mb-display mt-6 text-[2.25rem] text-ink">{t("emptyTitle")}</h1>
 
         <p className="mt-2 text-sm text-muted">
-          Your orders will appear here after checkout.
+          {t("emptyDescription")}
         </p>
 
         <Link
           href="/products"
           className={buttonStyles({ className: "mt-6 rounded-full" })}
         >
-          Browse products
+          {t("browseProducts")}
         </Link>
       </div>
     );
@@ -252,56 +237,60 @@ function OrdersListContent() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-eyebrow">Your account</p>
-          <h1 className="mb-display mt-2 text-[2.5rem] text-ink">Orders</h1>
+          <p className="mb-eyebrow">{t("eyebrow")}</p>
+          <h1 className="mb-display mt-2 text-[2.5rem] text-ink">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted">
-            {filteredOrders.length} of {orders.length} orders on this page ·{" "}
-            {data.count} orders in your history.
+            {t("pageSummary", {
+              shown: format.number(filteredOrders.length),
+              total: format.number(orders.length),
+              count: data.count,
+            })}
           </p>
         </div>
         {hasActiveFilters ? (
           <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-on-action">
-            Filters active
+            {t("filtersActive")}
           </span>
         ) : null}
       </div>
 
       <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:grid-cols-3">
         <div className="p-4 sm:p-5">
-          <dt className="text-xs text-muted sm:text-sm">Orders (all pages)</dt>
-          <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{data.count}</dd>
+          <dt className="text-xs text-muted sm:text-sm">{t("stats.all")}</dt>
+          <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{format.number(data.count)}</dd>
         </div>
-        <div className="border-l border-line p-4 sm:p-5">
-          <dt className="text-xs text-muted sm:text-sm">Pending (this page)</dt>
-          <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{pendingOrders}</dd>
+        <div className="border-s border-line p-4 sm:p-5">
+          <dt className="text-xs text-muted sm:text-sm">{t("stats.pending")}</dt>
+          <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{format.number(pendingOrders)}</dd>
         </div>
-        <div className="col-span-2 border-t border-line p-4 sm:col-span-1 sm:border-l sm:border-t-0 sm:p-5">
-          <dt className="text-xs text-muted sm:text-sm">Total amount (this page)</dt>
-          <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 [overflow-wrap:anywhere] sm:text-2xl">{formatPrice(totalSpent)}</dd>
+        <div className="col-span-2 border-t border-line p-4 sm:col-span-1 sm:border-s sm:border-t-0 sm:p-5">
+          <dt className="text-xs text-muted sm:text-sm">{t("stats.total")}</dt>
+          <dd data-numeric className="mt-1.5 text-xl font-semibold tracking-tight text-slate-950 [overflow-wrap:anywhere] sm:text-2xl">{format.amount(totalSpent)}</dd>
         </div>
       </dl>
 
-      <section aria-label="Filter this page" className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+      <section aria-label={t("filters.label")} className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-sm">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_auto] xl:items-end">
           <label className="block">
             <span className="text-xs font-medium text-slate-700">
-              Search orders
+              {t("filters.search")}
             </span>
             <span className="relative mt-1 block">
-              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
               <input
                 name="search"
                 value={filters.search}
                 onChange={handleFilterChange}
                 placeholder="MBA-1001"
-                className="w-full mb-control pl-9"
+                data-ltr
+                className="w-full mb-control ps-9"
               />
             </span>
           </label>
 
           <label className="block">
             <span className="text-xs font-medium text-slate-700">
-              Order status
+              {t("filters.status")}
             </span>
             <select
               name="status"
@@ -309,11 +298,11 @@ function OrdersListContent() {
               onChange={handleFilterChange}
               className="mt-1 w-full mb-control mb-select"
             >
-              <option value="">All statuses</option>
+              <option value="">{t("filters.allStatuses")}</option>
 
               {statusOptions.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
+                <option key={status} value={status}>
+                  {labels.status(status)}
                 </option>
               ))}
             </select>
@@ -321,7 +310,7 @@ function OrdersListContent() {
 
           <label className="block">
             <span className="text-xs font-medium text-slate-700">
-              Payment status
+              {t("filters.paymentStatus")}
             </span>
             <select
               name="payment_status"
@@ -329,11 +318,11 @@ function OrdersListContent() {
               onChange={handleFilterChange}
               className="mt-1 w-full mb-control mb-select"
             >
-              <option value="">All payment statuses</option>
+              <option value="">{t("filters.allPaymentStatuses")}</option>
 
               {paymentStatusOptions.map((status) => (
-                <option key={status.value} value={status.value}>
-                  {status.label}
+                <option key={status} value={status}>
+                  {labels.paymentStatus(status)}
                 </option>
               ))}
             </select>
@@ -341,7 +330,7 @@ function OrdersListContent() {
 
           <label className="block">
             <span className="text-xs font-medium text-slate-700">
-              Sort this page
+              {t("filters.sort")}
             </span>
             <select
               name="sort"
@@ -349,10 +338,10 @@ function OrdersListContent() {
               onChange={handleFilterChange}
               className="mt-1 w-full mb-control mb-select"
             >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="total_high">Total: high to low</option>
-              <option value="total_low">Total: low to high</option>
+              <option value="newest">{t("filters.newest")}</option>
+              <option value="oldest">{t("filters.oldest")}</option>
+              <option value="total_high">{t("filters.totalHigh")}</option>
+              <option value="total_low">{t("filters.totalLow")}</option>
             </select>
           </label>
 
@@ -361,21 +350,20 @@ function OrdersListContent() {
             onClick={handleClearFilters}
             className="mb-btn mb-btn-secondary"
           >
-            Clear filters
+            {t("filters.clear")}
           </button>
         </div>
-        <p className="mt-3 text-xs text-muted">Search and sort the orders on this page. Use page navigation to browse your full history. Filters do not search other pages.</p>
+        <p className="mt-3 text-xs text-muted">{t("filters.hint")}</p>
       </section>
 
-      <section aria-label="Order list" className="mt-6">
+      <section aria-label={t("listLabel")} className="mt-6">
         {!filteredOrders.length ? (
           <div className="rounded-2xl border border-dashed border-line-strong p-8 text-center">
             <h2 className="text-lg font-semibold text-slate-950">
-              No orders on this page match your filters
+              {t("noMatchesTitle")}
             </h2>
             <p className="mt-2 text-sm text-muted">
-              Try changing the filters, clearing them, or browsing another
-              page.
+              {t("noMatchesDescription")}
             </p>
           </div>
         ) : (
@@ -389,26 +377,25 @@ function OrdersListContent() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-mono text-[0.9375rem] font-semibold text-slate-950">
-                        {order.order_number}
+                        <Ltr>{order.order_number}</Ltr>
                       </h2>
-                      <StatusBadge status={order.status} label={order.status_display} />
-                      <StatusBadge status={order.payment_status} label={order.payment_status_display} />
+                      <StatusBadge status={order.status} label={labels.status(order.status)} />
+                      <StatusBadge status={order.payment_status} label={labels.paymentStatus(order.payment_status)} />
                     </div>
 
                     <p className="mt-2 text-sm text-muted">
-                      {formatDate(order.created_at)}
+                      {format.dateTime(order.created_at)}
                       <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-                      {order.items_count} item
-                      {order.items_count === 1 ? "" : "s"}
+                      {t("itemCount", { count: order.items_count })}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 sm:justify-end">
                     <span className="block"><OrderReturnBadge orderId={order.id} orderNumber={order.order_number} /></span>
                     <p data-numeric className="text-lg font-semibold tracking-tight text-slate-950">
-                      {formatPrice(order.total_amount)}
+                      {format.amount(order.total_amount)}
                     </p>
-                    <span className="hidden text-sm text-muted sm:inline-flex sm:items-center sm:gap-1 sm:group-hover:text-ink">View details <ChevronRight size={15} aria-hidden="true" /></span>
+                    <span className="hidden text-sm text-muted sm:inline-flex sm:items-center sm:gap-1 sm:group-hover:text-ink">{t("viewDetails")} <ChevronRight size={15} aria-hidden="true" /></span>
                   </div>
                 </Link>
               </li>
@@ -416,7 +403,7 @@ function OrdersListContent() {
           </ul>
         )}
         <nav
-          aria-label="Order pages"
+          aria-label={t("pagesLabel")}
           className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5"
         >
           <button
@@ -425,10 +412,13 @@ function OrdersListContent() {
             onClick={() => setPage((value) => Math.max(1, value - 1))}
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Previous
+            {tPagination("previous")}
           </button>
           <p className="text-sm text-muted">
-            Page {page} of {Math.max(1, Math.ceil(data.count / 20))}
+            {tPagination("pageOf", {
+              page: format.number(page),
+              pages: format.number(Math.max(1, Math.ceil(data.count / 20))),
+            })}
           </p>
           <button
             type="button"
@@ -436,7 +426,7 @@ function OrdersListContent() {
             onClick={() => setPage((value) => value + 1)}
             className="mb-btn mb-btn-secondary mb-btn-sm"
           >
-            Next
+            {tPagination("next")}
           </button>
         </nav>
       </section>

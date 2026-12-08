@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "profileTitle": "Profil",
+    "wishlistTitle": "Favoriler",
+    "recentlyViewedTitle": "Son görüntülenenler"
+  },
+  "profile": {
+    "eyebrow": "Profil",
+    "fallbackName": "MallByte kullanıcısı",
+    "email": "E-posta",
+    "phone": "Telefon",
+    "phoneMissing": "Eklenmedi",
+    "emailVerified": "E-posta doğrulandı",
+    "accountType": "Hesap türü",
+    "accountTypes": {
+      "admin": "Platform yöneticisi",
+      "seller": "Satıcı hesabı",
+      "customer": "Müşteri hesabı"
+    }
+  },
+  "language": {
+    "eyebrow": "Dil",
+    "title": "Tercih edilen dil",
+    "description": "Bu cihazda MallByte dilini seçin. Oturum açtıysanız seçiminiz hesabınıza da kaydedilir. Fiyatlar ve para birimi değişmez."
+  },
+  "session": {
+    "checking": "Oturumunuz kontrol ediliyor…",
+    "signedOutTitle": "Giriş yapmadınız",
+    "signedOutDescription": "MallByte'ı kullanmaya devam etmek için e-postanızla giriş yapın.",
+    "signIn": "Giriş yap",
+    "signedIn": "Giriş yapıldı",
+    "signOut": "Çıkış yap",
+    "signingOut": "Çıkış yapılıyor…"
+  },
+  "wishlist": {
+    "loading": "Favoriler yükleniyor…",
+    "loadError": "Favoriler yüklenemedi",
+    "retry": "Favorileri yeniden yükle",
+    "eyebrow": "Favoriler",
+    "title": "Kaydedilen ürünler",
+    "description": "Daha sonrası için kaydettiğiniz ürünler.",
+    "count": "{count, plural, one {# kayıtlı ürün} other {# kayıtlı ürün}}",
+    "emptyTitle": "Favori listeniz boş",
+    "emptyDescription": "Ürünleri ürün ayrıntı sayfasından kaydedin.",
+    "browseProducts": "Ürünlere göz atın",
+    "noImage": "Görsel yok",
+    "remove": "Kaldır",
+    "removing": "Kaldırılıyor…",
+    "paginationLabel": "Favori sayfaları",
+    "button": {
+      "add": "Favorilere ekle",
+      "remove": "Favorilerden çıkar",
+      "checking": "Favoriler kontrol ediliyor…",
+      "retry": "Kayıt durumunu yeniden kontrol et",
+      "checkMore": "Daha fazla kayıtlı ürünü kontrol et",
+      "checkedProgress": "{count, plural, one {# kayıtlı üründen} other {# kayıtlı üründen}} {checked} tanesi kontrol edildi. Bu ürün diğer kayıtlı ürünleriniz arasında olabilir. <link>Favorileri görüntüle</link>",
+      "unconfirmed": "Kayıt durumu henüz doğrulanmadı. <link>Favorileri görüntüle</link>"
+    }
+  },
+  "recentlyViewed": {
+    "loading": "Son görüntülenen ürünler yükleniyor…",
+    "loadError": "Son görüntülenen ürünler yüklenemedi",
+    "eyebrow": "Son görüntülenenler",
+    "title": "Gezinme geçmişi",
+    "description": "MallByte'ta gezinirken son açtığınız ürünler.",
+    "emptyTitle": "Son görüntülenen ürün yok",
+    "emptyDescription": "Ürün ayrıntı sayfalarını açtığınızda ürünler burada görünür.",
+    "browseProducts": "Ürünlere göz atın",
+    "noImage": "Görsel yok",
+    "viewedAt": "Görüntülenme: {date}",
+    "viewProduct": "Ürünü görüntüle →"
+  }
+}

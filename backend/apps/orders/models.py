@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from apps.inventory.models import Stock, Warehouse
 from apps.products.models import Product
@@ -124,7 +126,7 @@ class CartItem(models.Model):
 
     def clean(self):
         if self.quantity <= 0:
-            raise ValidationError({"quantity": "Quantity must be greater than zero."})
+            raise ValidationError({"quantity": gettext("Quantity must be greater than zero.")})
 
     def save(self, *args, **kwargs):
         self.clean()
@@ -145,19 +147,19 @@ class Order(models.Model):
     """
 
     class StatusChoices(models.TextChoices):
-        PENDING_PAYMENT = "pending_payment", "Pending Payment"
-        PAID = "paid", "Paid"
-        PROCESSING = "processing", "Processing"
-        SHIPPED = "shipped", "Shipped"
-        DELIVERED = "delivered", "Delivered"
-        CANCELLED = "cancelled", "Cancelled"
-        REFUNDED = "refunded", "Refunded"
+        PENDING_PAYMENT = "pending_payment", _("Pending Payment")
+        PAID = "paid", _("Paid")
+        PROCESSING = "processing", _("Processing")
+        SHIPPED = "shipped", _("Shipped")
+        DELIVERED = "delivered", _("Delivered")
+        CANCELLED = "cancelled", _("Cancelled")
+        REFUNDED = "refunded", _("Refunded")
 
     class PaymentStatusChoices(models.TextChoices):
-        UNPAID = "unpaid", "Unpaid"
-        PAID = "paid", "Paid"
-        FAILED = "failed", "Failed"
-        REFUNDED = "refunded", "Refunded"
+        UNPAID = "unpaid", _("Unpaid")
+        PAID = "paid", _("Paid")
+        FAILED = "failed", _("Failed")
+        REFUNDED = "refunded", _("Refunded")
 
     order_number = models.CharField(
         max_length=40,
@@ -310,7 +312,7 @@ class Order(models.Model):
             order = Order.objects.select_for_update().get(pk=self.pk)
 
             if order.status == self.StatusChoices.CANCELLED:
-                raise ValidationError("Order is already cancelled.")
+                raise ValidationError(gettext("Order is already cancelled."))
 
             if (
                 order.status != self.StatusChoices.PENDING_PAYMENT
@@ -320,7 +322,7 @@ class Order(models.Model):
                     self.PaymentStatusChoices.FAILED,
                 }
             ):
-                raise ValidationError("Only unpaid pending orders can be cancelled.")
+                raise ValidationError(gettext("Only unpaid pending orders can be cancelled."))
 
             for item in order.items.select_related("product", "warehouse").order_by("product_id", "warehouse_id", "pk"):
                 if not item.warehouse_id:

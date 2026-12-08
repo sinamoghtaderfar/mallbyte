@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import F, IntegerField, OuterRef, Prefetch, Subquery, Sum, prefetch_related_objects
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.accounts.models import Seller
@@ -172,10 +173,10 @@ class AddToCartSerializer(serializers.Serializer):
         Product must be approved and active.
         """
         if product.status != Product.StatusChoices.APPROVED:
-            raise serializers.ValidationError("Product is not approved.")
+            raise serializers.ValidationError(_("Product is not approved."))
 
         if not product.is_active:
-            raise serializers.ValidationError("Product is not active.")
+            raise serializers.ValidationError(_("Product is not active."))
 
         return product
 
@@ -188,7 +189,7 @@ class AddToCartSerializer(serializers.Serializer):
 
         if product.available_stock < quantity:
             raise serializers.ValidationError(
-                {"quantity": "Not enough available stock."}
+                {"quantity": _("Not enough available stock.")}
             )
 
         return attrs
@@ -218,11 +219,11 @@ class UpdateCartItemSerializer(serializers.Serializer):
         if cart_item and quantity > cart_item.quantity and (
             not cart_item.product.is_active or cart_item.product.status != Product.StatusChoices.APPROVED
         ):
-            raise serializers.ValidationError({"product": "This product is no longer available. Remove it from your cart."})
+            raise serializers.ValidationError({"product": _("This product is no longer available. Remove it from your cart.")})
 
         if cart_item and cart_item.product.available_stock < quantity:
             raise serializers.ValidationError(
-                {"quantity": "Not enough available stock."}
+                {"quantity": _("Not enough available stock.")}
             )
 
         return attrs
@@ -614,16 +615,16 @@ class SellerOrderStatusUpdateSerializer(serializers.Serializer):
         fulfillment = self.context.get("fulfillment")
 
         if order is None or fulfillment is None:
-            raise serializers.ValidationError("Seller fulfillment is required.")
+            raise serializers.ValidationError(_("Seller fulfillment is required."))
 
         if fulfillment.order_id != order.pk:
             raise serializers.ValidationError(
-                "Fulfillment does not belong to this order."
+                _("Fulfillment does not belong to this order.")
             )
 
         if order.payment_status != Order.PaymentStatusChoices.PAID:
             raise serializers.ValidationError(
-                "Only paid orders can be fulfilled by sellers."
+                _("Only paid orders can be fulfilled by sellers.")
             )
 
         if order.status in {
@@ -631,13 +632,15 @@ class SellerOrderStatusUpdateSerializer(serializers.Serializer):
             Order.StatusChoices.REFUNDED,
         }:
             raise serializers.ValidationError(
-                "This order cannot be changed by the seller."
+                _("This order cannot be changed by the seller.")
             )
 
         if fulfillment.status != Order.StatusChoices.PAID:
             raise serializers.ValidationError(
-                "Only paid seller fulfillments can be marked as processing. "
-                "Shipping manages subsequent status changes."
+                _(
+                    "Only paid seller fulfillments can be marked as processing. "
+                    "Shipping manages subsequent status changes."
+                )
             )
 
         return new_status
@@ -701,7 +704,7 @@ class CheckoutSerializer(serializers.Serializer):
         if header_key:
             header_key = serializers.CharField(min_length=8, max_length=128).run_validation(header_key)
         if body_key and header_key and body_key != header_key:
-            raise serializers.ValidationError({"idempotency_key": "Header and body keys must match."})
+            raise serializers.ValidationError({"idempotency_key": _("Header and body keys must match.")})
         attrs["idempotency_key"] = header_key or body_key
         attrs["discount_code"] = attrs.get("discount_code", "").strip()
         return attrs
@@ -721,13 +724,13 @@ class CheckoutSerializer(serializers.Serializer):
                 previous = Order.objects.filter(user=user, checkout_key=key).first()
                 if previous:
                     if previous.checkout_fingerprint != fingerprint:
-                        raise serializers.ValidationError({"idempotency_key": "This key was already used with different checkout details."})
+                        raise serializers.ValidationError({"idempotency_key": _("This key was already used with different checkout details.")})
                     return previous
             if cart is None:
-                raise serializers.ValidationError("Cart does not exist.")
+                raise serializers.ValidationError(_("Cart does not exist."))
             items = list(cart.items.select_for_update().order_by("product_id", "pk"))
             if not items:
-                raise serializers.ValidationError("Cart is empty.")
+                raise serializers.ValidationError(_("Cart is empty."))
             from apps.accounts.models import User
             sellers = {
                 seller.pk: seller for seller in User.objects.select_for_update(no_key=True).filter(
@@ -748,7 +751,7 @@ class CheckoutSerializer(serializers.Serializer):
             }
             from apps.accounts.offboarding_models import SellerExitCase
             if SellerExitCase.objects.filter(seller__user_id__in=sellers, stage__in=["restricted", "completed"]).exists():
-                raise serializers.ValidationError({"product": "A store is closed to new sales. Remove its items and retry checkout."})
+                raise serializers.ValidationError({"product": _("A store is closed to new sales. Remove its items and retry checkout.")})
             for item in items:
                 product = products.get(item.product_id)
                 seller = sellers.get(product.seller_id) if product else None
@@ -760,17 +763,17 @@ class CheckoutSerializer(serializers.Serializer):
                     or not seller.is_seller or profile is None
                     or profile.status != Seller.StatusChoices.APPROVED
                 ):
-                    raise serializers.ValidationError({"product": "A cart product or its seller is no longer eligible for sale."})
+                    raise serializers.ValidationError({"product": _("A cart product or its seller is no longer eligible for sale.")})
                 item.product = product
             charge = shipping_charge()
             if "shipping_cost" in values and values["shipping_cost"] != charge:
-                raise serializers.ValidationError({"shipping_cost": "Shipping cost must match the server delivery charge."})
+                raise serializers.ValidationError({"shipping_cost": _("Shipping cost must match the server delivery charge.")})
             discount_code = values.pop("discount_code", "")
             values.pop("shipping_cost", None)
             try:
                 discount = None
                 if discount_code:
-                    discount, _ = validate_discount_for_cart(code=discount_code, user=user, cart=cart)
+                    discount, _discount_amount = validate_discount_for_cart(code=discount_code, user=user, cart=cart)
                 order = Order.objects.create(
                     user=user, subtotal=sum((item.total_price for item in items), Decimal("0")),
                     shipping_cost=charge, checkout_key=key,
@@ -810,7 +813,9 @@ class CheckoutSerializer(serializers.Serializer):
             if stock.available_quantity >= quantity:
                 stock.reserve(quantity=quantity, user=user)
                 return stock
-        raise serializers.ValidationError({"stock": f"Not enough stock for {product.name}."})
+        raise serializers.ValidationError(
+            {"stock": _("Not enough stock for %(product)s.") % {"product": product.name}}
+        )
 
 
 # ============================================================
@@ -844,14 +849,14 @@ class OrderStatusUpdateSerializer(serializers.Serializer):
         order = self.context.get("order")
 
         if order is None:
-            raise serializers.ValidationError("Order is required.")
+            raise serializers.ValidationError(_("Order is required."))
 
         if (
             order.status != Order.StatusChoices.PAID
             or order.payment_status != Order.PaymentStatusChoices.PAID
         ):
             raise serializers.ValidationError(
-                "Only paid orders can be marked as processing."
+                _("Only paid orders can be marked as processing.")
             )
 
         return new_status

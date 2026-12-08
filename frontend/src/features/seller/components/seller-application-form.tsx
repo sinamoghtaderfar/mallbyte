@@ -1,14 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
+import { Link, useRouter } from "@/i18n/navigation";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { applyAsSeller } from "../api";
 import type { SellerApplicationPayload } from "../types";
+
+const nextSteps = ["created", "review", "approved"] as const;
 
 const initialForm: SellerApplicationPayload = {
   store_name: "",
@@ -25,6 +27,7 @@ const initialForm: SellerApplicationPayload = {
 
 export function SellerApplicationForm() {
   const router = useRouter();
+  const t = useTranslations("sellerOnboarding.application");
   const user = useAuthStore((state) => state.user);
 
   const [form, setForm] = useState<SellerApplicationPayload>(initialForm);
@@ -86,16 +89,15 @@ export function SellerApplicationForm() {
       >
         <div>
           <p className="mb-eyebrow">
-            Seller application
+            {t("eyebrow")}
           </p>
 
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-            Apply to sell on MallByte
+            {t("title")}
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-slate-500">
-            Create a seller profile. After approval, seller dashboard and store
-            settings will become available.
+            {t("description")}
           </p>
         </div>
 
@@ -108,7 +110,7 @@ export function SellerApplicationForm() {
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="text-sm font-medium text-slate-700">
-              Store name
+              {t("fields.storeName")}
             </span>
             <input
               name="store_name"
@@ -116,14 +118,15 @@ export function SellerApplicationForm() {
               onChange={handleChange}
               required
               maxLength={100}
-              placeholder="MallByte Demo Store"
+              dir="auto"
+              placeholder={t("fields.storeNamePlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
 
           <label className="block sm:col-span-2">
             <span className="text-sm font-medium text-slate-700">
-              Description
+              {t("fields.description")}
             </span>
             <textarea
               name="description"
@@ -131,14 +134,15 @@ export function SellerApplicationForm() {
               onChange={handleChange}
               rows={4}
               maxLength={500}
-              placeholder="Tell us what this store sells."
+              dir="auto"
+              placeholder={t("fields.descriptionPlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
 
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Business phone
+              {t("fields.businessPhone")}
             </span>
             <input
               name="business_phone"
@@ -146,14 +150,15 @@ export function SellerApplicationForm() {
               onChange={handleChange}
               required
               maxLength={15}
-              placeholder="+4917612345678"
+              data-ltr
+              placeholder={t("fields.businessPhonePlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
 
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Business email
+              {t("fields.businessEmail")}
             </span>
             <input
               name="business_email"
@@ -167,7 +172,7 @@ export function SellerApplicationForm() {
           </label>
 
           <label className="block sm:col-span-2">
-            <span className="text-sm font-medium text-slate-700">Website</span>
+            <span className="text-sm font-medium text-slate-700">{t("fields.website")}</span>
             <input
               name="website"
               type="url"
@@ -180,26 +185,28 @@ export function SellerApplicationForm() {
 
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Account holder
+              {t("fields.accountHolder")}
             </span>
             <input
               name="account_holder"
               value={form.bank_info.account_holder}
               onChange={handleBankInfoChange}
               required
-              placeholder="Sina Moghtader Far"
+              dir="auto"
+              placeholder={t("fields.accountHolderPlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-slate-700">IBAN</span>
+            <span className="text-sm font-medium text-slate-700">{t("fields.iban")}</span>
             <input
               name="iban"
               value={form.bank_info.iban}
               onChange={handleBankInfoChange}
               required
-              placeholder="DE..."
+              data-ltr
+              placeholder={t("fields.ibanPlaceholder")}
               className="mt-2 w-full mb-control"
             />
           </label>
@@ -211,29 +218,25 @@ export function SellerApplicationForm() {
             disabled={isSubmitting}
             className="mb-btn mb-btn-primary"
           >
-            {isSubmitting ? "Submitting..." : "Submit application"}
+            {isSubmitting ? t("submitting") : t("submit")}
           </button>
 
           <Link
             href="/seller/status"
             className="mb-btn mb-btn-secondary"
           >
-            Check status
+            {t("checkStatus")}
           </Link>
         </div>
       </form>
 
       <aside className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">
-          What happens next?
+          {t("nextTitle")}
         </h2>
 
         <div className="mt-5 space-y-4 text-sm leading-6 text-slate-600">
-          <p>1. Your seller application is created with pending status.</p>
-          <p>
-            2. An admin can approve or reject it from the backend/admin side.
-          </p>
-          <p>3. After approval, seller dashboard and store settings open.</p>
+          {nextSteps.map((step) => <p key={step}>{t(`nextSteps.${step}`)}</p>)}
         </div>
       </aside>
     </div>

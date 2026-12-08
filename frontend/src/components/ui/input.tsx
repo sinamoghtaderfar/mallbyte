@@ -7,7 +7,7 @@ export function Input({ className = "", ...props }: ComponentProps<"input">) {
 }
 
 export function Select({ className = "", ...props }: ComponentProps<"select">) {
-  return <select {...props} className={`${controlStyles} mb-select pr-10 ${className}`} />;
+  return <select {...props} className={`${controlStyles} mb-select pe-10 ${className}`} />;
 }
 
 export function Textarea({ className = "", ...props }: ComponentProps<"textarea">) {
@@ -20,7 +20,7 @@ export function Field({ label, htmlFor, hint, error, hintId, errorId, required, 
   required?: boolean; children: ReactNode; className?: string;
 }) {
   return <div className={`grid gap-1.5 ${className}`}>
-    <label htmlFor={htmlFor} className="text-sm font-medium text-foreground">{label}{required && <span className="ml-0.5 text-danger" aria-hidden="true">*</span>}</label>
+    <label htmlFor={htmlFor} className="text-sm font-medium text-foreground">{label}{required && <span className="ms-0.5 text-danger" aria-hidden="true">*</span>}</label>
     {children}
     {hint && !error && <p id={hintId} className="text-xs leading-5 text-muted">{hint}</p>}
     {error && <p id={errorId} role="alert" className="text-xs font-medium leading-5 text-danger">{error}</p>}

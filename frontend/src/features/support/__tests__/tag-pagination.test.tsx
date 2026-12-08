@@ -396,7 +396,7 @@ describe("support tag pagination with backend response envelopes", () => {
       finish([200, tagPage(tags, 2)]);
       await slow;
     });
-    expect(screen.getByText("1 support tags")).toBeInTheDocument();
+    expect(screen.getByText("1 support tag")).toBeInTheDocument();
     expect(screen.queryByText("Tag 21")).not.toBeInTheDocument();
   });
 });

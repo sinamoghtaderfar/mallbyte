@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "shipmentsTitle": "مدیریت ارسال",
+    "shipmentTitle": "مرسوله"
+  },
+  "eyebrow": "مدیریت",
+  "amount": "{amount} {currency}",
+  "legacyShipment": "مرسوله قدیمی سفارش",
+  "orders": {
+    "title": "مدیریت سفارش‌ها",
+    "description": "سفارش‌ها را بررسی کنید و ارسال و مرجوعی آن‌ها را مدیریت کنید.",
+    "manageShipments": "مدیریت مرسوله‌ها",
+    "manageReturns": "مدیریت مرجوعی‌ها",
+    "listTitle": "سفارش‌ها",
+    "listDescription": "فیلتر روی سفارش‌های بارگذاری‌شده اعمال می‌شود.",
+    "statusFilter": "وضعیت سفارش",
+    "allOrders": "همه سفارش‌ها",
+    "loading": "در حال بارگذاری سفارش‌ها…",
+    "empty": "سفارشی پیدا نشد.",
+    "columns": {
+      "order": "سفارش",
+      "status": "وضعیت",
+      "payment": "پرداخت",
+      "total": "مبلغ کل",
+      "date": "تاریخ",
+      "actions": "اقدامات"
+    },
+    "view": "مشاهده سفارش"
+  },
+  "shipments": {
+    "title": "مدیریت ارسال",
+    "description": "برای سفارش‌های پرداخت‌شده مرسوله ایجاد کنید و روند آن را از آماده‌سازی تا تحویل مدیریت کنید.",
+    "dashboard": "داشبورد مدیریت",
+    "summaryLabel": "خلاصه مرسوله‌ها",
+    "stats": {
+      "total": "کل مرسوله‌ها",
+      "pending": "در انتظار",
+      "inTransit": "در مسیر",
+      "delivered": "تحویل‌شده"
+    },
+    "eligible": {
+      "title": "سفارش‌های پرداخت‌شده واجد شرایط",
+      "description": "برای هر فروشنده واجد شرایط یک مرسوله جداگانه ایجاد کنید. تا وقتی فروشنده دیگری هنوز به مرسوله نیاز دارد، سفارش اینجا باقی می‌ماند.",
+      "carrier": "شرکت حمل",
+      "loading": "در حال بارگذاری سفارش‌های واجد شرایط…",
+      "retry": "تلاش دوباره برای سفارش‌های واجد شرایط",
+      "emptyTitle": "سفارش پرداخت‌شده واجد شرایطی وجود ندارد.",
+      "emptyDescription": "سفارش‌های پرداخت‌شده پس از آماده شدن برای ایجاد مرسوله اینجا نمایش داده می‌شوند.",
+      "columns": {
+        "order": "سفارش",
+        "customer": "مشتری",
+        "total": "مبلغ کل",
+        "destination": "مقصد",
+        "paid": "پرداخت",
+        "action": "اقدام"
+      },
+      "orderId": "شناسه سفارش: <ltr>{id}</ltr>",
+      "sellerFor": "فروشنده برای <ltr>{order}</ltr>",
+      "selectSeller": "انتخاب فروشنده",
+      "sellerOption": "{name} ({status})",
+      "seller": "فروشنده: {name}",
+      "shippingCost": "ارسال {amount}",
+      "destination": "{city}، {province}",
+      "create": "ایجاد مرسوله {carrier}",
+      "creating": "در حال ایجاد…",
+      "pagesLabel": "صفحه‌های سفارش‌های واجد شرایط",
+      "pageSummary": "{count, plural, one {# سفارش واجد شرایط} other {# سفارش واجد شرایط}} · صفحه {page} از {pages}",
+      "previous": "سفارش‌های واجد شرایط قبلی",
+      "next": "سفارش‌های واجد شرایط بعدی",
+      "selectSellerError": "پیش از ایجاد مرسوله، فروشنده را انتخاب کنید.",
+      "created": "مرسوله <ltr>{shipment}</ltr> برای سفارش <ltr>{order}</ltr> ایجاد شد.",
+      "createdWithSeller": "مرسوله <ltr>{shipment}</ltr> برای سفارش <ltr>{order}</ltr> ({seller}) ایجاد شد."
+    },
+    "list": {
+      "title": "مرسوله‌ها",
+      "description": "همه مرسوله‌های ایجادشده از سفارش‌های پرداخت‌شده، از جدیدترین.",
+      "statusFilter": "وضعیت مرسوله",
+      "allStatuses": "همه وضعیت‌ها",
+      "loading": "در حال بارگذاری مرسوله‌ها…",
+      "empty": "مرسوله‌ای پیدا نشد.",
+      "columns": {
+        "shipment": "مرسوله",
+        "order": "سفارش",
+        "status": "وضعیت",
+        "carrier": "شرکت حمل",
+        "created": "ایجاد",
+        "action": "اقدام"
+      },
+      "manage": "مدیریت"
+    }
+  },
+  "shipment": {
+    "loading": "در حال بارگذاری مرسوله…",
+    "loadErrorTitle": "بارگذاری این مرسوله ممکن نشد",
+    "back": "بازگشت به مرسوله‌ها",
+    "eyebrow": "مرسوله",
+    "orderLine": "سفارش <mono>{order}</mono> · <ltr>{email}</ltr>",
+    "seller": "فروشنده: {name}",
+    "fulfillmentStatus": "وضعیت آماده‌سازی: {status}",
+    "messages": {
+      "ready": "مرسوله به‌عنوان آماده ارسال ثبت شد.",
+      "shipped": "مرسوله به‌عنوان ارسال‌شده ثبت شد.",
+      "delivered": "مرسوله به‌عنوان تحویل‌شده ثبت شد.",
+      "cancelled": "مرسوله لغو شد."
+    },
+    "detailsLabel": "جزئیات مرسوله",
+    "events": {
+      "title": "رویدادهای مرسوله",
+      "description": "تغییرات وضعیت ثبت‌شده برای این مرسوله، از قدیمی‌ترین.",
+      "empty": "هنوز رویدادی برای این مرسوله ثبت نشده است.",
+      "meta": "{date} · {name}"
+    },
+    "address": {
+      "title": "نشانی تحویل",
+      "receiver": "گیرنده",
+      "phone": "تلفن",
+      "city": "شهر",
+      "cityValue": "{city}، {province}",
+      "postalCode": "کد پستی",
+      "address": "نشانی"
+    },
+    "action": {
+      "title": "اقدام مدیر",
+      "description": "هر تغییر به‌عنوان یک رویداد مرسوله ثبت می‌شود.",
+      "note": "یادداشت",
+      "notePlaceholder": "یک یادداشت کوتاه برای مرسوله بنویسید.",
+      "trackingNumber": "کد رهگیری",
+      "trackingUrl": "نشانی اینترنتی رهگیری",
+      "markReady": "ثبت آماده ارسال",
+      "markShipped": "ثبت ارسال",
+      "markDelivered": "ثبت تحویل",
+      "cancel": "لغو مرسوله",
+      "none": "برای وضعیت فعلی، اقدامی روی مرسوله در دسترس نیست."
+    },
+    "summary": {
+      "title": "خلاصه مرسوله",
+      "carrier": "شرکت حمل",
+      "shippingCost": "هزینه ارسال",
+      "tracking": "رهگیری",
+      "openTracking": "باز کردن صفحه رهگیری",
+      "shippedAt": "زمان ارسال",
+      "deliveredAt": "زمان تحویل",
+      "cancelledAt": "زمان لغو"
+    },
+    "cancelDialog": {
+      "title": "مرسوله <ltr>{number}</ltr> لغو شود؟",
+      "description": "مرسوله در همین مرحله متوقف می‌شود و لغو آن همراه با یادداشت شما ثبت می‌شود. این کار از این صفحه قابل بازگشت نیست.",
+      "confirm": "بله، مرسوله لغو شود",
+      "keep": "نگه داشتن مرسوله"
+    }
+  }
+}

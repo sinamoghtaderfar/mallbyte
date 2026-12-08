@@ -1,4 +1,5 @@
 """Typed CMS contracts. All HTML-like text is untrusted and remains plain text."""
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 
@@ -19,6 +20,8 @@ from apps.content.validators import (
     validate_publication_window,
 )
 from apps.content.visibility import can_view_unpublished, visible_nav_items
+from apps.localization.content import active_language
+from apps.localization.serializers import LocalizedContentMixin
 from apps.mediaopt.serializers import PublicImageSerializer, VariantField
 
 
@@ -29,7 +32,29 @@ class PublicationSerializerMixin:
         return attrs
 
 
-class ContentPageSerializer(PublicationSerializerMixin, serializers.ModelSerializer):
+class OriginalLanguageMixin:
+    """New CMS records record the language they were written in (the request language by default)."""
+
+    def validate_original_language(self, value):
+        instance = getattr(self, "instance", None)
+        if value and instance is not None and instance.translations.filter(language=value).exists():
+            raise serializers.ValidationError(
+                _("A translation already exists for this language. Remove it before making it the original language."),
+                code="translation_exists",
+            )
+        return value
+
+    def create(self, validated_data):
+        if not validated_data.get("original_language"):
+            validated_data["original_language"] = active_language()
+        return super().create(validated_data)
+
+
+class ContentPageSerializer(LocalizedContentMixin, OriginalLanguageMixin, PublicationSerializerMixin, serializers.ModelSerializer):
+    localized_fields = {
+        "title": "title", "excerpt": "excerpt", "content": "content",
+        "meta_title": "meta_title", "meta_description": "meta_description", "meta_keywords": "meta_keywords",
+    }
     created_by_display = serializers.CharField(source="created_by.full_name", read_only=True)
     updated_by_display = serializers.CharField(source="updated_by.full_name", read_only=True)
     is_visible = serializers.SerializerMethodField()
@@ -43,6 +68,7 @@ class ContentPageSerializer(PublicationSerializerMixin, serializers.ModelSeriali
             "is_featured", "order", "meta_title", "meta_description",
             "meta_keywords", "created_by", "created_by_display", "updated_by",
             "updated_by_display", "created_at", "updated_at",
+            "original_language", "content_language",
         ]
         read_only_fields = [
             "id", "status", "published_at", "created_by", "created_by_display",
@@ -59,7 +85,8 @@ class ContentPageSerializer(PublicationSerializerMixin, serializers.ModelSeriali
         return validate_plain_text(value)
 
 
-class BannerSerializer(PublicationSerializerMixin, PublicImageSerializer):
+class BannerSerializer(LocalizedContentMixin, OriginalLanguageMixin, PublicationSerializerMixin, PublicImageSerializer):
+    localized_fields = {"title": "title", "subtitle": "subtitle", "cta_text": "cta_text"}
     is_visible = serializers.SerializerMethodField()
 
     image_variants = VariantField("image")
@@ -81,9 +108,9 @@ class BannerSerializer(PublicationSerializerMixin, PublicImageSerializer):
         category = attrs.get("category", getattr(self.instance, "category_id", None))
         product = attrs.get("product", getattr(self.instance, "product_id", None))
         if category and placement not in {Banner.PlacementChoices.CATEGORY_TOP, Banner.PlacementChoices.PRODUCT_DETAIL}:
-            raise serializers.ValidationError({"category": "Choose a category or product detail placement."})
+            raise serializers.ValidationError({"category": _("Choose a category or product detail placement.")})
         if product and (category or placement != Banner.PlacementChoices.PRODUCT_DETAIL):
-            raise serializers.ValidationError({"product": "A product target requires product detail placement and no category target."})
+            raise serializers.ValidationError({"product": _("A product target requires product detail placement and no category target.")})
         return attrs
 
     def get_is_visible(self, obj):
@@ -102,7 +129,8 @@ class BannerSerializer(PublicationSerializerMixin, PublicImageSerializer):
         return validate_image_upload(value)
 
 
-class FAQItemSerializer(serializers.ModelSerializer):
+class FAQItemSerializer(LocalizedContentMixin, OriginalLanguageMixin, serializers.ModelSerializer):
+    localized_fields = {"question": "question", "answer": "answer", "category_name": "category.name"}
     category_name = serializers.CharField(source="category.name", read_only=True)
 
     class Meta:
@@ -110,6 +138,7 @@ class FAQItemSerializer(serializers.ModelSerializer):
         fields = [
             "id", "category", "category_name", "question", "answer",
             "is_active", "is_featured", "order", "created_at", "updated_at",
+            "original_language", "content_language",
         ]
         read_only_fields = ["id", "category_name", "created_at", "updated_at"]
 
@@ -117,14 +146,15 @@ class FAQItemSerializer(serializers.ModelSerializer):
         return validate_plain_text(value)
 
 
-class FAQCategorySerializer(serializers.ModelSerializer):
+class FAQCategorySerializer(LocalizedContentMixin, OriginalLanguageMixin, serializers.ModelSerializer):
+    localized_fields = {"name": "name", "description": "description"}
     items = serializers.SerializerMethodField()
 
     class Meta:
         model = FAQCategory
         fields = [
             "id", "name", "slug", "description", "is_active", "order",
-            "items", "created_at", "updated_at",
+            "items", "created_at", "updated_at", "original_language", "content_language",
         ]
         read_only_fields = ["id", "slug", "items", "created_at", "updated_at"]
 
@@ -140,7 +170,8 @@ class FAQCategorySerializer(serializers.ModelSerializer):
         return FAQItemSerializer(items, many=True, context=self.context).data
 
 
-class AnnouncementSerializer(PublicationSerializerMixin, serializers.ModelSerializer):
+class AnnouncementSerializer(LocalizedContentMixin, OriginalLanguageMixin, PublicationSerializerMixin, serializers.ModelSerializer):
+    localized_fields = {"title": "title", "message": "message", "link_text": "link_text"}
     is_visible = serializers.SerializerMethodField()
 
     class Meta:
@@ -149,6 +180,7 @@ class AnnouncementSerializer(PublicationSerializerMixin, serializers.ModelSerial
             "id", "title", "message", "level", "placement", "link_text",
             "link_url", "is_dismissible", "order", "status", "published_at",
             "starts_at", "ends_at", "is_visible", "created_at", "updated_at",
+            "original_language", "content_language",
         ]
         read_only_fields = [
             "id", "status", "published_at", "created_at", "updated_at",
@@ -164,7 +196,8 @@ class AnnouncementSerializer(PublicationSerializerMixin, serializers.ModelSerial
         return validate_link(value)
 
 
-class NavigationItemSerializer(serializers.ModelSerializer):
+class NavigationItemSerializer(LocalizedContentMixin, OriginalLanguageMixin, serializers.ModelSerializer):
+    localized_fields = {"label": "label", "page_title": "page.title"}
     url = serializers.CharField(source="resolved_url", read_only=True)
     page_slug = serializers.CharField(source="page.slug", read_only=True, allow_null=True)
     page_title = serializers.CharField(source="page.title", read_only=True, allow_null=True)
@@ -176,6 +209,7 @@ class NavigationItemSerializer(serializers.ModelSerializer):
             "id", "menu", "parent", "label", "url", "link_url", "page",
             "page_slug", "page_title", "icon", "is_active", "requires_auth",
             "open_in_new_tab", "order", "children", "created_at", "updated_at",
+            "original_language", "content_language",
         ]
         read_only_fields = [
             "id", "url", "page_slug", "page_title", "children", "created_at", "updated_at",
@@ -189,25 +223,25 @@ class NavigationItemSerializer(serializers.ModelSerializer):
         parent = attrs.get("parent", getattr(self.instance, "parent", None))
         if parent:
             if self.instance and self.instance.children.exists():
-                raise serializers.ValidationError({"parent": "Move or remove child items before nesting a parent item."})
+                raise serializers.ValidationError({"parent": _("Move or remove child items before nesting a parent item.")})
             if parent.parent_id is not None:
                 raise serializers.ValidationError({
-                    "parent": "Navigation supports only two levels."
+                    "parent": _("Navigation supports only two levels.")
                 })
             if menu and parent.menu_id != menu.pk:
                 raise serializers.ValidationError({
-                    "parent": "Parent item must belong to the same menu."
+                    "parent": _("Parent item must belong to the same menu.")
                 })
             cursor, seen = parent, set()
             while cursor and cursor.pk not in seen:
                 if self.instance and cursor.pk == self.instance.pk:
-                    raise serializers.ValidationError({"parent": "Navigation hierarchy cycle."})
+                    raise serializers.ValidationError({"parent": _("Navigation hierarchy cycle.")})
                 seen.add(cursor.pk)
                 cursor = cursor.parent
         if self.instance and menu and menu.pk != self.instance.menu_id:
             if self.instance.children.exclude(menu_id=menu.pk).exists():
                 raise serializers.ValidationError({
-                    "menu": "Move or remove child items before moving a parent."
+                    "menu": _("Move or remove child items before moving a parent.")
                 })
         return attrs
 

@@ -1,6 +1,17 @@
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from django.template.defaultfilters import pluralize
+from django.utils import translation
+from django.utils.html import escape
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop as N_
+from django.utils.translation import ngettext
+
+from apps.localization.content import active_language
+from apps.localization.formatting import localize_digits, text_direction
+from apps.localization.languages import normalize_language
+
+# Default subject. A customised OTP_EMAIL_SUBJECT has no translations and is sent as written.
+DEFAULT_OTP_SUBJECT = N_("Your MallByte verification code")
 
 
 class OTPDeliveryError(Exception):
@@ -27,7 +38,60 @@ def mask_email(email):
     return f"{masked_local}@{domain}"
 
 
-def send_otp_email(*, to_email, code, expires_in_seconds=None):
+def render_otp_email(*, code, expires_in_minutes, language):
+    """Subject, plain text and HTML of a sign-in code email in ``language``.
+
+    The code itself always uses ASCII digits and left-to-right order, because people type it.
+    """
+    direction = text_direction(language)
+    with translation.override(language):
+        subject = _(getattr(settings, "OTP_EMAIL_SUBJECT", DEFAULT_OTP_SUBJECT) or DEFAULT_OTP_SUBJECT)
+        heading = _("MallByte verification code")
+        intro = _("Your verification code is:")
+        expiry = ngettext(
+            "This code expires in %(count)s minute.",
+            "This code expires in %(count)s minutes.",
+            expires_in_minutes,
+        ) % {"count": localize_digits(expires_in_minutes, language)}
+        ignore = _("If you did not request this code, you can ignore this email.")
+        text_content = (
+            _("Your MallByte verification code is: %(code)s") % {"code": code}
+            + f"\n\n{expiry}\n\n{ignore}"
+        )
+
+    html_content = f"""
+    <div lang="{language}" dir="{direction}" style="font-family: Vazirmatn, Tahoma, Arial, sans-serif; max-width: 520px; margin: 0 auto; text-align: start;">
+        <h2 style="color: #222;">{escape(heading)}</h2>
+
+        <p>{escape(intro)}</p>
+
+        <div dir="ltr" style="
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 6px;
+            background: #f4f4f4;
+            padding: 16px;
+            text-align: center;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: Arial, sans-serif;
+        ">
+            {escape(code)}
+        </div>
+
+        <p>
+            {escape(expiry)}
+        </p>
+
+        <p style="color: #666; font-size: 13px;">
+            {escape(ignore)}
+        </p>
+    </div>
+    """
+    return subject, text_content, html_content
+
+
+def send_otp_email(*, to_email, code, expires_in_seconds=None, language=None):
     to_email = normalize_email(to_email)
 
     if not to_email:
@@ -53,48 +117,10 @@ def send_otp_email(*, to_email, code, expires_in_seconds=None):
     )
 
     expires_in_minutes = max(1, expires_in_seconds // 60)
-
-    subject = getattr(
-        settings,
-        "OTP_EMAIL_SUBJECT",
-        "Your MallByte verification code",
+    language = normalize_language(language) or active_language()
+    subject, text_content, html_content = render_otp_email(
+        code=code, expires_in_minutes=expires_in_minutes, language=language,
     )
-
-    text_content = (
-        f"Your MallByte verification code is: {code}\n\n"
-        f"This code expires in {expires_in_minutes} minute"
-        f"{pluralize(expires_in_minutes)}.\n\n"
-        "If you did not request this code, you can ignore this email."
-    )
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto;">
-        <h2 style="color: #222;">MallByte verification code</h2>
-
-        <p>Your verification code is:</p>
-
-        <div style="
-            font-size: 32px;
-            font-weight: bold;
-            letter-spacing: 6px;
-            background: #f4f4f4;
-            padding: 16px;
-            text-align: center;
-            border-radius: 8px;
-            margin: 20px 0;
-        ">
-            {code}
-        </div>
-
-        <p>
-            This code expires in {expires_in_minutes} minute{pluralize(expires_in_minutes)}.
-        </p>
-
-        <p style="color: #666; font-size: 13px;">
-            If you did not request this code, you can ignore this email.
-        </p>
-    </div>
-    """
 
     try:
         message = EmailMultiAlternatives(
@@ -102,6 +128,7 @@ def send_otp_email(*, to_email, code, expires_in_seconds=None):
             body=text_content,
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[to_email],
+            headers={"Content-Language": language},
         )
         message.attach_alternative(html_content, "text/html")
         message.send(fail_silently=False)

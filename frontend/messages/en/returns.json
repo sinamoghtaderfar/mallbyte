@@ -1,0 +1,204 @@
+{
+  "amount": "{amount} IRR",
+  "status": {
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "under_review": "Under review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "waiting_for_item": "Waiting for item",
+    "item_received": "Item received",
+    "inspecting": "Inspecting",
+    "refund_pending": "Refund pending",
+    "refunded": "Refunded",
+    "replaced": "Replaced",
+    "cancelled": "Cancelled",
+    "closed": "Closed"
+  },
+  "itemStatus": {
+    "requested": "Requested",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "received": "Received",
+    "accepted": "Accepted",
+    "refunded": "Refunded",
+    "replaced": "Replaced"
+  },
+  "reason": {
+    "damaged": "Damaged item",
+    "wrong_item": "Wrong item",
+    "defective": "Defective",
+    "not_as_described": "Not as described",
+    "size_or_fit": "Size or fit issue",
+    "changed_mind": "Changed mind",
+    "late_delivery": "Late delivery",
+    "other": "Other"
+  },
+  "condition": {
+    "new": "New",
+    "opened": "Opened",
+    "used": "Used",
+    "damaged": "Damaged",
+    "unknown": "Unknown"
+  },
+  "resolution": {
+    "refund": "Refund",
+    "replacement": "Replacement",
+    "store_credit": "Store credit",
+    "repair": "Repair",
+    "other": "Other"
+  },
+  "refundMethod": {
+    "original_payment": "Original payment method",
+    "store_credit": "Store credit",
+    "manual": "Manual refund",
+    "none": "No refund"
+  },
+  "list": {
+    "loading": "Loading return requests...",
+    "loadError": "We couldn't load your returns",
+    "eyebrow": "Customer service",
+    "title": "Return Requests",
+    "description": "Track your return and refund requests after delivered orders.",
+    "emptyTitle": "No return requests yet.",
+    "emptyDescription": "You can request a return from a delivered order while it is within the return window.",
+    "viewOrders": "View your orders",
+    "meta": "{date} · Order <ltr>{number}</ltr>"
+  },
+  "detail": {
+    "loading": "Loading return request...",
+    "loadError": "We couldn't load this return",
+    "backToReturns": "Back to returns",
+    "notFound": "Return request not found.",
+    "eyebrow": "Return request",
+    "breadcrumbReturns": "Returns",
+    "breadcrumbDetail": "Return details",
+    "cancelReturn": "Cancel return",
+    "cancelling": "Cancelling...",
+    "order": "Order: <ltr>{number}</ltr>",
+    "cancelled": "Return request cancelled.",
+    "itemsTitle": "Return items",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Quantity: {quantity}",
+    "status": "Status",
+    "reason": "Reason",
+    "condition": "Condition",
+    "requestedRefund": "Requested refund",
+    "approvedRefund": "Approved refund",
+    "historyTitle": "Status history",
+    "historyEmpty": "No status history yet.",
+    "historyCreated": "Created",
+    "transition": "{from} → {to}",
+    "requestTitle": "Request details",
+    "resolution": "Resolution",
+    "refundMethod": "Refund method",
+    "customerNote": "Customer note",
+    "datesTitle": "Important dates",
+    "createdAt": "Created",
+    "reviewedAt": "Reviewed",
+    "closedAt": "Closed",
+    "notSet": "Not set",
+    "cancelDialog": {
+      "title": "Cancel this return request?",
+      "description": "The request is withdrawn. You can start a new return from the order while it is still eligible.",
+      "keep": "Keep request"
+    }
+  },
+  "form": {
+    "selectAtLeastOne": "Select at least one item to return.",
+    "loading": "Loading return form...",
+    "loadError": "We couldn't load the return form",
+    "orderNotFound": "Order not found.",
+    "viewOrders": "View your orders",
+    "notReturnableTitle": "This order is not returnable yet",
+    "notReturnableDescription": "No delivered items with remaining returnable quantity were found.",
+    "backToOrder": "Back to order",
+    "eyebrow": "Return request",
+    "title": "Request a return",
+    "description": "Order <ltr>{number}</ltr> · choose the items to send back and tell us why.",
+    "breadcrumbOrders": "Orders",
+    "breadcrumbOrder": "Order details",
+    "breadcrumbReturn": "Return",
+    "stepOne": "Step 1",
+    "selectTitle": "Select items",
+    "selectDescription": "Only delivered items with a returnable quantity can be selected.",
+    "itemMeta": "SKU: <ltr>{sku}</ltr> · Ordered quantity: {quantity}",
+    "returnable": "{count, plural, one {# returnable} other {# returnable}}",
+    "notReturnable": "Not yet delivered or no returnable quantity left",
+    "quantity": "Quantity",
+    "max": "Max: {max}",
+    "singleUnit": "{count, plural, one {# item will be returned.} other {# items will be returned.}}",
+    "condition": "Item condition",
+    "reason": "Why are you returning this item?",
+    "note": "Describe the issue",
+    "notePlaceholder": "Example: The item arrived damaged, is missing parts, or does not work as expected.",
+    "stepTwo": "Step 2",
+    "summaryTitle": "Return details",
+    "selection": "{products, plural, one {# product} other {# products}} selected · {units, plural, one {# unit} other {# units}}",
+    "noSelection": "No items selected yet.",
+    "reviewTitle": "Refund review",
+    "reviewDescription": "MallByte support will review this request. If it is approved, the refund will be sent back to the original payment method.",
+    "submit": "Submit return request",
+    "submitting": "Submitting..."
+  },
+  "orderStatus": {
+    "eyebrow": "Return status",
+    "request": "Request <ltr>{number}</ltr>",
+    "viewReturn": "View return",
+    "requestReturn": "Request return",
+    "fallbackDescription": "Return request status is available.",
+    "states": {
+      "submitted": {
+        "label": "Return submitted",
+        "description": "MallByte support has received the return request."
+      },
+      "under_review": {
+        "label": "Return under review",
+        "description": "MallByte support is reviewing the return request."
+      },
+      "approved": {
+        "label": "Return approved",
+        "description": "The return was approved. The item can be sent back."
+      },
+      "waiting_for_item": {
+        "label": "Waiting for returned item",
+        "description": "MallByte is waiting to receive the returned item."
+      },
+      "item_received": {
+        "label": "Item received",
+        "description": "The returned item has been received."
+      },
+      "inspecting": {
+        "label": "Return inspection",
+        "description": "The returned item is being inspected."
+      },
+      "refund_pending": {
+        "label": "Refund pending",
+        "description": "The refund is being prepared."
+      },
+      "refunded": {
+        "label": "Refunded",
+        "description": "The refund has been completed."
+      },
+      "rejected": {
+        "label": "Return rejected",
+        "description": "The return request was rejected."
+      },
+      "cancelled": {
+        "label": "Return cancelled",
+        "description": "The return request was cancelled."
+      },
+      "closed": {
+        "label": "Return closed",
+        "description": "The return request is closed."
+      }
+    }
+  },
+  "history": {
+    "landmark": "Order return history",
+    "loading": "Checking return history…",
+    "error": "Return history could not be checked: {error}",
+    "partial": "Return statuses reflect {checked} of {total, plural, one {# checked request} other {# checked requests}}. More return history has not been checked.",
+    "retry": "Retry return history",
+    "loadMore": "Check more return history"
+  }
+}

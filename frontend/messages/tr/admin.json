@@ -1,0 +1,35 @@
+{
+  "controlCenter": {
+    "eyebrow": "MallByte / Çalışma alanı",
+    "title": "Yönetici kontrol merkezi",
+    "description": "Pazar yeri operasyonları, içerik yönetimi ve finansal denetim için tek bir çalışma alanı. Her bölüm kendi yetkilerini uygular.",
+    "snapshotLabel": "Anlık görünüm",
+    "loading": "Yükleniyor",
+    "ordersThisMonth": "Bu ayki siparişler",
+    "ordersFromAnalytics": "Platform analizlerinden",
+    "ordersRequiresPermission": "Platform analizleri yetkisi gerektirir",
+    "pendingSellerApplications": "Bekleyen satıcı başvuruları",
+    "reviewApplications": "Başvuruları incele",
+    "returnRequests": "İade talepleri",
+    "openReturnsQueue": "İade kuyruğunu aç",
+    "descriptions": {
+      "orders": "Müşteri siparişleri ve hazırlama durumları.",
+      "productCategories": "Ürün kategorilerini yönetin.",
+      "support": "Müşteri destek taleplerini yönetin.",
+      "returns": "İadeler ve doğrulanmış para iadesi iş akışları.",
+      "shipments": "Koliler ve teslimat operasyonları.",
+      "inventory": "Stok, rezervasyonlar ve depo hareketleri.",
+      "stockTransfers": "Depolar arası stok transferleri.",
+      "sellers": "Başvuruları inceleyin ve mağazaları doğrulayın.",
+      "financialOverview": "Tüm analiz, defter ve denetim araçları tek yerde.",
+      "cashFlowAnalytics": "Nakit akışı, para iadeleri ve çoklu para birimi eğilimleri.",
+      "reconciliation": "Satıcı defteri, uyuşmazlık raporları ve CSV dışa aktarımları.",
+      "auditMonitoring": "Denetim geçmişi, açık uyarılar ve kontrollü denetimler.",
+      "content": "Sayfalar, bannerlar, duyurular, SSS ve gezinme. İçerik rolü gerektirir.",
+      "observability": "Sistem sağlığı, API günlükleri, uyarılar ve olaylar. Gözlemlenebilirlik rolü gerektirir.",
+      "opsWorkflows": "Onaylı operasyon iş akışları ve çalışma kılavuzları.",
+      "userManagement": "Hesapları görüntüleyin ve yetkili hesap kapatma işlemlerini yönetin.",
+      "superAdmin": "Kullanıcılar, roller, ürün moderasyonu ve denetim geçmişi. Yalnızca süper kullanıcılar."
+    }
+  }
+}

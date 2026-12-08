@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.orders.models import (
     Order,
@@ -136,7 +137,7 @@ class Shipment(models.Model):
             Order.StatusChoices.REFUNDED,
             Order.StatusChoices.DELIVERED,
         }:
-            raise ValidationError("Shipment requires a paid, active order.")
+            raise ValidationError(_("Shipment requires a paid, active order."))
 
     @classmethod
     def create_from_order(cls, order, created_by=None, carrier=None, seller=None):
@@ -159,14 +160,14 @@ class Shipment(models.Model):
                 if seller_id is None:
                     if len(seller_ids) != 1:
                         raise ValidationError(
-                            "Choose a seller for this multi-seller order."
+                            _("Choose a seller for this multi-seller order.")
                         )
                     seller_id = seller_ids[0]
                 if seller_id not in seller_ids:
-                    raise ValidationError("This seller has no items in the order.")
+                    raise ValidationError(_("This seller has no items in the order."))
                 (
                     fulfillment,
-                    _,
+                    _created,
                 ) = SellerOrderFulfillment.objects.select_for_update().get_or_create(
                     order=order,
                     seller_id=seller_id,
@@ -177,7 +178,7 @@ class Shipment(models.Model):
                 )
             else:
                 if seller_id is not None:
-                    raise ValidationError("This order has no seller items.")
+                    raise ValidationError(_("This order has no seller items."))
                 # Older tests/orders may have no OrderItem records.
                 active = cls.objects.filter(order=order).exclude(
                     status__in=[cls.StatusChoices.CANCELLED, cls.StatusChoices.RETURNED]
@@ -190,7 +191,7 @@ class Shipment(models.Model):
                 status__in=[cls.StatusChoices.CANCELLED, cls.StatusChoices.RETURNED]
             )
             if active.exists() or legacy_active.exists():
-                raise ValidationError("An active shipment already exists.")
+                raise ValidationError(_("An active shipment already exists."))
 
             shipment = cls.objects.create(
                 order=order,
@@ -299,7 +300,7 @@ class Shipment(models.Model):
             self._ensure_paid_order(order)
             shipment = Shipment.objects.select_for_update().get(pk=self.pk)
             if shipment.status != self.StatusChoices.PENDING:
-                raise ValidationError("Only pending shipments can be marked as ready.")
+                raise ValidationError(_("Only pending shipments can be marked as ready."))
             old_status = shipment.status
             shipment.status = self.StatusChoices.READY_TO_SHIP
             shipment.save(update_fields=["status", "updated_at"])
@@ -335,7 +336,7 @@ class Shipment(models.Model):
                 self.StatusChoices.READY_TO_SHIP,
             }:
                 raise ValidationError(
-                    "Shipment cannot be marked as shipped from this status."
+                    _("Shipment cannot be marked as shipped from this status.")
                 )
             old_status = shipment.status
             shipment.status = self.StatusChoices.SHIPPED
@@ -386,7 +387,7 @@ class Shipment(models.Model):
                 self.StatusChoices.IN_TRANSIT,
                 self.StatusChoices.OUT_FOR_DELIVERY,
             }:
-                raise ValidationError("Shipment cannot be delivered from this status.")
+                raise ValidationError(_("Shipment cannot be delivered from this status."))
             old_status = shipment.status
             shipment.status = self.StatusChoices.DELIVERED
             shipment.delivered_at = timezone.now()
@@ -420,9 +421,9 @@ class Shipment(models.Model):
             order = Order.objects.select_for_update().get(pk=self.order_id)
             shipment = Shipment.objects.select_for_update().get(pk=self.pk)
             if shipment.status == self.StatusChoices.DELIVERED:
-                raise ValidationError("Delivered shipment cannot be cancelled.")
+                raise ValidationError(_("Delivered shipment cannot be cancelled."))
             if shipment.status == self.StatusChoices.CANCELLED:
-                raise ValidationError("Shipment is already cancelled.")
+                raise ValidationError(_("Shipment is already cancelled."))
             old_status = shipment.status
             shipment.status = self.StatusChoices.CANCELLED
             shipment.cancelled_at = timezone.now()

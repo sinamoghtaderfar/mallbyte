@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import {
   ChangeEvent,
   FormEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -15,12 +16,15 @@ import {
 import { ArrowLeft, ChevronLeft, ChevronRight, LockKeyhole, MapPin, ShoppingBag, Tag } from "lucide-react";
 
 import { Button, buttonStyles } from "@/components/ui/button";
+import { Ltr } from "@/components/ui/ltr";
 import { Skeleton } from "@/components/ui/states";
 import { getAddressesPage } from "@/features/addresses/api";
 import type { Address } from "@/features/addresses/types";
+import { useAddressFormatter } from "@/features/addresses/use-address-formatter";
 import { useCartStore } from "@/features/cart/cart-store";
 import { validateDiscountCode } from "@/features/discounts/api";
 import type { DiscountValidationResult } from "@/features/discounts/types";
+import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { PaginatedResponse } from "@/types/api";
 
@@ -39,37 +43,14 @@ const initialForm: CheckoutPayload = {
   shipping_cost: 0,
 };
 
-function formatPrice(value: string | number | null | undefined) {
-  if (value === null || value === undefined) {
-    return "0";
-  }
+const ltr = (chunks: ReactNode) => <Ltr>{chunks}</Ltr>;
 
-  const numberValue = Number(value);
-
-  if (Number.isNaN(numberValue)) {
-    return String(value);
-  }
-
-  return new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: 2,
-  }).format(numberValue);
-}
-
-function formatAddressLine(address: Address) {
-  return [
-    address.street,
-    address.alley,
-    address.building_number ? `Building ${address.building_number}` : "",
-    address.floor ? `Floor ${address.floor}` : "",
-    address.unit ? `Unit ${address.unit}` : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
+type AddressLineFormatter = ReturnType<typeof useAddressFormatter>;
 
 function mapAddressToCheckoutForm(
   address: Address,
   currentForm: CheckoutPayload,
+  formatAddressLine: AddressLineFormatter,
 ): CheckoutPayload {
   return {
     ...currentForm,
@@ -83,6 +64,9 @@ function mapAddressToCheckoutForm(
 }
 
 export function CheckoutForm() {
+  const t = useTranslations("checkout");
+  const format = useFormat();
+  const formatAddressLine = useAddressFormatter();
   const router = useRouter();
 
   const cart = useCartStore((state) => state.cart);
@@ -132,7 +116,7 @@ export function CheckoutForm() {
           setSelectedAddressId(String(defaultAddress.id));
           setSelectedAddress(defaultAddress);
           setForm((current) =>
-            mapAddressToCheckoutForm(defaultAddress, current),
+            mapAddressToCheckoutForm(defaultAddress, current, formatAddressLine),
           );
         }
       }
@@ -145,7 +129,7 @@ export function CheckoutForm() {
     } finally {
       if (request === addressRequest.current) setAddressesLoading(false);
     }
-  }, []);
+  }, [formatAddressLine]);
 
   function handleAddressPage(page: number) {
     setAddressesLoading(true);
@@ -259,7 +243,7 @@ export function CheckoutForm() {
       return;
     }
 
-    setForm((current) => mapAddressToCheckoutForm(selectedAddress, current));
+    setForm((current) => mapAddressToCheckoutForm(selectedAddress, current, formatAddressLine));
     setSelectedAddress(selectedAddress);
   }
 
@@ -271,7 +255,7 @@ export function CheckoutForm() {
     setDiscountResult(null);
 
     if (!code) {
-      setDiscountError("Enter a discount code first.");
+      setDiscountError(t("discount.required"));
       return;
     }
 
@@ -340,7 +324,7 @@ export function CheckoutForm() {
   if (isLoading) {
     return (
       <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <span className="sr-only">Loading checkout...</span>
+        <span className="sr-only">{t("loading")}</span>
         <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
         <Skeleton className="h-80 rounded-2xl" />
       </div>
@@ -351,7 +335,7 @@ export function CheckoutForm() {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-danger-line bg-danger-soft p-8 text-center">
         <h1 className="text-xl font-semibold text-danger">
-          Could not load checkout
+          {t("loadErrorTitle")}
         </h1>
         <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
       </div>
@@ -363,14 +347,14 @@ export function CheckoutForm() {
       <div className="mx-auto flex max-w-xl flex-col items-center py-16 text-center">
         <span className="flex size-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 ring-8 ring-slate-50" aria-hidden="true"><ShoppingBag size={26} strokeWidth={1.6} /></span>
         <h1 className="mb-display mt-8 text-[2.5rem] text-ink">
-          Your cart is empty
+          {t("empty.title")}
         </h1>
         <p className="mt-3 text-[0.9375rem] text-muted">
-          Add products to your cart before checkout.
+          {t("empty.description")}
         </p>
 
         <Link href="/products" className={buttonStyles({ size: "large", className: "mt-8 rounded-full" })}>
-          Browse products
+          {t("empty.browseProducts")}
         </Link>
       </div>
     );
@@ -378,22 +362,23 @@ export function CheckoutForm() {
 
   const label = "text-sm font-medium text-slate-800";
   const section = "rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6";
-  const step = (n: number) => <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-on-action" aria-hidden="true">{n}</span>;
+  const step = (n: number) => <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-on-action" aria-hidden="true">{format.number(n)}</span>;
   const blocked = isSubmitting || pendingMutations > 0 || needsReload;
+  const addressPages = Math.max(1, Math.ceil(addressPagination.count / 20));
   return (
     <form onSubmit={handleSubmit}>
       <div className="border-b border-line pb-6">
-        <Link href="/cart" className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft size={15} aria-hidden="true" />Cart</Link>
+        <Link href="/cart" className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft size={15} aria-hidden="true" />{t("header.back")}</Link>
         <p className="mb-eyebrow mt-4">
-          Checkout · Step 2 of 2
+          {t("header.step")}
         </p>
 
         <h1 className="mb-display mt-3 text-[2.5rem] text-ink sm:text-[3rem]">
-          Shipping information
+          {t("header.title")}
         </h1>
 
         <p className="mt-2 text-sm leading-6 text-muted">
-          Choose a saved address, apply a discount code, and place your order.
+          {t("header.description")}
         </p>
       </div>
 
@@ -407,18 +392,16 @@ export function CheckoutForm() {
 
           {pendingMutations > 0 || needsReload ? (
             <p role="alert" className="rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
-              {needsReload
-                ? "Cart changes could not be synchronized. Return to the cart and reload before placing an order."
-                : "Waiting for cart changes to finish before placing an order."}
+              {needsReload ? t("cart.syncError") : t("cart.pending")}
             </p>
           ) : null}
 
           <section className={section} aria-labelledby="checkout-saved-heading">
-            <div className="flex items-center gap-3">{step(1)}<h2 id="checkout-saved-heading" className="text-base font-semibold text-slate-950">Delivery address</h2></div>
+            <div className="flex items-center gap-3">{step(1)}<h2 id="checkout-saved-heading" className="text-base font-semibold text-slate-950">{t("address.title")}</h2></div>
             <div className="mt-5 rounded-xl bg-sunken/70 p-4">
               <label className="block">
                 <span className={`${label} flex items-center gap-1.5`}>
-                  <MapPin size={15} aria-hidden="true" />Saved address
+                  <MapPin size={15} aria-hidden="true" />{t("address.saved")}
                 </span>
 
                 <select
@@ -427,20 +410,21 @@ export function CheckoutForm() {
                   disabled={addressesLoading || isSubmitting}
                   className="mt-1.5 w-full mb-control mb-select"
                 >
-                  <option value="">Enter address manually</option>
+                  <option value="">{t("address.manual")}</option>
                   {selectedAddress &&
                   !addresses.some(
                     (address) => address.id === selectedAddress.id,
                   ) ? (
                     <option value={selectedAddress.id}>
-                      {selectedAddress.title} (Selected) - {selectedAddress.city}
+                      {t("address.optionSelected", { title: selectedAddress.title, city: selectedAddress.city })}
                     </option>
                   ) : null}
 
                   {addresses.map((address) => (
                     <option key={address.id} value={address.id}>
-                      {address.title}
-                      {address.is_default ? " (Default)" : ""} - {address.city}
+                      {address.is_default
+                        ? t("address.optionDefault", { title: address.title, city: address.city })
+                        : t("address.option", { title: address.title, city: address.city })}
                     </option>
                   ))}
                 </select>
@@ -448,7 +432,7 @@ export function CheckoutForm() {
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <nav
-                  aria-label="Saved address pages"
+                  aria-label={t("address.pagesLabel")}
                   className="flex items-center gap-2 text-xs text-muted"
                 >
                   <button
@@ -457,12 +441,14 @@ export function CheckoutForm() {
                     disabled={addressPage === 1 || addressesLoading || isSubmitting}
                     className="flex size-8 items-center justify-center rounded-lg border border-line bg-surface disabled:opacity-35"
                   >
-                    <ChevronLeft size={14} aria-hidden="true" /><span className="sr-only">Previous saved addresses</span>
+                    <ChevronLeft size={14} aria-hidden="true" /><span className="sr-only">{t("address.previous")}</span>
                   </button>
                   <span>
-                    Page {addressPage} of{" "}
-                    {Math.max(1, Math.ceil(addressPagination.count / 20))} ·{" "}
-                    {addressPagination.count} saved addresses
+                    {t("address.pageSummary", {
+                      page: format.number(addressPage),
+                      pages: format.number(addressPages),
+                      count: addressPagination.count,
+                    })}
                   </span>
                   <button
                     type="button"
@@ -472,28 +458,25 @@ export function CheckoutForm() {
                     }
                     className="flex size-8 items-center justify-center rounded-lg border border-line bg-surface disabled:opacity-35"
                   >
-                    <ChevronRight size={14} aria-hidden="true" /><span className="sr-only">Next saved addresses</span>
+                    <ChevronRight size={14} aria-hidden="true" /><span className="sr-only">{t("address.next")}</span>
                   </button>
                 </nav>
                 <Link
                   href="/addresses"
                   className="text-sm font-medium text-slate-900 underline underline-offset-4"
                 >
-                  Manage addresses
+                  {t("address.manage")}
                 </Link>
               </div>
               {addressesLoading ? (
                 <p className="mt-3 text-sm text-slate-600">
-                  Loading saved addresses… You can enter an address manually.
+                  {t("address.loading")}
                 </p>
               ) : null}
 
               {addressesError ? (
                 <div role="alert" className="mt-3 text-sm text-warning">
-                  <p>
-                    Saved addresses could not be loaded. Enter an address manually
-                    or retry.
-                  </p>
+                  <p>{t("address.loadError")}</p>
                   <p>{addressesError}</p>
                   <button
                     type="button"
@@ -503,15 +486,14 @@ export function CheckoutForm() {
                     disabled={addressesLoading || isSubmitting}
                     className="mt-2 font-medium underline"
                   >
-                    Retry saved addresses
+                    {t("address.retry")}
                   </button>
                 </div>
               ) : null}
 
               {!addressesLoading && !addressesError && !addresses.length ? (
                 <p className="mt-3 text-sm text-muted">
-                  No saved addresses yet. You can create one from the addresses page
-                  or continue manually.
+                  {t("address.empty")}
                 </p>
               ) : null}
             </div>
@@ -519,7 +501,7 @@ export function CheckoutForm() {
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className={label}>
-                  Receiver name
+                  {t("fields.receiverName")}
                 </span>
                 <input
                   name="receiver_name"
@@ -533,7 +515,7 @@ export function CheckoutForm() {
 
               <label className="block">
                 <span className={label}>
-                  Receiver phone
+                  {t("fields.receiverPhone")}
                 </span>
                 <input
                   name="receiver_phone"
@@ -541,6 +523,7 @@ export function CheckoutForm() {
                   onChange={handleChange}
                   required
                   type="tel"
+                  data-ltr
                   autoComplete="tel"
                   placeholder="09123456789"
                   className="mt-1.5 w-full mb-control"
@@ -548,7 +531,7 @@ export function CheckoutForm() {
               </label>
 
               <label className="block">
-                <span className={label}>Province</span>
+                <span className={label}>{t("fields.province")}</span>
                 <input
                   name="province"
                   value={form.province}
@@ -557,14 +540,14 @@ export function CheckoutForm() {
                   minLength={2}
                   maxLength={100}
                   pattern="[^0-9]*"
-                  title="Use letters only. Numbers are not allowed."
+                  title={t("fields.lettersOnly")}
                   autoComplete="address-level1"
                   className="mt-1.5 w-full mb-control"
                 />
               </label>
 
               <label className="block">
-                <span className={label}>City</span>
+                <span className={label}>{t("fields.city")}</span>
                 <input
                   name="city"
                   value={form.city}
@@ -573,20 +556,21 @@ export function CheckoutForm() {
                   minLength={2}
                   maxLength={100}
                   pattern="[^0-9]*"
-                  title="Use letters only. Numbers are not allowed."
+                  title={t("fields.lettersOnly")}
                   autoComplete="address-level2"
                   className="mt-1.5 w-full mb-control"
                 />
               </label>
 
               <label className="block sm:col-span-2">
-                <span className={label}>Address</span>
+                <span className={label}>{t("fields.address")}</span>
                 <textarea
                   name="address"
                   value={form.address}
                   onChange={handleChange}
                   required
                   rows={3}
+                  dir="auto"
                   autoComplete="street-address"
                   className="mt-1.5 w-full mb-control"
                 />
@@ -594,7 +578,7 @@ export function CheckoutForm() {
 
               <label className="block">
                 <span className={label}>
-                  Postal code
+                  {t("fields.postalCode")}
                 </span>
                 <input
                   name="postal_code"
@@ -602,6 +586,7 @@ export function CheckoutForm() {
                   onChange={handleChange}
                   required
                   inputMode="numeric"
+                  data-ltr
                   pattern="[0-9]{4,10}"
                   autoComplete="postal-code"
                   className="mt-1.5 w-full mb-control"
@@ -611,11 +596,11 @@ export function CheckoutForm() {
           </section>
 
           <section className={section} aria-labelledby="checkout-discount-heading">
-            <div className="flex items-center gap-3">{step(2)}<h2 id="checkout-discount-heading" className="text-base font-semibold text-slate-950">Discount</h2></div>
+            <div className="flex items-center gap-3">{step(2)}<h2 id="checkout-discount-heading" className="text-base font-semibold text-slate-950">{t("discount.title")}</h2></div>
             <div className="mt-5">
               <label className="block">
                 <span className={`${label} flex items-center gap-1.5`}>
-                  <Tag size={15} aria-hidden="true" />Discount code
+                  <Tag size={15} aria-hidden="true" />{t("discount.code")}
                 </span>
                 <div className="mt-1.5 flex gap-2">
                   <input
@@ -623,6 +608,7 @@ export function CheckoutForm() {
                     disabled={isSubmitting}
                     value={form.discount_code}
                     onChange={handleChange}
+                    data-ltr
                     placeholder="SAVE10"
                     className="w-full uppercase mb-control"
                   />
@@ -632,7 +618,7 @@ export function CheckoutForm() {
                     disabled={isValidatingDiscount || isSubmitting}
                     className="mb-btn mb-btn-secondary shrink-0"
                   >
-                    {isValidatingDiscount ? "Checking..." : "Apply code"}
+                    {isValidatingDiscount ? t("discount.checking") : t("discount.apply")}
                   </button>
                 </div>
               </label>
@@ -644,9 +630,9 @@ export function CheckoutForm() {
               {discountResult ? (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success-line bg-success-soft px-4 py-3 text-sm text-success">
                   <div>
-                    <p className="font-medium">{discountResult.title} applied</p>
+                    <p className="font-medium">{t("discount.applied", { title: discountResult.title })}</p>
                     <p className="mt-0.5">
-                      Discount: {formatPrice(discountResult.discount_amount)}
+                      {t("discount.amount", { amount: format.amount(discountResult.discount_amount) })}
                     </p>
                   </div>
                   <button
@@ -655,7 +641,7 @@ export function CheckoutForm() {
                     disabled={isSubmitting}
                     className="mb-btn mb-btn-secondary mb-btn-sm"
                   >
-                    Remove
+                    {t("discount.remove")}
                   </button>
                 </div>
               ) : null}
@@ -663,16 +649,17 @@ export function CheckoutForm() {
           </section>
 
           <section className={section} aria-labelledby="checkout-note-heading">
-            <div className="flex items-center gap-3">{step(3)}<h2 id="checkout-note-heading" className="text-base font-semibold text-slate-950">Note for the seller</h2></div>
+            <div className="flex items-center gap-3">{step(3)}<h2 id="checkout-note-heading" className="text-base font-semibold text-slate-950">{t("note.title")}</h2></div>
             <label className="mt-5 block">
               <span className={label}>
-                Customer note
+                {t("note.label")}
               </span>
               <textarea
                 name="customer_note"
                 value={form.customer_note}
                 onChange={handleChange}
                 rows={3}
+                dir="auto"
                 className="mt-1.5 w-full mb-control"
               />
             </label>
@@ -680,7 +667,7 @@ export function CheckoutForm() {
         </div>
 
         <aside aria-labelledby="checkout-summary-heading" className="h-fit rounded-2xl border border-line bg-surface p-6 shadow-sm lg:sticky lg:top-36">
-          <h2 id="checkout-summary-heading" className="text-base font-semibold text-slate-950">Order summary</h2>
+          <h2 id="checkout-summary-heading" className="text-base font-semibold text-slate-950">{t("summary.title")}</h2>
 
           <ul className="mt-4 divide-y divide-line">
             {cart.items.map((item) => (
@@ -690,11 +677,11 @@ export function CheckoutForm() {
                     {item.product_name}
                   </p>
                   <p className="mt-0.5 text-xs text-muted">
-                    Quantity: {item.quantity}
+                    {t("summary.quantity", { quantity: format.number(item.quantity) })}
                   </p>
                 </div>
                 <p data-numeric className="shrink-0 text-sm font-medium text-slate-900">
-                  {formatPrice(item.total_price)}
+                  {format.amount(item.total_price)}
                 </p>
               </li>
             ))}
@@ -702,42 +689,42 @@ export function CheckoutForm() {
 
           <dl className="mt-2 space-y-3 border-t border-line pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <dt className="text-muted">Subtotal</dt>
+              <dt className="text-muted">{t("summary.subtotal")}</dt>
               <dd data-numeric className="font-medium text-slate-950">
-                {formatPrice(cart.subtotal)}
+                {format.amount(cart.subtotal)}
               </dd>
             </div>
 
             {discountResult ? (
               <div className="flex items-center justify-between">
                 <dt className="text-success">
-                  Discount ({discountResult.code})
+                  {t.rich("summary.discount", { code: discountResult.code, ltr })}
                 </dt>
                 <dd data-numeric className="font-medium text-success">
-                  -{formatPrice(discountResult.discount_amount)}
+                  {format.amount(-Number(discountResult.discount_amount))}
                 </dd>
               </div>
             ) : null}
 
             <div className="flex items-center justify-between border-t border-line pt-4">
-              <dt className="font-semibold text-slate-950">Total</dt>
+              <dt className="font-semibold text-slate-950">{t("summary.total")}</dt>
               <dd data-numeric className="text-2xl font-semibold tracking-tight text-slate-950">
-                {formatPrice(finalTotal)}
+                {format.amount(finalTotal)}
               </dd>
             </div>
           </dl>
 
           <Button type="submit" size="large" disabled={blocked} className="mt-6 w-full rounded-full">
             {!isSubmitting && <LockKeyhole size={16} aria-hidden="true" />}
-            {isSubmitting ? "Creating order..." : "Place order"}
+            {isSubmitting ? t("summary.placing") : t("summary.placeOrder")}
           </Button>
-          <p className="mt-3 text-center text-xs leading-5 text-muted">You&apos;ll confirm payment on the next screen. Stock is reserved when the order is created.</p>
+          <p className="mt-3 text-center text-xs leading-5 text-muted">{t("summary.paymentHint")}</p>
 
           <Link
             href="/cart"
             className="mt-4 w-full mb-btn mb-btn-secondary rounded-full"
           >
-            Back to cart
+            {t("summary.backToCart")}
           </Link>
         </aside>
       </div>

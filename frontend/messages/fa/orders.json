@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "listTitle": "سفارش‌ها",
+    "detailTitle": "جزئیات سفارش"
+  },
+  "status": {
+    "pending_payment": "در انتظار پرداخت",
+    "paid": "پرداخت‌شده",
+    "processing": "در حال پردازش",
+    "shipped": "ارسال‌شده",
+    "delivered": "تحویل‌شده",
+    "cancelled": "لغوشده",
+    "refunded": "بازپرداخت‌شده"
+  },
+  "paymentStatus": {
+    "unpaid": "پرداخت‌نشده",
+    "paid": "پرداخت‌شده",
+    "failed": "ناموفق",
+    "refunded": "بازپرداخت‌شده"
+  },
+  "list": {
+    "loading": "در حال بارگذاری سفارش‌ها…",
+    "loadErrorTitle": "بارگذاری سفارش‌ها ممکن نشد",
+    "retry": "تلاش دوباره",
+    "previousPage": "صفحه قبل",
+    "emptyTitle": "هنوز سفارشی ندارید",
+    "emptyDescription": "سفارش‌های شما پس از تکمیل خرید اینجا نمایش داده می‌شوند.",
+    "browseProducts": "مشاهده محصولات",
+    "eyebrow": "حساب کاربری شما",
+    "title": "سفارش‌ها",
+    "pageSummary": "{shown} از {total} سفارش این صفحه · {count, plural, one {# سفارش} other {# سفارش}} در سابقه شما.",
+    "filtersActive": "فیلترها فعال است",
+    "stats": {
+      "all": "سفارش‌ها (همه صفحه‌ها)",
+      "pending": "در انتظار (این صفحه)",
+      "total": "مبلغ کل (این صفحه)"
+    },
+    "filters": {
+      "label": "فیلتر این صفحه",
+      "search": "جست‌وجوی سفارش‌ها",
+      "status": "وضعیت سفارش",
+      "allStatuses": "همه وضعیت‌ها",
+      "paymentStatus": "وضعیت پرداخت",
+      "allPaymentStatuses": "همه وضعیت‌های پرداخت",
+      "sort": "مرتب‌سازی این صفحه",
+      "newest": "جدیدترین",
+      "oldest": "قدیمی‌ترین",
+      "totalHigh": "مبلغ کل: بیشترین به کمترین",
+      "totalLow": "مبلغ کل: کمترین به بیشترین",
+      "clear": "پاک کردن فیلترها",
+      "hint": "سفارش‌های این صفحه را جست‌وجو و مرتب کنید. برای مرور کل سابقه از پیمایش صفحه‌ها استفاده کنید. فیلترها صفحه‌های دیگر را جست‌وجو نمی‌کنند."
+    },
+    "listLabel": "فهرست سفارش‌ها",
+    "noMatchesTitle": "هیچ سفارشی در این صفحه با فیلترهای شما مطابقت ندارد",
+    "noMatchesDescription": "فیلترها را تغییر دهید، پاک کنید یا صفحه دیگری را مرور کنید.",
+    "itemCount": "{count, plural, one {# کالا} other {# کالا}}",
+    "viewDetails": "مشاهده جزئیات",
+    "pagesLabel": "صفحه‌های سفارش"
+  },
+  "detail": {
+    "loading": "در حال بارگذاری سفارش…",
+    "loadErrorTitle": "بارگذاری سفارش ممکن نشد",
+    "notFound": "سفارش پیدا نشد",
+    "breadcrumbOrders": "سفارش‌ها",
+    "breadcrumbOrder": "سفارش",
+    "createdAt": "ثبت‌شده در {date}",
+    "cancelConfirm": "آیا از لغو این سفارش مطمئن هستید؟",
+    "cancelled": "سفارش با موفقیت لغو شد.",
+    "progress": {
+      "title": "روند سفارش",
+      "cancelled": "این سفارش لغو شده است.",
+      "step": "{label}<sr> ({state, select, completed {انجام‌شده} other {در انتظار}})</sr>"
+    },
+    "items": {
+      "title": "کالاها",
+      "sku": "SKU: <ltr>{sku}</ltr>",
+      "quantity": "تعداد: {quantity}",
+      "warehouse": "انبار: {name}",
+      "warehouseUnassigned": "انبار: تعیین نشده",
+      "unitPrice": "قیمت واحد: {price}",
+      "total": "جمع: {price}"
+    },
+    "notes": {
+      "customer": "یادداشت مشتری",
+      "admin": "یادداشت مدیر"
+    },
+    "history": {
+      "title": "تاریخچه وضعیت",
+      "transition": "{from} ← {to}",
+      "created": "ثبت‌شده ← {to}",
+      "changedBy": "تغییر توسط {name}"
+    },
+    "actions": {
+      "backToOrders": "بازگشت به سفارش‌ها",
+      "continueShopping": "ادامه خرید",
+      "payNow": "پرداخت",
+      "cancel": "لغو سفارش",
+      "cancelling": "در حال لغو…"
+    },
+    "summary": {
+      "title": "خلاصه",
+      "subtotal": "جمع جزء",
+      "discount": "تخفیف",
+      "shipping": "هزینه ارسال",
+      "tax": "مالیات",
+      "total": "مبلغ کل",
+      "receiver": "اطلاعات گیرنده",
+      "region": "{province}، {city}",
+      "dates": "تاریخ‌های مهم",
+      "paid": "پرداخت: {date}",
+      "cancelled": "لغو: {date}",
+      "delivered": "تحویل: {date}"
+    }
+  }
+}

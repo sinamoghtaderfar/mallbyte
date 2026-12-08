@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations, type Messages } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, ClipboardList, HeartHandshake, PackageCheck } from "lucide-react";
 
@@ -11,38 +12,39 @@ import { useAuthStore } from "@/features/auth/auth-store";
 import { getAdminPendingSellers } from "@/features/admin-sellers/api";
 import { getAdminInsights } from "@/features/insights/api";
 import { getAdminReturns } from "@/features/returns/admin-api";
+import { useFormat } from "@/i18n/use-format";
 
 type Snapshot = { value: number | null; state: "loading" | "ready" | "unavailable" };
 const loading: Snapshot = { value: null, state: "loading" };
 
-const descriptions: Record<string, string> = {
-  "/admin/orders": "Customer orders and fulfilment states.",
-  "/admin/categories": "Manage product categories.",
-  "/support": "Manage customer support tickets.",
-  "/admin/returns": "Returns and verified refund workflows.",
-  "/admin/shipments": "Parcels and delivery operations.",
-  "/admin/inventory": "Stock, reservations and warehouse activity.",
-  "/warehouse/transfers": "Warehouse-to-warehouse stock transfers.",
-  "/admin/sellers": "Review applications and verify stores.",
-  "/admin/financial": "All analytics, ledger and audit tools in one place.",
-  "/admin/analytics": "Cash flow, refunds and multi-currency trends.",
-  "/admin/finance": "Seller ledger, discrepancy reports and CSV exports.",
-  "/admin/monitoring": "Audit history, open alerts and controlled checks.",
-  "/admin/content": "Pages, banners, announcements, FAQs and navigation. Requires a content role.",
-  "/admin/observability": "System health, API logs, alerts and incidents. Requires an Observability role.",
-  "/admin/observability/workflows": "Approved operational workflows and runbooks.",
-  "/admin/users": "View accounts and manage authorized account closures.",
-  "/admin/super": "Users, roles, product moderation and audit history. Superusers only.",
-};
+type DescriptionKey = keyof Messages["admin"]["controlCenter"]["descriptions"];
 
-function snapshotValue(s: Snapshot): ReactNode {
-  if (s.state === "loading") return <span className="mb-skeleton inline-block h-7 w-14 align-middle" aria-label="Loading" />;
-  if (s.state === "unavailable") return <span className="text-base font-medium text-slate-500">—</span>;
-  return s.value;
-}
+/** Card description per workspace link (by href); texts live in `admin.controlCenter.descriptions`. */
+const descriptions: Partial<Record<string, DescriptionKey>> = {
+  "/admin/orders": "orders",
+  "/admin/categories": "productCategories",
+  "/support": "support",
+  "/admin/returns": "returns",
+  "/admin/shipments": "shipments",
+  "/admin/inventory": "inventory",
+  "/warehouse/transfers": "stockTransfers",
+  "/admin/sellers": "sellers",
+  "/admin/financial": "financialOverview",
+  "/admin/analytics": "cashFlowAnalytics",
+  "/admin/finance": "reconciliation",
+  "/admin/monitoring": "auditMonitoring",
+  "/admin/content": "content",
+  "/admin/observability": "observability",
+  "/admin/observability/workflows": "opsWorkflows",
+  "/admin/users": "userManagement",
+  "/admin/super": "superAdmin",
+};
 
 /** Control center: live counts come from existing endpoints and degrade per-permission. */
 export function ControlCenter() {
+  const t = useTranslations("admin.controlCenter");
+  const nav = useTranslations("navigation.workspace");
+  const format = useFormat();
   const user = useAuthStore((s) => s.user);
   const [orders, setOrders] = useState<Snapshot>(loading);
   const [pendingSellers, setPendingSellers] = useState<Snapshot>(loading);
@@ -65,39 +67,48 @@ export function ControlCenter() {
     return () => { active = false; controller.abort(); };
   }, [showAnalytics, showSellers, showReturns, user?.id]);
 
+  function snapshotValue(s: Snapshot): ReactNode {
+    if (s.state === "loading") return <span className="mb-skeleton inline-block h-7 w-14 align-middle" aria-label={t("loading")} />;
+    if (s.state === "unavailable") return <span className="text-base font-medium text-slate-500">—</span>;
+    return format.number(s.value);
+  }
+
   const groups = ADMIN_NAV.map((g) => ({ ...g, links: g.links.filter((l) => l.href !== "/admin" && mayOpenWorkspace(user, l.href)) })).filter(g => g.links.length);
 
   return (
     <div className="space-y-10">
       <header className="relative isolate overflow-hidden rounded-2xl bg-editorial-ink px-6 py-8 text-white sm:px-8 sm:py-10">
-        <div aria-hidden="true" className="absolute -right-16 -top-24 -z-10 size-80 rounded-full bg-brand/25 blur-3xl" />
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent">MallByte / Workspace</p>
-        <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[2rem]">Admin control center</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-editorial-detail">One workspace for marketplace operations, content management and financial oversight. Every section enforces its own permissions.</p>
+        <div aria-hidden="true" className="absolute -end-16 -top-24 -z-10 size-80 rounded-full bg-brand/25 blur-3xl" />
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-editorial-accent">{t("eyebrow")}</p>
+        <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[2rem]">{t("title")}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-editorial-detail">{t("description")}</p>
       </header>
 
-      {(showAnalytics || showSellers || showReturns) && <section aria-label="Live snapshot" className="grid gap-4 sm:grid-cols-3">
-        {showAnalytics && <StatCard label="Orders this month" value={snapshotValue(orders)} icon={<ClipboardList size={16} />} hint={orders.state === "unavailable" ? "Requires platform analytics permission" : "From platform analytics"} />}
-        {showSellers && <StatCard label="Seller applications pending" value={snapshotValue(pendingSellers)} icon={<HeartHandshake size={16} />} hint={<Link href="/admin/sellers" className="underline-offset-4 hover:underline">Review applications</Link>} />}
-        {showReturns && <StatCard label="Return requests" value={snapshotValue(returns)} icon={<PackageCheck size={16} />} hint={<Link href="/admin/returns" className="underline-offset-4 hover:underline">Open returns queue</Link>} />}
+      {(showAnalytics || showSellers || showReturns) && <section aria-label={t("snapshotLabel")} className="grid gap-4 sm:grid-cols-3">
+        {showAnalytics && <StatCard label={t("ordersThisMonth")} value={snapshotValue(orders)} icon={<ClipboardList size={16} />} hint={orders.state === "unavailable" ? t("ordersRequiresPermission") : t("ordersFromAnalytics")} />}
+        {showSellers && <StatCard label={t("pendingSellerApplications")} value={snapshotValue(pendingSellers)} icon={<HeartHandshake size={16} />} hint={<Link href="/admin/sellers" className="underline-offset-4 hover:underline">{t("reviewApplications")}</Link>} />}
+        {showReturns && <StatCard label={t("returnRequests")} value={snapshotValue(returns)} icon={<PackageCheck size={16} />} hint={<Link href="/admin/returns" className="underline-offset-4 hover:underline">{t("openReturnsQueue")}</Link>} />}
       </section>}
 
       {groups.map((group) => (
-        <section key={group.label} aria-labelledby={`cc-${group.label}`}>
-          <h2 id={`cc-${group.label}`} className="text-sm font-semibold text-slate-950">{group.label}</h2>
+        <section key={group.labelKey} aria-labelledby={`cc-${group.labelKey}`}>
+          <h2 id={`cc-${group.labelKey}`} className="text-sm font-semibold text-slate-950">{nav(`groups.${group.labelKey}`)}</h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {group.links.map(({ href, label, icon: Icon }) => (
-              <li key={href}>
-                <Link href={href} className="group flex h-full items-start gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition hover:border-line-strong hover:shadow-md">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-on-action" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-slate-950">{label}</span>
-                    <span className="mt-0.5 block text-xs leading-5 text-muted">{descriptions[href]}</span>
-                  </span>
-                  <ArrowUpRight size={15} className="mt-0.5 shrink-0 text-slate-400 transition group-hover:text-ink" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
+            {group.links.map(({ href, labelKey, icon: Icon }) => {
+              const description = descriptions[href];
+              return (
+                <li key={href}>
+                  <Link href={href} className="group flex h-full items-start gap-4 rounded-xl border border-line bg-surface p-4 shadow-xs transition hover:border-line-strong hover:shadow-md">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800 transition group-hover:bg-ink group-hover:text-on-action" aria-hidden="true"><Icon size={18} strokeWidth={1.8} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-slate-950">{nav(`links.${labelKey}`)}</span>
+                      <span className="mt-0.5 block text-xs leading-5 text-muted">{description ? t(`descriptions.${description}`) : null}</span>
+                    </span>
+                    <ArrowUpRight size={15} className="mt-0.5 shrink-0 text-slate-400 transition group-hover:text-ink" aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}

@@ -1,11 +1,14 @@
 
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { Ltr } from "@/components/ui/ltr";
 import type { OrderDetail } from "@/features/orders/types";
 import type { ReturnListItem } from "@/features/returns/types";
+import { useReturnLabels } from "@/features/returns/labels";
+import { Link } from "@/i18n/navigation";
 import { useOrderReturnHistory } from "./order-return-history";
 import { getReturnAvailability } from "@/features/returns/eligibility";
 
@@ -32,69 +35,19 @@ type OrderReturnStatusCardProps = {
   orderNumber?: string;
 };
 
-const statusConfig: Record<
-  string,
-  {
-    label: string;
-    description: string;
-    className: string;
-  }
-> = {
-  submitted: {
-    label: "Return submitted",
-    description: "MallByte support has received the return request.",
-    className: "bg-info-soft text-info",
-  },
-  under_review: {
-    label: "Return under review",
-    description: "MallByte support is reviewing the return request.",
-    className: "bg-info-soft text-info",
-  },
-  approved: {
-    label: "Return approved",
-    description: "The return was approved. The item can be sent back.",
-    className: "bg-success-soft text-success",
-  },
-  waiting_for_item: {
-    label: "Waiting for returned item",
-    description: "MallByte is waiting to receive the returned item.",
-    className: "bg-warning-soft text-warning",
-  },
-  item_received: {
-    label: "Item received",
-    description: "The returned item has been received.",
-    className: "bg-success-soft text-success",
-  },
-  inspecting: {
-    label: "Return inspection",
-    description: "The returned item is being inspected.",
-    className: "bg-warning-soft text-warning",
-  },
-  refund_pending: {
-    label: "Refund pending",
-    description: "The refund is being prepared.",
-    className: "bg-warning-soft text-warning",
-  },
-  refunded: {
-    label: "Refunded",
-    description: "The refund has been completed.",
-    className: "bg-success-soft text-success",
-  },
-  rejected: {
-    label: "Return rejected",
-    description: "The return request was rejected.",
-    className: "bg-danger-soft text-danger",
-  },
-  cancelled: {
-    label: "Return cancelled",
-    description: "The return request was cancelled.",
-    className: "bg-slate-100 text-slate-600",
-  },
-  closed: {
-    label: "Return closed",
-    description: "The return request is closed.",
-    className: "bg-slate-100 text-slate-600",
-  },
+/** Badge colors per canonical return status; labels and descriptions live in `returns.orderStatus.states`. */
+const statusClassNames: Record<string, string> = {
+  submitted: "bg-info-soft text-info",
+  under_review: "bg-info-soft text-info",
+  approved: "bg-success-soft text-success",
+  waiting_for_item: "bg-warning-soft text-warning",
+  item_received: "bg-success-soft text-success",
+  inspecting: "bg-warning-soft text-warning",
+  refund_pending: "bg-warning-soft text-warning",
+  refunded: "bg-success-soft text-success",
+  rejected: "bg-danger-soft text-danger",
+  cancelled: "bg-slate-100 text-slate-600",
+  closed: "bg-slate-100 text-slate-600",
 };
 
 const statusPriority: Record<string, number> = {
@@ -158,18 +111,22 @@ function pickMostRelevantReturn(
   })[0];
 }
 
-function getStatusConfig(status?: string) {
+function useStatusConfig(status?: string) {
+  const t = useTranslations("returns.orderStatus");
+  const labels = useReturnLabels();
+
   if (!status) {
     return null;
   }
 
-  return (
-    statusConfig[status] ?? {
-      label: status,
-      description: "Return request status is available.",
-      className: "bg-slate-100 text-slate-600",
-    }
-  );
+  const labelKey = `states.${status}.label` as "states.submitted.label";
+  const descriptionKey = `states.${status}.description` as "states.submitted.description";
+
+  return {
+    label: t.has(labelKey) ? t(labelKey) : labels.status(status),
+    description: t.has(descriptionKey) ? t(descriptionKey) : t("fallbackDescription"),
+    className: statusClassNames[status] ?? "bg-slate-100 text-slate-600",
+  };
 }
 
 export function OrderReturnBadge({
@@ -181,7 +138,7 @@ export function OrderReturnBadge({
   const history = useOrderReturnHistory();
   const returnRequest = pickMostRelevantReturn(history?.returns ?? [], orderId, orderNumber);
 
-  const config = getStatusConfig(returnRequest?.status);
+  const config = useStatusConfig(returnRequest?.status);
 
   if (!returnRequest || !config) {
     return null;
@@ -210,10 +167,11 @@ export function OrderReturnStatusCard({
   orderId,
   orderNumber,
 }: OrderReturnStatusCardProps) {
+  const t = useTranslations("returns.orderStatus");
   const history = useOrderReturnHistory();
   const returnRequest = pickMostRelevantReturn(history?.returns ?? [], orderId, orderNumber);
 
-  const config = getStatusConfig(returnRequest?.status);
+  const config = useStatusConfig(returnRequest?.status);
 
   if (!returnRequest || !config) {
     return null;
@@ -224,7 +182,7 @@ export function OrderReturnStatusCard({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="mb-eyebrow">
-            Return status
+            {t("eyebrow")}
           </p>
 
           <h2 className="mt-2 text-xl font-semibold text-foreground">
@@ -235,7 +193,7 @@ export function OrderReturnStatusCard({
 
           {returnRequest.request_number ? (
             <p className="mt-2 text-sm text-muted">
-              Request {returnRequest.request_number}
+              {t.rich("request", { number: returnRequest.request_number, ltr: (chunks) => <Ltr>{chunks}</Ltr> })}
             </p>
           ) : null}
         </div>
@@ -244,7 +202,7 @@ export function OrderReturnStatusCard({
           href={`/returns/${returnRequest.id}`}
           className="mb-btn mb-btn-primary"
         >
-          View return
+          {t("viewReturn")}
         </Link>
       </div>
     </div>
@@ -268,6 +226,7 @@ export function OrderReturnActionButton({
   canRequestReturn,
   order,
 }: OrderReturnActionButtonProps) {
+  const t = useTranslations("returns.orderStatus");
   const [availability, setAvailability] =
     useState<ReturnAvailabilityState | null>(null);
 
@@ -323,7 +282,7 @@ export function OrderReturnActionButton({
       href={`/orders/${orderId}/return`}
       className="mb-btn mb-btn-secondary"
     >
-      Request return
+      {t("requestReturn")}
     </Link>
   );
 }

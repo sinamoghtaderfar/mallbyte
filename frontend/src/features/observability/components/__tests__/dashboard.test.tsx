@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createFormatters } from "@/i18n/format";
 import { apiError, observabilityAPI } from "../../api";
 import { adminAccess, alertFixture, errorFixture, healthFixture, metricsFixture, operatorAccess, paged, requestFixture, viewerAccess } from "../../fixtures";
 import type { ObsAccess } from "../../types";
@@ -164,10 +165,11 @@ describe("Observability monitoring dashboard",()=>{
     expect(mockAPI.alerts).toHaveBeenCalled();
   });
   it("exposes correctly formatted metrics, missing data and invalid dates",()=>{
-    expect(formatCount(12345)).toBe("12,345");
-    expect(formatCount(null)).toBe("—");
-    expect(metricNumber("12.3",2)).toBe("12.30");
-    expect(metricNumber(null)).toBe("—");
-    expect(dateLabel("not-a-date")).toBe("—");
+    const format = createFormatters("en");
+    expect(formatCount(format,12345)).toBe("12,345");
+    expect(formatCount(format,null)).toBe("—");
+    expect(metricNumber(format,"12.3",2)).toBe("12.30");
+    expect(metricNumber(format,null)).toBe("—");
+    expect(dateLabel(format,"not-a-date")).toBe("—");
   });
 });

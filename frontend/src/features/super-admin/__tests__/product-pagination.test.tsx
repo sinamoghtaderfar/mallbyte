@@ -179,7 +179,7 @@ describe("super-admin product collection", () => {
       }),
     );
     expect(
-      screen.getByText("1 matching products · Page 1 of 1"),
+      screen.getByText("1 matching product · Page 1 of 1"),
     ).toBeInTheDocument();
   });
   it("retains user pagination and searches the server from page1", async () => {
@@ -207,7 +207,7 @@ describe("super-admin product collection", () => {
       ),
     );
     await screen.findByText("user21@example.test");
-    expect(screen.getByText("1 users • Page 1")).toBeInTheDocument();
+    expect(screen.getByText("1 user • Page 1")).toBeInTheDocument();
   });
   it("refreshes session status when an administrator repeats the same user search", async () => {
     const normal = handler;

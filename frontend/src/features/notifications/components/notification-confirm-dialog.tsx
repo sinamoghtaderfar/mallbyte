@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 
 type NotificationConfirmDialogProps = {
@@ -23,6 +25,9 @@ export function NotificationConfirmDialog({
   onCancel,
   onConfirm,
 }: NotificationConfirmDialogProps) {
+  const t = useTranslations("notifications.confirmDialog");
+  const tc = useTranslations("common.actions");
+
   if (!open) {
     return null;
   }
@@ -58,7 +63,7 @@ export function NotificationConfirmDialog({
           disabled={isBusy}
           className="mb-btn mb-btn-secondary"
         >
-          Cancel
+          {tc("cancel")}
         </button>
 
         <button
@@ -72,7 +77,7 @@ export function NotificationConfirmDialog({
               : "bg-ink hover:bg-ink-hover",
           ].join(" ")}
         >
-          {isBusy ? "Working..." : confirmLabel}
+          {isBusy ? t("working") : confirmLabel}
         </button>
       </div>
     </AccessibleDialog>

@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
+from django.utils.translation import gettext as _
 
 from apps.discounts.models import Discount, DiscountUsage
 
@@ -11,7 +12,7 @@ def get_discount_by_code(code):
     try:
         return Discount.objects.get(code=normalized_code)
     except Discount.DoesNotExist as exc:
-        raise ValidationError("Invalid discount code.") from exc
+        raise ValidationError(_("Invalid discount code.")) from exc
 
 
 def validate_discount_for_cart(code, user, cart):
