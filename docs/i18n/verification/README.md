@@ -13,7 +13,7 @@ account on a throwaway database.
 ## What a run does
 
 `frontend/e2e/verification/i18n-fullstack.verify.ts`, run through
-`frontend/playwright.verify.config.ts` (opt-in; never part of `npm run test:e2e`):
+`frontend/e2e/verification/playwright.config.ts` (opt-in; never part of `npm run test:e2e`, the application type check, `next build` or the Docker build context; `frontend/e2e/tsconfig.json` type-checks it):
 
 1. Captures every screen in 4 languages × 2 palettes (light, dark) × 4 widths
    (390, 768, 1024, 1440):
@@ -88,7 +88,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8310 SITE_URL=http://localhost:3310 np
 VERIFY_BASE_URL=http://localhost:3310 VERIFY_API_URL=http://localhost:8310 \
 VERIFY_MAIL_DIR=../.local/i18n_verify/mail VERIFY_OUTPUT_DIR=../.local/i18n_verify/screens \
 VERIFY_ADMIN_PASSWORD_FILE=../.local/i18n_verify/admin-test-password.txt \
-PLAYWRIGHT_CHANNEL=chrome npx playwright test -c playwright.verify.config.ts
+PLAYWRIGHT_CHANNEL=chrome .playwright-runner/node_modules/.bin/playwright test -c e2e/verification/playwright.config.ts
 ```
 
 The seed creates three `.test` accounts. The admin is a superuser with a random

@@ -1,6 +1,9 @@
 node_modules
 .next
 .playwright-runner
+# Browser tests and Playwright configs never belong in an image build context.
+e2e
+playwright.config.ts
 playwright-report
 test-results
 .git

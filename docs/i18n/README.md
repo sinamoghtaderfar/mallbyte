@@ -314,6 +314,7 @@ registry.
 | Messages | `npx vitest run src/i18n` (frontend) | completeness, ICU, placeholders, Persian letter forms, route bundles, proxy, formatting, SEO helpers |
 | Components | `npx vitest run` | every screen renders with real messages; translation manager |
 | Types | `npx tsc --noEmit -p .` | message keys are typed |
+| Browser types | `npx tsc --noEmit -p e2e/tsconfig.json` (with the Playwright runner linked, as in the e2e workflow) | browser tests and Playwright configs, kept out of the application build |
 | Browser | `npx playwright test e2e/i18n.spec.ts` | redirects and query strings, cookie precedence, Persian RTL and `Accept-Language`, fallback text `lang`/`dir`, language selector, hreflang/canonical/OG, noindex |
 | Backend | `python manage.py test apps.localization` and the full suite | language resolution, fallback, drafts never public, permissions, moderation, audit, search folding, notifications and emails, catalogs, migrations |
 | Catalogs | `python manage.py localization_catalogs --check` | backend catalogs complete and compiled |
