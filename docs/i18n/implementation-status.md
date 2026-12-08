@@ -30,7 +30,7 @@ finished steps.
 
 | Check | Result |
 | --- | --- |
-| Backend full suite (isolated PostgreSQL 17, serial) | 1203 tests; 3 failures + 1 error, all in `apps.analytics` seller financial tests, failing identically on `main` (date-dependent, pre-existing) |
+| Backend full suite (isolated PostgreSQL 17, serial) | 1203 tests; 3 failures + 1 error, all in `apps.analytics` financial and seller analytics tests. Pre-existing on `main` and Windows-only: see *Analytics test flakiness* below |
 | `manage.py check`, `makemigrations --check`, `spectacular --validate --fail-on-warn`, `localization_catalogs --check`, ruff | all clean |
 | Frontend `tsc --noEmit`, ESLint | 0 errors |
 | Vitest | 125 files, 1041 tests passing |
@@ -38,6 +38,24 @@ finished steps.
 | Full-stack browser verification | 704 captures + authenticator setup, real email codes (`fa`, `de`, `tr`) and TOTP enrollment; all checks clean after the pagination fix. See [verification/README.md](verification/README.md) |
 | Migration upgrade from `main` | populated with `main`'s code, upgraded, data unchanged, legacy content served in four languages, `main`'s code writes on the upgraded schema, schema rollback and re-upgrade clean |
 | Search benchmark | see the README's *Search measurements* |
+
+## Analytics test flakiness (pre-existing, not a regression)
+
+On the Windows verification machine, `apps.analytics` financial and seller
+analytics tests fail intermittently on `main` as well. Six identical runs of
+the two test modules on unchanged `main` code gave 1, 3, 5, 1, 4 and 2 failing
+tests. The cause:
+
+- The `all` and rolling periods end at the request's `timezone.now()` and use a
+  strict `<` bound (`end_exclusive_at`).
+- The tests create payments with `paid_at=timezone.now()` immediately before
+  the request.
+- Python 3.12 on Windows reads the wall clock with `GetSystemTimeAsFileTime`,
+  whose resolution is 15.6 ms. Both calls often return the same instant, so
+  the payment falls outside the window.
+
+GitHub's Linux runners have microsecond clocks, and `main`'s CI passes. This
+branch does not touch analytics, the tests or any financial calculation.
 
 ## Notes
 
