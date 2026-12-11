@@ -1,0 +1,18 @@
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Local data and credentials
+.env
+.env.*
+!.env.example
+.local/
+data/raw/
+data/private/
+data/exports/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
