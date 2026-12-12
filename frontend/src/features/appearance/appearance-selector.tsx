@@ -3,6 +3,7 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { PreferenceSelect } from "@/components/ui/preference-select";
 
 export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = Exclude<ThemePreference, "system">;
@@ -28,15 +29,16 @@ export function AppearanceSelector({ className = "", compact = false }: { classN
   const t = useTranslations("common.appearance");
   const selected = useSyncExternalStore(subscribe, preference, serverPreference);
   const Icon = { system: Monitor, light: Sun, dark: Moon }[selected];
-  return <label className={`relative inline-flex h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 text-sm text-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${className}`}>
-    <Icon size={16} aria-hidden="true" />
-    <span className={compact ? "hidden sm:inline" : undefined}>{t("label")}</span>
-    <select aria-label={t("label")} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={selected}
-      onChange={event => window.mallbyteAppearance?.select(event.target.value as ThemePreference)}>
+  return (
+    <PreferenceSelect label={t("label")} title={`${t("label")} · ${t(selected)}`} compact={compact} className={className}
+      value={selected} onChange={event => window.mallbyteAppearance?.select(event.target.value as ThemePreference)}
+      indicator={<>
+        <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+        {!compact && <span aria-hidden="true">{t("label")} · {t(selected)}</span>}
+      </>}>
       <option value="light">{t("light")}</option>
       <option value="dark">{t("dark")}</option>
       <option value="system">{t("system")}</option>
-    </select>
-    <span aria-hidden="true" className="min-w-12 text-start text-xs text-muted">{t(selected)}</span>
-  </label>;
+    </PreferenceSelect>
+  );
 }

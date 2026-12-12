@@ -13,9 +13,9 @@ export type TextDirection = "ltr" | "rtl";
 export const DEFAULT_LOCALE: AppLocale = "en";
 
 export type LocaleDefinition = {
-  /** The language's own name, shown in the language selector. */
+  /** The language's own name, used by translation management. */
   nativeName: string;
-  /** English name for documentation, logs and administrative tooling. */
+  /** English display name used for language selection in every locale. */
   englishName: string;
   dir: TextDirection;
   /** BCP 47 tag passed to Intl APIs. */
