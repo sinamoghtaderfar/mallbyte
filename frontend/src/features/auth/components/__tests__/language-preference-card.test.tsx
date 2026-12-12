@@ -44,7 +44,7 @@ describe("Language preference card", () => {
     ).toBeInTheDocument();
     const selector = within(section).getByRole("combobox", { name: "Language" });
     expect(selector).toHaveValue("en");
-    expect(within(selector).getByRole("option", { name: "فارسی" })).toHaveAttribute("dir", "rtl");
+    expect(within(selector).getByRole("option", { name: "Persian" })).toHaveAttribute("value", "fa");
   });
 
   it("delegates a new choice to the selector's storage and keeps the page", () => {

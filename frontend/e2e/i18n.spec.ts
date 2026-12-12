@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fulfillJson, installApiMocks } from "./helpers/mock-api";
+import { adminUser, fulfillJson, installApiMocks } from "./helpers/mock-api";
 
 type Captured = { url: string; language: string | undefined }[];
 
@@ -92,16 +92,45 @@ test.describe("Persian storefront", () => {
 });
 
 test.describe("language selector", () => {
+  test("keeps the signed-in account and cart available across a locale switch", async ({ page }) => {
+    const owner = { ...adminUser, is_staff: false, is_superuser: false, preferred_language: "en" };
+    const cartMethods: string[] = [];
+    await installApiMocks(page, {
+      "/api/auth/token/refresh/": route => fulfillJson(route, { access: "browser-fixture" }),
+      "/api/auth/profile/": async route => {
+        if (route.request().method() === "PATCH") owner.preferred_language = route.request().postDataJSON().preferred_language;
+        await fulfillJson(route, { user: owner });
+      },
+      "/api/orders/cart/": async route => {
+        cartMethods.push(route.request().method());
+        await fulfillJson(route, { id: 12, user: owner.id, total_items: 3, subtotal: "30", items: [] });
+      },
+    });
+    await page.goto("/en/faq");
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("link", { name: "Cart 3" })).toBeVisible();
+    await header.getByRole("combobox", { name: "Language" }).selectOption("de");
+    await expect(page).toHaveURL(/\/de\/faq$/);
+    await expect(header.getByRole("link", { name: "Konto", exact: true })).toHaveAttribute("href", "/de/profile");
+    await expect(header.getByRole("link", { name: "Warenkorb 3" })).toBeVisible();
+    expect(owner.preferred_language).toBe("de");
+    expect(cartMethods).not.toContain("DELETE");
+  });
+
   test("switches language in place, keeps the query and remembers the choice", async ({ page, context }) => {
     await mockStorefront(page);
-    await page.goto("/en/products?sort=price");
-    await page.getByRole("combobox", { name: "Language" }).first().selectOption("fa");
-    await expect(page).toHaveURL(/\/fa\/products\?sort=price$/);
+    await page.goto("/en/products?sort=price&page=2#main-content");
+    const header = page.getByRole("banner");
+    const language = header.getByRole("combobox", { name: "Language", exact: true });
+    await language.selectOption({ label: "Persian" });
+    await expect(page).toHaveURL(/\/fa\/products\?sort=price&page=2#main-content$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     const cookies = await context.cookies();
     expect(cookies.find((cookie) => cookie.name === "NEXT_LOCALE")?.value).toBe("fa");
-    // The native names are offered in their own script.
-    await expect(page.getByRole("combobox").first().locator("option[value=fa]")).toHaveText("فارسی");
+    const persian = header.getByRole("combobox", { name: "زبان", exact: true });
+    await expect(persian).toHaveValue("fa");
+    await expect(persian.locator("option")).toHaveText(["English", "Persian", "German", "Turkish"]);
+    await expect(header.getByText("Persian", { exact: true }).filter({ visible: true })).toBeVisible();
   });
 });
 

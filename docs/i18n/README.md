@@ -69,8 +69,8 @@ only by the language selector) > browser language > English. Opening a shared
 choice yet. Choosing a language while signed in saves it to the account.
 
 **Language selector.** A native `<select>` labelled "Language", available in the
-header and the mobile menu. It shows native names with `lang` attributes,
-switches in place (same path and query) and remembers the choice. It is
+header and the mobile menu. It shows each locale's English name with
+`lang="en"` and `dir="ltr"`, preserves the path, query and fragment, and remembers the choice. It is
 keyboard and screen-reader accessible.
 
 **Messages.** `frontend/messages/<locale>/<namespace>.json`, one file per

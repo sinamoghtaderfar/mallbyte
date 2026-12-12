@@ -58,6 +58,22 @@ beforeEach(() => {
 });
 
 describe("shared marketplace navigation", () => {
+  it("groups both native preferences outside the primary navigation and labels every language in English", () => {
+    render(<SiteHeader />);
+    const group = screen.getByRole("group", { name: "Preferences" });
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(nav).not.toContainElement(group);
+    const language = within(group).getByRole("combobox", { name: "Language" });
+    expect(language).toHaveDisplayValue("English");
+    const options = within(language).getAllByRole("option");
+    expect(options.map(option => option.textContent)).toEqual(["English", "Persian", "German", "Turkish"]);
+    for (const option of options) {
+      expect(option).toHaveAttribute("lang", "en");
+      expect(option).toHaveAttribute("dir", "ltr");
+    }
+    expect(within(group).getByRole("combobox", { name: "Appearance" })).toHaveDisplayValue("System");
+  });
+
   it("opens with the keyboard, closes on Escape, and restores focus to the menu trigger", async () => {
     const user = userEvent.setup();
     render(<SiteHeader />);

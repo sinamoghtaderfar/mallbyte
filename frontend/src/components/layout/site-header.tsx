@@ -38,6 +38,16 @@ function workspaceClass(active: boolean) {
   return `inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-medium transition-colors ${active ? "border-ink bg-ink text-on-action" : "border-control-line bg-surface text-slate-700 hover:border-slate-400 hover:text-ink"}`;
 }
 type Access = { userId: number; finance: boolean; cms: boolean };
+function HeaderPreferences({ label, className }: { label: string; className: string }) {
+  return (
+    <div role="group" aria-label={label} className={`shrink-0 items-center rounded-full border border-line bg-surface ${className}`}>
+      <LanguageSelector compact />
+      <span aria-hidden="true" className="h-4 w-px bg-line-strong" />
+      <AppearanceSelector compact />
+    </div>
+  );
+}
+
 export function SiteHeader() {
   const t = useTranslations("navigation");
   const locale = useLocale();
@@ -107,7 +117,7 @@ export function SiteHeader() {
   }
   const firstName = user?.full_name?.trim().split(/\s+/)[0];
   return <header className="sticky top-0 z-50 border-b border-line bg-background/90 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/80">
-    <div className="mx-auto grid w-full max-w-[88rem] grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 px-4 pb-3 pt-3 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-10 lg:px-8 lg:pb-2">
+    <div className="mx-auto grid w-full max-w-[88rem] grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 px-4 pb-3 pt-3 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-5 lg:px-8 lg:pb-2 xl:gap-x-10">
       <Brand />
       <form action={getPathname({ href: "/products", locale })} method="get" role="search" aria-label={t("header.searchLandmark")} className="group relative order-3 col-span-2 lg:order-2 lg:col-span-1 lg:mx-auto lg:w-full lg:max-w-2xl">
         <Search size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-ink" aria-hidden="true" />
@@ -116,6 +126,7 @@ export function SiteHeader() {
         <button type="submit" aria-label={t("header.searchSubmit")} className="absolute end-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink text-on-action transition-colors hover:bg-ink-hover"><Search size={17} aria-hidden="true" /></button>
       </form>
       <div className="order-2 flex items-center justify-end gap-0.5 lg:order-3">
+        <HeaderPreferences label={t("header.preferences")} className="me-2 hidden sm:inline-flex" />
         <Link href="/wishlist" aria-label={t("header.wishlist")} className={buttonStyles({ variant: "quiet", size: "icon", className: "hidden rounded-full md:inline-flex" })}><Heart size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
         {authenticated ? <NotificationBell /> : null}
         <CartLink />
@@ -133,10 +144,6 @@ export function SiteHeader() {
       <nav aria-label={t("header.mainNavigation")} className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-1 gap-y-1 px-5 pb-1 lg:px-6">
         {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
         <CmsNavLinks />
-        <span className="ms-auto flex items-center gap-2">
-          <LanguageSelector compact />
-          <AppearanceSelector compact />
-        </span>
         {workspaceLinks.length > 0 && <span className="ms-auto flex flex-wrap items-center gap-1.5 py-1">
           {workspaceLinks.map((item) => { const Icon = workspaceIcons[item.href]; return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={workspaceClass(isActive(item.href))}>{Icon && <Icon size={14} aria-hidden="true" />}{item.label}</Link>; })}
         </span>}
@@ -145,14 +152,14 @@ export function SiteHeader() {
     {error && <p role="alert" className="mx-auto max-w-[88rem] px-4 pb-3 text-sm text-danger sm:px-6">{error}</p>}
     {mobileOpen && <nav id="mobile-site-nav" aria-label={t("header.mobileNavigation")} className="max-h-[calc(100dvh-8.5rem)] overflow-y-auto border-t border-line bg-surface px-4 pb-6 pt-4 shadow-lg lg:hidden">
       <div className="mx-auto flex max-w-[88rem] flex-col gap-1">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-line px-1 pb-3 sm:hidden">
+          <span className="text-sm font-medium text-slate-700">{t("header.preferences")}</span>
+          <HeaderPreferences label={t("header.preferences")} className="inline-flex" />
+        </div>
         <p className="mb-eyebrow px-3 pb-1">{t("header.shop")}</p>
         {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
         <Link href="/wishlist" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/wishlist"))}>{t("header.wishlist")}</Link>
         <Link href="/addresses" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/addresses"))}>{t("header.addresses")}</Link>
-        <div role="group" aria-label={t("header.preferences")} className="my-2 flex flex-wrap gap-2 px-1">
-          <LanguageSelector />
-          <AppearanceSelector />
-        </div>
         <CmsNavLinks mobile onNavigate={() => setMobileOpen(false)} />
         {workspaceLinks.length > 0 && <>
           <p className="mb-eyebrow mt-4 px-3 pb-1">{t("header.workspaces")}</p>

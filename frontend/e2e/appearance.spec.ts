@@ -36,13 +36,15 @@ test("saved appearance is applied before hydration and changes synchronize betwe
   await expect(peer.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-for (const width of [390, 768, 1024, 1440]) {
+for (const width of [375, 768, 1024, 1440, 1920]) {
   test(`appearance is reachable in navigation at ${width}px`, async ({ page }) => {
     await installApiMocks(page, {});
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/products", { waitUntil: "networkidle" });
-    if (width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
-    const selector = page.getByRole("combobox", { name: "Appearance" });
+    if (width < 640) await page.getByRole("button", { name: "Open menu" }).click();
+    const preferences = page.getByRole("group", { name: "Preferences" });
+    await expect(preferences.getByRole("combobox", { name: "Language" })).toBeInViewport();
+    const selector = preferences.getByRole("combobox", { name: "Appearance" });
     await selector.selectOption("dark");
     await expect(selector).toHaveValue("dark");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
