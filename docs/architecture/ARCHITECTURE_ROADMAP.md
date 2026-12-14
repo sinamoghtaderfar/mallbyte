@@ -2,6 +2,22 @@
 
 > **Status: proposed.** Sequenced work packages for [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md). Complexity uses the scale in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md): S up to 2 days, M 3 to 10 days, L more than 10 days (estimates for one engineer familiar with the code). Each package ships as its own reviewed change with tests and documentation.
 
+## Delivery status (after Phase 6)
+
+Work packages below are the original proposal. This table records what has been delivered on `main`; anything not listed as done is still proposed.
+
+| WP | Status |
+| --- | --- |
+| A1, A3 | Intentionally deferred (ARCH-001; mock gateway kept) |
+| A2 | Done in Phase 4, inside `Payment.mark_success` rather than a separate `capture_payment` service |
+| A4 | Partly done in Phase 4: protected catalog deletes return 409 and change nothing; retire-instead-of-delete is not implemented |
+| A5 | Done in Phase 4 for `StockMovement.product` and `StockTransfer.product` (`inventory.0006`) |
+| B5 | Partly done in Phase 4: `initialize_platform` installs the report dispatcher; the single registry is not implemented |
+| B6 | Partly done: ADR-0003 recorded (Phase 3); same-user concurrency measured and safe-method requests use a shared user-row lock (Phase 5); SMTP still runs inside the request transaction |
+| C6 | Done (Phase 4 skills, Phase 6 `backend/README.md`; ARCH-012 accepted) |
+| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks for ARCH-004 and ARCH-009; staging load tests not run |
+| B1 to B4, C1 to C5 | Not started |
+
 ## Phase A: launch blockers and data safety (P0 to P1)
 
 A1 and A3 (ARCH-001, real payment-provider integration) are **intentionally deferred**: Mallbyte is a laboratory project and the mock payment gateway is the intended architecture; keep it and its production safeguards. The other Phase A packages fix defects that exist in every environment. Phase 4 status per finding is in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md#phase-4-remediation-status).

@@ -25,8 +25,8 @@ and scripts for PostgreSQL custom-format backups with integrity checks and
    docker compose -f compose.staging.yaml config
    docker compose -f compose.staging.yaml build
    docker compose -f compose.staging.yaml run --rm web python manage.py check --deploy
-   docker compose -f compose.staging.yaml run --rm web python manage.py migrate --noinput
-   docker compose -f compose.staging.yaml run --rm web python manage.py collectstatic --noinput
+   # Migrates, installs Beat schedules (observability, report dispatcher, media) and collects static files under a deployment lock.
+   docker compose -f compose.staging.yaml run --rm web python manage.py initialize_platform --remote
    docker compose -f compose.staging.yaml up -d
    docker compose -f compose.staging.yaml ps
    ```

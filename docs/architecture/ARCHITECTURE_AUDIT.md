@@ -6,6 +6,8 @@
 | Type | Read-only architecture analysis and documentation; no application code, schema, dependency or workflow changes |
 | Not covered | Phase 4 security audit; `business-intelligence/`, Power BI and ERP material; production infrastructure outside the repository |
 
+> **Historical record.** This report describes `main` at the Phase 3 baseline and is kept as audited. Since then ARCH-001 was reclassified as an intentionally deferred commercial requirement (not a defect), ARCH-012 was accepted as an architectural decision, and several findings were fixed in Phases 4 to 6. Current status: [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md#phase-6-status-and-open-items).
+
 ## Executive summary
 
 Mallbyte is a well-engineered **modular monolith**: one Django project with 18 capability apps on one PostgreSQL database, Celery with a single advisory-locked Beat, and a separately built Next.js client released from the same commit. Its strongest qualities are data integrity and concurrency control (76 named constraints, row locks in a documented order, idempotent checkout and ledger postings, append-only stock and financial histories) and a large automated test suite. The modular monolith remains the right architecture; no evidence supports splitting it.
