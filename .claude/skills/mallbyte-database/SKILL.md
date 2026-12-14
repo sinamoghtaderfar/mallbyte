@@ -24,7 +24,7 @@ Scope: `backend/apps/*/models.py`, `backend/apps/*/migrations/`, query code, and
 - Data migrations use `RunPython(forward, reverse)`; use `migrations.RunPython.noop` as reverse only when the forward step is safe to leave applied. Use historical models (`apps.get_model`), never direct model imports.
 - When adding a constraint to existing data, first migrate or reject offending rows in a preceding `RunPython`, as existing migrations do (for example `prepare_identity_constraints`).
 - Index columns used in filters, ordering and joins of list endpoints; check with `EXPLAIN` on realistic data for hot paths.
-- Cache keys are namespaced and invalidated on every write path that changes the source rows. The cache can be cleared at any time; never store the only copy of data in Redis.
+- Cache keys are namespaced and invalidated on every write path that changes the source rows. The cache can be cleared at any time; never store the only copy of data in Redis. Accepted exception (ARCH-012): pending email verifications (`email_verify_<user id>`) live only in Redis with a TTL, because losing one loses no account data and the user restarts verification safely; do not migrate them to PostgreSQL.
 - API language varies responses (`Vary: Accept-Language`); include the language in any cache key for translated output.
 
 ## Common failure patterns

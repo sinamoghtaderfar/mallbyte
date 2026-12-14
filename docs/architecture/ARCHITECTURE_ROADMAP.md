@@ -34,7 +34,7 @@ A1 and A3 (ARCH-001, real payment-provider integration) are **intentionally defe
 | C3 | Explicit `name=` on every Celery task; queue split only if measured | ARCH-010 | none | S | Test asserts explicit names |
 | C4 | Split `analytics/services.py` by report family; move demo tooling into an optional app | ARCH-013 | C1 | M | Production `INSTALLED_APPS` excludes demo tooling; module sizes within agreed threshold |
 | C5 | Frontend: guards derived from one admin area declaration; one-way type imports between features | ARCH-014 | none | S | Test fails when an admin route lacks a guard |
-| C6 | Documentation fixes: skills permission-cache text, `backend/README.md` structure, email verification rule | ARCH-011, ARCH-012 | none | S | Documents match code |
+| C6 | Documentation fixes: skills permission-cache text, `backend/README.md` structure, email verification rule (ARCH-012 accepted as an intentional decision: pending verifications stay in Redis, documented as an exception in the database skill) | ARCH-011, ARCH-012 | none | S | Documents match code |
 
 ## Phase D: measure before scaling (P3)
 

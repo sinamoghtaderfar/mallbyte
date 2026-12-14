@@ -1,10 +1,10 @@
 # Findings register
 
-Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, with Phase 4 remediation status (see [Phase 4 remediation status](#phase-4-remediation-status)). Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 entries, ARCH-001 to ARCH-015: one intentionally deferred commercial requirement (ARCH-001) and 14 findings (2 High, 6 Medium, 6 Low).
+Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, with Phase 4 remediation status (see [Phase 4 remediation status](#phase-4-remediation-status)). Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 entries, ARCH-001 to ARCH-015: one intentionally deferred commercial requirement (ARCH-001), one accepted architectural decision (ARCH-012) and 13 findings (2 High, 6 Medium, 5 Low).
 
 **Scales.** Severity: Critical (blocks a core business capability or loses data at scale), High (incorrect behaviour or data loss in a reachable path), Medium (structural problem with concrete cost), Low (maintainability or clarity). Priority: P0 before launch, P1 next iteration, P2 planned, P3 opportunistic. Complexity (estimate, one engineer familiar with the code): S up to 2 days, M 3 to 10 days, L more than 10 days.
 
-**Finding type.** ARCH-002 to ARCH-015 describe the code as it behaves today in every environment (defects, structural debt or documentation drift). ARCH-001 is not a defect: Mallbyte is a personal software-engineering laboratory, not a commercial marketplace, and the mock payment gateway is the intended architecture. Real payment-provider integration is an **intentionally deferred commercial requirement**. The mock flow and the safeguards that stop simulated payments from being accepted as real payments in production (`production.py` disables mock success, signed mock events and the demo gateway) must be preserved.
+**Finding type.** ARCH-002 to ARCH-015, except ARCH-012, describe the code as it behaves today in every environment (defects, structural debt or documentation drift). ARCH-001 is not a defect: Mallbyte is a personal software-engineering laboratory, not a commercial marketplace, and the mock payment gateway is the intended architecture. Real payment-provider integration is an **intentionally deferred commercial requirement**. The mock flow and the safeguards that stop simulated payments from being accepted as real payments in production (`production.py` disables mock success, signed mock events and the demo gateway) must be preserved. ARCH-012 is an **accepted architectural decision**, not an open defect: pending email verifications are kept only in Redis by design and are not migrated to PostgreSQL (see [ARCH-012](#arch-012-pending-email-verification-is-kept-only-in-redis-accepted-architectural-decision)).
 
 ## Summary
 
@@ -22,7 +22,7 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, wit
 | ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code (impact unmeasured) | Deferred (Phase 5, needs measurement) |
 | ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | Deferred (Phase 5) |
 | ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code | Partially fixed (skills, patch 06; `backend/README.md` deferred to Phase 6) |
-| ARCH-012 | Pending email verification exists only in Redis | Low | P3 | accounts | S | Code | Unresolved (decision needed: accept or persist) |
+| ARCH-012 | Pending email verification is kept only in Redis | n/a (accepted decision) | Accepted | accounts | n/a | Code | Accepted (intentional architectural decision; stays in Redis) |
 | ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code | Deferred (refactor) |
 | ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code | Deferred |
 
@@ -282,21 +282,31 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, wit
 
 ---
 
-## ARCH-012: Pending email verification exists only in Redis
+## ARCH-012: Pending email verification is kept only in Redis (accepted architectural decision)
 
 | Field | Value |
 | --- | --- |
-| Severity / Priority | Low / P3 |
+| Type | Accepted architectural decision (2026-12-14), not an open defect |
+| Severity / Priority | n/a / Accepted |
 | Component | `accounts` |
-| References | `backend/apps/accounts/utils.py:8-34`; `.claude/skills/mallbyte-database/SKILL.md` ("never store the only copy of data in Redis") |
+| References | `backend/apps/accounts/utils.py:8-34`; `backend/apps/accounts/views.py:709-799` (`EmailVerifyRequestView`, `EmailVerifyConfirmView`); `backend/config/settings/cache.py`; `.claude/skills/mallbyte-database/SKILL.md` |
 
-**Evidence.** The verification token hash, target email and security epoch are stored only under `email_verify_<id>` with a one-hour TTL.
+**Decision.** Pending email verifications stay in Redis with a TTL and the existing safeguards. They are not migrated to PostgreSQL. A pending verification is short-lived, reproducible state: it is the only copy, but losing it loses no account data, because the user can restart verification.
 
-**Impact.** A cache flush or eviction silently invalidates outstanding verification links; behaviour contradicts the project's own rule. Users can request a new link, so impact is low.
+**Evidence.** The verification token hash (SHA-256; the raw token is never stored), target email and account security epoch (`auth_version`) are stored only under `email_verify_<user id>` with a one-hour TTL. Outside `DEBUG` the cache must be Redis; there is no silent fallback to process-local memory (`backend/config/settings/cache.py`).
 
-**Recommendation.** Either document this as an accepted exception (short-lived, reproducible state) in the database skill, or persist pending verifications in a table like `OTP`.
+**Safeguards kept.**
 
-**Acceptance criteria.** The rule and the code agree.
+- Both endpoints require an authenticated account.
+- The token is compared as a hash with a constant-time comparison and is bound to the target email and the current `auth_version`, so a security-epoch change invalidates it.
+- Confirmation runs in a transaction with the user row locked, re-checks that the email is not used by another account, and deletes the pending entry after commit (single use).
+- The pending entry is deleted when the verification email cannot be sent, and a new request overwrites the previous entry.
+
+**Restart after Redis data loss (verified from code).** If the entry is evicted, flushed or expires, `pending_email_for_token` returns nothing and confirmation answers 400 "Invalid or expired token." without changing the account. The email address, `email_verified` and `email_verified_at` change only on a successful confirmation, so loss never leaves a half-applied change: the account keeps its current verified email and can still sign in, because initial sign-up verification uses the database-backed OTP flow, not this Redis entry. The user restarts by requesting a new link, which issues a new random token; the lost token cannot be revived. If Redis were restored from an older snapshot, a revived entry keeps its original one-hour expiry and its `auth_version` binding.
+
+**Impact.** Outstanding verification links stop working after a cache flush or eviction; the user requests a new link. No data is lost and no security property is weakened.
+
+**Acceptance criteria.** The database skill records this as the documented exception to "never store the only copy of data in Redis"; no PostgreSQL migration is planned.
 
 ---
 
