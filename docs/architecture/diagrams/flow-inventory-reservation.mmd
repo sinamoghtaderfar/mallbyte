@@ -1,0 +1,19 @@
+%% Inventory reservation lifecycle (implemented). Quantities refer to one Stock row
+%% (product, warehouse). Physical quantity changes only through StockMovement.save.
+flowchart TD
+    start(["Checkout item"]) --> pick["Lock active-warehouse Stock rows ordered by pk<br/>orders/serializers.py:808-818"]
+    pick --> enough{"quantity - reserved >= requested?"}
+    enough -->|"no, try next warehouse"| pick
+    enough -->|"none left"| fail(["400 Not enough stock"])
+    enough -->|"yes"| reserve["Stock.reserve<br/>commercial access check, lock, reserved += n"]
+    reserve --> held(["Held until Order.reservation_expires_at<br/>ORDER_RESERVATION_TTL_SECONDS, default 1800"])
+    held --> cap{"Outcome"}
+    cap -->|"capture"| sale["Payment.mark_success<br/>release_reservation, then StockMovement sale -n<br/>quantity -= n"]
+    cap -->|"customer cancel"| rel["Order.cancel<br/>release_reservation, restore discount usage,<br/>cancel pending payments"]
+    cap -->|"TTL passed"| exp["Beat every 60 s: expire_pending_orders<br/>calls Order.cancel per order"]
+    exp --> rel
+    sale --> later{"Return accepted and saleable?"}
+    later -->|"yes, staff confirms"| restock["StockMovement return +n<br/>ReturnStockRestoration"]
+    later -->|"no"| done(["Done"])
+    rel --> done
+    restock --> done

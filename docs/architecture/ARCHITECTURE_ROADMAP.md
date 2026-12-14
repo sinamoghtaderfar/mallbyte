@@ -1,0 +1,68 @@
+# Architecture roadmap (proposed)
+
+> **Status: proposed.** Sequenced work packages for [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md). Complexity uses the scale in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md): S up to 2 days, M 3 to 10 days, L more than 10 days (estimates for one engineer familiar with the code). Each package ships as its own reviewed change with tests and documentation.
+
+## Phase A: launch blockers and data safety (P0 to P1)
+
+A1 and A3 close a production-readiness limitation (ARCH-001: the real payment-provider integration is missing; the development mock flow works). The other Phase A packages fix defects that exist in every environment.
+
+| WP | Work package | Findings | Depends on | Complexity | Acceptance criteria |
+| --- | --- | --- | --- | --- | --- |
+| A1 | Decide payment provider and integration model; accept ADR-0103 | ARCH-001 | Business decision | S | ADR accepted with provider, callback model and settings |
+| A2 | `capture_payment` service used by mock view, demo gateway and signed bridge; event and after-commit notification inside it | ARCH-002 | none | S | One `payment_success` event and one notification per capture on all three paths; none on replay |
+| A3 | Payment gateway port, production adapter, provider selection in `PaymentCreateSerializer`, capture setting decoupled from the ledger flag, `.env.production.example` and deployment docs updated, release gate added | ARCH-001 | A1, A2 | L | Staging with production settings completes checkout and payment end to end; mock is impossible with `DEBUG=False` (test) |
+| A4 | Retire-instead-of-delete for categories and products with history; 409 for protected deletes | ARCH-003 | none | M | Protected delete returns 409 and changes nothing; movement count unchanged (test) |
+| A5 | Migration: `StockMovement.product` and `Stock.product` to `PROTECT` | ARCH-003 | A4 | S | `makemigrations --check` clean; migration reversible; tests from A4 pass |
+
+## Phase B: consistency of the backend (P2)
+
+| WP | Work package | Findings | Depends on | Complexity | Acceptance criteria |
+| --- | --- | --- | --- | --- | --- |
+| B1 | Global DRF exception handler and error envelope; frontend error helper updated in the same change | ARCH-015 | none | M | No 500 for Django `ValidationError` or `ProtectedError` (tests); `spectacular --validate --fail-on-warn` passes |
+| B2 | Application services for checkout, cancel order, start payment, seller preparation, staff processing | ARCH-005 | A2 | L | No `transaction.atomic` in those views or serializers; existing integrity tests unchanged and green |
+| B3 | Transition tables for order, fulfilment, payment, shipment, return; status writes go through them | ARCH-007 | B2 | M | Transition test per aggregate; status write outside the table fails a test |
+| B4 | Decide and implement or remove unreachable return and shipment states and unsupported resolutions | ARCH-007 | B3, product decision | M | Every declared state reachable by a tested path or removed by migration |
+| B5 | Schedule registry reconciled by `initialize_platform`; analytics dispatcher installed by default or explicitly flagged; `verify_platform_runtime` checks the registry | ARCH-008 | none | S | Fresh database plus `initialize_platform` yields every enabled job exactly once (test) |
+| B6 | Record ADR-0003; move SMTP out of request transactions; measure same-user concurrency under load | ARCH-004 | Phase 4 input | M | No network I/O inside a request transaction (test); load-test numbers recorded |
+
+## Phase C: boundaries and maintainability (P2 to P3)
+
+| WP | Work package | Findings | Depends on | Complexity | Acceptance criteria |
+| --- | --- | --- | --- | --- | --- |
+| C1 | Dependency-rule test (standard-library AST) with a shrinking allow-list | ARCH-006 | none | S | Test fails on a new forbidden import; allow-list checked in |
+| C2 | Move seller lifecycle and offboarding orchestration out of `accounts`; super-admin aggregation out of `rbac`; storage class to `apps/common` with a re-export for migrations | ARCH-006 | B2, C1 | L | `accounts` and `rbac` have no module-level commerce imports; allow-list shrinks accordingly |
+| C3 | Explicit `name=` on every Celery task; queue split only if measured | ARCH-010 | none | S | Test asserts explicit names |
+| C4 | Split `analytics/services.py` by report family; move demo tooling into an optional app | ARCH-013 | C1 | M | Production `INSTALLED_APPS` excludes demo tooling; module sizes within agreed threshold |
+| C5 | Frontend: guards derived from one admin area declaration; one-way type imports between features | ARCH-014 | none | S | Test fails when an admin route lacks a guard |
+| C6 | Documentation fixes: skills permission-cache text, `backend/README.md` structure, email verification rule | ARCH-011, ARCH-012 | none | S | Documents match code |
+
+## Phase D: measure before scaling (P3)
+
+| WP | Work package | Findings | Depends on | Complexity | Acceptance criteria |
+| --- | --- | --- | --- | --- | --- |
+| D1 | Run the existing load tests against staging; record p95 latency, database writes per request, same-user parallel request latency | ARCH-004, ARCH-009, R-03 | staging | M | Results recorded under `backend/docs/` with date and environment |
+| D2 | Act on D1: sample request logging or ship logs to stdout; reconsider request transaction scope | ARCH-004, ARCH-009 | D1 | M | Measured improvement recorded |
+
+## Dependency graph
+
+<!-- diagram: roadmap-dependencies.mmd -->
+```mermaid
+%% PROPOSED roadmap work-package dependencies (TO-BE). Not implemented.
+flowchart LR
+    A1["A1 provider decision"] --> A3["A3 gateway port and adapter"]
+    A2["A2 capture_payment service"] --> A3
+    A4["A4 retire instead of delete"] --> A5["A5 PROTECT migration"]
+    A2 --> B2["B2 application services"]
+    B2 --> B3["B3 transition tables"] --> B4["B4 resolve dead states"]
+    C1["C1 dependency-rule test"] --> C2["C2 move orchestration out of identity"]
+    B2 --> C2
+    C1 --> C4["C4 split analytics, demo app"]
+    D1["D1 load measurements"] --> D2["D2 act on measurements"]
+    B6["B6 request transaction review"] -.-> D2
+```
+
+_Source: [diagrams/roadmap-dependencies.mmd](diagrams/roadmap-dependencies.mmd)_
+
+## Regression safety net
+
+Each package runs the narrowest relevant checks from `.claude/skills/mallbyte-testing/SKILL.md`, plus `python manage.py makemigrations --check --dry-run` and `python manage.py spectacular --validate --fail-on-warn` for backend changes. The full CI gate ([docs/ci-gate.md](../ci-gate.md)) runs on every pull request.

@@ -1,0 +1,11 @@
+%% Payment state machine (implemented). payments/models.py, settlements/services.py:297-301.
+stateDiagram-v2
+    [*] --> pending: PaymentCreateSerializer.create
+    pending --> success: mark_success, mock view, demo or signed capture
+    pending --> failed: mark_failed
+    pending --> cancelled: Payment.cancel, Order.cancel, or another attempt succeeded
+    success --> refunded: verified refunds equal amount
+    failed --> cancelled: Payment.cancel
+    failed --> [*]
+    cancelled --> [*]
+    refunded --> [*]

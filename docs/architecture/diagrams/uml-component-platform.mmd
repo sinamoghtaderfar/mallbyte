@@ -1,0 +1,39 @@
+%% UML-style component diagram: platform services (implemented).
+%% Provided interfaces shown as edge labels. Sources: apps/observability, apps/mediaopt,
+%% apps/analytics, backend/deploy/observability_ops/host_runner.py
+flowchart LR
+    subgraph observability["observability [component]"]
+        reqlog["RequestLogMiddleware<br/>sync RequestLog insert"]
+        health["collect_system_health_snapshot<br/>DB, Redis, Celery, Beat checks"]
+        sched["SingletonDatabaseScheduler<br/>pg advisory lock"]
+        incidents["Incidents, AIDiagnosis,<br/>InfrastructureOperation"]
+        init["initialize_platform,<br/>verify_platform_runtime"]
+    end
+    subgraph mediaopt["mediaopt [component]"]
+        jobs["ImageJob queue<br/>post_save hooks"]
+        runtime["runtime.reconcile_schedules"]
+    end
+    subgraph analytics["analytics [component]"]
+        reports["report generation task"]
+        schedules["AnalyticsReportSchedule<br/>run_due_analytics_report_schedules"]
+    end
+    hostrunner["host_runner.py<br/>[host-only systemd timer]"]
+    llm["LLM provider"]
+    pg[("PostgreSQL")]
+    redis[("Redis")]
+    files[("media volumes")]
+
+    reqlog -->|"insert per request"| pg
+    health --> pg
+    health --> redis
+    sched -->|"reads PeriodicTask"| pg
+    sched -->|"calls at start"| runtime
+    init -->|"migrate, setup_observability_scheduler"| pg
+    init --> runtime
+    incidents -->|"Celery task"| llm
+    hostrunner -->|"polls approved operations"| incidents
+    hostrunner -->|"docker compose restart worker or beat"| redis
+    jobs -->|"on_commit enqueue"| redis
+    jobs --> files
+    reports --> files
+    schedules -->|"on_commit enqueue"| redis

@@ -1,0 +1,58 @@
+%% C4 Level 3: Django API components grouped by bounded context (implemented).
+%% Apps from INSTALLED_APPS in backend/config/settings/base.py; mounts from backend/config/urls.py.
+flowchart TB
+    subgraph edge["Request pipeline (config/, middleware)"]
+        mw["Middleware chain<br/>RequestLanguage, RequestLog,<br/>BearerTransaction"]
+        auth["MFAGuardedJWTAuthentication<br/>apps/accounts/mfa_authentication.py"]
+        urls["URLconf /api/&lt;app&gt;/<br/>config/urls.py"]
+    end
+
+    subgraph iam["Identity and access"]
+        accounts["accounts<br/>users, OTP, MFA, sellers,<br/>offboarding, lifecycle"]
+        rbac["rbac<br/>roles, permissions,<br/>commerce grants, super admin"]
+    end
+
+    subgraph catalog["Catalog and content"]
+        products["products<br/>catalog, moderation,<br/>wishlist, translations"]
+        content["content<br/>CMS pages, banners, FAQ, menus"]
+        localization["localization<br/>languages, catalogs,<br/>translation API helpers"]
+        mediaopt["mediaopt<br/>image optimisation jobs"]
+    end
+
+    subgraph commerce["Commerce"]
+        inventory["inventory<br/>warehouses, stock,<br/>movements, transfers"]
+        orders["orders<br/>cart, checkout, orders,<br/>seller fulfilments"]
+        discounts["discounts<br/>codes and usage"]
+        payments["payments<br/>payment attempts, events"]
+        shipping["shipping<br/>per-seller shipments"]
+        settlements["settlements<br/>allocations, ledger, refunds,<br/>payouts, signed bridge, audits"]
+    end
+
+    subgraph aftersales["After-sales and engagement"]
+        returns["returns<br/>requests, evidence, restock"]
+        support["support<br/>tickets, private attachments"]
+        reviews["reviews"]
+        notifications["notifications<br/>in-app notifications, templates"]
+    end
+
+    subgraph platform["Platform"]
+        analytics["analytics<br/>reports, exports, schedules"]
+        observability["observability<br/>request and error logs, health,<br/>alerts, incidents, Beat scheduler"]
+    end
+
+    mw --> auth --> urls
+    urls --> iam & catalog & commerce & aftersales & platform
+    commerce -->|"permission checks"| rbac
+    aftersales -->|"permission checks"| rbac
+    orders --> inventory
+    orders --> discounts
+    payments --> orders
+    payments --> inventory
+    payments -.->|"when ledger enabled"| settlements
+    shipping --> orders
+    returns --> orders
+    returns --> settlements
+    settlements --> payments
+    commerce --> notifications
+    aftersales --> notifications
+    analytics -->|"read models"| commerce

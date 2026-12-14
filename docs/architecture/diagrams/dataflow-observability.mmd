@@ -1,0 +1,16 @@
+%% Data flow: observability and reporting (implemented).
+flowchart LR
+    req["HTTP request"] --> mw["RequestLogMiddleware"]
+    mw -->|"insert after response, fail-open"| rl[("RequestLog")]
+    mw -->|"process_exception"| el[("ErrorLog")]
+    beat["Celery Beat"] -->|"collect snapshot task"| hs[("SystemHealthSnapshot")]
+    beat -->|"cleanup task, retention days from settings"| rl
+    beat --> el
+    celerysig["Celery task_prerun / task_postrun signals"] --> ctl[("CeleryTaskLog")]
+    rl --> metrics["metrics.py<br/>cached 30 s in default cache"]
+    el --> metrics
+    metrics --> dash["/api/observability/ dashboards"]
+    el --> inc[("Incident")]
+    inc -->|"optional Celery task"| ai[("AIDiagnosis")]
+    commerce[("orders, payments, returns,<br/>settlements tables")] -->|"read-only aggregates"| an["analytics services"]
+    an --> rep[("AnalyticsGeneratedReport<br/>file in private storage")]

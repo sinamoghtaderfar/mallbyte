@@ -1,0 +1,26 @@
+%% Deployment topology: local development stack, root compose.yaml (implemented).
+flowchart LR
+    dev["Developer browser"]
+    subgraph appnet["network: app"]
+        fe["frontend<br/>next dev, 127.0.0.1:3000"]
+    end
+    subgraph both["networks: app + data"]
+        web["web<br/>runserver, 127.0.0.1:8000"]
+    end
+    subgraph datanet["network: data"]
+        mig["migrate<br/>initialize_platform, one-shot"]
+        wk["celery_worker<br/>concurrency 2"]
+        bt["celery_beat"]
+        db[("db<br/>postgres:16-alpine")]
+        rd[("redis<br/>redis:7-alpine")]
+    end
+    dev --> fe
+    dev --> web
+    fe -->|"http://web:8000"| web
+    mig --> db
+    web --> db
+    web --> rd
+    wk --> db
+    wk --> rd
+    bt --> db
+    bt --> rd

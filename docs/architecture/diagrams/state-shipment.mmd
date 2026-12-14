@@ -1,0 +1,13 @@
+%% Shipment state machine (implemented transitions only). shipping/models.py:297-460.
+%% Declared but never assigned: in_transit, out_for_delivery, failed, returned.
+stateDiagram-v2
+    [*] --> pending: Shipment.create_from_order per seller fulfilment
+    pending --> ready_to_ship: mark_ready
+    pending --> shipped: mark_shipped
+    ready_to_ship --> shipped: mark_shipped
+    shipped --> delivered: mark_delivered
+    pending --> cancelled: cancel
+    ready_to_ship --> cancelled: cancel
+    shipped --> cancelled: cancel
+    delivered --> [*]
+    cancelled --> [*]

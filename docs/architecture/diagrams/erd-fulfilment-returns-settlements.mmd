@@ -1,0 +1,38 @@
+%% ERD: shipping, returns and settlements (implemented). On-delete rule in the label.
+erDiagram
+    ORDER ||--o{ SHIPMENT : "PROTECT"
+    SELLER_ORDER_FULFILLMENT ||--o{ SHIPMENT : "PROTECT"
+    SHIPMENT ||--o{ SHIPMENT_EVENT : "CASCADE"
+    ORDER ||--o{ RETURN_REQUEST : "PROTECT"
+    RETURN_REQUEST ||--|{ RETURN_ITEM : "CASCADE"
+    ORDER_ITEM ||--o{ RETURN_ITEM : "PROTECT"
+    RETURN_REQUEST ||--o{ RETURN_ATTACHMENT : "CASCADE"
+    RETURN_REQUEST ||--o| RETURN_SHIPMENT : "CASCADE"
+    RETURN_REQUEST ||--o{ RETURN_STATUS_HISTORY : "CASCADE"
+    RETURN_ITEM ||--o{ RETURN_STOCK_RESTORATION : "PROTECT"
+    STOCK_MOVEMENT ||--o| RETURN_STOCK_RESTORATION : "PROTECT"
+    ORDER_ITEM ||--o| ITEM_ALLOCATION : "PROTECT"
+    PAYMENT ||--o{ CONFIRMED_REFUND : "PROTECT"
+    RETURN_REQUEST ||--o{ CONFIRMED_REFUND : "PROTECT"
+    CONFIRMED_REFUND ||--o{ REFUND_ALLOCATION : "PROTECT"
+    ITEM_ALLOCATION ||--o{ REFUND_ALLOCATION : "PROTECT"
+    ITEM_ALLOCATION ||--o{ SELLER_LEDGER_ENTRY : "PROTECT"
+    CONFIRMED_REFUND ||--o{ SELLER_LEDGER_ENTRY : "PROTECT"
+    USER ||--o{ SELLER_LEDGER_ENTRY : "seller PROTECT"
+    USER ||--o{ CONFIRMED_PAYOUT : "seller PROTECT"
+    FINANCIAL_AUDIT_RUN ||--o{ FINANCIAL_AUDIT_ALERT : "PROTECT"
+
+    SELLER_LEDGER_ENTRY {
+        string kind "sale, refund, payout"
+        decimal amount "signed"
+        string source_key "idempotency"
+    }
+    CONFIRMED_REFUND {
+        decimal amount
+        string gateway_reference
+        string idempotency_key
+    }
+    RETURN_REQUEST {
+        string status "13 declared states"
+        decimal total_approved_amount "CHECK 0..total_requested_amount"
+    }

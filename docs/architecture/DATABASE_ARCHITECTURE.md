@@ -1,0 +1,278 @@
+# Database architecture
+
+PostgreSQL and Redis usage at baseline `9f5f2cf`. Integrity rules for contributors are in `.claude/skills/mallbyte-database/SKILL.md`; this document describes the schema as built.
+
+## Schema organisation
+
+- One PostgreSQL 16 database, default `public` schema, Django-managed tables named `<app>_<model>`. `DEFAULT_AUTO_FIELD` is `BigAutoField`; `AUTH_USER_MODEL` is `accounts.User`.
+- 98 models in local apps, 101 migration files (20 with `RunPython` data steps), 76 named constraints, 145 explicit indexes. `makemigrations --check --dry-run` reported no changes at the baseline.
+- Third-party tables: Django auth, sessions, admin log, `django_celery_beat` schedules.
+
+| App | Models | App | Models |
+| --- | ---: | --- | ---: |
+| `products` | 14 | `support` | 5 |
+| `content` | 13 | `rbac` | 5 |
+| `accounts` | 11 | `inventory` | 5 |
+| `observability` | 10 | `analytics` | 3 |
+| `orders` | 7 | `payments`, `shipping`, `discounts`, `reviews`, `notifications`, `mediaopt` | 2 each |
+| `settlements` | 7 | | |
+| `returns` | 6 | | |
+
+## Entity relationships
+
+Diagrams show keys, the fields that carry invariants, and each foreign key's `on_delete` rule.
+
+### Identity and access
+
+<!-- diagram: erd-identity-access.mmd -->
+```mermaid
+%% ERD: identity and access (implemented). On-delete rule in the relationship label.
+erDiagram
+    USER ||--o| PROFILE : "CASCADE"
+    USER ||--o{ ADDRESS : "CASCADE"
+    USER ||--o| SELLER : "CASCADE"
+    USER ||--o| ADMIN_MFA_DEVICE : "CASCADE"
+    USER ||--o{ ADMIN_MFA_CHALLENGE : "CASCADE"
+    SELLER ||--o{ SELLER_EXIT_CASE : "PROTECT"
+    SELLER_EXIT_CASE ||--o{ SELLER_EXIT_EVENT : "PROTECT"
+    SELLER ||--o{ SELLER_TRANSLATION : "CASCADE"
+    USER ||--o{ USER_ROLE : "CASCADE"
+    ROLE ||--o{ USER_ROLE : "CASCADE"
+    ROLE ||--o{ ROLE_PERMISSION : "CASCADE"
+    PERMISSION ||--o{ ROLE_PERMISSION : "CASCADE"
+    USER }o--o{ ROLE : "User.roles M2M"
+    USER ||--o{ ADMIN_LOG : "SET_NULL"
+
+    USER {
+        bigint id PK
+        string email
+        string phone
+        int auth_version "bumped to revoke tokens"
+        bool is_staff
+        bool is_superuser
+        bool is_deleted
+        bool email_verified
+    }
+    SELLER {
+        bigint id PK
+        bigint user_id FK
+        string status "approval state"
+    }
+    OTP {
+        bigint id PK
+        string email
+        datetime expires_at
+    }
+    SECURITY_NOTICE {
+        uuid id PK
+        string recipient
+        string event "delivery retried by Beat task"
+    }
+    USER_ROLE {
+        bigint user_id FK
+        bigint role_id FK
+        bool is_active
+        datetime expires_at
+    }
+```
+
+_Source: [diagrams/erd-identity-access.mmd](diagrams/erd-identity-access.mmd)_
+
+### Catalog and inventory
+
+<!-- diagram: erd-catalog-inventory.mmd -->
+```mermaid
+%% ERD: catalog and inventory (implemented). On-delete rule in the relationship label.
+erDiagram
+    CATEGORY ||--o{ CATEGORY : "parent CASCADE"
+    CATEGORY ||--o{ PRODUCT : "CASCADE"
+    BRAND ||--o{ PRODUCT : "SET_NULL"
+    USER ||--o{ PRODUCT : "seller CASCADE"
+    PRODUCT ||--o{ PRODUCT_IMAGE : "CASCADE"
+    PRODUCT ||--o{ PRODUCT_VARIANT : "CASCADE"
+    PRODUCT ||--o{ PRODUCT_TRANSLATION : "CASCADE"
+    PRODUCT ||--o{ STOCK : "CASCADE"
+    WAREHOUSE ||--o{ STOCK : "PROTECT"
+    PRODUCT ||--o{ STOCK_MOVEMENT : "CASCADE"
+    WAREHOUSE ||--o{ STOCK_MOVEMENT : "PROTECT"
+    PRODUCT ||--o{ STOCK_TRANSFER : "CASCADE"
+    WAREHOUSE ||--o{ STOCK_TRANSFER : "from/to PROTECT"
+    WAREHOUSE ||--o{ WAREHOUSE_MEMBERSHIP : "CASCADE"
+    PRODUCT ||--o{ BANNER : "PROTECT"
+    CATEGORY ||--o{ BANNER : "PROTECT"
+
+    PRODUCT {
+        bigint id PK
+        bigint seller_id FK
+        bigint category_id FK
+        string sku
+        decimal price "IRR, 0 decimals"
+        string status "moderation"
+        bool is_active
+    }
+    STOCK {
+        bigint product_id FK
+        bigint warehouse_id FK
+        int quantity "CHECK >= 0"
+        int reserved_quantity "CHECK 0..quantity"
+    }
+    STOCK_MOVEMENT {
+        bigint id PK
+        string movement_type "purchase, sale, return, transfer, adjustment, damaged"
+        int quantity "signed, CHECK != 0"
+        int before_quantity
+        int after_quantity
+        string reference_id
+    }
+```
+
+_Source: [diagrams/erd-catalog-inventory.mmd](diagrams/erd-catalog-inventory.mmd)_
+
+### Ordering and payments
+
+<!-- diagram: erd-ordering-payments.mmd -->
+```mermaid
+%% ERD: cart, orders, discounts, payments (implemented). On-delete rule in the label.
+erDiagram
+    USER ||--o| CART : "CASCADE"
+    CART ||--o{ CART_ITEM : "CASCADE"
+    PRODUCT ||--o{ CART_ITEM : "CASCADE"
+    USER ||--o{ ORDER : "PROTECT"
+    ORDER ||--|{ ORDER_ITEM : "CASCADE"
+    PRODUCT ||--o{ ORDER_ITEM : "PROTECT"
+    WAREHOUSE ||--o{ ORDER_ITEM : "PROTECT"
+    ORDER ||--|{ SELLER_ORDER_FULFILLMENT : "CASCADE"
+    USER ||--o{ SELLER_ORDER_FULFILLMENT : "seller PROTECT"
+    SELLER_ORDER_FULFILLMENT ||--o{ SELLER_ORDER_FULFILLMENT_HISTORY : "CASCADE"
+    ORDER ||--o{ ORDER_STATUS_HISTORY : "CASCADE"
+    DISCOUNT ||--o{ DISCOUNT_USAGE : "PROTECT"
+    ORDER ||--o| DISCOUNT_USAGE : "PROTECT"
+    ORDER ||--o{ PAYMENT : "PROTECT"
+    PAYMENT ||--o{ PAYMENT_EVENT : "CASCADE"
+
+    ORDER {
+        bigint id PK
+        string order_number "unique"
+        string status "order lifecycle"
+        string payment_status "unpaid, paid, failed, refunded"
+        decimal total_amount "CHECK >= 0"
+        string checkout_key "unique per user when set"
+        string checkout_fingerprint
+        datetime reservation_expires_at
+    }
+    ORDER_ITEM {
+        string product_name "snapshot"
+        string product_sku "snapshot"
+        int quantity
+        decimal unit_price
+    }
+    SELLER_ORDER_FULFILLMENT {
+        string status "uses Order.StatusChoices"
+    }
+    PAYMENT {
+        bigint id PK
+        string provider "mock, cash_on_delivery, zarinpal, stripe"
+        string status "pending, success, failed, cancelled, refunded"
+        decimal amount "CHECK > 0"
+        string gateway_reference "unique per provider when verified"
+    }
+```
+
+_Source: [diagrams/erd-ordering-payments.mmd](diagrams/erd-ordering-payments.mmd)_
+
+### Fulfilment, returns and settlements
+
+<!-- diagram: erd-fulfilment-returns-settlements.mmd -->
+```mermaid
+%% ERD: shipping, returns and settlements (implemented). On-delete rule in the label.
+erDiagram
+    ORDER ||--o{ SHIPMENT : "PROTECT"
+    SELLER_ORDER_FULFILLMENT ||--o{ SHIPMENT : "PROTECT"
+    SHIPMENT ||--o{ SHIPMENT_EVENT : "CASCADE"
+    ORDER ||--o{ RETURN_REQUEST : "PROTECT"
+    RETURN_REQUEST ||--|{ RETURN_ITEM : "CASCADE"
+    ORDER_ITEM ||--o{ RETURN_ITEM : "PROTECT"
+    RETURN_REQUEST ||--o{ RETURN_ATTACHMENT : "CASCADE"
+    RETURN_REQUEST ||--o| RETURN_SHIPMENT : "CASCADE"
+    RETURN_REQUEST ||--o{ RETURN_STATUS_HISTORY : "CASCADE"
+    RETURN_ITEM ||--o{ RETURN_STOCK_RESTORATION : "PROTECT"
+    STOCK_MOVEMENT ||--o| RETURN_STOCK_RESTORATION : "PROTECT"
+    ORDER_ITEM ||--o| ITEM_ALLOCATION : "PROTECT"
+    PAYMENT ||--o{ CONFIRMED_REFUND : "PROTECT"
+    RETURN_REQUEST ||--o{ CONFIRMED_REFUND : "PROTECT"
+    CONFIRMED_REFUND ||--o{ REFUND_ALLOCATION : "PROTECT"
+    ITEM_ALLOCATION ||--o{ REFUND_ALLOCATION : "PROTECT"
+    ITEM_ALLOCATION ||--o{ SELLER_LEDGER_ENTRY : "PROTECT"
+    CONFIRMED_REFUND ||--o{ SELLER_LEDGER_ENTRY : "PROTECT"
+    USER ||--o{ SELLER_LEDGER_ENTRY : "seller PROTECT"
+    USER ||--o{ CONFIRMED_PAYOUT : "seller PROTECT"
+    FINANCIAL_AUDIT_RUN ||--o{ FINANCIAL_AUDIT_ALERT : "PROTECT"
+
+    SELLER_LEDGER_ENTRY {
+        string kind "sale, refund, payout"
+        decimal amount "signed"
+        string source_key "idempotency"
+    }
+    CONFIRMED_REFUND {
+        decimal amount
+        string gateway_reference
+        string idempotency_key
+    }
+    RETURN_REQUEST {
+        string status "13 declared states"
+        decimal total_approved_amount "CHECK 0..total_requested_amount"
+    }
+```
+
+_Source: [diagrams/erd-fulfilment-returns-settlements.mmd](diagrams/erd-fulfilment-returns-settlements.mmd)_
+
+## Delete semantics
+
+Foreign keys use `CASCADE` 68 times, `SET_NULL` 75 times and `PROTECT` 41 times. The financial chain (orders, payments, shipments, returns, settlement ledger) is protected with `PROTECT` from the customer side. The catalog side is not:
+
+| Relation | Rule | Consequence |
+| --- | --- | --- |
+| `Product.category` | `CASCADE` (`backend/apps/products/models.py:91`) | Deleting a category deletes its products and, through `Category.parent`, child categories |
+| `Product.seller` | `CASCADE` (`backend/apps/products/models.py:84`) | Hard-deleting a user would delete their products; accounts use soft delete (`backend/apps/accounts/lifecycle.py:24-28`), so this is not reachable through the API |
+| `Stock.product`, `StockMovement.product`, `StockTransfer.product` | `CASCADE` (`backend/apps/inventory/models.py:135,297,480`) | Deleting a product erases its stock rows and its movement ledger |
+| `OrderItem.product` | `PROTECT` | Deleting an ordered product raises `ProtectedError` |
+
+Executed probe at baseline (isolated test database): deleting through the API a category whose product had one purchase movement returned 204 and removed the product and the movement; deleting a category whose product had an order item returned 500. ARCH-003.
+
+## Consistency and transaction boundaries
+
+| Mechanism | Use | Evidence |
+| --- | --- | --- |
+| Row locks | `select_for_update` in 173 non-test call sites; `no_key=True` variants where only the row must not change | `grep -rn select_for_update backend/apps` (non-test) |
+| Lock order | Order before payment before stock; order before return; documented in code comments | `backend/apps/payments/models.py:172-175`, `backend/apps/returns/services.py:440-442` |
+| Counters | `F()` updates for discount usage and stock-related counters | `backend/apps/discounts/services.py:48` |
+| Request transaction | All Bearer API requests run in one transaction and hold a lock on the caller's user row | ARCH-004 |
+| Idempotency in the database | Unique checkout key per user, unique ledger `source_key`, unique refund and payout idempotency keys and references | [DOMAIN_MODEL.md](DOMAIN_MODEL.md#aggregates-and-their-invariants) |
+| Singletons | PostgreSQL advisory locks for Beat dispatch and platform initialization | `backend/apps/observability/beat_scheduler.py:7-23`, `backend/apps/observability/management/commands/initialize_platform.py:18-23` |
+
+Data ownership is per app by convention; orchestrating code writes across apps inside one transaction (see [DOMAIN_MODEL.md](DOMAIN_MODEL.md#cross-domain-dependencies)).
+
+## Redis
+
+| Use | Location | Invalidation or lifetime |
+| --- | --- | --- |
+| Celery broker | `CELERY_BROKER_URL` (local db 0) | Messages |
+| Celery results | `CELERY_RESULT_BACKEND` (local db 2) | Celery default expiry; production does not store task results in observability rows |
+| Django cache | `CACHES["default"]`, Redis whenever configured or `DEBUG` is false (`backend/config/settings/cache.py`) | See below |
+| DRF throttles | Default cache | Rate window |
+| Observability metrics | `cache.get_or_set(key, collect, 30)` (`backend/apps/observability/metrics.py:35`) | 30 s TTL, no invalidation needed |
+| Pending email verification | `email_verify_<user id>` holds the token hash, target email and `auth_version` (`backend/apps/accounts/utils.py:8-34`) | 1 h TTL, deleted on use or failure; the only copy (ARCH-012) |
+
+There is no catalog, CMS or permission cache. `clear_user_permissions_cache` deletes a key that nothing writes (`backend/apps/rbac/utils.py:6-7,48-58`); see ARCH-011.
+
+## Data lifecycle and retention
+
+| Data | Lifecycle | Evidence |
+| --- | --- | --- |
+| Users | Soft delete (`is_deleted`, `deleted_at`); default manager hides deleted users; financial records are kept | `backend/apps/accounts/lifecycle.py`, `backend/apps/accounts/models.py:25` |
+| Sellers | Offboarding cases with stages; products deactivated, roles revoked, return hold days configurable | `backend/apps/accounts/offboarding.py`, [docs/seller-offboarding.md](../seller-offboarding.md) |
+| Request logs, health snapshots, resolved error logs | Deleted after `OBSERVABILITY_LOG_RETENTION_DAYS` (default 30) by the cleanup task; unresolved error logs are kept | `backend/apps/observability/services.py:728-748` |
+| Audit log | Deleted after `OBSERVABILITY_AUDIT_RETENTION_DAYS` (default 365) | same function |
+| Orders, payments, ledger, returns, stock movements | Kept indefinitely; no archival job exists | no cleanup code found |
+| OTP rows, notifications, cart rows | No cleanup job found | `grep -rn "cleanup\|purge\|retention" backend/apps` |
+| Backups | `pg_dump --format=custom` scripts and staging restore | `backend/ops/postgres-backup.sh:34`, [backend/docs/STAGING_AND_RECOVERY.md](../../backend/docs/STAGING_AND_RECOVERY.md) |

@@ -1,0 +1,25 @@
+%% PROPOSED dependency rules between contexts (TO-BE). Arrows point to allowed dependencies.
+%% Enforced by a stdlib AST test in the backend test suite (see ADR-0105).
+flowchart BT
+    SH["Shared: notifications, localization, mediaopt, common"]
+    IAM["Identity and access: accounts core, rbac"]
+    CAT["Catalog: products, content"]
+    COM["Commerce: inventory, orders, discounts, payments, shipping, settlements"]
+    AFT["After-sales: returns, support, reviews"]
+    ORC["Orchestration: seller_lifecycle, super_admin aggregation"]
+    PL["Platform read side: analytics, observability"]
+    IAM --> SH
+    CAT --> IAM
+    CAT --> SH
+    COM --> CAT
+    COM --> IAM
+    COM --> SH
+    AFT --> COM
+    AFT --> CAT
+    AFT --> IAM
+    ORC --> AFT
+    ORC --> COM
+    ORC --> IAM
+    PL --> AFT
+    PL --> COM
+    PL --> IAM

@@ -1,0 +1,34 @@
+%% Sequence: email OTP sign-in with MFA step for privileged accounts (implemented).
+%% backend/apps/accounts/views.py (OTPRequestView, OTPVerifyView, CookieTokenRefreshView),
+%% backend/apps/accounts/mfa_views.py, frontend/src/lib/auth/session-storage.ts
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant FE as Next.js client
+    participant API as Django API
+    participant DB as PostgreSQL
+    participant SMTP as SMTP relay
+    U->>FE: enter email
+    FE->>API: POST /api/auth/otp/request/
+    Note over API: throttles otp_ip, otp_email
+    API->>DB: store OTP with expiry
+    API->>SMTP: send code synchronously
+    API-->>FE: 200
+    U->>FE: enter code
+    FE->>API: POST /api/auth/otp/verify/
+    API->>DB: lock user row, verify OTP, mark email verified
+    alt account is not privileged
+        API-->>FE: 200 access token in body, Set-Cookie refresh HttpOnly path /api/auth/
+        FE->>FE: keep access token in memory only
+    else privileged account
+        API->>DB: AdminMFAChallenge.issue
+        API-->>FE: 200 mfa_required, challenge
+        U->>FE: authenticator or recovery code
+        FE->>API: POST /api/auth/mfa/verify/ or setup + complete
+        API->>DB: lock device, check code, consume challenge
+        API-->>FE: 200 MFA-verified tokens, refresh cookie
+    end
+    Note over FE,API: later, on 401 the client calls refresh once
+    FE->>API: POST /api/auth/token/refresh/ with cookie
+    API->>DB: check auth_version and MFA claim of refresh token
+    API-->>FE: new access token or 401 with cleared cookie
