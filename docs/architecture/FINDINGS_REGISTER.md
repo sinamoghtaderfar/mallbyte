@@ -13,18 +13,18 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, wit
 | ARCH-001 | No real payment-provider integration | n/a (not a defect) | Deferred | payments, settlements, frontend payments | L | Code | Deferred (intentional commercial requirement) |
 | ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe | **Fixed** (patch 01) |
 | ARCH-003 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 | High | P1 | products, inventory | M | Code + probe | **Fixed** (patch 02) |
-| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code + benchmark | Deferred (security-relevant redesign); Phase 5: **Partially fixed** (same-user reads no longer serialise) |
-| ARCH-005 | Business operations are spread across models, serializers, views and services | Medium | P2 | orders, payments, shipping | L | Code | Partially fixed (capture side effects unified, patch 01) |
-| ARCH-006 | All business apps form one import cycle; the identity core depends on commerce | Medium | P2 | accounts, rbac, all apps | L | Code + measurement | Deferred (large refactor) |
-| ARCH-007 | State machines are implicit, scattered and declare unreachable states | Medium | P2 | orders, returns, shipping | M | Code | Deferred (needs data check and migration) |
-| ARCH-008 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default | Medium | P2 | analytics, settlements, observability | S | Code | Partially fixed (report dispatcher installed by `initialize_platform`, patch 03; single registry deferred) |
-| ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe | Partially fixed (catalog `ProtectedError` now 409, patch 02; global handler deferred) |
+| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code + benchmark | Phase 5: **Partially fixed** (shared lock for reads). Final remediation: **Fixed** for the open items: no SMTP inside a request transaction, 503 kept; request-wide transaction kept by decision (ADR-0003 accepted) |
+| ARCH-005 | Business operations are spread across models, serializers, views and services | Medium | P2 | orders, payments, shipping | L | Code | **Partially fixed** (capture side effects unified, patch 01; final remediation: seller and staff order status changes moved to `apps/orders/fulfillment_workflows.py`) |
+| ARCH-006 | All business apps form one import cycle; the identity core depends on commerce | Medium | P2 | accounts, rbac, all apps | L | Code + measurement | **Partially fixed** (final remediation: dependency-rule test with a shrinking allow-list; identity apps still import commerce) |
+| ARCH-007 | State machines are implicit, scattered and declare unreachable states | Medium | P2 | orders, returns, shipping | M | Code | **Partially fixed** (final remediation: transition tables enforced on every save for payment, shipment and return request; order and fulfilment tables open; unreachable states retained and documented) |
+| ARCH-008 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default | Medium | P2 | analytics, settlements, observability | S | Code | **Fixed** (dispatcher installed by `initialize_platform` in Phase 4; final remediation: schedule registry plus `verify_platform_runtime schedules`) |
+| ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe | **Fixed** (final remediation: global DRF exception handler; existing bodies unchanged; Django `ValidationError` 400, `ProtectedError` 409; call-site cleanup optional) |
 | ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code + benchmark | Phase 5: measured, not significant; no change |
-| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | Phase 5: no measured need; naming unchanged |
+| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | **Fixed** for naming (explicit `name=` on every task, enforced by a test); queue split not justified by measurement |
 | ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code | **Fixed** (skills in Phase 4, patch 06; `backend/README.md` in Phase 6) |
 | ARCH-012 | Pending email verification is kept only in Redis | n/a (accepted decision) | Accepted | accounts | n/a | Code | Accepted (intentional architectural decision; stays in Redis) |
-| ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code | Deferred (refactor) |
-| ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code | Deferred |
+| ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code | **Partially fixed** (final remediation: `analytics/services.py` split by report family; demo tooling still ships in production apps) |
+| ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code | **Fixed** for guards (one admin area declaration with a test); feature-level two-way imports not reworked |
 
 ---
 
@@ -405,7 +405,7 @@ Documentation and configuration review on `main` at `7eec920` (Phase 5 merged as
 | ARCH-011 | `backend/README.md` architecture list, project structure and API table now match `INSTALLED_APPS` (18 apps plus the `apps/common` package) and `config/urls.py`; no document claims a permission cache. The unused helpers `clear_user_permissions_cache` and `clear_role_permissions_cache` in `backend/apps/rbac/utils.py` remain as code (they delete a key nothing writes). | Fixed (documentation) |
 | DOC-601 | `backend/docs/PRODUCTION_RUNBOOK.md` and `backend/docs/STAGING_AND_RECOVERY.md` ran `migrate` and `collectstatic` directly, so a manual rollout skipped the Beat schedules that `initialize_platform --remote` installs (observability scheduler, analytics report dispatcher from Phase 4, media schedules). `scripts/mallbyte-server.py` already used `initialize_platform`. Both runbooks now call it. | Fixed (documentation) |
 
-Open after Phase 6. Nothing below is fixed.
+Open after Phase 6. Nothing below was fixed in Phase 6; see [Final remediation status](#final-remediation-status) for what changed afterwards.
 
 | Item | Status |
 | --- | --- |
@@ -418,3 +418,24 @@ Open after Phase 6. Nothing below is fixed.
 | SEC-003 `minimatch` 10.x (frontend lint tooling) | Unresolved; waits for an upstream release. |
 | OTP codes stored in plain text | Deferred hardening (needs a field and data migration). |
 | Observability host runner and LLM incident egress | Not security-reviewed. |
+
+## Final remediation status
+
+Working-tree changes on `fix/final-remediation` from `main` at `454734c5` (Phase 6 merged), delivered as patches in `Mallbyte_Final_Remediation.zip`. Test results and limitations are in `FINAL_REMEDIATION_REPORT.md` in that archive.
+
+| ID | Change | Result |
+| --- | --- | --- |
+| OTP plaintext | `OTP.code` replaced by `code_hash`, an HMAC-SHA256 of email and code under `OTP_HASH_KEY` (derived from `SECRET_KEY` when unset). Migration `accounts.0026` hashes existing rows in place (a code valid during deployment still works once), then drops the column; rollback retires unused codes. Expiry, single use, one unused code per email, throttles and MFA are unchanged. | **Fixed** |
+| Host runner | Reviewed: argv-only Docker calls, host allowlist, two-person approval, expiry, token over stdin, advisory lock, audit log. Fixed: the runner now rejects a malformed claim from the web container (UUID id, string target, token format) before any Docker call; the bridge refuses an operation whose requester was deactivated or whose approver lost `approve_observability_operations` after approval, and records it as failed with an audit entry; the lock directory is forced to 0700. | **Fixed** |
+| LLM incident egress | Reviewed: opt-in, provider allowlist, route templates, no stack traces, `store: false`. Fixed: credentials that are not written as `key=value` (DSN passwords, JWTs, provider keys, PEM keys, `Basic` credentials, compound names such as `DB_PASSWORD`, long opaque tokens) and IPv6 addresses are now removed before sending; local log masking also masks `Basic` and `Token` credentials. | **Fixed** |
+| SEC-003 | `@typescript-eslint/*` 8.76.0 (inside `eslint-config-next`'s `^8.56.0` range) now depends on `minimatch ^11.0.1`, resolving to 11.0.13, outside both advisories (fixed in 11.0.8). The `overrides` pin to 11.0.1 is removed. `npm audit`: 0 vulnerabilities. | **Fixed** |
+| ARCH-004 | Email-sending endpoints run outside the request transaction; the verification request re-checks the token under the user-row lock in a short transaction. 503 on delivery failure unchanged. ADR-0003 accepted. | **Fixed** (request-wide transaction for other requests kept by decision) |
+| ARCH-005 | Seller fulfilment and staff order status changes are application services in `apps/orders/fulfillment_workflows.py`; views call them. | Partially fixed: checkout, cancellation and returns entry points not moved |
+| ARCH-006 | `config/module_layers.py` declares the context layers; `config/tests/test_module_dependencies.py` fails on a new cross-layer import and on a stale allow-list entry. 20 known violations recorded. | Partially fixed: identity apps still import commerce (roadmap C2) |
+| ARCH-007 | `apps/common/state_machine.py`; `Payment`, `Shipment` and `ReturnRequest` declare `STATUS_TRANSITIONS`, checked on every save against the stored value and in `clean()` (admin). Unreachable states investigated: no code assigns shipment `in_transit`, `out_for_delivery`, `failed`, `returned` or return `draft`, `under_review`, `inspecting`, `refund_pending`, `replaced`, `closed`; they are retained (no data check was possible on real databases, and removing them needs a migration and frontend message changes) and have no inbound transition. | Partially fixed: order and seller fulfilment tables and the unsupported return resolutions remain open (product decision) |
+| ARCH-008 | `apps/observability/schedules.py` lists every periodic job and its installer; `verify_platform_runtime schedules` reports missing required jobs and tasks with more than one enabled schedule. Installers, names and singleton Beat are unchanged. | **Fixed** |
+| ARCH-009 | Not changed (Phase 5 measurement: not significant). | Unchanged by decision |
+| ARCH-010 | Every task declares `name=` equal to its former implicit name, so persisted schedules and queued messages resolve; enforced by a test. No queue split. | **Fixed** (naming) |
+| ARCH-013 | `apps/analytics/services.py` (1,631 lines) is a package of six report-family modules; `apps.analytics.services` re-exports the same 41 names. | Partially fixed: demo tooling still ships in production apps |
+| ARCH-014 | `frontend/src/features/auth/admin-area-guards.ts` is the one declaration of admin area guards; the admin layout uses it; a test fails when an admin route directory has no declared guard. Guards remain presentation only; the API enforces permissions. | **Fixed** (guards); feature-level two-way imports unchanged |
+| ARCH-015 | `apps/common/api_errors.py` is the DRF `EXCEPTION_HANDLER` (messages translated in the `common` catalog): existing bodies unchanged; uncaught Django `ValidationError` returns 400 in serializer-error shape; `ProtectedError`/`RestrictedError` return 409 `{"detail", "code": "protected"}`; both mark the request transaction for rollback as the former 500 did. OpenAPI validates with `--fail-on-warn` and is byte-identical. | **Fixed** |

@@ -11,14 +11,13 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.orders.fulfillment_workflows import update_order_status_by_staff, update_seller_fulfillment
 from apps.orders.models import (
     Cart,
     CartItem,
     Order,
     OrderItem,
-    OrderStatusHistory,
     SellerOrderFulfillment,
-    SellerOrderFulfillmentHistory,
 )
 from apps.orders.serializers import (
     AddToCartSerializer,
@@ -32,7 +31,6 @@ from apps.orders.serializers import (
     SellerOrderStatusUpdateSerializer,
     UpdateCartItemSerializer,
 )
-from apps.orders.services import create_order_notification
 from apps.rbac.commerce import CanManageOrders, can_manage, can_view_all
 
 # ============================================================
@@ -381,63 +379,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
     def seller_status(self, request, pk=None):
         """Update only the authenticated seller's fulfillment state."""
         visible_order = self._get_seller_order_or_404(request.user, pk)
-
-        # Keep validation, state changes, and history in the same transaction.
-        # Payment completion locks the order before changing fulfillment.
-        with transaction.atomic():
-            order = Order.objects.select_for_update().get(pk=visible_order.pk)
-
-            (
-                fulfillment,
-                _created,
-            ) = SellerOrderFulfillment.objects.select_for_update().get_or_create(
-                order=order,
-                seller=request.user,
-                defaults={
-                    "status": (
-                        order.status
-                        if order.payment_status == Order.PaymentStatusChoices.PAID
-                        else Order.StatusChoices.PENDING_PAYMENT
-                    ),
-                },
-            )
-
-            serializer = SellerOrderStatusUpdateSerializer(
-                data=request.data,
-                context={
-                    "order": order,
-                    "fulfillment": fulfillment,
-                },
-            )
-            serializer.is_valid(raise_exception=True)
-
-            old_status = fulfillment.status
-            new_status = serializer.validated_data["status"]
-            note = serializer.validated_data.get("note", "")
-
-            fulfillment.status = new_status
-            fulfillment.save(update_fields=["status", "updated_at"])
-
-            SellerOrderFulfillmentHistory.objects.create(
-                fulfillment=fulfillment,
-                old_status=old_status,
-                new_status=new_status,
-                changed_by=request.user,
-                note=note,
-            )
-
-            # The first seller preparing their items puts the whole order in
-            # processing; shipping remains responsible for shipped/delivered.
-            if order.status == Order.StatusChoices.PAID:
-                order.status = Order.StatusChoices.PROCESSING
-                order.save(update_fields=["status", "total_amount", "updated_at"])
-                OrderStatusHistory.objects.create(
-                    order=order,
-                    old_status=Order.StatusChoices.PAID,
-                    new_status=Order.StatusChoices.PROCESSING,
-                    changed_by=request.user,
-                    note=note or "Seller started preparing their items.",
-                )
+        order = update_seller_fulfillment(order_id=visible_order.pk, seller=request.user, data=request.data)
 
         # Shipping remains responsible for aggregate shipped/delivered states.
         response_serializer = SellerOrderDetailSerializer(
@@ -458,40 +400,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
     def update_status(self, request, pk=None):
         """Move an already-paid order to processing as an administrator."""
         visible_order = self.get_object()
-
-        with transaction.atomic():
-            order = Order.objects.select_for_update().get(pk=visible_order.pk)
-
-            # Validate after acquiring the lock; don't trust stale status.
-            serializer = OrderStatusUpdateSerializer(
-                data=request.data,
-                context={"order": order},
-            )
-            serializer.is_valid(raise_exception=True)
-
-            old_status = order.status
-            new_status = serializer.validated_data["status"]
-            note = serializer.validated_data.get("note", "")
-
-            order.status = new_status
-            order.save(update_fields=["status", "total_amount", "updated_at"])
-
-            OrderStatusHistory.objects.create(
-                order=order,
-                old_status=old_status,
-                new_status=new_status,
-                changed_by=request.user,
-                note=note or "Order preparation started.",
-            )
-
-            create_order_notification(
-                order=order,
-                template_key="order_status_updated",
-                order_id=order.order_number,
-                # The lazy label is stored in English and translated for each reader.
-                status_display=Order.StatusChoices(order.status).label,
-                metadata={"status": order.status},
-            )
+        order = update_order_status_by_staff(order_id=visible_order.pk, actor=request.user, data=request.data)
 
         response_serializer = OrderDetailSerializer(order, context=self.get_serializer_context())
         return Response(

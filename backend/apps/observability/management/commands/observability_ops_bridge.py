@@ -12,11 +12,19 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.observability.models import AuditLog
+from apps.observability.permissions import allowed
 from apps.observability.services import create_audit_log
 from apps.observability.workflow_models import InfrastructureOperation as Operation
 
 # Host runner contains its own hardcoded allowlist as an independent control.
 SAFE_TARGETS = (Operation.Target.CELERY_WORKER, Operation.Target.CELERY_BEAT)
+APPROVE_PERMISSION = "approve_observability_operations"
+
+
+def approval_still_valid(job):
+    """Both people must still be active, and the approver still authorized, when the host executes."""
+    requester, approver = job.requested_by, job.approved_by
+    return bool(requester and requester.is_active and allowed(approver, APPROVE_PERMISSION))
 
 
 class Command(BaseCommand):
@@ -55,6 +63,16 @@ class Command(BaseCommand):
                         target__in=[t for t in SAFE_TARGETS if t not in running])
                     .exclude(approved_by_id=F("requested_by_id"))
                     .order_by("created_at").first())
+                if job is not None and not approval_still_valid(job):
+                    job.status = Operation.Status.FAILED
+                    job.completed_at = now
+                    job.result_message = "Approval no longer valid at execution time; not executed"
+                    job.save(update_fields=["status", "completed_at", "result_message"])
+                    create_audit_log(action=AuditLog.ActionChoices.SYSTEM,
+                        description="Trusted host runner refused operation with revoked approval",
+                        object_type="InfrastructureOperation", object_id=str(job.pk),
+                        metadata={"target": job.target})
+                    job = None
                 if job is None:
                     self.stdout.write(json.dumps({"operation": None}))
                     return

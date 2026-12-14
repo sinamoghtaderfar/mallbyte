@@ -35,7 +35,7 @@ msgstr "start_date ve end_date birlikte gereklidir."
 msgid "Daily"
 msgstr "Günlük"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Draft content"
 msgstr "Taslak içerik"
 
@@ -47,7 +47,7 @@ msgstr "Her N günde bir"
 msgid "Failed"
 msgstr "Başarısız"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Failed payments"
 msgstr "Başarısız ödemeler"
 
@@ -88,7 +88,7 @@ msgstr "Son 7 takvim günü"
 msgid "Last 7 days"
 msgstr "Son 7 gün"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Low stock items"
 msgstr "Stoğu azalan ürünler"
 
@@ -105,7 +105,7 @@ msgstr "Aylık"
 msgid "Orders"
 msgstr "Siparişler"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Out of stock items"
 msgstr "Stokta olmayan ürünler"
 
@@ -118,15 +118,15 @@ msgstr "Ödemeler"
 msgid "Pending"
 msgstr "Beklemede"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending payment orders"
 msgstr "Ödeme bekleyen siparişler"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending return requests"
 msgstr "Bekleyen iade talepleri"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending reviews"
 msgstr "İnceleme bekleyen değerlendirmeler"
 
@@ -196,15 +196,15 @@ msgstr "Bu alan 1 veya daha büyük olmalıdır."
 msgid "Today"
 msgstr "Bugün"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Unassigned support tickets"
 msgstr "Atanmamış destek talepleri"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/breakdowns.py
 msgid "Unknown"
 msgstr "Bilinmiyor"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Urgent support tickets"
 msgstr "Acil destek talepleri"
 
