@@ -85,7 +85,7 @@ Late refunds and customer complaints continue through normal support, returns an
 
 ## Verification
 
-Run the focused backend coverage with `python manage.py test apps.accounts.tests.test_seller_offboarding --noinput` in an isolated PostgreSQL project. The frontend workspace tests use Vitest. The Playwright suite exercises authorized actions, rejection feedback and customer navigation on desktop, tablet and mobile. The draft PR records the exact isolated and CI outcomes, timings and limitations.
+Run the focused backend coverage with `python manage.py test apps.accounts.tests.test_seller_offboarding --noinput` in an isolated PostgreSQL project. The frontend workspace tests use Vitest. The Playwright suite exercises authorized actions, rejection feedback and customer navigation on desktop, tablet and mobile. [PR #9](https://github.com/sinamoghtaderfar/mallbyte/pull/9) records the exact isolated and CI outcomes, timings and limitations.
 
 To repeat the live rehearsal on a machine with Docker, Node.js and loopback ports 43902 and 51902 free, run from the repository root. The dedicated Compose file starts PostgreSQL and a private Mailpit receiver. The browser reads delivered mail only for its generated test addresses. It checks the test environment before creating synthetic fixtures.
 

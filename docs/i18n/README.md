@@ -17,7 +17,7 @@ Related documents:
 
 - [conventions.md](conventions.md): rules for writing interface code;
 - [glossary.md](glossary.md): terminology in every language;
-- [implementation-status.md](implementation-status.md): branch resume record and verification resources.
+- [implementation-status.md](implementation-status.md): historical branch record (merged as PR #13) and verification resources.
 - [verification/README.md](verification/README.md): full-stack browser verification, results and screenshots.
 
 ## Architecture at a glance

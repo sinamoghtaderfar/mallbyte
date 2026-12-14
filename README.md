@@ -4,7 +4,7 @@ Mallbyte is a marketplace with a customer storefront, seller workspaces and an o
 
 ## Start locally
 
-Use a Linux development host with Git, Python 3, Docker Engine running Linux containers, and the Docker Compose plugin. The bootstrap uses only the Python standard library. From the repository root on `chore/monorepo-integration`, run:
+Use a Linux development host with Git, Python 3, Docker Engine running Linux containers, and the Docker Compose plugin. The bootstrap uses only the Python standard library. From the repository root on `main` (or a feature branch created from it), run:
 
 ```sh
 python3 scripts/init-dev-env.py
@@ -14,7 +14,7 @@ docker compose ps --all
 
 The first command generates a private root `.env` once. The second command builds and starts the full stack. A successful migration container exits with status 0. The storefront opens at **http://localhost:3000**, the API at **http://localhost:8000**, and the interactive API schema at **http://localhost:8000/swagger/**. Use `localhost` consistently for both browser origins.
 
-**Coming from Windows via VS Code Remote SSH?** Clone the integration branch from the monorepo, start the stack on Linux, then forward ports **3000** and **8000** to the same local ports. In WSL2, use the same Linux commands in a Linux checkout with access to a Docker engine. On native Windows, the environment generator also runs as `py -3 scripts/init-dev-env.py`. [Clone, transfer and verify on Linux](docs/linux-verification.md)
+**Coming from Windows via VS Code Remote SSH?** Clone the monorepo's `main` branch, start the stack on Linux, then forward ports **3000** and **8000** to the same local ports. In WSL2, use the same Linux commands in a Linux checkout with access to a Docker engine. On native Windows, the environment generator also runs as `py -3 scripts/init-dev-env.py`. [Clone, transfer and verify on Linux](docs/linux-verification.md)
 
 ## Architecture
 
