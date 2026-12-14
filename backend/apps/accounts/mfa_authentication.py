@@ -2,6 +2,7 @@ from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from apps.localization.middleware import apply_account_language
@@ -52,6 +53,8 @@ class MFAGuardedJWTAuthentication(JWTAuthentication):
     """Reject legacy/non-MFA JWTs for staff and superusers at every API endpoint."""
 
     def authenticate(self, request):
+        # DRF builds authenticators per request, so this flag is request-scoped.
+        self.shared_user_lock = request.method in SAFE_METHODS
         result = super().authenticate(request)
         if result is not None:
             # Token users are known only here; their saved language applies when the
@@ -62,7 +65,7 @@ class MFAGuardedJWTAuthentication(JWTAuthentication):
     def get_user(self, validated_token):
         user = super().get_user(validated_token)
         if transaction.get_connection().in_atomic_block:
-            user = self.user_model._base_manager.select_for_update(no_key=True).filter(pk=user.pk).first()
+            user = self.lock_user(user.pk)
             if user is None:
                 raise AuthenticationFailed(_("Account unavailable."))
         if not identity_token_valid(user, validated_token):
@@ -73,3 +76,21 @@ class MFAGuardedJWTAuthentication(JWTAuthentication):
                 code="mfa_required",
             )
         return user
+
+    def lock_user(self, pk):
+        """Hold the user row until the request commits.
+
+        Security and privilege changes update this row or lock it with SELECT ... FOR
+        UPDATE / FOR NO KEY UPDATE; both conflict with either mode below, so the request
+        and a competing change still commit in order.
+        Read-only methods take FOR SHARE so one user's parallel reads do not queue behind
+        each other; other methods keep FOR NO KEY UPDATE, which also serialises them
+        against those reads and so avoids share-to-update upgrade deadlocks.
+        """
+        manager = self.user_model._base_manager
+        if not getattr(self, "shared_user_lock", False):
+            return manager.select_for_update(no_key=True).filter(pk=pk).first()
+        quote = transaction.get_connection().ops.quote_name
+        meta = self.user_model._meta
+        sql = f"SELECT * FROM {quote(meta.db_table)} WHERE {quote(meta.pk.column)} = %s FOR SHARE"
+        return next(iter(manager.raw(sql, [pk])), None)

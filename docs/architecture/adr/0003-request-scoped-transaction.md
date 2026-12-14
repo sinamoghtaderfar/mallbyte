@@ -20,3 +20,7 @@ Access tokens live one day. Revocation works by comparing the token's `auth_vers
 ## Proposed review
 
 Keep the ordering guarantee where it matters (privileged and security-changing endpoints), remove network I/O from request transactions, and decide scope after measuring same-user concurrency (roadmap B6, D1, D2). Coordinate with the Phase 4 security audit.
+
+## Phase 5 change (2026-12-14)
+
+Measured same-user concurrency: four parallel reads with one token took about three times as long as with four tokens. Safe-method requests now lock the user row `FOR SHARE` instead of `FOR NO KEY UPDATE`. Security and privilege changes update or exclusively lock that row, which conflicts with both modes, so the commit-order guarantee holds. Unsafe methods keep `FOR NO KEY UPDATE`, so they still run one at a time per user and never upgrade a shared lock. The request-wide transaction and the SMTP call inside it remain open review items.

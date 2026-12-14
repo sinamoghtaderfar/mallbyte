@@ -13,14 +13,14 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, wit
 | ARCH-001 | No real payment-provider integration | n/a (not a defect) | Deferred | payments, settlements, frontend payments | L | Code | Deferred (intentional commercial requirement) |
 | ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe | **Fixed** (patch 01) |
 | ARCH-003 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 | High | P1 | products, inventory | M | Code + probe | **Fixed** (patch 02) |
-| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code | Deferred (security-relevant redesign) |
+| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code + benchmark | Deferred (security-relevant redesign); Phase 5: **Partially fixed** (same-user reads no longer serialise) |
 | ARCH-005 | Business operations are spread across models, serializers, views and services | Medium | P2 | orders, payments, shipping | L | Code | Partially fixed (capture side effects unified, patch 01) |
 | ARCH-006 | All business apps form one import cycle; the identity core depends on commerce | Medium | P2 | accounts, rbac, all apps | L | Code + measurement | Deferred (large refactor) |
 | ARCH-007 | State machines are implicit, scattered and declare unreachable states | Medium | P2 | orders, returns, shipping | M | Code | Deferred (needs data check and migration) |
 | ARCH-008 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default | Medium | P2 | analytics, settlements, observability | S | Code | Partially fixed (report dispatcher installed by `initialize_platform`, patch 03; single registry deferred) |
 | ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe | Partially fixed (catalog `ProtectedError` now 409, patch 02; global handler deferred) |
-| ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code (impact unmeasured) | Deferred (Phase 5, needs measurement) |
-| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | Deferred (Phase 5) |
+| ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code + benchmark | Phase 5: measured, not significant; no change |
+| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | Phase 5: no measured need; naming unchanged |
 | ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code | Partially fixed (skills, patch 06; `backend/README.md` deferred to Phase 6) |
 | ARCH-012 | Pending email verification is kept only in Redis | n/a (accepted decision) | Accepted | accounts | n/a | Code | Accepted (intentional architectural decision; stays in Redis) |
 | ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code | Deferred (refactor) |
@@ -385,3 +385,13 @@ Assessed in Phase 4 and **not** vulnerabilities:
 - Production Python dependencies (`requirements/production.txt`) and frontend production dependencies (`npm audit --omit=dev`): no known vulnerabilities on 2026-12-14.
 
 Deferred hardening (not an exploitable defect on its own): OTP codes are stored in plain text (`backend/apps/accounts/models.py`); hashing them needs a field and data migration and changes to several test modules. The observability host runner and LLM incident egress were not reviewed in Phase 4.
+
+## Phase 5 performance status
+
+Measured on `380072d` with lightweight micro-benchmarks (Django test client, isolated PostgreSQL 16 test database, Redis cache); details in `PHASE5_PERFORMANCE_REPORT.md` of `Mallbyte_Phase5_Performance.zip`.
+
+| ID | Measurement | Result |
+| --- | --- | --- |
+| ARCH-004 | 4 processes × 100 `GET /api/auth/profile/` with one user's token took 3.6–5.1 s, against 1.3–1.7 s with four users' tokens: the `FOR NO KEY UPDATE` user-row lock serialised one user's parallel reads. | **Partially fixed**: safe methods (GET, HEAD, OPTIONS) lock the user row `FOR SHARE`; other methods keep `FOR NO KEY UPDATE`. After: 1.3–1.6 s, equal to distinct users. Commit ordering against security and privilege changes is unchanged and covered by `apps/accounts/tests/test_bearer_lock_scope.py`. Still open: request-wide transaction, SMTP inside the email-verification request transaction. |
+| ARCH-009 | `RequestLog` insert: 0.32–0.40 ms mean with 15 indexes and 300,000 rows, about 3 % of a 10–22 ms API request. Observability metrics for 7 days at that volume: 347 ms, polled once a minute by staff dashboards only. | Not significant at this scale; no change. Re-measure if request volume grows by an order of magnitude. |
+| ARCH-010 | Not measurable without a worker load test; no evidence of queue delay. | No change (queue split only with a measured need). |
