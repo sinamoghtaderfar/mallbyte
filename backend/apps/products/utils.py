@@ -9,7 +9,8 @@ def generate_product_qr_code(product):
     if not product.slug:
         raise ValueError("Product slug is required for QR code generation")
 
-    qr_data = f"{settings.FRONTEND_URL}/products/{product.slug}"
+    frontend_url = settings.FRONTEND_URL.rstrip("/")
+    qr_data = f"{frontend_url}/en/products/{product.pk}"
 
     qr = qrcode.QRCode(version=1, box_size=10, border=4)
     qr.add_data(qr_data)

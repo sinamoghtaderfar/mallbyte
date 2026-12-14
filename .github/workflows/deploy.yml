@@ -153,7 +153,12 @@ jobs:
               --output "$2" --write-out '%{http_code}' "$1")
             test "$status" = 200
           }
-          check_url "$PUBLIC_FRONTEND_ORIGIN/auth" /dev/null
+          auth_headers="$RUNNER_TEMP/release-auth.headers"
+          auth_status=$(curl --proto '=https' --silent --show-error --retry 3 --max-time 20 \
+            --header 'Accept-Language: en' --location --dump-header "$auth_headers" \
+            --output /dev/null --write-out '%{http_code}' "$PUBLIC_FRONTEND_ORIGIN/auth")
+          test "$auth_status" = 200
+          grep -Eiq '^location: /en/auth([?[:space:]]|$)' "$auth_headers"
           check_url "$PUBLIC_API_ORIGIN/healthz/" "$RUNNER_TEMP/release-health.json"
           jq -e '.status == "ok"' "$RUNNER_TEMP/release-health.json"
       - name: End registry session
