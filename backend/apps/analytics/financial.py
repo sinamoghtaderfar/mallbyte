@@ -12,6 +12,10 @@ from apps.payments.models import Payment
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
 
+# Smallest step that both Python datetimes and PostgreSQL timestamptz can
+# represent. ``at < moment + CLOCK_TICK`` is exactly ``at <= moment``.
+CLOCK_TICK = timedelta(microseconds=1)
+
 CAPTURED_STATUSES = (
     Payment.StatusChoices.SUCCESS,
     Payment.StatusChoices.REFUNDED,
@@ -42,6 +46,19 @@ def local_midnight(day: date):
     )
 
 
+def snapshot_end_exclusive(now: datetime) -> datetime:
+    """Return the exclusive upper bound of a rolling "as of now" window.
+
+    Rolling periods are snapshots *as of* ``now``, so an event stamped at
+    exactly ``now`` has already happened and must be included. Using ``now``
+    itself as the exclusive bound silently dropped such events. That happens
+    whenever the event and the request read the same clock tick, which is
+    common on coarse clocks (for example ~15.6 ms on Windows before Python
+    3.13) and made the financial analytics tests flaky there.
+    """
+    return now + CLOCK_TICK
+
+
 def get_financial_window(
     *,
     period="month",
@@ -50,6 +67,7 @@ def get_financial_window(
 ):
     now = timezone.now()
     today = timezone.localdate(now)
+    end_exclusive_at = snapshot_end_exclusive(now)
 
     if start_date is not None and end_date is not None:
         return FinancialWindow(
@@ -62,7 +80,7 @@ def get_financial_window(
         return FinancialWindow(
             period="all",
             start_at=None,
-            end_exclusive_at=now,
+            end_exclusive_at=end_exclusive_at,
         )
 
     days = {
@@ -80,7 +98,7 @@ def get_financial_window(
     return FinancialWindow(
         period=period,
         start_at=local_midnight(first_day),
-        end_exclusive_at=now,
+        end_exclusive_at=end_exclusive_at,
     )
 
 
