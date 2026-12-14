@@ -2,21 +2,29 @@
 
 > **Status: proposed.** Sequenced work packages for [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md). Complexity uses the scale in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md): S up to 2 days, M 3 to 10 days, L more than 10 days (estimates for one engineer familiar with the code). Each package ships as its own reviewed change with tests and documentation.
 
-## Delivery status (after Phase 6)
+## Delivery status (after the final remediation)
 
-Work packages below are the original proposal. This table records what has been delivered on `main`; anything not listed as done is still proposed.
-
-| WP | Status |
+| Items | Status |
 | --- | --- |
 | A1, A3 | Intentionally deferred (ARCH-001; mock gateway kept) |
 | A2 | Done in Phase 4, inside `Payment.mark_success` rather than a separate `capture_payment` service |
 | A4 | Partly done in Phase 4: protected catalog deletes return 409 and change nothing; retire-instead-of-delete is not implemented |
 | A5 | Done in Phase 4 for `StockMovement.product` and `StockTransfer.product` (`inventory.0006`) |
-| B5 | Partly done in Phase 4: `initialize_platform` installs the report dispatcher; the single registry is not implemented |
-| B6 | Partly done: ADR-0003 recorded (Phase 3); same-user concurrency measured and safe-method requests use a shared user-row lock (Phase 5); SMTP still runs inside the request transaction |
+| B1 | Done: global exception handler; existing bodies kept, so no frontend change was needed (`getApiErrorMessage` already reads `detail` and `non_field_errors`) |
+| B2 | Partly done: seller preparation and staff processing are application services; checkout, cancel order and start payment not moved |
+| B3 | Partly done: transition tables enforced for payment, shipment and return request; order and seller fulfilment open |
+| B4 | Investigated: unreachable states retained without inbound transitions; removal or implementation needs a product decision and a data check |
+| B5 | Done: report dispatcher installed by `initialize_platform` (Phase 4); registry and `verify_platform_runtime schedules` (final remediation) |
+| B6 | Done: ADR-0003 accepted; SMTP outside request transactions; same-user concurrency measured in Phase 5 (staging load tests are D1) |
+| C1 | Done: dependency-rule test with a shrinking allow-list |
+| C2 | Not started |
+| C3 | Done: explicit task names; no queue split (no measured need) |
+| C4 | Partly done: `analytics/services.py` split; demo tooling not moved |
+| C5 | Done for guards; one-way feature type imports not done |
 | C6 | Done (Phase 4 skills, Phase 6 `backend/README.md`; ARCH-012 accepted) |
-| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks for ARCH-004 and ARCH-009; staging load tests not run |
-| B1 to B4, C1 to C5 | Not started |
+| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks; staging load tests not run |
+
+Security items outside the roadmap (final remediation): OTP codes stored as keyed hashes, host runner and LLM egress reviewed and fixed, SEC-003 resolved. See [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md#final-remediation-status).
 
 ## Phase A: launch blockers and data safety (P0 to P1)
 

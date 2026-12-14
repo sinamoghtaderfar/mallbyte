@@ -11,7 +11,7 @@ from .runtime import policy, schedules, verify_storage
 from .services import process
 
 
-@shared_task(acks_late=True, reject_on_worker_lost=True, soft_time_limit=100, time_limit=120)
+@shared_task(name="apps.mediaopt.tasks.optimize_image", acks_late=True, reject_on_worker_lost=True, soft_time_limit=100, time_limit=120)
 def optimize_image(pk, background=False):
     if not settings.MEDIA_OPTIMIZATION_ENABLED:
         return
@@ -30,7 +30,7 @@ def optimize_image(pk, background=False):
         lock.close()
 
 
-@shared_task
+@shared_task(name="apps.mediaopt.tasks.drain_pending_images")
 def drain_pending_images():
     if settings.MEDIA_OPTIMIZATION_ENABLED:
         ready = ImageJob.objects.filter(
@@ -40,12 +40,12 @@ def drain_pending_images():
             optimize_image.apply_async(args=[str(pk)], kwargs={"background": True}, expires=55, retry=False)
 
 
-@shared_task(soft_time_limit=12, time_limit=20)
+@shared_task(name="apps.mediaopt.tasks.discover_public_images", soft_time_limit=12, time_limit=20)
 def discover_public_images():
     return discover()
 
 
-@shared_task(soft_time_limit=8, time_limit=12)
+@shared_task(name="apps.mediaopt.tasks.probe_media_worker", soft_time_limit=8, time_limit=12)
 def probe_media_worker():
     if settings.MEDIA_OPTIMIZATION_ENABLED:
         verify_storage()

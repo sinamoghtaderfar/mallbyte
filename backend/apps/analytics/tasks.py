@@ -21,12 +21,12 @@ from apps.common.exports import safe_spreadsheet_value
 logger = logging.getLogger(__name__)
 
 
-@shared_task
+@shared_task(name="apps.analytics.tasks.analytics_ping")
 def analytics_ping():
     return "Analytics Celery is working."
 
 
-@shared_task(bind=True, max_retries=3)
+@shared_task(name="apps.analytics.tasks.generate_analytics_report", bind=True, max_retries=3)
 def generate_analytics_report(self, generated_report_id):
     report = None
     claim_started_at = None
@@ -104,7 +104,7 @@ def queue_report(report_id):
         AnalyticsGeneratedReport.objects.filter(pk=report_id).update(updated_at=timezone.now())
 
 
-@shared_task
+@shared_task(name="apps.analytics.tasks.run_due_analytics_report_schedules")
 def run_due_analytics_report_schedules():
     now = timezone.now()
 

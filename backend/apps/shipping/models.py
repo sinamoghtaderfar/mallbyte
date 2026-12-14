@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.common.state_machine import StatusTransitionMixin
 from apps.orders.models import (
     Order,
     OrderStatusHistory,
@@ -15,7 +16,7 @@ from apps.orders.models import (
 )
 
 
-class Shipment(models.Model):
+class Shipment(StatusTransitionMixin, models.Model):
     """A physical shipment; seller orders have one active shipment per seller."""
 
     class CarrierChoices(models.TextChoices):
@@ -35,6 +36,19 @@ class Shipment(models.Model):
         FAILED = "failed", "Failed"
         RETURNED = "returned", "Returned"
         CANCELLED = "cancelled", "Cancelled"
+
+    # ARCH-007. in_transit, out_for_delivery, failed and returned have no inbound
+    # transition: they are reserved for a carrier integration and kept because
+    # existing rows, API filters and frontend labels may use them.
+    STATUS_TRANSITIONS = {
+        StatusChoices.PENDING: {StatusChoices.READY_TO_SHIP, StatusChoices.SHIPPED, StatusChoices.CANCELLED},
+        StatusChoices.READY_TO_SHIP: {StatusChoices.SHIPPED, StatusChoices.CANCELLED},
+        StatusChoices.SHIPPED: {StatusChoices.DELIVERED, StatusChoices.CANCELLED},
+        StatusChoices.IN_TRANSIT: {StatusChoices.DELIVERED, StatusChoices.CANCELLED},
+        StatusChoices.OUT_FOR_DELIVERY: {StatusChoices.DELIVERED, StatusChoices.CANCELLED},
+        StatusChoices.FAILED: {StatusChoices.CANCELLED},
+        StatusChoices.RETURNED: {StatusChoices.CANCELLED},
+    }
 
     shipment_number = models.CharField(max_length=40, unique=True, editable=False)
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="shipments")

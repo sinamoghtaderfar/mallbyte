@@ -8,7 +8,7 @@ from apps.observability.services import (
 )
 
 
-@shared_task
+@shared_task(name="apps.observability.tasks.collect_observability_health_snapshot")
 def collect_observability_health_snapshot():
     snapshot = collect_system_health_snapshot()
     return {
@@ -23,7 +23,7 @@ def collect_observability_health_snapshot():
     }
 
 
-@shared_task
+@shared_task(name="apps.observability.tasks.cleanup_observability_logs")
 def cleanup_observability_logs(days=None, audit_days=None):
     return cleanup_old_observability_logs(
         days=int(days if days is not None else getattr(settings, "OBSERVABILITY_LOG_RETENTION_DAYS", 30)),

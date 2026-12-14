@@ -1,6 +1,6 @@
 # ADR-0105: Module dependency rules enforced by a test
 
-- **Status:** Proposed
+- **Status:** Accepted, test in effect (`config/tests/test_module_dependencies.py`); module moves (C2) not started
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-006
 

@@ -1,6 +1,6 @@
 # ADR-0102: Explicit state transition tables
 
-- **Status:** Proposed
+- **Status:** Accepted, partly implemented (final remediation: payment, shipment and return request tables in `apps/common/state_machine.py`)
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-007
 

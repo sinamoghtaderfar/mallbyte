@@ -51,8 +51,8 @@ class CustomerReturnWorkflowTests(APITestCase):
                                             quantity=1, requested_refund_amount=100)
         response = self.client.post(url, {"file": self.evidence(), "return_item": foreign.pk}, format="multipart")
         self.assertEqual(response.status_code, 400)
-        self.claim.status = ReturnRequest.Status.CLOSED
-        self.claim.save(update_fields=["status"])
+        # Arrange a state no workflow reaches; status writes through save() follow the transition table.
+        ReturnRequest.objects.filter(pk=self.claim.pk).update(status=ReturnRequest.Status.CLOSED)
         self.assertEqual(self.client.post(url, {"file": self.evidence()}, format="multipart").status_code, 409)
 
     def test_tracking_requires_approval_and_is_idempotent(self):

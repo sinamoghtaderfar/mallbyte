@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
+from apps.accounts.otp_security import hash_otp_code, otp_code_matches
 from apps.localization.languages import LANGUAGE_CHOICES
 from apps.localization.models import original_language_field
 from apps.mediaopt.fields import MediaManifestField
@@ -351,7 +352,8 @@ class OTP(models.Model):
     blank=True,
     verbose_name="Phone Number",
     )
-    code = models.CharField(max_length=6, verbose_name="Verification Code")
+    # Keyed HMAC of the code (see otp_security). The plaintext is never stored.
+    code_hash = models.CharField(max_length=80, editable=False, default="", verbose_name="Verification Code Hash")
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(verbose_name="Expires At")
     is_used = models.BooleanField(default=False, verbose_name="Is Used")
@@ -371,6 +373,22 @@ class OTP(models.Model):
     def __str__(self):
         identifier = self.email or self.phone or "unknown"
         return f"{identifier} - {'Used' if self.is_used else 'Active'}"
+
+    @property
+    def code(self):
+        """Plaintext code, available only on the instance that issued it."""
+        return getattr(self, "_plain_code", None)
+
+    @code.setter
+    def code(self, value):
+        self._plain_code = value
+        self.code_hash = hash_otp_code(self.email, value)
+
+    def save(self, *args, **kwargs):
+        # Bind the hash to the email as finally normalized and saved.
+        if getattr(self, "_plain_code", None) is not None:
+            self.code_hash = hash_otp_code(self.email, self._plain_code)
+        super().save(*args, **kwargs)
 
     @property
     def is_expired(self):
@@ -413,11 +431,14 @@ class OTP(models.Model):
         normalized_email = email.strip().lower()
 
         try:
+            # At most one unused code exists per email (partial unique constraint).
             otp = cls.objects.filter(
                 email=normalized_email,
-                code=code,
                 is_used=False,
             ).latest("created_at")
+
+            if not otp_code_matches(otp.code_hash, normalized_email, code):
+                return False, _("Invalid OTP code"), None
 
             if otp.is_expired:
                 return False, _("OTP has expired"), None

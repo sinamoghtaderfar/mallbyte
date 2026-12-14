@@ -35,8 +35,33 @@ def _route_template(path):
     return result[:160]
 
 
+# Egress to an external provider is stricter than local log masking: these
+# patterns remove credentials that are not written as "key=value" pairs.
+_EGRESS_SECRET_PATTERNS = (
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", re.S), "[PRIVATE_KEY]"),
+    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^\s/:@]+:[^\s/@]+@"), r"\1[CREDENTIALS]@"),
+    (re.compile(r"(?i)\b(?:Bearer|Basic|Token)\s+[a-z0-9._~+/=-]+"), "[AUTH_CREDENTIAL]"),
+    (re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+"), "[JWT]"),
+    (re.compile(r"\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{20,}"
+                r"|\bxox[abposr]-[\w-]{10,}|\bgsk_[A-Za-z0-9]{20,}"), "[SECRET]"),
+    # Compound names such as DB_PASSWORD, SECRET_KEY, client_secret or mallbyte_refresh_token.
+    (re.compile(r"(?i)(\b[\w.-]*(?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|credential"
+                r"|authorization|cookie|session(?:id)?|dsn)[\w.-]*[\"']?\s*[:=]\s*)[\"']?[^\s,;\"']+"), r"\1[REDACTED]"),
+    # Long opaque values that mix letters and digits (keys, signed tokens, hashes).
+    (re.compile(r"\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b"), "[TOKEN]"),
+)
+_IPV6 = re.compile(
+    r"(?i)(?<![\w:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}"
+    r"|(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})?|::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6}))(?![\w:])"
+)
+
+
 def _scrub_ai_text(value, limit):
+    value = str(value or "")[:limit]
+    for pattern, replacement in _EGRESS_SECRET_PATTERNS:
+        value = pattern.sub(replacement, value)
     value = scrub_text(value, limit=limit)
+    value = _IPV6.sub("[IP]", value)
     value = re.sub(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", "[EMAIL]", value)
     value = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "[IP]", value)
     value = re.sub(r"\b(?:[0-9a-fA-F]{8}-){1}[0-9a-fA-F-]{27,}\b", "[ID]", value)

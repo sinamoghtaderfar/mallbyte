@@ -366,7 +366,7 @@ class OTPAdmin(admin.ModelAdmin):
     list_display = [
         "id",
         "phone",
-        "code",
+        "email",
         "is_used",
         "expires_at",
         "created_at",
@@ -374,7 +374,7 @@ class OTPAdmin(admin.ModelAdmin):
 
     search_fields = [
         "phone",
-        "code",
+        "email",
     ]
 
     list_filter = [
@@ -385,7 +385,7 @@ class OTPAdmin(admin.ModelAdmin):
 
     readonly_fields = [
         "phone",
-        "code",
+        "email",
         "created_at",
         "expires_at",
         "is_used",

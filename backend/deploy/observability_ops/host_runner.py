@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 SAFE_TARGETS = frozenset({"celery_worker", "celery_beat"})
@@ -23,6 +24,27 @@ ENVIRONMENTS = {
 }
 LOCK_DIR = Path.home() / ".cache" / "mallbyte"
 LOCK = LOCK_DIR / "observability-host-runner.lock"
+TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_-]{20,200}")
+
+
+def validated_claim(claim):
+    """Return (operation id, target, token) only for a well-formed claim.
+
+    The bridge runs inside the web container, which the host does not trust:
+    a malformed answer must neither crash the runner after a claim nor carry
+    control characters into host logs or Docker arguments.
+    """
+    item = claim.get("operation") if isinstance(claim, dict) else None
+    if not isinstance(item, dict):
+        raise RuntimeError("Database bridge returned a malformed claim")
+    op_id, target, token = item.get("id"), item.get("target"), claim.get("token")
+    try:
+        op_id = str(uuid.UUID(str(op_id)))
+    except ValueError as exc:
+        raise RuntimeError("Database bridge returned a malformed operation id") from exc
+    if not isinstance(target, str) or not isinstance(token, str) or not TOKEN_PATTERN.fullmatch(token):
+        raise RuntimeError("Database bridge returned a malformed claim")
+    return op_id, target, token
 
 
 def call(command, *, timeout=60, input=None):
@@ -97,6 +119,7 @@ def main():
         return
     # Share the project lock with managed deploys. Legacy timers keep their existing lock.
     LOCK_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    LOCK_DIR.chmod(0o700)
     lock_path = LOCK_DIR / f"deployment-{args.project}.lock" if args.project else LOCK
     with lock_path.open("a+") as lock:
         try:
@@ -113,13 +136,10 @@ def main():
                 print("Mallbyte is unavailable; will check at the next interval.")
                 return
         claim = bridge("claim", **transport)
-        item = claim.get("operation")
-        if not item:
+        if not (isinstance(claim, dict) and claim.get("operation")):
             print("No approved Celery restart requests")
             return
-        op_id = item["id"]
-        target = item["target"]
-        token = claim.get("token", "")
+        op_id, target, token = validated_claim(claim)
         outcome = "failed"
         message = "Runner did not complete"
         try:

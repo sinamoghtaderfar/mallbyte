@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from apps.common.state_machine import StatusTransitionMixin
 from apps.inventory.models import Stock, StockMovement
 from apps.orders.models import (
     Order,
@@ -17,7 +18,7 @@ from apps.orders.models import (
 )
 
 
-class Payment(models.Model):
+class Payment(StatusTransitionMixin, models.Model):
     """
     Payment record for one order.
 
@@ -39,6 +40,13 @@ class Payment(models.Model):
         FAILED = "failed", _("Failed")
         CANCELLED = "cancelled", _("Cancelled")
         REFUNDED = "refunded", _("Refunded")
+
+    # ARCH-007: the only status changes any code path may make.
+    STATUS_TRANSITIONS = {
+        StatusChoices.PENDING: {StatusChoices.SUCCESS, StatusChoices.FAILED, StatusChoices.CANCELLED},
+        StatusChoices.FAILED: {StatusChoices.CANCELLED},
+        StatusChoices.SUCCESS: {StatusChoices.REFUNDED},
+    }
 
     payment_number = models.CharField(
         max_length=40,
