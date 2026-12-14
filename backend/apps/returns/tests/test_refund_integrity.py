@@ -77,9 +77,10 @@ class ReturnRefundIntegrityTests(APITestCase):
     @override_settings(SETTLEMENTS_LEDGER_ENABLED=False)
     def test_ledger_flag_cannot_bypass_verified_refund_evidence(self):
         claim = self.claim()
-        claim.status = ReturnRequest.Status.ITEM_RECEIVED
-        claim.total_approved_amount = claim.total_requested_amount
-        claim.save(update_fields=["status", "total_approved_amount", "updated_at"])
+        # Arrange a received claim directly (skips the approval workflow under test elsewhere).
+        ReturnRequest.objects.filter(pk=claim.pk).update(
+            status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
+        claim.refresh_from_db()
         self.client.force_authenticate(self.admin_user)
         result = self.client.post(reverse("return-request-mark-refunded", args=[claim.pk]), {}, format="json")
         self.assertEqual(result.status_code, 400, result.data)
@@ -89,9 +90,10 @@ class ReturnRefundIntegrityTests(APITestCase):
     @override_settings(SETTLEMENTS_LEDGER_ENABLED=False)
     def test_verified_evidence_allows_refund_completion_with_ledger_disabled(self):
         claim = self.claim()
-        claim.status = ReturnRequest.Status.ITEM_RECEIVED
-        claim.total_approved_amount = claim.total_requested_amount
-        claim.save(update_fields=["status", "total_approved_amount", "updated_at"])
+        # Arrange a received claim directly (skips the approval workflow under test elsewhere).
+        ReturnRequest.objects.filter(pk=claim.pk).update(
+            status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
+        claim.refresh_from_db()
         ReturnItem.objects.filter(return_request=claim).update(approved_refund_amount=claim.total_requested_amount)
         record_verified_return_evidence(claim)
         result = mark_return_refunded(return_request=claim, user=self.admin_user)
@@ -119,9 +121,10 @@ class ReturnRefundIntegrityTests(APITestCase):
 
     def test_refund_completion_replay_has_one_history_event(self):
         claim = self.claim()
-        claim.status = ReturnRequest.Status.ITEM_RECEIVED
-        claim.total_approved_amount = claim.total_requested_amount
-        claim.save(update_fields=["status", "total_approved_amount", "updated_at"])
+        # Arrange a received claim directly (skips the approval workflow under test elsewhere).
+        ReturnRequest.objects.filter(pk=claim.pk).update(
+            status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
+        claim.refresh_from_db()
         record_verified_return_evidence(claim)
         first = mark_return_refunded(return_request=claim, user=self.admin_user)
         second = mark_return_refunded(return_request=claim, user=self.admin_user)

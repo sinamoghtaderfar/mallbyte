@@ -12,12 +12,13 @@ SENSITIVE = re.compile(
     r"password|secret|authorization|sessionid|otp|code)\b[\"\']?\s*[:=]\s*)"
     r"(?:[\"']?)[^\s,;\"']+"
 )
-BEARER = re.compile(r"(?i)\bBearer\s+[a-z0-9._~+/-]+")
+# Authorization schemes whose credential follows the scheme name (Basic carries base64 user:password).
+BEARER = re.compile(r"(?i)\b(Bearer|Basic|Token)\s+[a-z0-9._~+/=-]+")
 
 
 def scrub_text(value, *, limit=1000):
     value = str(value or "")[:limit]
-    value = BEARER.sub("Bearer [REDACTED]", value)
+    value = BEARER.sub(r"\1 [REDACTED]", value)
     return SENSITIVE.sub(r"\1[REDACTED]", value)
 
 

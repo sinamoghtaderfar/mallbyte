@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
+from apps.common.state_machine import StatusTransitionMixin
 from apps.support.storage import PrivateMediaStorage
 
 
@@ -28,7 +29,7 @@ class TimeStampedModel(models.Model):
         abstract = True
 
 
-class ReturnRequest(TimeStampedModel):
+class ReturnRequest(StatusTransitionMixin, TimeStampedModel):
     class Status(models.TextChoices):
         DRAFT = "draft", _("Draft")
         SUBMITTED = "submitted", _("Submitted")
@@ -43,6 +44,21 @@ class ReturnRequest(TimeStampedModel):
         REPLACED = "replaced", _("Replaced")
         CANCELLED = "cancelled", _("Cancelled")
         CLOSED = "closed", _("Closed")
+
+    # ARCH-007. Only states some code path assigns have inbound transitions.
+    # draft, under_review, inspecting, refund_pending, replaced and closed are
+    # retained (rows, filters and labels may use them) but nothing moves a
+    # request into them; see docs/architecture/FINDINGS_REGISTER.md ARCH-007.
+    STATUS_TRANSITIONS = {
+        Status.DRAFT: {Status.CANCELLED},
+        Status.SUBMITTED: {Status.APPROVED, Status.REJECTED, Status.CANCELLED},
+        Status.UNDER_REVIEW: {Status.APPROVED, Status.REJECTED, Status.CANCELLED},
+        Status.APPROVED: {Status.WAITING_FOR_ITEM, Status.ITEM_RECEIVED},
+        Status.WAITING_FOR_ITEM: {Status.ITEM_RECEIVED},
+        Status.ITEM_RECEIVED: {Status.REFUNDED},
+        Status.INSPECTING: {Status.REFUNDED},
+        Status.REFUND_PENDING: {Status.REFUNDED},
+    }
 
     class Reason(models.TextChoices):
         DAMAGED = "damaged", _("Damaged item")

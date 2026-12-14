@@ -183,6 +183,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPageNumberPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "apps.common.api_errors.api_exception_handler",
 }
 SPECTACULAR_SETTINGS = {"ENUM_NAME_OVERRIDES": ENUM_NAME_OVERRIDES}
 # Reate limit settings for throttling
@@ -329,6 +330,8 @@ DEFAULT_FROM_EMAIL = os.getenv(
 )
 
 OTP_CODE_EXPIRY_SECONDS = int(os.getenv("OTP_CODE_EXPIRY_SECONDS", "120"))
+# Optional dedicated HMAC key for stored OTP codes; derived from SECRET_KEY when empty.
+OTP_HASH_KEY = os.getenv("OTP_HASH_KEY", "")
 
 OTP_EMAIL_SUBJECT = os.getenv(
     "OTP_EMAIL_SUBJECT",

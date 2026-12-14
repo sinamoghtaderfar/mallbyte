@@ -191,8 +191,8 @@ class FinancialIntegrationTests(APITestCase):
         self.assertEqual(payout_eligibility(self.seller.pk, "IRR")["withdrawable_amount"], "90.00")
         ret, _ = self.make_return(order, status_value=ReturnRequest.Status.APPROVED)
         self.assertEqual(payout_eligibility(self.seller.pk, "IRR")["withdrawable_amount"], "0.00")
-        ret.status = ReturnRequest.Status.CANCELLED
-        ret.save(update_fields=["status", "updated_at"])
+        # Arrange the closed return directly; approved claims have no cancel workflow.
+        ReturnRequest.objects.filter(pk=ret.pk).update(status=ReturnRequest.Status.CANCELLED)
         event = {
             "event": "payout.confirmed", "seller_id": self.seller.pk, "currency": "IRR",
             "amount": "40.00", "external_reference": "test-bank-001", "idempotency_key": "test-bank-event-001",

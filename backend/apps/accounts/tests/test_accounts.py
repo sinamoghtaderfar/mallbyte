@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -344,9 +345,13 @@ class AuthFlowAPITestCase(AccountsTestMixin, APITestCase):
         otp = OTP.objects.get(email="otp-request@example.com")
 
         self.assertFalse(otp.is_used)
-        self.assertEqual(len(otp.code), 6)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn(otp.code, mail.outbox[0].body)
+        sent_code = re.search(r"\b(\d{6})\b", mail.outbox[0].body).group(1)
+        # Only a keyed hash is stored; the database copy cannot reveal the code.
+        self.assertIsNone(otp.code)
+        self.assertTrue(otp.code_hash.startswith("v1$"))
+        self.assertNotIn(sent_code, otp.code_hash)
+        self.assertTrue(OTP.verify_otp("otp-request@example.com", sent_code)[0])
 
     @override_settings(**EMAIL_TEST_SETTINGS)
     def test_otp_request_normalizes_email(self):
@@ -507,7 +512,8 @@ class AuthFlowAPITestCase(AccountsTestMixin, APITestCase):
         otp = OTP.objects.get(email="reset@example.com")
 
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn(otp.code, mail.outbox[0].body)
+        sent_code = re.search(r"\b(\d{6})\b", mail.outbox[0].body).group(1)
+        self.assertTrue(OTP.verify_otp(otp.email, sent_code)[0])
 
     @override_settings(**EMAIL_TEST_SETTINGS)
     def test_password_reset_request_rejects_unknown_email(self):

@@ -35,7 +35,7 @@ msgstr "هر دو مقدار start_date و end_date الزامی است."
 msgid "Daily"
 msgstr "روزانه"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Draft content"
 msgstr "محتوای پیش‌نویس"
 
@@ -47,7 +47,7 @@ msgstr "هر N روز یک بار"
 msgid "Failed"
 msgstr "ناموفق"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Failed payments"
 msgstr "پرداخت‌های ناموفق"
 
@@ -88,7 +88,7 @@ msgstr "۷ روز تقویمی گذشته"
 msgid "Last 7 days"
 msgstr "۷ روز گذشته"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Low stock items"
 msgstr "کالاهای کم‌موجودی"
 
@@ -105,7 +105,7 @@ msgstr "ماهانه"
 msgid "Orders"
 msgstr "سفارش‌ها"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Out of stock items"
 msgstr "کالاهای ناموجود"
 
@@ -118,15 +118,15 @@ msgstr "پرداخت‌ها"
 msgid "Pending"
 msgstr "در انتظار"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending payment orders"
 msgstr "سفارش‌های در انتظار پرداخت"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending return requests"
 msgstr "درخواست‌های مرجوعی در انتظار"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending reviews"
 msgstr "دیدگاه‌های در انتظار بازبینی"
 
@@ -196,15 +196,15 @@ msgstr "مقدار این فیلد باید بزرگ‌تر از ۱ یا مسا�
 msgid "Today"
 msgstr "امروز"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Unassigned support tickets"
 msgstr "تیکت‌های پشتیبانی بدون مسئول"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/breakdowns.py
 msgid "Unknown"
 msgstr "نامشخص"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Urgent support tickets"
 msgstr "تیکت‌های پشتیبانی فوری"
 
