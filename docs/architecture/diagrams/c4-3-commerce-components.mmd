@@ -1,0 +1,46 @@
+%% C4 Level 3: Where commerce operations live today (implemented).
+%% Shows the mixed placement of business logic across layers.
+flowchart LR
+    subgraph api["HTTP layer"]
+        ov["OrderViewSet.checkout / cancel<br/>orders/views.py"]
+        sov["seller fulfilment update<br/>orders/views.py:376-450"]
+        pv["PaymentViewSet.create / mark-success<br/>payments/views.py"]
+        bridge["Capture/Refund/Payout views<br/>settlements/gateway_bridge.py"]
+        demo["Demo gateway views<br/>settlements/demo_gateway.py<br/>DEBUG only"]
+        sv["ShipmentViewSet mark-*<br/>shipping/views.py"]
+        rv["ReturnRequestViewSet actions<br/>returns/views.py"]
+    end
+    subgraph ser["Serializers"]
+        cs["CheckoutSerializer.create<br/>orders/serializers.py:712"]
+        pcs["PaymentCreateSerializer.create<br/>payments/serializers.py:207"]
+    end
+    subgraph dom["Model methods"]
+        oc["Order.cancel / mark_paid<br/>orders/models.py:291-419"]
+        pm["Payment.mark_success / mark_failed / cancel<br/>payments/models.py:165-405"]
+        sm["Shipment.mark_ready/shipped/delivered/cancel<br/>shipping/models.py:297-460"]
+        st["Stock.reserve / release_reservation<br/>StockMovement.save<br/>inventory/models.py"]
+    end
+    subgraph svc["Service modules"]
+        rs["returns/services.py<br/>returns/customer_workflows.py"]
+        ss["settlements/services.py<br/>allocations, ledger, refunds, payouts"]
+        ds["discounts/services.py"]
+        ns["*/services.py notification helpers<br/>orders, payments, shipping, inventory"]
+    end
+    ov --> cs --> st
+    cs --> ds
+    cs -.-> ss
+    ov --> oc --> st
+    sov --> ns
+    pv --> pcs
+    pv --> pm
+    bridge --> pm
+    demo --> pm
+    bridge --> ss
+    pm --> st
+    pm --> oc
+    pm -.->|"SETTLEMENTS_LEDGER_ENABLED"| ss
+    sv --> sm
+    rv --> rs
+    rs --> ss
+    oc --> ns
+    sm --> ns

@@ -1,0 +1,29 @@
+%% PROPOSED target architecture (TO-BE). Not implemented. Modular monolith retained.
+flowchart TB
+    subgraph http["HTTP adapters (views, serializers): parse, authorize, map errors"]
+        v1["DRF views"]
+        v2["signed gateway endpoints"]
+        v3["Django admin, read-mostly"]
+    end
+    subgraph app["Application services per context: one transaction per use case, on_commit side effects"]
+        a1["ordering.checkout, cancel_order"]
+        a2["payments.start_payment, capture_payment, fail_payment"]
+        a3["fulfilment.ship, deliver"]
+        a4["returns.approve, receive, close_refunded"]
+        a5["catalog.retire_product, retire_category"]
+        a6["seller_lifecycle.offboard, readiness"]
+    end
+    subgraph domain["Domain models: invariants, explicit transition tables, DB constraints"]
+        d1["Order, Payment, Shipment, ReturnRequest transition maps"]
+        d2["Stock, StockMovement ledger"]
+        d3["Settlement ledger"]
+    end
+    subgraph infra["Infrastructure ports and adapters"]
+        i1["PaymentGateway port<br/>adapters: mock (DEBUG), signed bridge, future PSP"]
+        i2["Notifier: in-app now, email via Celery"]
+        i3["Schedule registry reconciled by initialize_platform"]
+    end
+    http --> app
+    app --> domain
+    app --> infra
+    v2 --> a2

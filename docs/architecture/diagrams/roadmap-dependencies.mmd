@@ -1,0 +1,12 @@
+%% PROPOSED roadmap work-package dependencies (TO-BE). Not implemented.
+flowchart LR
+    A1["A1 provider decision"] --> A3["A3 gateway port and adapter"]
+    A2["A2 capture_payment service"] --> A3
+    A4["A4 retire instead of delete"] --> A5["A5 PROTECT migration"]
+    A2 --> B2["B2 application services"]
+    B2 --> B3["B3 transition tables"] --> B4["B4 resolve dead states"]
+    C1["C1 dependency-rule test"] --> C2["C2 move orchestration out of identity"]
+    B2 --> C2
+    C1 --> C4["C4 split analytics, demo app"]
+    D1["D1 load measurements"] --> D2["D2 act on measurements"]
+    B6["B6 request transaction review"] -.-> D2

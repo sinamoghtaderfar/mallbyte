@@ -1,0 +1,44 @@
+%% ERD: cart, orders, discounts, payments (implemented). On-delete rule in the label.
+erDiagram
+    USER ||--o| CART : "CASCADE"
+    CART ||--o{ CART_ITEM : "CASCADE"
+    PRODUCT ||--o{ CART_ITEM : "CASCADE"
+    USER ||--o{ ORDER : "PROTECT"
+    ORDER ||--|{ ORDER_ITEM : "CASCADE"
+    PRODUCT ||--o{ ORDER_ITEM : "PROTECT"
+    WAREHOUSE ||--o{ ORDER_ITEM : "PROTECT"
+    ORDER ||--|{ SELLER_ORDER_FULFILLMENT : "CASCADE"
+    USER ||--o{ SELLER_ORDER_FULFILLMENT : "seller PROTECT"
+    SELLER_ORDER_FULFILLMENT ||--o{ SELLER_ORDER_FULFILLMENT_HISTORY : "CASCADE"
+    ORDER ||--o{ ORDER_STATUS_HISTORY : "CASCADE"
+    DISCOUNT ||--o{ DISCOUNT_USAGE : "PROTECT"
+    ORDER ||--o| DISCOUNT_USAGE : "PROTECT"
+    ORDER ||--o{ PAYMENT : "PROTECT"
+    PAYMENT ||--o{ PAYMENT_EVENT : "CASCADE"
+
+    ORDER {
+        bigint id PK
+        string order_number "unique"
+        string status "order lifecycle"
+        string payment_status "unpaid, paid, failed, refunded"
+        decimal total_amount "CHECK >= 0"
+        string checkout_key "unique per user when set"
+        string checkout_fingerprint
+        datetime reservation_expires_at
+    }
+    ORDER_ITEM {
+        string product_name "snapshot"
+        string product_sku "snapshot"
+        int quantity
+        decimal unit_price
+    }
+    SELLER_ORDER_FULFILLMENT {
+        string status "uses Order.StatusChoices"
+    }
+    PAYMENT {
+        bigint id PK
+        string provider "mock, cash_on_delivery, zarinpal, stripe"
+        string status "pending, success, failed, cancelled, refunded"
+        decimal amount "CHECK > 0"
+        string gateway_reference "unique per provider when verified"
+    }

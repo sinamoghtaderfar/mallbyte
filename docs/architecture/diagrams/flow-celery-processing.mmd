@@ -1,0 +1,34 @@
+%% Celery task processing (implemented). One default queue; no task routes are configured.
+flowchart LR
+    subgraph producers["Producers"]
+        req["API requests<br/>on_commit enqueue"]
+        beatp["Celery Beat x1"]
+        cmd["management commands"]
+    end
+    subgraph schedules["Schedule sources"]
+        s1["CELERY_BEAT_SCHEDULE in settings<br/>retry-security-notices 300 s<br/>expire-pending-order-reservations 60 s"]
+        s2["setup_observability_scheduler<br/>run by initialize_platform"]
+        s3["mediaopt.runtime.reconcile_schedules<br/>run by initialize_platform and Beat start"]
+        s4["setup_analytics_report_scheduler<br/>manual, opt-in"]
+        s5["install_financial_audit_schedule<br/>manual, opt-in"]
+    end
+    broker[("Redis db 0 broker")]
+    results[("Redis db 2 results")]
+    worker["celery_worker<br/>CELERY_TASK_TIME_LIMIT 30 min"]
+    subgraph tasks["Registered tasks"]
+        t1["accounts.retry_security_notices"]
+        t2["orders.expire_pending_orders"]
+        t3["observability: health snapshot, cleanup,<br/>AI diagnosis"]
+        t4["mediaopt: optimize_image, backfill, probes"]
+        t5["analytics: generate report, run due schedules"]
+        t6["settlements: daily, manual and recovery audits"]
+    end
+    tl[("CeleryTaskLog via signals")]
+    s1 & s2 & s3 & s4 & s5 --> beatp
+    beatp --> broker
+    req --> broker
+    cmd --> broker
+    broker --> worker
+    worker --> t1 & t2 & t3 & t4 & t5 & t6
+    worker --> results
+    worker --> tl

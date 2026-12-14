@@ -1,0 +1,36 @@
+%% C4 Level 3: Next.js application components (implemented). frontend/src/
+flowchart TB
+    proxy["proxy.ts<br/>next-intl locale negotiation"]
+    subgraph routes["app/[locale]/ route groups (thin pages)"]
+        pub["products/, pages/[slug], faq/<br/>server metadata fetch"]
+        cust["(customer)<br/>cart, checkout, orders, returns, support"]
+        sell["(seller)/seller"]
+        adm["(admin)/admin<br/>client route guards by path prefix"]
+        ops["(operations)/warehouse"]
+        authr["(auth)/auth"]
+    end
+    subgraph features["features/&lt;domain&gt;/ (31 modules)"]
+        fapi["api.ts + types.ts"]
+        fcomp["components/"]
+        stores["Zustand stores<br/>auth-store, cart-store, notification-store"]
+    end
+    subgraph shared["Shared"]
+        ui["components/ui<br/>Ink and Ember kit"]
+        layout["components/layout<br/>shells, workspace nav"]
+        client["lib/api/client.ts<br/>Axios, bearer, single refresh retry"]
+        session["lib/auth/session-storage.ts<br/>in-memory token, session generation"]
+        i18n["i18n/<br/>locales en, fa RTL, de, tr"]
+    end
+    api[("Django API")]
+    proxy --> routes
+    routes --> fcomp
+    fcomp --> fapi
+    fcomp --> stores
+    fcomp --> ui
+    routes --> layout
+    fapi --> client
+    stores --> fapi
+    client --> session
+    client -->|"NEXT_PUBLIC_API_BASE_URL"| api
+    pub -->|"fetch INTERNAL_API_BASE_URL"| api
+    fcomp --> i18n

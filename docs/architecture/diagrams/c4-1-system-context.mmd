@@ -1,0 +1,24 @@
+%% C4 Level 1: System context (implemented). Flowchart notation.
+%% Source of truth: README.md, compose.yaml, backend/config/settings/base.py,
+%% backend/apps/settlements/gateway_bridge.py, backend/apps/observability/ai_diagnosis.py
+flowchart TB
+    customer["Customer<br/>[Person]"]
+    seller["Seller<br/>[Person]"]
+    staff["Platform staff<br/>[Person]<br/>admins, finance, support, warehouse, CMS, observability roles"]
+    operator["Infrastructure operator<br/>[Person]"]
+
+    mallbyte["Mallbyte marketplace<br/>[Software system]<br/>storefront, seller and admin workspaces,<br/>REST API, background jobs"]
+
+    smtp["SMTP relay<br/>[External system]<br/>OTP, verification and security mail"]
+    psp["Payment gateway adapter<br/>[External system, not in this repository]<br/>HMAC-signed capture, refund and payout confirmations"]
+    llm["LLM provider API<br/>[External system, optional]<br/>incident diagnosis"]
+    github["GitHub Actions and GHCR<br/>[External system]<br/>CI gate, images, manual release"]
+
+    customer -->|"HTTPS: browse, cart, checkout, returns, support"| mallbyte
+    seller -->|"HTTPS: catalog, stock, fulfilment, statements"| mallbyte
+    staff -->|"HTTPS: moderation, finance, operations"| mallbyte
+    mallbyte -->|"SMTP"| smtp
+    psp -->|"POST /api/settlements/integrations/*"| mallbyte
+    mallbyte -->|"HTTPS, only when an AI key is configured"| llm
+    operator -->|"dispatches deploy.yml"| github
+    github -->|"image digests over restricted SSH hook"| mallbyte

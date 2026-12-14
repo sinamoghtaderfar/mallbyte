@@ -1,0 +1,23 @@
+%% Return request state machine (implemented transitions only).
+%% Declared but never assigned by API code: draft, under_review, inspecting,
+%% refund_pending, replaced, closed (returns/models.py:32-45).
+stateDiagram-v2
+    [*] --> submitted: create_return_request
+    submitted --> approved: approve_return_request
+    submitted --> rejected: reject_return_request
+    submitted --> cancelled: cancel_return_request
+    approved --> waiting_for_item: customer adds return tracking
+    approved --> item_received: mark_return_item_received
+    waiting_for_item --> item_received: mark_return_item_received
+    item_received --> refunded: mark_return_refunded, needs matching ConfirmedRefund total
+    rejected --> [*]
+    cancelled --> [*]
+    refunded --> [*]
+    state "Declared, unreachable" as dead {
+        draft
+        under_review
+        inspecting
+        refund_pending
+        replaced
+        closed
+    }

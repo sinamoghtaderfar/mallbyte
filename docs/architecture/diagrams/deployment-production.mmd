@@ -1,0 +1,44 @@
+%% Deployment topology: production as specified in the repository (implemented files,
+%% never executed: deploy.yml has 0 runs at baseline). Host-side pieces are operator-supplied.
+flowchart TB
+    subgraph gh["GitHub"]
+        wf["deploy.yml<br/>workflow_dispatch on main"]
+        ghcr[("GHCR<br/>backend and frontend images by digest")]
+        env["production environment<br/>required reviewers"]
+    end
+    subgraph host["Single Linux host (operator-provisioned)"]
+        hook["restricted SSH release command<br/>operator-supplied"]
+        tls["TLS reverse proxy<br/>operator-supplied"]
+        subgraph compose["Docker Compose: backend/compose.production.yaml + deploy/compose.remote.yaml"]
+            fe["frontend :3000<br/>Next.js standalone"]
+            gwy["gateway :8080<br/>nginx"]
+            web["web :8000<br/>Gunicorn 3 workers"]
+            wk["celery_worker"]
+            bt["celery_beat x1"]
+            vol[("volumes: public_media,<br/>private_support_media, staticfiles")]
+        end
+        timer["observability host_runner<br/>systemd user timer"]
+    end
+    pg[("Managed PostgreSQL<br/>TLS required")]
+    rd[("Managed Redis")]
+    smtp["SMTP relay"]
+
+    wf --> env --> ghcr
+    wf -->|"SSH: deploy sha digests"| hook
+    hook -->|"pull digests, initialize_platform --remote, roll out"| compose
+    tls -->|"storefront"| fe
+    tls -->|"API"| gwy
+    gwy --> web
+    fe -->|"INTERNAL_API_BASE_URL"| tls
+    web --> pg
+    web --> rd
+    wk --> pg
+    wk --> rd
+    bt --> pg
+    bt --> rd
+    web --> vol
+    wk --> vol
+    gwy --> vol
+    web --> smtp
+    wk --> smtp
+    timer -->|"restart worker or beat"| compose

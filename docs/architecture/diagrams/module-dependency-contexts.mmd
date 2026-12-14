@@ -1,0 +1,38 @@
+%% Module dependency graph aggregated by context (implemented, baseline 9f5f2cf).
+%% Label = module-level "import apps.X" statements / function-local imports, non-test,
+%% non-migration code. Red edges point from a foundational context to a dependent one.
+flowchart LR
+    IAM["Identity and access<br/>accounts, rbac"]
+    CAT["Catalog<br/>products, content"]
+    COM["Commerce<br/>inventory, orders, discounts,<br/>payments, shipping, settlements"]
+    AFT["After-sales<br/>returns, support, reviews"]
+    SH["Shared<br/>notifications, localization,<br/>mediaopt, common"]
+    PL["Platform<br/>analytics, observability"]
+
+    CAT -->|"5 / 3"| IAM
+    COM -->|"11 / 3"| IAM
+    AFT -->|"6 / 1"| IAM
+    PL -->|"8 / 0"| IAM
+    COM -->|"6 / 0"| CAT
+    AFT -->|"5 / 0"| CAT
+    AFT -->|"9 / 1"| COM
+    PL -->|"19 / 2"| COM
+    PL -->|"11 / 0"| AFT
+    PL -->|"8 / 0"| CAT
+    CAT -->|"29 / 0"| SH
+    COM -->|"8 / 0"| SH
+    AFT -->|"6 / 0"| SH
+    IAM -->|"16 / 0"| SH
+    PL -->|"8 / 0"| SH
+
+    IAM -->|"9 / 2"| COM
+    IAM -->|"4 / 0"| AFT
+    IAM -->|"4 / 0"| CAT
+    COM -->|"4 / 0"| AFT
+    COM -->|"4 / 0"| PL
+    CAT -->|"1 / 0"| COM
+    CAT -->|"1 / 0"| PL
+    AFT -->|"1 / 0"| PL
+    SH -->|"1 / 1"| PL
+
+    linkStyle 15,16,17,18,19,20,21,22,23 stroke:#c0392b,stroke-width:2px
