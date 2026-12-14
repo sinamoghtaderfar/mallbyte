@@ -1,0 +1,48 @@
+%% ERD: identity and access (implemented). On-delete rule in the relationship label.
+erDiagram
+    USER ||--o| PROFILE : "CASCADE"
+    USER ||--o{ ADDRESS : "CASCADE"
+    USER ||--o| SELLER : "CASCADE"
+    USER ||--o| ADMIN_MFA_DEVICE : "CASCADE"
+    USER ||--o{ ADMIN_MFA_CHALLENGE : "CASCADE"
+    SELLER ||--o{ SELLER_EXIT_CASE : "PROTECT"
+    SELLER_EXIT_CASE ||--o{ SELLER_EXIT_EVENT : "PROTECT"
+    SELLER ||--o{ SELLER_TRANSLATION : "CASCADE"
+    USER ||--o{ USER_ROLE : "CASCADE"
+    ROLE ||--o{ USER_ROLE : "CASCADE"
+    ROLE ||--o{ ROLE_PERMISSION : "CASCADE"
+    PERMISSION ||--o{ ROLE_PERMISSION : "CASCADE"
+    USER }o--o{ ROLE : "User.roles M2M"
+    USER ||--o{ ADMIN_LOG : "SET_NULL"
+
+    USER {
+        bigint id PK
+        string email
+        string phone
+        int auth_version "bumped to revoke tokens"
+        bool is_staff
+        bool is_superuser
+        bool is_deleted
+        bool email_verified
+    }
+    SELLER {
+        bigint id PK
+        bigint user_id FK
+        string status "approval state"
+    }
+    OTP {
+        bigint id PK
+        string email
+        datetime expires_at
+    }
+    SECURITY_NOTICE {
+        uuid id PK
+        string recipient
+        string event "delivery retried by Beat task"
+    }
+    USER_ROLE {
+        bigint user_id FK
+        bigint role_id FK
+        bool is_active
+        datetime expires_at
+    }

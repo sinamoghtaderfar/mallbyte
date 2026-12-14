@@ -1,0 +1,34 @@
+%% Sequence: return approval, verified refund and closing (implemented).
+%% returns/services.py, settlements/gateway_bridge.py:179-200, settlements/services.py:171-310
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    actor A as Returns staff
+    participant RV as ReturnRequestViewSet
+    participant RS as returns.services
+    participant PSP as Gateway adapter, external
+    participant BR as RefundConfirmationView
+    participant SS as post_verified_refund
+    participant DB as PostgreSQL
+    C->>RV: POST /api/returns/requests/ items, reason, resolution
+    RV->>RS: create_return_request, status submitted
+    A->>RV: POST approve with approved amounts
+    RV->>RS: approve_return_request, status approved
+    C->>RV: POST requests/id/shipment/ tracking, status waiting_for_item
+    A->>RV: POST mark-received
+    RV->>RS: status item_received
+    Note over A,PSP: money movement happens outside Mallbyte
+    PSP->>BR: POST /api/settlements/integrations/refund-confirmed/ HMAC
+    BR->>SS: post_verified_refund
+    SS->>DB: lock Order, Payment, ReturnRequest, allocations, sellers
+    SS->>DB: ConfirmedRefund, RefundAllocation, seller ledger debit
+    opt total confirmed equals captured amount
+        SS->>DB: Payment refunded, Order refunded, OrderStatusHistory
+    end
+    A->>RV: POST mark-refunded
+    RV->>RS: require confirmed refunds equal total_approved_amount
+    RS->>DB: status refunded, items refunded, history, notification
+    opt saleable goods
+        A->>RV: POST requests/id/items/item_id/restock/
+        RV->>DB: StockMovement return, ReturnStockRestoration
+    end

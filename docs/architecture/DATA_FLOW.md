@@ -1,0 +1,296 @@
+# Data flow
+
+How data moves through Mallbyte, as implemented at baseline `9f5f2cf`. Synchronous flows run inside one HTTP request and one database transaction; asynchronous flows go through Celery. Authentication sequences are in [API_ARCHITECTURE.md](API_ARCHITECTURE.md).
+
+## Commerce data flow
+
+Dashed edges run only when `SETTLEMENTS_LEDGER_ENABLED` is true (default false, `backend/config/settings/base.py:86`).
+
+<!-- diagram: dataflow-commerce.mmd -->
+```mermaid
+%% Data flow: cart to settlement (implemented). Dashed = only when SETTLEMENTS_LEDGER_ENABLED.
+flowchart LR
+    cart[("Cart, CartItem")]
+    order[("Order, OrderItem snapshot,<br/>SellerOrderFulfillment")]
+    stock[("Stock.reserved_quantity")]
+    ledger[("StockMovement sale, return")]
+    pay[("Payment, PaymentEvent")]
+    alloc[("ItemAllocation")]
+    sle[("SellerLedgerEntry")]
+    ship[("Shipment, ShipmentEvent")]
+    ret[("ReturnRequest, ReturnItem")]
+    cref[("ConfirmedRefund, RefundAllocation")]
+    payout[("ConfirmedPayout")]
+    notif[("Notification")]
+    hist[("OrderStatusHistory, fulfilment history")]
+
+    cart -->|"checkout: copy price, name, SKU"| order
+    order -->|"reserve per item, first active warehouse"| stock
+    order -.->|"build_order_allocations"| alloc
+    order -->|"payment attempt"| pay
+    pay -->|"capture: release reservation"| stock
+    pay -->|"capture: negative sale movement"| ledger
+    pay -.->|"post_captured_payment"| sle
+    order -->|"per seller"| ship
+    ship -->|"aggregate status sync"| order
+    order -->|"delivered items"| ret
+    ret -->|"signed refund confirmation"| cref
+    cref -.->|"seller reversal"| sle
+    ret -->|"manual restock"| ledger
+    payout -.->|"payout debit"| sle
+    order --> hist
+    order --> notif
+    ret --> notif
+    ship --> notif
+```
+
+_Source: [diagrams/dataflow-commerce.mmd](diagrams/dataflow-commerce.mmd)_
+
+## Checkout
+
+<!-- diagram: seq-checkout.mmd -->
+```mermaid
+%% Sequence: checkout and order creation (implemented).
+%% orders/views.py:283 checkout action -> CheckoutSerializer.create (orders/serializers.py:712-806)
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant FE as Next.js client
+    participant V as OrderViewSet.checkout
+    participant S as CheckoutSerializer
+    participant DB as PostgreSQL
+    participant ST as Stock.reserve
+    participant D as discounts.services
+    C->>FE: confirm address and code
+    FE->>V: POST /api/orders/orders/checkout/ with Idempotency-Key
+    V->>S: is_valid, save
+    S->>DB: atomic, lock Cart
+    alt key already used by this user
+        S->>DB: find Order by user and checkout_key
+        S-->>V: same order, or 400 if fingerprint differs
+    else new checkout
+        S->>DB: lock cart items, seller users, products, seller profiles
+        S->>S: reject closed stores, inactive or unapproved products and sellers
+        S->>S: server shipping_charge, reject client mismatch
+        S->>D: validate_discount_for_cart
+        S->>DB: create Order pending_payment with reservation_expires_at
+        loop each cart item
+            S->>ST: reserve in first active warehouse with enough stock
+            ST->>DB: lock Stock row, reserved_quantity plus quantity
+            S->>DB: create OrderItem snapshot and SellerOrderFulfillment
+        end
+        S->>D: apply_discount_to_order, lock Discount, used_count plus 1
+        opt SETTLEMENTS_LEDGER_ENABLED
+            S->>DB: build_order_allocations
+        end
+        S->>DB: OrderStatusHistory, Notification order_created
+        S->>DB: clear cart
+    end
+    V-->>FE: 201 order
+```
+
+_Source: [diagrams/seq-checkout.mmd](diagrams/seq-checkout.mmd)_
+
+- Idempotency: `Idempotency-Key` header or `idempotency_key` body field; a replay with the same key and a different payload fingerprint is rejected (`backend/apps/orders/serializers.py:700-729`).
+- Stock is allocated to the first active warehouse that can cover the full line quantity; lines are never split across warehouses (`backend/apps/orders/serializers.py:808-818`).
+- Notifications are database rows created inside the checkout transaction, so a rollback removes them as well.
+
+## Payment capture
+
+<!-- diagram: seq-payment-capture.mmd -->
+```mermaid
+%% Sequence: payment attempt and capture (implemented). Three entry points reach
+%% Payment.mark_success; only the mock view writes the payment_success event and notification.
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant FE as Next.js payment simulator
+    participant PV as PaymentViewSet
+    participant BR as CaptureConfirmationView
+    participant PSP as Gateway adapter, external
+    participant PM as Payment.mark_success
+    participant DB as PostgreSQL
+    C->>FE: pay
+    FE->>PV: POST /api/payments/payments/ provider mock
+    PV->>DB: lock Order, recheck pending and reservation, reuse or create Payment pending, PaymentEvent payment_created
+    alt DEBUG with SETTLEMENTS_ALLOW_MOCK_SUCCESS
+        FE->>PV: POST /payments/id/mark-success/
+        PV->>PM: mark_success
+        PV->>DB: PaymentEvent payment_success, Notification payment_successful
+    else production: signed bridge, needs SETTLEMENTS_LEDGER_ENABLED
+        PSP->>BR: POST /api/settlements/integrations/capture-confirmed/ HMAC
+        BR->>DB: lock Order then Payment, check provider, amount, currency, duplicate reference
+        Note over BR: provider mock rejected unless signed mock events are allowed, DEBUG only
+        BR->>PM: mark_success
+    end
+    PM->>DB: lock Order then Payment, verify pending, amount, reservation not expired
+    loop each OrderItem
+        PM->>DB: lock Stock, release reservation, StockMovement sale negative quantity
+    end
+    PM->>DB: Payment success, Order.mark_paid
+    opt SETTLEMENTS_LEDGER_ENABLED
+        PM->>DB: post_captured_payment ledger entries
+    end
+    PM->>DB: fulfilments paid with history, OrderStatusHistory, cancel other pending attempts
+```
+
+_Source: [diagrams/seq-payment-capture.mmd](diagrams/seq-payment-capture.mmd)_
+
+- The only provider a client can choose is `mock` (`backend/apps/payments/serializers.py:171-176`).
+- Production settings force `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false (`backend/config/settings/production.py:9-11`), and the signed bridge answers 503 while the ledger flag is off (`backend/apps/settlements/gateway_bridge.py:122-123`). With the shipped configuration no request can complete a payment in production (ARCH-001, confirmed by code reading).
+- `payment_success` events and the `payment_successful` notification are written only by the mock view (`backend/apps/payments/views.py:156-176`); the bridge and demo paths skip them (ARCH-002, confirmed by an executed probe).
+
+## Refund
+
+<!-- diagram: seq-refund.mmd -->
+```mermaid
+%% Sequence: return approval, verified refund and closing (implemented).
+%% returns/services.py, settlements/gateway_bridge.py:179-200, settlements/services.py:171-310
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    actor A as Returns staff
+    participant RV as ReturnRequestViewSet
+    participant RS as returns.services
+    participant PSP as Gateway adapter, external
+    participant BR as RefundConfirmationView
+    participant SS as post_verified_refund
+    participant DB as PostgreSQL
+    C->>RV: POST /api/returns/requests/ items, reason, resolution
+    RV->>RS: create_return_request, status submitted
+    A->>RV: POST approve with approved amounts
+    RV->>RS: approve_return_request, status approved
+    C->>RV: POST requests/id/shipment/ tracking, status waiting_for_item
+    A->>RV: POST mark-received
+    RV->>RS: status item_received
+    Note over A,PSP: money movement happens outside Mallbyte
+    PSP->>BR: POST /api/settlements/integrations/refund-confirmed/ HMAC
+    BR->>SS: post_verified_refund
+    SS->>DB: lock Order, Payment, ReturnRequest, allocations, sellers
+    SS->>DB: ConfirmedRefund, RefundAllocation, seller ledger debit
+    opt total confirmed equals captured amount
+        SS->>DB: Payment refunded, Order refunded, OrderStatusHistory
+    end
+    A->>RV: POST mark-refunded
+    RV->>RS: require confirmed refunds equal total_approved_amount
+    RS->>DB: status refunded, items refunded, history, notification
+    opt saleable goods
+        A->>RV: POST requests/id/items/item_id/restock/
+        RV->>DB: StockMovement return, ReturnStockRestoration
+    end
+```
+
+_Source: [diagrams/seq-refund.mmd](diagrams/seq-refund.mmd)_
+
+Money never moves inside Mallbyte. Staff can mark a return refunded only after the external adapter has posted signed refund confirmations whose sum equals the approved amount (`backend/apps/returns/services.py:458-465`).
+
+## Inventory reservation
+
+<!-- diagram: flow-inventory-reservation.mmd -->
+```mermaid
+%% Inventory reservation lifecycle (implemented). Quantities refer to one Stock row
+%% (product, warehouse). Physical quantity changes only through StockMovement.save.
+flowchart TD
+    start(["Checkout item"]) --> pick["Lock active-warehouse Stock rows ordered by pk<br/>orders/serializers.py:808-818"]
+    pick --> enough{"quantity - reserved >= requested?"}
+    enough -->|"no, try next warehouse"| pick
+    enough -->|"none left"| fail(["400 Not enough stock"])
+    enough -->|"yes"| reserve["Stock.reserve<br/>commercial access check, lock, reserved += n"]
+    reserve --> held(["Held until Order.reservation_expires_at<br/>ORDER_RESERVATION_TTL_SECONDS, default 1800"])
+    held --> cap{"Outcome"}
+    cap -->|"capture"| sale["Payment.mark_success<br/>release_reservation, then StockMovement sale -n<br/>quantity -= n"]
+    cap -->|"customer cancel"| rel["Order.cancel<br/>release_reservation, restore discount usage,<br/>cancel pending payments"]
+    cap -->|"TTL passed"| exp["Beat every 60 s: expire_pending_orders<br/>calls Order.cancel per order"]
+    exp --> rel
+    sale --> later{"Return accepted and saleable?"}
+    later -->|"yes, staff confirms"| restock["StockMovement return +n<br/>ReturnStockRestoration"]
+    later -->|"no"| done(["Done"])
+    rel --> done
+    restock --> done
+```
+
+_Source: [diagrams/flow-inventory-reservation.mmd](diagrams/flow-inventory-reservation.mmd)_
+
+A failed payment keeps the reservation (`Payment.mark_failed` docstring, `backend/apps/payments/models.py:335-340`); the customer can retry until `reservation_expires_at`, after which the Beat task cancels the order.
+
+## Celery task processing
+
+<!-- diagram: flow-celery-processing.mmd -->
+```mermaid
+%% Celery task processing (implemented). One default queue; no task routes are configured.
+flowchart LR
+    subgraph producers["Producers"]
+        req["API requests<br/>on_commit enqueue"]
+        beatp["Celery Beat x1"]
+        cmd["management commands"]
+    end
+    subgraph schedules["Schedule sources"]
+        s1["CELERY_BEAT_SCHEDULE in settings<br/>retry-security-notices 300 s<br/>expire-pending-order-reservations 60 s"]
+        s2["setup_observability_scheduler<br/>run by initialize_platform"]
+        s3["mediaopt.runtime.reconcile_schedules<br/>run by initialize_platform and Beat start"]
+        s4["setup_analytics_report_scheduler<br/>manual, opt-in"]
+        s5["install_financial_audit_schedule<br/>manual, opt-in"]
+    end
+    broker[("Redis db 0 broker")]
+    results[("Redis db 2 results")]
+    worker["celery_worker<br/>CELERY_TASK_TIME_LIMIT 30 min"]
+    subgraph tasks["Registered tasks"]
+        t1["accounts.retry_security_notices"]
+        t2["orders.expire_pending_orders"]
+        t3["observability: health snapshot, cleanup,<br/>AI diagnosis"]
+        t4["mediaopt: optimize_image, backfill, probes"]
+        t5["analytics: generate report, run due schedules"]
+        t6["settlements: daily, manual and recovery audits"]
+    end
+    tl[("CeleryTaskLog via signals")]
+    s1 & s2 & s3 & s4 & s5 --> beatp
+    beatp --> broker
+    req --> broker
+    cmd --> broker
+    broker --> worker
+    worker --> t1 & t2 & t3 & t4 & t5 & t6
+    worker --> results
+    worker --> tl
+```
+
+_Source: [diagrams/flow-celery-processing.mmd](diagrams/flow-celery-processing.mmd)_
+
+| Aspect | Implementation | Evidence |
+| --- | --- | --- |
+| Broker and results | Redis; JSON serialization only | `backend/config/settings/base.py:245-258` |
+| Enqueue after commit | `transaction.on_commit` for report generation, media jobs, security notices and AI diagnosis | `backend/apps/analytics/tasks.py:140,153`, `backend/apps/mediaopt/apps.py:32-35`, `backend/apps/accounts/security_mail.py:25`, `backend/apps/observability/workflow_views.py:223-231` |
+| Direct enqueue | Manual financial audit calls `.delay()` inside the request (and its transaction) and answers 503 if the broker is unavailable | `backend/apps/settlements/monitoring_views.py:86-100` |
+| Retries | Explicit on settlement audits, report generation; `acks_late` and `reject_on_worker_lost` on image optimisation | `backend/apps/settlements/tasks.py:25-58`, `backend/apps/mediaopt/tasks.py:14` |
+| Time limits | Global hard limit 30 minutes; per-task soft limits on media tasks | `backend/config/settings/base.py:262` |
+| Queues | One default queue; no `task_routes` | `backend/config/settings/base.py` (no routing settings) |
+| Visibility | `CeleryTaskLog` rows from `task_prerun` / `task_postrun` signals | `backend/apps/observability/signals.py` |
+
+Failure behaviour: if Redis is down, `.delay()` raises inside the calling request. Media optimisation and security notices register their publish with `on_commit(..., robust=True)`, and analytics report dispatch catches publish errors and leaves a pending row for the scheduler (`backend/apps/analytics/tasks.py:97-103`); AI diagnosis marks the diagnosis failed when the publish fails. In all these paths the committed business transaction stands. The manual financial audit view publishes before commit and returns 503 on a broker error. Missed scheduled work (reservation expiry, notice retries) resumes on the next Beat tick once the broker is back.
+
+## Observability and reporting data flow
+
+<!-- diagram: dataflow-observability.mmd -->
+```mermaid
+%% Data flow: observability and reporting (implemented).
+flowchart LR
+    req["HTTP request"] --> mw["RequestLogMiddleware"]
+    mw -->|"insert after response, fail-open"| rl[("RequestLog")]
+    mw -->|"process_exception"| el[("ErrorLog")]
+    beat["Celery Beat"] -->|"collect snapshot task"| hs[("SystemHealthSnapshot")]
+    beat -->|"cleanup task, retention days from settings"| rl
+    beat --> el
+    celerysig["Celery task_prerun / task_postrun signals"] --> ctl[("CeleryTaskLog")]
+    rl --> metrics["metrics.py<br/>cached 30 s in default cache"]
+    el --> metrics
+    metrics --> dash["/api/observability/ dashboards"]
+    el --> inc[("Incident")]
+    inc -->|"optional Celery task"| ai[("AIDiagnosis")]
+    commerce[("orders, payments, returns,<br/>settlements tables")] -->|"read-only aggregates"| an["analytics services"]
+    an --> rep[("AnalyticsGeneratedReport<br/>file in private storage")]
+```
+
+_Source: [diagrams/dataflow-observability.mmd](diagrams/dataflow-observability.mmd)_
+
+- Retention: request logs, health snapshots and resolved error logs 30 days, audit log 365 days by default (`OBSERVABILITY_LOG_RETENTION_DAYS`, `OBSERVABILITY_AUDIT_RETENTION_DAYS`), applied by the cleanup task that `setup_observability_scheduler` installs.
+- Production disables storing tracebacks, exception messages and task results (`backend/config/settings/production.py`, end of file).
+- Analytics reads operational tables directly; there is no separate reporting store. Generated report files go to private storage (`backend/apps/analytics/models.py:299-302`).

@@ -1,0 +1,37 @@
+%% Sequence: checkout and order creation (implemented).
+%% orders/views.py:283 checkout action -> CheckoutSerializer.create (orders/serializers.py:712-806)
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant FE as Next.js client
+    participant V as OrderViewSet.checkout
+    participant S as CheckoutSerializer
+    participant DB as PostgreSQL
+    participant ST as Stock.reserve
+    participant D as discounts.services
+    C->>FE: confirm address and code
+    FE->>V: POST /api/orders/orders/checkout/ with Idempotency-Key
+    V->>S: is_valid, save
+    S->>DB: atomic, lock Cart
+    alt key already used by this user
+        S->>DB: find Order by user and checkout_key
+        S-->>V: same order, or 400 if fingerprint differs
+    else new checkout
+        S->>DB: lock cart items, seller users, products, seller profiles
+        S->>S: reject closed stores, inactive or unapproved products and sellers
+        S->>S: server shipping_charge, reject client mismatch
+        S->>D: validate_discount_for_cart
+        S->>DB: create Order pending_payment with reservation_expires_at
+        loop each cart item
+            S->>ST: reserve in first active warehouse with enough stock
+            ST->>DB: lock Stock row, reserved_quantity plus quantity
+            S->>DB: create OrderItem snapshot and SellerOrderFulfillment
+        end
+        S->>D: apply_discount_to_order, lock Discount, used_count plus 1
+        opt SETTLEMENTS_LEDGER_ENABLED
+            S->>DB: build_order_allocations
+        end
+        S->>DB: OrderStatusHistory, Notification order_created
+        S->>DB: clear cart
+    end
+    V-->>FE: 201 order

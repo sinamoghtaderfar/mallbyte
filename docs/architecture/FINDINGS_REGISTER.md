@@ -1,0 +1,354 @@
+# Findings register
+
+Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority. Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects.
+
+**Scales.** Severity: Critical (blocks a core business capability or loses data at scale), High (incorrect behaviour or data loss in a reachable path), Medium (structural problem with concrete cost), Low (maintainability or clarity). Priority: P0 before launch, P1 next iteration, P2 planned, P3 opportunistic. Complexity (estimate, one engineer familiar with the code): S up to 2 days, M 3 to 10 days, L more than 10 days.
+
+## Summary
+
+| ID | Title | Severity | Priority | Component | Complexity | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| ARCH-001 | No payment can be captured with the production configuration | Critical | P0 | payments, settlements, frontend payments | L | Code |
+| ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe |
+| ARCH-003 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 | High | P1 | products, inventory | M | Code + probe |
+| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code |
+| ARCH-005 | Business operations are spread across models, serializers, views and services | Medium | P2 | orders, payments, shipping | L | Code |
+| ARCH-006 | All business apps form one import cycle; the identity core depends on commerce | Medium | P2 | accounts, rbac, all apps | L | Code + measurement |
+| ARCH-007 | State machines are implicit, scattered and declare unreachable states | Medium | P2 | orders, returns, shipping | M | Code |
+| ARCH-008 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default | Medium | P2 | analytics, settlements, observability | S | Code |
+| ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe |
+| ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code (impact unmeasured) |
+| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code |
+| ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code |
+| ARCH-012 | Pending email verification exists only in Redis | Low | P3 | accounts | S | Code |
+| ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code |
+| ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code |
+
+---
+
+## ARCH-001: No payment can be captured with the production configuration
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Critical / P0 (launch blocker; production has never been deployed) |
+| Component | `payments`, `settlements` signed bridge, `frontend/src/features/payments` |
+| References | `backend/apps/payments/serializers.py:171-176`; `backend/config/settings/base.py:86-95`; `backend/config/settings/production.py:9-11`; `backend/apps/payments/views.py:126-130`; `backend/apps/settlements/gateway_bridge.py:121-123,140-176`; `backend/apps/payments/models.py:30-34`; `frontend/src/features/payments/components/payment-simulator.tsx:132`; `backend/.env.production.example` |
+
+**Evidence.** (1) Clients can create payments only with provider `mock`. (2) Production forces `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false, so the mock success endpoint returns 403 and the demo gateway is off. (3) The signed capture endpoint returns 503 unless `SETTLEMENTS_LEDGER_ENABLED` is true, and rejects `mock` payments when signed mock events are disallowed. (4) `zarinpal` and `stripe` exist only as enum values; no gateway client, redirect flow or adapter exists in the repository. (5) The frontend payment page is a simulator calling `mark-success`. (6) Neither `SETTLEMENTS_LEDGER_ENABLED` nor the bridge secrets appear in `backend/.env.production.example`, and no document describes the bridge contract. Result: with the shipped production settings there is no request sequence that moves a payment to `success`.
+
+**Root cause.** Payment capture was designed around an external adapter that posts signed confirmations, and capture enablement was tied to the settlement-ledger rollout flag; the customer-facing provider flow was never built.
+
+**Impact.** Technical: orders can be created and stock reserved, but every order expires after the reservation TTL. Business: the marketplace cannot take money in production. Not an active incident because production has not been deployed.
+
+**Recommendation.** Decide the PSP and integration model ([ADR-0103](adr/0103-payment-gateway-port.md)). Introduce a payment-gateway port with a mock adapter (DEBUG only) and a real adapter; let `PaymentCreateSerializer` accept configured real providers; decouple capture enablement from `SETTLEMENTS_LEDGER_ENABLED` with its own explicit setting; document the bridge contract and add every required variable to `backend/.env.production.example` and [docs/deployment.md](../deployment.md); add "real payment capture verified in staging" to the release gates in [docs/migration-report.md](../migration-report.md).
+
+**Dependencies and regression risks.** Depends on a business decision on the PSP. Touches the capture lock order (Order → Payment → Stock) and the ledger posting; existing settlement and checkout tests must stay green. Risk of enabling real money flows without the ledger: keep `post_captured_payment` behaviour unchanged when the ledger flag is off.
+
+**Acceptance criteria.** In a staging deployment with production settings: a customer completes checkout, pays through the chosen provider, the order becomes `paid`, stock moves from reserved to sold, and a `payment_success` event exists. A test with `DEBUG=False` proves that `mock` cannot be created or captured. `.env.production.example` lists every variable the flow needs.
+
+---
+
+## ARCH-002: Verified capture skips the payment-success event and customer notification
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | High / P1 |
+| Component | `payments` |
+| References | `backend/apps/payments/views.py:116-176` (event at `:156`, notification at `:169-172`); `backend/apps/payments/models.py:165-333`; `backend/apps/settlements/gateway_bridge.py:171-175`; `backend/apps/settlements/demo_gateway.py:112` |
+
+**Evidence.** `Payment.mark_success` changes payment, order, stock and fulfilments but writes no `PaymentEvent(event_type="payment_success")` and no `payment_successful` notification; only the mock view adds them after calling it. Probe: calling `Payment.mark_success` (the method the signed bridge and demo gateway call) on a pending payment produced status `success`, order `paid`, **0** `payment_success` events and **0** `payment_successful` notifications.
+
+**Root cause.** Audit and notification side effects were placed in the HTTP view rather than in the domain operation, and later entry points reused only the domain method.
+
+**Impact.** Technical: payment event history differs by entry point; `PaymentEvent` cannot be used as a complete audit trail. Business: customers paying through the real (bridge) path receive no payment confirmation notification.
+
+**Recommendation.** Move event creation and the notification into a single `capture_payment` application service (or into `mark_success`), with the notification published after commit; make all three entry points call it.
+
+**Dependencies and regression risks.** Small change; ensure the mock path does not then write two events. Coordinate with ARCH-001 and ARCH-005.
+
+**Acceptance criteria.** A test per entry point (mock view, demo gateway, signed bridge) asserts exactly one `payment_success` event and one `payment_successful` notification per capture, and none on idempotent replay.
+
+---
+
+## ARCH-003: Catalog hard deletes erase the inventory ledger; protected deletes return 500
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | High / P1 |
+| Component | `products`, `inventory` |
+| References | `backend/apps/products/views.py:77-83,123-124,245-247`; `backend/apps/products/models.py:84,91`; `backend/apps/inventory/models.py:135,297,480` |
+
+**Evidence.** Category and product deletion call `instance.delete()`. `Product.category`, `Category.parent`, `Stock.product`, `StockMovement.product` and `StockTransfer.product` cascade. `remove_catalog_record` translates `ProtectedError` only for CMS banners and re-raises anything else. Probes through the API as a superuser: deleting a category whose product had a purchase movement returned **204** and removed the product and its `StockMovement` (1 → 0 rows); deleting a category whose product had an order item returned **500**.
+
+**Root cause.** Delete rules were chosen per relation without a policy for records that carry history; the API exposes hard delete for catalog entities.
+
+**Impact.** Technical: the immutable stock ledger can be erased indirectly, and a deletion that touches products of other sellers happens in one call. Business: lost inventory audit trail; staff see server errors instead of an actionable message.
+
+**Recommendation.** Treat catalog entities with history as retire-only: deactivate instead of delete when stock, movements or orders exist; change `StockMovement.product` (and `Stock.product`) to `PROTECT` in a migration; return 409 with a clear message for protected deletes ([ADR-0104](adr/0104-retain-history-on-catalog-delete.md)).
+
+**Dependencies and regression risks.** Requires a schema migration (out of scope for this phase). Seller UI flows that delete products need a "retire" path. Check `CartItem` and `Wishlist` cascades, which are acceptable to keep.
+
+**Acceptance criteria.** Deleting a category or product that has stock movements or order items returns 409 and changes nothing; the movement count is unchanged; deleting an entity without history still works; tests cover both.
+
+---
+
+## ARCH-004: Every Bearer request runs in one transaction holding the caller's user-row lock
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Medium / P2 |
+| Component | `apps.accounts.mfa_authentication` |
+| References | `backend/apps/accounts/mfa_authentication.py:13-34,62-67`; `backend/config/settings/base.py:80`; `backend/apps/accounts/views.py:729-756` |
+
+**Evidence.** `BearerTransactionMiddleware` wraps every `/api/` request carrying a Bearer header in `transaction.atomic()` and rolls back only for status ≥ 500. Inside it, `MFAGuardedJWTAuthentication.get_user` runs `select_for_update(no_key=True)` on the user row. The email-verification request sends mail over SMTP inside this transaction. No document describes the design.
+
+**Root cause.** Intentional ordering between a request and concurrent privilege or security changes (the middleware docstring: "keep a verified request and any competing privilege change in commit order"), applied globally rather than to privileged operations.
+
+**Impact.** Technical: concurrent Bearer requests from one user are serialised; any slow work (SMTP, large exports, report queries) holds a connection, a transaction and the row lock for its full duration; `on_commit` hooks run only at the end of the request; partial work before a handled 4xx commits. Business: degraded responsiveness for users whose pages issue parallel API calls, and for staff running long exports. Magnitude not measured.
+
+**Recommendation.** Record the decision ([ADR-0003](adr/0003-request-scoped-transaction.md)); keep the guarantee for privilege-sensitive endpoints, and evaluate scoping the user lock to those endpoints or to a short check at the start of the request. Move SMTP out of request transactions (on-commit Celery task, as security notices already do). Measure with the existing load-test assets before and after.
+
+**Dependencies and regression risks.** Security-relevant: coordinate with Phase 4. Changing transaction scope changes rollback behaviour of views that rely on it; audit views without their own `atomic` before changing.
+
+**Acceptance criteria.** ADR accepted; a test documents the chosen behaviour for concurrent same-user requests; no network I/O runs inside a request transaction (checked by a test that patches SMTP and asserts it runs after commit).
+
+---
+
+## ARCH-005: Business operations are spread across models, serializers, views and services
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Medium / P2 |
+| Component | `orders`, `payments`, `shipping`, `inventory` (contrast: `returns`, `settlements`) |
+| References | `backend/apps/orders/serializers.py:712-806`; `backend/apps/orders/models.py:309-419`; `backend/apps/orders/views.py:376-500`; `backend/apps/payments/models.py:165-333`; `backend/apps/payments/views.py:116-176`; `backend/apps/orders/services.py`, `backend/apps/payments/services.py`, `backend/apps/shipping/services.py`, `backend/apps/inventory/services.py` |
+
+**Evidence.** Checkout runs inside `CheckoutSerializer.create`; order cancellation, payment capture and shipment transitions are model methods that write to other apps; the seller and staff order transitions are written inline in view actions; `returns` and `settlements` use service functions. The `services.py` files of four commerce apps contain only notification helpers. Non-test code has 60 `transaction.atomic` uses in view modules versus 20 in service and workflow modules.
+
+**Root cause.** Organic growth without a single convention; the service-layer rule in `.claude/skills/mallbyte-backend/SKILL.md` postdates most of this code.
+
+**Impact.** Technical: no single place to find or test a use case; side effects diverge by entry point (ARCH-002); serializers and models import across apps, adding to ARCH-006. Business: slower, riskier change in checkout and payment code.
+
+**Recommendation.** Introduce application services per commerce use case (`checkout`, `cancel_order`, `start_payment`, `capture_payment`, `seller_start_preparation`, `ship`, `deliver`) that own the transaction and on-commit side effects; views and serializers call them; model methods keep only invariants of their own aggregate. Migrate one use case at a time behind existing tests ([ADR-0101](adr/0101-application-service-layer.md)).
+
+**Dependencies and regression risks.** Pure refactor; risk concentrated in lock order and transaction boundaries. Existing integrity tests (`test_checkout_integrity.py`, `test_payment_integrity.py`, settlement tests) are the safety net.
+
+**Acceptance criteria.** For each migrated use case: one service function, called by every entry point; no `transaction.atomic` left in its view or serializer; all existing tests pass unchanged; `services.py` names match contents.
+
+---
+
+## ARCH-006: All business apps form one import cycle; the identity core depends on commerce
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Medium / P2 |
+| Component | `accounts`, `rbac`, all apps |
+| References | [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md); `backend/apps/accounts/lifecycle.py:5-7`; `backend/apps/accounts/offboarding_readiness.py:12-16`; `backend/apps/accounts/offboarding.py:11-14`; `backend/apps/rbac/super_admin.py:16-24`; `backend/apps/returns/models.py:11`; `backend/apps/support/models.py:11` |
+
+**Evidence.** Module-level imports alone connect 17 apps into one strongly connected component, with 14 direct two-way pairs. `accounts` imports `orders`, `products`, `settlements`, `returns`, `shipping`, `support` and `reviews`; `rbac.super_admin` imports `accounts`, `orders`, `products` and `support`.
+
+**Root cause.** Cross-context orchestration (seller offboarding readiness, account lifecycle, super-admin overview) was added to the identity apps; there is no dependency rule or automated check.
+
+**Impact.** Technical: no app can be loaded, tested or reasoned about alone; import-order failures are avoided only by function-local imports; blast radius of a change in `accounts` is the whole backend. Business: slower onboarding and higher regression risk.
+
+**Recommendation.** Move seller lifecycle and offboarding orchestration into an orchestration module (for example `apps/seller_lifecycle/`) and super-admin aggregation into its own module; move `PrivateMediaStorage` from `support` into `apps/common`; adopt the dependency rules in [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md#dependency-rules) and enforce them with a standard-library AST test in the backend suite, starting with an allow-list of current violations that may only shrink ([ADR-0105](adr/0105-module-dependency-rules.md)).
+
+**Dependencies and regression risks.** Moving modules changes import paths and possibly migration references for storage classes (`PrivateMediaStorage` is referenced by migrations; keep a re-export). Do after ARCH-005 for the affected use cases.
+
+**Acceptance criteria.** `accounts` and `rbac` have no module-level imports of commerce apps; the dependency test passes and fails when a new forbidden import is added; the SCC no longer includes the identity apps.
+
+---
+
+## ARCH-007: State machines are implicit, scattered and declare unreachable states
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Medium / P2 |
+| Component | `orders`, `returns`, `shipping`, `payments` |
+| References | `backend/apps/returns/models.py:32-45`; `backend/apps/returns/services.py:227-472`; `backend/apps/returns/serializers.py:42-45`; `backend/apps/returns/admin.py:70-76`; `backend/apps/shipping/models.py:28-37,297-460`; `backend/apps/orders/models.py:149-162,515-519`; order writers listed in [DOMAIN_MODEL.md](DOMAIN_MODEL.md#order) |
+
+**Evidence.** Order status is written in five modules. Return statuses `draft`, `under_review`, `inspecting`, `refund_pending`, `replaced` and `closed` and shipment statuses `in_transit`, `out_for_delivery`, `failed` and `returned` are never assigned by application code (only a demo seeder sets `under_review`), yet guards accept them as sources. Return resolutions `replacement`, `store_credit` and `repair` are accepted but have no completing workflow. Django admin, when enabled outside production, can set return status freely.
+
+**Root cause.** Status enums were designed for future workflows; transitions were implemented as local guards rather than a shared table.
+
+**Impact.** Technical: adding or auditing a transition requires reading several modules; dead states mislead UI, analytics and reviewers. Business: customers can request resolutions the platform cannot complete.
+
+**Recommendation.** Declare one transition table per aggregate next to the model and route every status write through it; either implement or remove the unreachable states and unsupported resolutions (data check first; removal needs a migration). ([ADR-0102](adr/0102-explicit-state-transitions.md))
+
+**Dependencies and regression risks.** Frontend labels and analytics filters reference these values; check `frontend/messages/*/returns.json` and analytics services before removing. Removing choices requires a migration.
+
+**Acceptance criteria.** A test enumerates allowed transitions per aggregate and fails on any status write outside the table; every declared state is either reachable by a tested path or removed; unsupported resolutions are rejected or implemented.
+
+---
+
+## ARCH-008: Periodic tasks are registered in five places; analytics schedules and report recovery are off by default
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Medium / P2 |
+| Component | `analytics`, `settlements`, `observability`, `mediaopt`, settings |
+| References | `backend/config/settings/base.py:269-275`; `backend/apps/observability/management/commands/initialize_platform.py:26-28`; `backend/apps/analytics/management/commands/setup_analytics_report_scheduler.py`; `backend/apps/analytics/tasks.py:107-153`; `backend/apps/analytics/urls.py:47`; `backend/apps/settlements/management/commands/install_financial_audit_schedule.py`; `backend/apps/mediaopt/runtime.py:40-110` |
+
+**Evidence.** Schedules come from `CELERY_BEAT_SCHEDULE`, `setup_observability_scheduler`, `mediaopt.runtime.reconcile_schedules`, `setup_analytics_report_scheduler` and `install_financial_audit_schedule`. Only the first three run automatically. The API exposes `/api/analytics/report-schedules/`, but the dispatcher `run_due_analytics_report_schedules` (which also re-dispatches abandoned report jobs) is installed only by a manual command that no document mentions. The financial audit schedule is documented as opt-in in [backend/docs/FINANCIAL_AUDIT_RECOVERY.md](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md).
+
+**Root cause.** Each feature added its own registration mechanism.
+
+**Impact.** Technical: no single view of what runs periodically; `verify_platform_runtime` cannot assert completeness. Business: users can create report schedules that never produce reports on a default installation.
+
+**Recommendation.** One schedule registry reconciled by `initialize_platform`, with explicit enable flags for opt-in jobs and a runtime check listing expected tasks ([ADR-0106](adr/0106-schedule-registry.md)). Short term: call `setup_analytics_report_scheduler` from `initialize_platform` or document it in [docs/deployment.md](../deployment.md).
+
+**Dependencies and regression risks.** Must keep the singleton Beat guarantee and existing `PeriodicTask` names to avoid duplicates.
+
+**Acceptance criteria.** After `initialize_platform` on an empty database, every enabled job exists exactly once; creating a report schedule results in a generated report within one dispatcher interval in an integration test.
+
+---
+
+## ARCH-015: API error mapping is per call site with three body shapes and uncaught 500s
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Medium / P2 |
+| Component | All API views |
+| References | `backend/config/settings/base.py` (`REST_FRAMEWORK`, no `EXCEPTION_HANDLER`); `backend/apps/returns/views.py:201-212`; `backend/apps/settlements/gateway_bridge.py:131-136`; `backend/apps/rbac/views.py:62`; `backend/apps/products/views.py:80-83` |
+
+**Evidence.** 23 view-level `except` blocks translate Django `ValidationError`, mostly to 400 and in the bridge to 409. Error bodies use `{"detail": "..."}`, `{"detail": [...]}` or `{"error": "..."}` (31 sites). Anything not caught (`ProtectedError`, a Django `ValidationError` from a new code path) becomes 500; probe ARCH-003 reproduced one.
+
+**Root cause.** No project-level exception handler or error envelope.
+
+**Impact.** Technical: every new view must remember to translate domain errors; status codes for the same kind of conflict differ by endpoint. Business: users see generic server errors for expected conflicts.
+
+**Recommendation.** Add a DRF `EXCEPTION_HANDLER` that maps Django `ValidationError` to 400, domain conflicts and `ProtectedError` to 409, and emits one envelope with a stable `code`; migrate call sites gradually; document in the OpenAPI schema.
+
+**Dependencies and regression risks.** Changing bodies is an API contract change; update `frontend/src/lib/api/errors.ts` and tests in the same change.
+
+**Acceptance criteria.** No view catches Django `ValidationError` only to rebuild a response; a test asserts that a protected delete returns 409 with the standard envelope; OpenAPI validation still passes with `--fail-on-warn`.
+
+---
+
+## ARCH-009: Request logging writes to the primary database on every request
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Low / P3 (impact unmeasured) |
+| Component | `observability` |
+| References | `backend/apps/observability/middleware.py:16-31`; `backend/apps/observability/services.py:92`; `backend/config/settings/base.py` (`OBSERVABILITY_EXCLUDED_PATH_PREFIXES`) |
+
+**Evidence.** One `RequestLog` insert per request outside excluded prefixes, synchronously after the response is built; failures are swallowed.
+
+**Root cause.** Self-contained observability without an external log pipeline.
+
+**Impact.** Adds one write per request to the transactional database and grows a large table that the cleanup task trims. Whether this matters at expected traffic is unknown.
+
+**Recommendation.** Measure with the load-test suite; if significant, sample successful requests or write structured logs to stdout and keep only errors and slow requests in the database.
+
+**Acceptance criteria.** A recorded load-test result comparing p95 latency and database write rate with logging on and off; decision recorded.
+
+---
+
+## ARCH-010: One Celery queue for all workloads; inconsistent task naming
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Low / P3 |
+| Component | Celery configuration |
+| References | `backend/config/settings/base.py:245-264`; `compose.yaml` (`--concurrency=2`); `backend/config/celery.py:17-19`; `backend/apps/observability/tasks.py:11,26`; `backend/apps/analytics/tasks.py:24,29,107` |
+
+**Evidence.** No `task_routes` or queues; long jobs (reports, audits, media optimisation; 30-minute hard limit) share workers with the 60-second reservation-expiry job and security-notice retries. Several tasks rely on implicit names while others set `name=` explicitly.
+
+**Impact.** Under load, time-sensitive jobs can wait behind long ones. Correctness is preserved because capture rechecks the reservation deadline. Implicit names break if modules move (relevant to ARCH-006).
+
+**Recommendation.** Add explicit names to all tasks; when measured latency warrants it, route long-running tasks to a second queue served by the same image.
+
+**Acceptance criteria.** Every `@shared_task` has `name=`; a test asserts it. Queue split only with a measured need.
+
+---
+
+## ARCH-011: Documentation drift: permission cache and backend structure
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Low / P3 |
+| Component | `.claude/skills/mallbyte-database/SKILL.md:15`, `.claude/skills/mallbyte-security/SKILL.md:30`, `backend/README.md:171-205`, `backend/apps/rbac/utils.py:6-7,48-58` |
+
+**Evidence.** The skills say role or grant writes must invalidate the RBAC permission cache, but `get_user_permissions` reads the database every time and its docstring explains why caching was removed; `clear_user_permissions_cache` deletes a key nothing writes. `backend/README.md` lists 15 apps and omits `settlements`, `localization`, `mediaopt` and `common`.
+
+**Impact.** Contributors follow obsolete rules or reintroduce a cache that the code deliberately avoids.
+
+**Recommendation.** Update the two skills and `backend/README.md`; remove or document the vestigial cache helpers.
+
+**Acceptance criteria.** No document claims a permission cache; `backend/README.md` structure matches `INSTALLED_APPS`.
+
+---
+
+## ARCH-012: Pending email verification exists only in Redis
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Low / P3 |
+| Component | `accounts` |
+| References | `backend/apps/accounts/utils.py:8-34`; `.claude/skills/mallbyte-database/SKILL.md` ("never store the only copy of data in Redis") |
+
+**Evidence.** The verification token hash, target email and security epoch are stored only under `email_verify_<id>` with a one-hour TTL.
+
+**Impact.** A cache flush or eviction silently invalidates outstanding verification links; behaviour contradicts the project's own rule. Users can request a new link, so impact is low.
+
+**Recommendation.** Either document this as an accepted exception (short-lived, reproducible state) in the database skill, or persist pending verifications in a table like `OTP`.
+
+**Acceptance criteria.** The rule and the code agree.
+
+---
+
+## ARCH-013: Oversized modules and demo code inside production apps
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Low / P3 |
+| Component | `analytics`, `accounts`, `support`, `orders`, `settlements` |
+| References | `backend/apps/analytics/services.py` (1,631 lines); `backend/apps/support/views.py` (917); `backend/apps/accounts/views.py` (905); `backend/apps/orders/serializers.py` (862); `backend/apps/analytics/marketplace_demo/fixture.py` (726); `backend/apps/analytics/management/commands/seed_analytics_demo.py` (841); `backend/apps/settlements/demo_gateway.py` |
+
+**Evidence.** Large multi-purpose modules; demo fixtures and demo endpoints ship in the production image and are disabled by settings rather than excluded.
+
+**Impact.** Harder review and navigation; demo code adds cross-app imports (`analytics` → `settlements` services) to the production dependency graph.
+
+**Recommendation.** Split `analytics/services.py` by report family; move demo tooling into a dedicated app that is installed only when a demo setting is on.
+
+**Acceptance criteria.** No module above an agreed size threshold without a recorded reason; production `INSTALLED_APPS` excludes demo tooling.
+
+---
+
+## ARCH-014: Frontend route guards chosen by path prefix; feature-level cycles
+
+| Field | Value |
+| --- | --- |
+| Severity / Priority | Low / P3 |
+| Component | `frontend/src/app/[locale]/(admin)/admin/layout.tsx`, `frontend/src/features/*` |
+| References | `frontend/src/app/[locale]/(admin)/admin/layout.tsx:12-19`; [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md#frontend-feature-dependencies) |
+
+**Evidence.** The admin layout picks one of five guard components with string prefix checks; the same areas are also listed in `src/components/layout/workspace-nav.ts`. Eight two-way feature import pairs exist.
+
+**Impact.** Adding an admin area requires remembering a second place; a missed prefix falls back to the generic admin guard (the API still enforces access).
+
+**Recommendation.** Derive guards from the workspace navigation definition or from nested route-group layouts; move shared types used across features into the owning feature's `types.ts` and import one way.
+
+**Acceptance criteria.** One declaration per admin area; a test fails if an admin route has no explicit guard.
+
+---
+
+## Potential risks (not confirmed defects)
+
+| ID | Risk | Why it is not a finding | What would confirm it |
+| --- | --- | --- | --- |
+| R-01 | Horizontal scaling needs shared media storage | Single-host deployment is the documented target | A decision to run more than one API host |
+| R-02 | Redis is one instance for broker, cache, throttles and results | Production uses an external managed service whose availability guarantees are unknown | Provider SLA and failover test |
+| R-03 | Analytics queries run on the primary database | No measurement of report cost | `EXPLAIN` and timing of large reports on realistic data |
+| R-04 | Frontend and API must deploy together (no API versioning) | Release workflow deploys both from one commit | A need for independent client releases (mobile app) |
+| R-05 | `RequestLog` table growth between cleanups | Cleanup task exists; volume unknown | Table size at expected traffic |
+
+## Unverified assumptions
+
+- The external payment adapter might exist outside this repository; nothing in the repository references one.
+- Production infrastructure (proxy, managed PostgreSQL and Redis, backups) is operator-supplied and was not observable.
+- No performance, load or failover measurements were taken; statements about throughput are structural only.
+
+## Deferred to Phase 4 (security audit)
+
+Observed during this audit and not assessed here: OTP codes are stored and compared in plain text (`backend/apps/accounts/models.py:354`, `:395-430`); base settings default to `DEBUG=True`, a placeholder `SECRET_KEY` and `ALLOWED_HOSTS="*"` and rely on `production.py` overrides (`backend/config/settings/base.py`); password login at `/api/auth/token/` coexists with OTP sign-in; the observability host runner can restart containers on approved requests; incident data is sent to an LLM provider when configured; the request-scoped user lock (ARCH-004) is part of the revocation model.

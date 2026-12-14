@@ -1,0 +1,42 @@
+%% ERD: catalog and inventory (implemented). On-delete rule in the relationship label.
+erDiagram
+    CATEGORY ||--o{ CATEGORY : "parent CASCADE"
+    CATEGORY ||--o{ PRODUCT : "CASCADE"
+    BRAND ||--o{ PRODUCT : "SET_NULL"
+    USER ||--o{ PRODUCT : "seller CASCADE"
+    PRODUCT ||--o{ PRODUCT_IMAGE : "CASCADE"
+    PRODUCT ||--o{ PRODUCT_VARIANT : "CASCADE"
+    PRODUCT ||--o{ PRODUCT_TRANSLATION : "CASCADE"
+    PRODUCT ||--o{ STOCK : "CASCADE"
+    WAREHOUSE ||--o{ STOCK : "PROTECT"
+    PRODUCT ||--o{ STOCK_MOVEMENT : "CASCADE"
+    WAREHOUSE ||--o{ STOCK_MOVEMENT : "PROTECT"
+    PRODUCT ||--o{ STOCK_TRANSFER : "CASCADE"
+    WAREHOUSE ||--o{ STOCK_TRANSFER : "from/to PROTECT"
+    WAREHOUSE ||--o{ WAREHOUSE_MEMBERSHIP : "CASCADE"
+    PRODUCT ||--o{ BANNER : "PROTECT"
+    CATEGORY ||--o{ BANNER : "PROTECT"
+
+    PRODUCT {
+        bigint id PK
+        bigint seller_id FK
+        bigint category_id FK
+        string sku
+        decimal price "IRR, 0 decimals"
+        string status "moderation"
+        bool is_active
+    }
+    STOCK {
+        bigint product_id FK
+        bigint warehouse_id FK
+        int quantity "CHECK >= 0"
+        int reserved_quantity "CHECK 0..quantity"
+    }
+    STOCK_MOVEMENT {
+        bigint id PK
+        string movement_type "purchase, sale, return, transfer, adjustment, damaged"
+        int quantity "signed, CHECK != 0"
+        int before_quantity
+        int after_quantity
+        string reference_id
+    }

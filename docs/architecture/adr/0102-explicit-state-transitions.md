@@ -1,0 +1,22 @@
+# ADR-0102: Explicit state transition tables
+
+- **Status:** Proposed
+- **Date:** 2026-12-14
+- **Addresses:** ARCH-007
+
+## Context
+
+Order status has five writers; return and shipment enums contain states that no code assigns; return resolutions other than refund cannot complete.
+
+## Decision
+
+Each aggregate with a status (order, seller fulfilment, payment, shipment, return request, return item) declares an allowed-transition map beside its model. Application services change status only through a helper that checks the map and writes the history row. States without a tested path are either implemented or removed after a data check and migration.
+
+## Consequences
+
+- Transitions become reviewable in one place and testable exhaustively.
+- Removing enum values is a migration and a frontend message change; analytics filters must be checked.
+
+## Acceptance
+
+Roadmap B3 and B4.

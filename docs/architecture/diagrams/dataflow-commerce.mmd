@@ -1,0 +1,34 @@
+%% Data flow: cart to settlement (implemented). Dashed = only when SETTLEMENTS_LEDGER_ENABLED.
+flowchart LR
+    cart[("Cart, CartItem")]
+    order[("Order, OrderItem snapshot,<br/>SellerOrderFulfillment")]
+    stock[("Stock.reserved_quantity")]
+    ledger[("StockMovement sale, return")]
+    pay[("Payment, PaymentEvent")]
+    alloc[("ItemAllocation")]
+    sle[("SellerLedgerEntry")]
+    ship[("Shipment, ShipmentEvent")]
+    ret[("ReturnRequest, ReturnItem")]
+    cref[("ConfirmedRefund, RefundAllocation")]
+    payout[("ConfirmedPayout")]
+    notif[("Notification")]
+    hist[("OrderStatusHistory, fulfilment history")]
+
+    cart -->|"checkout: copy price, name, SKU"| order
+    order -->|"reserve per item, first active warehouse"| stock
+    order -.->|"build_order_allocations"| alloc
+    order -->|"payment attempt"| pay
+    pay -->|"capture: release reservation"| stock
+    pay -->|"capture: negative sale movement"| ledger
+    pay -.->|"post_captured_payment"| sle
+    order -->|"per seller"| ship
+    ship -->|"aggregate status sync"| order
+    order -->|"delivered items"| ret
+    ret -->|"signed refund confirmation"| cref
+    cref -.->|"seller reversal"| sle
+    ret -->|"manual restock"| ledger
+    payout -.->|"payout debit"| sle
+    order --> hist
+    order --> notif
+    ret --> notif
+    ship --> notif

@@ -1,0 +1,31 @@
+%% Sequence: authenticated API request pipeline (implemented).
+%% backend/config/settings/base.py MIDDLEWARE; apps/accounts/mfa_authentication.py;
+%% apps/rbac/permissions.py, apps/rbac/utils.py
+sequenceDiagram
+    autonumber
+    participant FE as Next.js client
+    participant LM as RequestLanguageMiddleware
+    participant RL as RequestLogMiddleware
+    participant TX as BearerTransactionMiddleware
+    participant AU as MFAGuardedJWTAuthentication
+    participant V as DRF view and permissions
+    participant DB as PostgreSQL
+    FE->>LM: request with Authorization Bearer
+    LM->>RL: language resolved
+    RL->>TX: start timer
+    TX->>DB: BEGIN, path under /api/ with Bearer scheme
+    TX->>AU: dispatch
+    AU->>DB: SELECT user FOR NO KEY UPDATE
+    AU->>AU: auth_version matches token, privileged token has MFA claim
+    AU->>V: request.user
+    V->>DB: HasPermission: permission codenames by DISTINCT join, not cached
+    V->>DB: queryset scoped by owner, seller or view_all permission
+    V-->>TX: response
+    alt status 500 or above
+        TX->>DB: ROLLBACK
+    else any other status
+        TX->>DB: COMMIT and run on_commit callbacks
+    end
+    TX-->>RL: response
+    RL->>DB: INSERT RequestLog, outside the request transaction
+    RL-->>FE: response with X-Request-ID

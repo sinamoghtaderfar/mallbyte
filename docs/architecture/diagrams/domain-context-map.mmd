@@ -1,0 +1,55 @@
+%% Domain relationship diagram: bounded contexts and their relationships (implemented).
+%% Grouping follows .claude/skills/mallbyte-architecture; "Shared" holds generic subdomains.
+flowchart TB
+    subgraph IAM["Identity and access (core, upstream)"]
+        A1["accounts: User, Seller, OTP, MFA, SellerExitCase"]
+        A2["rbac: Role, Permission, UserRole, AdminLog"]
+    end
+    subgraph CAT["Catalog and content"]
+        C1["products: Category, Brand, Product, Variant, Wishlist"]
+        C2["content: ContentPage, Banner, FAQ, Navigation"]
+    end
+    subgraph COM["Commerce (core domain)"]
+        M1["inventory: Warehouse, Stock, StockMovement"]
+        M2["orders: Cart, Order, OrderItem, SellerOrderFulfillment"]
+        M3["discounts: Discount, DiscountUsage"]
+        M4["payments: Payment, PaymentEvent"]
+        M5["shipping: Shipment, ShipmentEvent"]
+        M6["settlements: ItemAllocation, ConfirmedRefund, SellerLedgerEntry, ConfirmedPayout"]
+    end
+    subgraph AFT["After-sales"]
+        R1["returns: ReturnRequest, ReturnItem, ReturnStockRestoration"]
+        R2["support: SupportTicket, TicketMessage"]
+        R3["reviews: ProductReview"]
+    end
+    subgraph SH["Shared services (generic)"]
+        S1["notifications"]
+        S2["localization"]
+        S3["mediaopt"]
+    end
+    subgraph PL["Platform and reporting"]
+        P1["analytics (read-only consumer)"]
+        P2["observability"]
+    end
+    IAM -->|"identity and permissions for all"| CAT
+    IAM --> COM
+    IAM --> AFT
+    C1 -->|"product snapshot copied into OrderItem"| M2
+    C1 -->|"Stock per product"| M1
+    M2 -->|"reserve and release stock"| M1
+    M2 -->|"apply code at checkout"| M3
+    M4 -->|"capture marks order paid, converts reservation to sale"| M2
+    M5 -->|"per-seller shipment drives order status"| M2
+    M6 -->|"allocates order items, posts ledger"| M2
+    M6 -->|"verified capture and refund evidence"| M4
+    R1 -->|"claims against OrderItem"| M2
+    R1 -->|"refund evidence via ConfirmedRefund"| M6
+    R1 -->|"restock via StockMovement"| M1
+    R2 -->|"optional link to order, product, return"| M2
+    R3 -->|"delivered OrderItem required"| M2
+    COM --> S1
+    AFT --> S1
+    CAT --> S2
+    CAT --> S3
+    P1 -->|"reads"| COM
+    P1 -->|"reads"| AFT

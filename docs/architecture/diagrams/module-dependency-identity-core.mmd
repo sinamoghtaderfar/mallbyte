@@ -1,0 +1,21 @@
+%% Upward module-level imports out of the identity core (implemented).
+%% Each edge cites the importing file. These make accounts/rbac depend on commerce.
+flowchart LR
+    acc["accounts"]
+    rb["rbac"]
+    ord["orders"]
+    prod["products"]
+    stl["settlements"]
+    sup["support"]
+    ret["returns"]
+
+    acc -->|"lifecycle.py:5-7<br/>offboarding_readiness.py:12-16<br/>offboarding_views.py:11"| ord
+    acc -->|"lifecycle.py:6, offboarding.py:11"| prod
+    acc -->|"lifecycle.py:7<br/>offboarding_readiness.py:15-16"| stl
+    acc -->|"offboarding.py:12-14, permissions.py:3"| rb
+    rb -->|"super_admin.py:16-21"| acc
+    rb -->|"super_admin.py:22"| ord
+    rb -->|"super_admin.py:23"| prod
+    rb -->|"super_admin.py:24"| sup
+    sup -->|"models.py:11"| ret
+    ret -->|"models.py:11 storage"| sup
