@@ -1,46 +1,60 @@
 # Linux checkout and verification
 
-Run these steps on a development host. They use the integration branch, local Docker images, and development data. Production release instructions are separate. [Deployment](deployment.md)
+Run these steps on a development host. They use `main` or a feature branch created from it, local Docker images, and development data. Production release instructions are separate. [Deployment](deployment.md)
 
-## Clone the integration branch on Linux
+## Clone the repository on Linux
 
 In a VS Code Remote SSH terminal on the Linux development host:
 
 ```bash
 mkdir -p ~/src
-git clone --branch chore/monorepo-integration --single-branch https://github.com/sinamoghtaderfar/mallbyte.git ~/src/mallbyte
+git clone --branch main https://github.com/sinamoghtaderfar/mallbyte.git ~/src/mallbyte
 cd ~/src/mallbyte
 git rev-parse HEAD
 git status --short --branch
 ```
 
-For subsequent Windows handoffs, review the clean working tree and send the branch with a normal push to the **monorepo** remote:
+Work on a feature branch created from `main`; never commit to `main` directly. For subsequent Windows handoffs, review the clean working tree and send your feature branch with a normal push to the **monorepo** remote:
 
 ```powershell
 Set-Location E:\mallbyte
 git status --short --branch
-git push origin chore/monorepo-integration
+$branch = git branch --show-current
+git push -u origin $branch
 ```
 
-On an existing clean Linux checkout of the branch, run `git pull --ff-only origin chore/monorepo-integration`. Compare `git rev-parse HEAD` with Windows.
+On Linux, fetch and switch to the same branch, replacing `feat/example` with its name. On an existing clean checkout of the branch, `git pull --ff-only` is enough. Compare `git rev-parse HEAD` with Windows.
+
+```bash
+cd ~/src/mallbyte
+branch=feat/example
+git fetch origin "$branch"
+git switch "$branch" 2>/dev/null || git switch -c "$branch" --track "origin/$branch"
+git rev-parse HEAD
+```
 
 ### Fallback when branch transfer through GitHub is unavailable
 
-Use an incremental bundle against the original monorepo import. Replace `mallbyte-linux` with your SSH alias. From the Windows repository root:
+Use an incremental bundle of your feature branch against `origin/main`. Replace `mallbyte-linux` with your SSH alias. From the Windows repository root:
 
 ```powershell
 New-Item -ItemType Directory -Force .local | Out-Null
-git bundle create .local/mallbyte-integration.bundle refs/heads/chore/monorepo-integration ^04329d2fb19562999b64c242c6a1d9f5b2251de0
-git bundle verify .local/mallbyte-integration.bundle
-scp .local/mallbyte-integration.bundle mallbyte-linux:mallbyte-integration.bundle
+git fetch origin main
+$branch = git branch --show-current
+git bundle create .local/mallbyte-handoff.bundle "refs/heads/$branch" ^origin/main
+git bundle verify .local/mallbyte-handoff.bundle
+scp .local/mallbyte-handoff.bundle mallbyte-linux:mallbyte-handoff.bundle
 ```
 
-In a Linux clone containing the import commit and without a local integration branch:
+In a Linux clone whose `origin/main` is at least as recent as the one used for the bundle, and without a local branch of the same name, replacing `feat/example` with the branch name:
 
 ```bash
-git bundle verify ~/mallbyte-integration.bundle
-git fetch ~/mallbyte-integration.bundle refs/heads/chore/monorepo-integration
-git switch -c chore/monorepo-integration FETCH_HEAD
+cd ~/src/mallbyte
+git fetch origin main
+git bundle verify ~/mallbyte-handoff.bundle
+branch=feat/example
+git fetch ~/mallbyte-handoff.bundle "refs/heads/$branch"
+git switch -c "$branch" FETCH_HEAD
 git rev-parse HEAD
 ```
 
@@ -75,7 +89,7 @@ The following **Bash** blocks share one Linux shell. They create a separate chec
 ```bash
 set -euo pipefail
 cd ~/src/mallbyte
-test "$(git branch --show-current)" = chore/monorepo-integration
+git status --short --branch
 git diff --check
 git ls-files --eol -- '*.sh'
 release=$(git rev-parse --short=12 HEAD)

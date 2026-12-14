@@ -19,7 +19,6 @@ class ProductReview(models.Model):
         on_delete=models.CASCADE,
         related_name="product_reviews",
     )
-    # TODO: Consider adding a unique constraint to ensure that a customer can only leave one review per product. This can be done by adding a unique_together constraint on the customer and product fields.
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
