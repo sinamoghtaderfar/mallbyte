@@ -159,10 +159,12 @@ The backend is organized around clear boundaries:
 - `products` handles product catalog data.
 - `inventory` handles stock-related operations.
 - `orders`, `payments`, `shipping`, `discounts`, and `returns` handle commerce workflows.
+- `settlements` handles seller allocations, the settlement ledger, refunds, payouts, the signed payment bridge and financial audits. The ledger is off unless `SETTLEMENTS_LEDGER_ENABLED=true`.
 - `reviews`, `notifications`, and `support` handle customer-facing engagement features.
 - `content` handles CMS-like platform content.
 - `analytics` handles reporting and scheduled analytics output.
 - `observability` handles request logs, error logs, audits, health checks, alerts, and background task visibility.
+- `localization` (languages, translation catalogs and translation API helpers), `mediaopt` (image optimisation jobs) and `common` (export sanitising) are shared helpers.
 
 The project uses PostgreSQL for persistent data, Redis for cache/broker-related infrastructure, Celery for background work, and JWT for API authentication.
 
@@ -175,9 +177,12 @@ backend/
 ├── apps/
 │   ├── accounts/
 │   ├── analytics/
+│   ├── common/
 │   ├── content/
 │   ├── discounts/
 │   ├── inventory/
+│   ├── localization/
+│   ├── mediaopt/
 │   ├── notifications/
 │   ├── observability/
 │   ├── orders/
@@ -186,21 +191,32 @@ backend/
 │   ├── rbac/
 │   ├── returns/
 │   ├── reviews/
+│   ├── settlements/
 │   ├── shipping/
 │   └── support/
 ├── config/
-│   ├── settings/
+│   ├── settings/            # base, development, production, cache
 │   ├── celery.py
+│   ├── openapi*.py
 │   ├── urls.py
 │   └── views.py
+├── deploy/                  # nginx gateway, host-only observability runner
 ├── docker/
 │   └── entrypoint.sh
+├── docs/                    # backend topic records and runbooks
+├── ops/                     # PostgreSQL backup/restore scripts, load-test smoke
 ├── requirements/
 │   ├── base.txt
-│   └── development.txt
+│   ├── development.txt
+│   ├── production.txt
+│   └── security.txt
 ├── compose.yaml
 ├── compose.dev.yaml
+├── compose.staging.yaml
+├── compose.production.yaml
+├── compose.marketplace-demo-test.yaml
 ├── Dockerfile
+├── Dockerfile.production
 ├── Makefile
 ├── manage.py
 └── README.md
@@ -475,6 +491,7 @@ The backend exposes the following top-level API groups:
 | Content        | `/api/content/`       | platform content and navigation                                  |
 | Analytics      | `/api/analytics/`     | dashboards, reports, alerts, and scheduled reports               |
 | Observability  | `/api/observability/` | health checks, logs, audit records, alerts, and task logs        |
+| Settlements    | `/api/settlements/`   | allocations, ledger, refunds, payouts, signed payment bridge     |
 
 ---
 
@@ -674,9 +691,9 @@ Development reminders:
 
 ## Production Deployment Notes
 
-The current Docker setup is intended for local development.
+`compose.yaml` and `compose.dev.yaml` are for local development. Production assets exist but have never been used for a real deployment: `Dockerfile.production`, `compose.production.yaml`, `compose.staging.yaml`, `config.settings.production`, the Nginx gateway in `deploy/nginx/` and the manual `deploy.yml` workflow. See [deployment](../docs/deployment.md), [server bootstrap](../docs/server-bootstrap.md), the [production runbook](docs/PRODUCTION_RUNBOOK.md) and [staging and recovery](docs/STAGING_AND_RECOVERY.md). Payments use the intentional mock gateway; production disables mock capture and no real payment provider is integrated.
 
-A production deployment should be handled separately and should include:
+A production deployment needs:
 
 - production Django settings
 - `DEBUG=False`

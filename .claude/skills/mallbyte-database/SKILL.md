@@ -20,6 +20,7 @@ Scope: `backend/apps/*/models.py`, `backend/apps/*/migrations/`, query code, and
 - Express invariants as constraints (unique, conditional unique, check) in `Meta.constraints`, not only in serializers. Name them explicitly.
 - Concurrent mutation of stock, balances, order/return/payment/shipment state or "default" flags: lock rows with `select_for_update()` inside `transaction.atomic()`, re-read state after locking, and update counters with `F()` expressions.
 - Lock rows in a consistent order when an operation touches several (for example parent before children) to avoid deadlocks.
+- Every Bearer `/api/` request already holds the caller's user row until it commits (ADR-0003): `FOR SHARE` for GET, HEAD and OPTIONS, `FOR NO KEY UPDATE` for other methods (`apps/accounts/mfa_authentication.py`). Safe-method handlers must not update or `select_for_update` the caller's own user row, because two parallel reads would then deadlock upgrading their shared locks; put such writes behind an unsafe method.
 - Every model change ships a migration in the same change, and `python manage.py makemigrations --check --dry-run` must report no changes.
 - Data migrations use `RunPython(forward, reverse)`; use `migrations.RunPython.noop` as reverse only when the forward step is safe to leave applied. Use historical models (`apps.get_model`), never direct model imports.
 - When adding a constraint to existing data, first migrate or reject offending rows in a preceding `RunPython`, as existing migrations do (for example `prepare_identity_constraints`).

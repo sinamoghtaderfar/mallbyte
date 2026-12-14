@@ -1,6 +1,6 @@
 # Findings register
 
-Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, with Phase 4 remediation status (see [Phase 4 remediation status](#phase-4-remediation-status)). Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 entries, ARCH-001 to ARCH-015: one intentionally deferred commercial requirement (ARCH-001), one accepted architectural decision (ARCH-012) and 13 findings (2 High, 6 Medium, 5 Low).
+Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, with the current status after Phases 4 to 6 (see [Phase 4](#phase-4-remediation-status), [Phase 5](#phase-5-performance-status) and [Phase 6](#phase-6-status-and-open-items)). Evidence, severities and line references below are the original audit record and are not rewritten; only the status columns and sections change. Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 entries, ARCH-001 to ARCH-015: one intentionally deferred commercial requirement (ARCH-001), one accepted architectural decision (ARCH-012) and 13 findings (2 High, 6 Medium, 5 Low).
 
 **Scales.** Severity: Critical (blocks a core business capability or loses data at scale), High (incorrect behaviour or data loss in a reachable path), Medium (structural problem with concrete cost), Low (maintainability or clarity). Priority: P0 before launch, P1 next iteration, P2 planned, P3 opportunistic. Complexity (estimate, one engineer familiar with the code): S up to 2 days, M 3 to 10 days, L more than 10 days.
 
@@ -8,7 +8,7 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, wit
 
 ## Summary
 
-| ID | Title | Severity | Priority | Component | Complexity | Basis | Phase 4 status |
+| ID | Title | Severity | Priority | Component | Complexity | Basis | Current status (Phases 4–6) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-001 | No real payment-provider integration | n/a (not a defect) | Deferred | payments, settlements, frontend payments | L | Code | Deferred (intentional commercial requirement) |
 | ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe | **Fixed** (patch 01) |
@@ -21,7 +21,7 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, wit
 | ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe | Partially fixed (catalog `ProtectedError` now 409, patch 02; global handler deferred) |
 | ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code + benchmark | Phase 5: measured, not significant; no change |
 | ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | Phase 5: no measured need; naming unchanged |
-| ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code | Partially fixed (skills, patch 06; `backend/README.md` deferred to Phase 6) |
+| ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code | **Fixed** (skills in Phase 4, patch 06; `backend/README.md` in Phase 6) |
 | ARCH-012 | Pending email verification is kept only in Redis | n/a (accepted decision) | Accepted | accounts | n/a | Code | Accepted (intentional architectural decision; stays in Redis) |
 | ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code | Deferred (refactor) |
 | ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code | Deferred |
@@ -395,3 +395,26 @@ Measured on `380072d` with lightweight micro-benchmarks (Django test client, iso
 | ARCH-004 | 4 processes × 100 `GET /api/auth/profile/` with one user's token took 3.6–5.1 s, against 1.3–1.7 s with four users' tokens: the `FOR NO KEY UPDATE` user-row lock serialised one user's parallel reads. | **Partially fixed**: safe methods (GET, HEAD, OPTIONS) lock the user row `FOR SHARE`; other methods keep `FOR NO KEY UPDATE`. After: 1.3–1.6 s, equal to distinct users. Commit ordering against security and privilege changes is unchanged and covered by `apps/accounts/tests/test_bearer_lock_scope.py`. Still open: request-wide transaction, SMTP inside the email-verification request transaction. |
 | ARCH-009 | `RequestLog` insert: 0.32–0.40 ms mean with 15 indexes and 300,000 rows, about 3 % of a 10–22 ms API request. Observability metrics for 7 days at that volume: 347 ms, polled once a minute by staff dashboards only. | Not significant at this scale; no change. Re-measure if request volume grows by an order of magnitude. |
 | ARCH-010 | Not measurable without a worker load test; no evidence of queue delay. | No change (queue split only with a measured need). |
+
+## Phase 6 status and open items
+
+Documentation and configuration review on `main` at `7eec920` (Phase 5 merged as PR #24; backend CI, image, audit, integration and lint checks green on that commit).
+
+| ID | Item | Result |
+| --- | --- | --- |
+| ARCH-011 | `backend/README.md` architecture list, project structure and API table now match `INSTALLED_APPS` (18 apps plus the `apps/common` package) and `config/urls.py`; no document claims a permission cache. The unused helpers `clear_user_permissions_cache` and `clear_role_permissions_cache` in `backend/apps/rbac/utils.py` remain as code (they delete a key nothing writes). | Fixed (documentation) |
+| DOC-601 | `backend/docs/PRODUCTION_RUNBOOK.md` and `backend/docs/STAGING_AND_RECOVERY.md` ran `migrate` and `collectstatic` directly, so a manual rollout skipped the Beat schedules that `initialize_platform --remote` installs (observability scheduler, analytics report dispatcher from Phase 4, media schedules). `scripts/mallbyte-server.py` already used `initialize_platform`. Both runbooks now call it. | Fixed (documentation) |
+
+Open after Phase 6. Nothing below is fixed.
+
+| Item | Status |
+| --- | --- |
+| ARCH-001 real payment provider | Intentionally deferred commercial requirement; the mock gateway and its production safeguards stay. |
+| ARCH-012 pending email verification in Redis | Accepted architectural decision; not a defect. |
+| ARCH-004 request-wide transaction; SMTP inside the email-verification request | Open. Unsafe same-user requests still run one at a time by design. Moving SMTP out changes the current 503-on-send-failure response and needs a product decision. |
+| ARCH-005, ARCH-008, ARCH-015 | Partially fixed; application services, a single schedule registry and a global error handler are deferred. |
+| ARCH-006, ARCH-007, ARCH-013, ARCH-014 | Deferred refactoring. |
+| ARCH-009, ARCH-010 | Measured or assessed in Phase 5 with no change; revisit only with load-test evidence. The Phase 5 numbers are in-process micro-benchmarks on one container, not staging load tests. |
+| SEC-003 `minimatch` 10.x (frontend lint tooling) | Unresolved; waits for an upstream release. |
+| OTP codes stored in plain text | Deferred hardening (needs a field and data migration). |
+| Observability host runner and LLM incident egress | Not security-reviewed. |

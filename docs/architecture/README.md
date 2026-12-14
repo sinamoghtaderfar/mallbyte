@@ -9,6 +9,8 @@ Architecture audit package for the Mallbyte monorepo. It describes the system as
 | Out of scope | `business-intelligence/`, Power BI and ERP material; the full security audit (Phase 4) |
 | Method and validation | [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md) |
 
+**Current status.** The audit documents are a record of the baseline. Remediation after it (Phases 4 to 6, through `main` at `7eec920`) is tracked in the status columns and closing sections of [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) and in the delivery-status table of [ARCHITECTURE_ROADMAP.md](ARCHITECTURE_ROADMAP.md). ARCH-001 is an intentionally deferred commercial requirement and ARCH-012 an accepted decision; neither is an open defect.
+
 Counts and line references are measured at the baseline commit. They drift as the code changes; [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#method) lists the commands that regenerate them.
 
 ## Reading order
@@ -33,7 +35,7 @@ Counts and line references are measured at the baseline commit. They drift as th
 | [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md) | Patterns actually used and anti-patterns observed | Implemented |
 | [DEPLOYMENT_ARCHITECTURE.md](DEPLOYMENT_ARCHITECTURE.md) | Local and production topology, delivery, failure behaviour | Implemented (production files never executed) |
 | [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md) | Executive summary and validation report | Audit result |
-| [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) | Findings ARCH-001 to ARCH-015 (1 Critical, 2 High, 6 Medium, 6 Low), risks, Phase 4 candidates | Audit result |
+| [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) | Findings ARCH-001 to ARCH-015 as audited (1 Critical, 2 High, 6 Medium, 6 Low at baseline; ARCH-001 later reclassified as not a defect, ARCH-012 accepted), risks, Phase 4 to 6 status | Audit result with current status |
 | [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md) | Target modular monolith | Proposed |
 | [ARCHITECTURE_ROADMAP.md](ARCHITECTURE_ROADMAP.md) | Prioritized work packages with acceptance criteria | Proposed |
 | [adr/](adr/README.md) | Inferred historical decisions and proposed decisions | Inferred / Proposed |

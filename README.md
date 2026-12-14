@@ -2,6 +2,10 @@
 
 Mallbyte is a marketplace with a customer storefront, seller workspaces and an operations console. The Next.js frontend and Django REST API share a release commit. PostgreSQL stores business data, Redis backs the shared cache and task queue, and Celery handles scheduled and asynchronous work.
 
+## Project status
+
+Mallbyte is a personal software-engineering laboratory, not a commercial marketplace. The features described in this README and the component guides are implemented; CI runs the backend, frontend, browser and full-stack integration suites. Payments use an intentional mock gateway; production settings disable mock capture and no real payment provider is integrated (a deferred commercial requirement, not a defect). Production images, a gateway and a manual deployment workflow exist, but no production deployment has been run. Open findings, accepted decisions and proposed improvements are tracked in the [findings register](docs/architecture/FINDINGS_REGISTER.md) and the [architecture roadmap](docs/architecture/ARCHITECTURE_ROADMAP.md).
+
 ## Start locally
 
 Use a Linux development host with Git, Python 3, Docker Engine running Linux containers, and the Docker Compose plugin. The bootstrap uses only the Python standard library. From the repository root on `main` (or a feature branch created from it), run:
@@ -49,9 +53,10 @@ The development project publishes only two loopback ports. The frontend shares a
 | --- | --- |
 | `frontend/` | Next.js application, feature modules, lockfile, Vitest and Playwright suites, development and production image stages |
 | `backend/` | Django apps and migrations, settings, Python requirements, production gateway, staging/recovery manifests and operator runbooks |
-| `.github/workflows/` | Ten migrated component workflows, full-stack CI and manual production delivery |
-| `compose.yaml`, `.env.example`, `scripts/` | Local project definition, environment template and credential generator |
-| `docs/` | Linux verification, deployment contract and migration report |
+| `.github/workflows/` | Ten migrated component workflows, full-stack CI, the pull-request CI gate and manual production delivery |
+| `compose.yaml`, `.env.example`, `scripts/` | Local project definition, environment template, credential generator and server/maintenance scripts |
+| `docs/` | Linux verification, deployment contract, migration report, [architecture documentation](docs/architecture/README.md), i18n guides and operational runbooks |
+| `CLAUDE.md`, `.claude/skills/` | Engineering rules and domain guidance for AI-assisted changes |
 
 Each application owns its dependencies and image build context. Run service-specific commands in the directory indicated by its guide. [Frontend guide](frontend/README.md) · [Backend guide](backend/README.md)
 

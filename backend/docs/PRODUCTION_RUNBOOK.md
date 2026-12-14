@@ -24,8 +24,8 @@ This is a deployment **scaffold**, not a completed deployment. Do not expose it 
 ```sh
 docker compose -f compose.production.yaml config
 docker compose -f compose.production.yaml run --rm web python manage.py check --deploy
-docker compose -f compose.production.yaml run --rm web python manage.py migrate --noinput
-docker compose -f compose.production.yaml run --rm web python manage.py collectstatic --noinput
+# Migrates, installs Beat schedules (observability, report dispatcher, media) and collects static files under a deployment lock.
+docker compose -f compose.production.yaml run --rm web python manage.py initialize_platform --remote
 docker compose -f compose.production.yaml up -d --build web
 docker compose -f compose.production.yaml ps
 ```
