@@ -36,7 +36,7 @@ pg_restore --list "$tmp" >/dev/null
 chmod 600 -- "$tmp"
 mv -- "$tmp" "$target"
 if command -v sha256sum >/dev/null; then
-  sha256sum "$target" > "${target}.sha256"
+  (cd "$(dirname -- "$target")" && sha256sum "$(basename -- "$target")" > "$(basename -- "$target").sha256")
   chmod 600 -- "${target}.sha256"
 fi
 trap - EXIT
