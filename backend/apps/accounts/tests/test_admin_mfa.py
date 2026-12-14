@@ -138,6 +138,17 @@ class PrivilegedMFATests(APITestCase):
         self.assertEqual(res.status_code, 403)
         self.assertNotIn("access", res.data)
 
+    def test_password_login_does_not_reveal_privileged_accounts(self):
+        unknown = self.client.post("/api/auth/token/", {
+            "email": "nobody-here@example.com", "password": "WrongPass123!",
+        }, format="json")
+        privileged = self.client.post("/api/auth/token/", {
+            "email": self.admin.email, "password": "WrongPass123!",
+        }, format="json")
+        self.assertEqual(unknown.status_code, 401)
+        self.assertEqual(privileged.status_code, unknown.status_code)
+        self.assertEqual(privileged.data, unknown.data)
+
     def test_regular_customer_email_otp_login_unchanged(self):
         otp = OTP.generate_otp(email=self.buyer.email)
         response = self.client.post("/api/auth/otp/verify/", {

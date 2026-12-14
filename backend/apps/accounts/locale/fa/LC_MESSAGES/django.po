@@ -301,7 +301,7 @@ msgstr "کد پستی باید بین ۴ تا ۱۰ رقم باشد."
 msgid "Postal code must contain only digits."
 msgstr "کد پستی فقط باید شامل رقم باشد."
 
-#: apps/accounts/views.py
+#: apps/accounts/serializers.py
 msgid "Privileged accounts must use email OTP and authenticator MFA."
 msgstr "حساب‌های دارای دسترسی ویژه باید با کد تأیید ایمیلی و تأیید دومرحله‌ای با برنامه احراز هویت وارد شوند."
 
@@ -430,10 +430,6 @@ msgstr "این فروشگاه برای فعالیت تجاری جدید بسته
 #: apps/accounts/serializers.py
 msgid "This store name is already taken"
 msgstr "این نام فروشگاه قبلاً استفاده شده است"
-
-#: apps/accounts/serializers.py
-msgid "Use email OTP and authenticator MFA."
-msgstr "از کد تأیید ایمیلی و تأیید دومرحله‌ای با برنامه احراز هویت استفاده کنید."
 
 #: apps/accounts/offboarding_views.py
 msgid "Use your seller account history to view this case."

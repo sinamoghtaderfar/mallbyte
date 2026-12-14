@@ -27,7 +27,7 @@ Scope: any change that decides who can do what, or that handles credentials, tok
 1. Every new endpoint declares its permission classes explicitly; public endpoints are deliberate and reviewed.
 2. Object access is scoped in the queryset (owner, seller or permission), not by filtering after fetch. Another user's object returns 404 or 403 consistently with neighbouring endpoints.
 3. Serializers do not accept ownership, role, status or price fields from clients unless the actor is authorised to set them.
-4. Role or grant changes invalidate the RBAC permission cache and cannot escalate the actor's own privileges.
+4. Role or grant changes cannot escalate the actor's own privileges. Permissions are read from the database on each check; do not reintroduce a permission cache.
 5. Sensitive flows (OTP, MFA, password reset, email verification) keep their throttle scopes from `DEFAULT_THROTTLE_RATES`; client IP comes from `apps/accounts/client_ip.py`, which trusts forwarded headers only from `AUTH_TRUSTED_PROXY_NETWORKS` (`backend/docs/TRUSTED_PROXY_IP.md`).
 6. Private files (financial reports, return evidence, support attachments) are served only through permission-checked views (`backend/docs/PRIVATE_FINANCIAL_AND_RETURN_MEDIA.md`).
 7. Regression tests cover the denied path (anonymous, wrong owner, missing permission, non-MFA privileged token), not only the allowed path.

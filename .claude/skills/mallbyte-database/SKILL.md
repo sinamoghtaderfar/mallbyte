@@ -12,7 +12,7 @@ Scope: `backend/apps/*/models.py`, `backend/apps/*/migrations/`, query code, and
 - PostgreSQL 16 (`compose.yaml`); engine and credentials from `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` in `backend/config/settings/base.py`. `DEFAULT_AUTO_FIELD` is `BigAutoField`. `AUTH_USER_MODEL = "accounts.User"`.
 - Integrity is enforced in the database through `Meta.constraints`, `Meta.indexes` and row locks. Before adding a pattern, read how the target app already does it: `grep -rn "select_for_update\|CheckConstraint\|UniqueConstraint\|models.Index" backend/apps/<app>`.
 - Redis via `backend/config/settings/cache.py`: Redis when `CACHE_REDIS_URL`/`REDIS_URL` is set or `DEBUG` is false; `locmem` is allowed only with `DEBUG`. Local databases: 0 broker, 1 cache, 2 task results.
-- The RBAC permission cache is invalidated in `apps/rbac/utils.py` (`get_permissions_cache_key`); role or grant writes must invalidate it.
+- RBAC permissions are read from the database on every check (`get_user_permissions` in `apps/rbac/utils.py`); do not add a permission cache, because a shared cache can keep grants after a rollback or a concurrent revocation.
 - Stock: `available_stock` counts only unreserved stock in active warehouses; physical totals stay unchanged (`backend/docs/SALEABLE_STOCK_AVAILABILITY.md`).
 
 ## Mandatory rules

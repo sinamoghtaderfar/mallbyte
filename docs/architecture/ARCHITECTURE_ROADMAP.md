@@ -4,7 +4,7 @@
 
 ## Phase A: launch blockers and data safety (P0 to P1)
 
-A1 and A3 close a production-readiness limitation (ARCH-001: the real payment-provider integration is missing; the development mock flow works). The other Phase A packages fix defects that exist in every environment.
+A1 and A3 (ARCH-001, real payment-provider integration) are **intentionally deferred**: Mallbyte is a laboratory project and the mock payment gateway is the intended architecture; keep it and its production safeguards. The other Phase A packages fix defects that exist in every environment. Phase 4 status per finding is in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md#phase-4-remediation-status).
 
 | WP | Work package | Findings | Depends on | Complexity | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |

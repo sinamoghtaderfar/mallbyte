@@ -804,13 +804,8 @@ class ThrottledTokenObtainPairView(TokenObtainPairView):
     serializer_class = VerifiedTokenObtainPairSerializer
 
     def post(self, request, *args, **kwargs):
-        email = str(request.data.get("email", "")).strip()
-        candidate = User.objects.filter(email__iexact=email, is_active=True).first()
-        if candidate and is_privileged(candidate):
-            return Response(
-                {"detail": _("Privileged accounts must use email OTP and authenticator MFA.")},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        # The privileged-account refusal happens in the serializer, only after
+        # the password is verified, so unknown callers cannot probe for staff accounts.
         response = super().post(request, *args, **kwargs)
 
         refresh_token = response.data.get("refresh")

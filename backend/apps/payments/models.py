@@ -162,8 +162,13 @@ class Payment(models.Model):
         random_code = uuid.uuid4().hex[:6].upper()
         return f"PAY-{today}-{random_code}"
 
-    def mark_success(self, gateway_reference="", gateway_response=None, confirmed_at=None):
-        """Complete a pending payment exactly once per order."""
+    def mark_success(self, gateway_reference="", gateway_response=None, confirmed_at=None, actor=None):
+        """Complete a pending payment exactly once per order.
+
+        Every capture entry point (mock view, signed bridge, demo gateway)
+        calls this method, so the ``payment_success`` audit event and the
+        customer notification are written here, in the same transaction.
+        """
 
         if gateway_response is None:
             gateway_response = {}
@@ -324,6 +329,27 @@ class Payment(models.Model):
                     message=other.failure_reason,
                     data={"successful_payment_id": payment.pk},
                 )
+
+            PaymentEvent.objects.create(
+                payment=payment,
+                event_type="payment_success",
+                old_status=self.StatusChoices.PENDING,
+                new_status=payment.status,
+                message="Payment marked as successful.",
+                created_by=actor,
+                data={
+                    "gateway_reference": gateway_reference,
+                    "gateway_response": gateway_response,
+                },
+            )
+
+            from apps.payments.services import create_payment_notification
+
+            create_payment_notification(
+                payment=payment,
+                template_key="payment_successful",
+                order_id=order.order_number,
+            )
 
             self.status = payment.status
             self.gateway_reference = payment.gateway_reference

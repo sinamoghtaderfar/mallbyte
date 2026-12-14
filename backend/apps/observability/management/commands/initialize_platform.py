@@ -25,6 +25,8 @@ class Command(BaseCommand):
                 call_command("check", deploy=True, fail_level="ERROR")
             call_command("migrate", interactive=False)
             call_command("setup_observability_scheduler")
+            # Report schedules and abandoned-job recovery depend on this dispatcher (ARCH-008).
+            call_command("setup_analytics_report_scheduler")
             reconcile_schedules()
             if options["remote"]:
                 call_command("collectstatic", interactive=False)

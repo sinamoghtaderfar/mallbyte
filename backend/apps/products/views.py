@@ -15,6 +15,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from openpyxl import Workbook
 from rest_framework import filters, generics, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import APIException
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -74,13 +75,22 @@ class CatalogOrderingFilter(filters.OrderingFilter):
         return [*ordering, "-pk"] if ordering else ordering
 
 
+class CatalogRecordInUse(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = _(
+        "This item has order or inventory history and cannot be deleted. Deactivate it instead."
+    )
+    default_code = "catalog_record_in_use"
+
+
 def remove_catalog_record(instance):
     try:
         instance.delete()
     except ProtectedError as exc:
         if any(isinstance(item, Banner) for item in exc.protected_objects):
             raise serializers.ValidationError({"detail": _("Clear the target from the CMS banner before deleting this item.")}) from exc
-        raise
+        # Orders and the stock ledger protect the product; nothing was deleted.
+        raise CatalogRecordInUse() from exc
 
 
 # ==================== Category Views ====================

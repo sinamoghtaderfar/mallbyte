@@ -296,7 +296,8 @@ class StockMovement(models.Model):
 
     product = models.ForeignKey(
         Product,
-        on_delete=models.CASCADE,
+        # Ledger and transfer history must outlive catalog deletes (ARCH-003).
+        on_delete=models.PROTECT,
         related_name="stock_movements",
         verbose_name="Product",
     )
@@ -479,7 +480,8 @@ class StockTransfer(models.Model):
     )
     product = models.ForeignKey(
         Product,
-        on_delete=models.CASCADE,
+        # Ledger and transfer history must outlive catalog deletes (ARCH-003).
+        on_delete=models.PROTECT,
         related_name="stock_transfers",
         verbose_name="Product",
     )

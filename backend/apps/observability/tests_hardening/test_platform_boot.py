@@ -1,4 +1,5 @@
 from datetime import timedelta
+from io import StringIO
 from unittest import skipUnless
 from unittest.mock import patch
 
@@ -91,3 +92,24 @@ class SchedulerSetupTests(TestCase):
             cursor.execute("SELECT pg_try_advisory_lock(746925134)")
             self.assertTrue(cursor.fetchone()[0])
             cursor.execute("SELECT pg_advisory_unlock(746925134)")
+
+
+class PlatformInitializerScheduleTests(TestCase):
+    @skipUnless(connection.vendor == "postgresql", "Requires PostgreSQL advisory locks")
+    def test_initializer_installs_analytics_report_dispatcher_once(self):
+        from apps.observability.management.commands import initialize_platform
+
+        real_call_command = initialize_platform.call_command
+
+        def run_except_migrate(name, *args, **kwargs):
+            if name != "migrate":
+                real_call_command(name, *args, stdout=StringIO(), **kwargs)
+
+        with patch.object(initialize_platform, "call_command", side_effect=run_except_migrate), patch.object(
+            initialize_platform, "reconcile_schedules"
+        ):
+            call_command("initialize_platform")
+            call_command("initialize_platform")
+        tasks = PeriodicTask.objects.filter(task="apps.analytics.tasks.run_due_analytics_report_schedules")
+        self.assertEqual(tasks.count(), 1)
+        self.assertTrue(tasks.get().enabled)

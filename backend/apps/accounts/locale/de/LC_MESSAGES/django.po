@@ -301,7 +301,7 @@ msgstr "Die Postleitzahl muss zwischen 4 und 10 Ziffern lang sein."
 msgid "Postal code must contain only digits."
 msgstr "Die Postleitzahl darf nur Ziffern enthalten."
 
-#: apps/accounts/views.py
+#: apps/accounts/serializers.py
 msgid "Privileged accounts must use email OTP and authenticator MFA."
 msgstr "Privilegierte Konten müssen einen E-Mail-Bestätigungscode und MFA per Authenticator-App verwenden."
 
@@ -430,10 +430,6 @@ msgstr "Dieser Shop ist für neue geschäftliche Aktivitäten geschlossen."
 #: apps/accounts/serializers.py
 msgid "This store name is already taken"
 msgstr "Dieser Shopname ist bereits vergeben"
-
-#: apps/accounts/serializers.py
-msgid "Use email OTP and authenticator MFA."
-msgstr "Verwenden Sie einen E-Mail-Bestätigungscode und MFA per Authenticator-App."
 
 #: apps/accounts/offboarding_views.py
 msgid "Use your seller account history to view this case."

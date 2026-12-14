@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext as _
 from rest_framework import serializers
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.localization.languages import LANGUAGE_CHOICES
@@ -23,11 +23,12 @@ class VerifiedTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     @classmethod
     def get_token(cls, user):
-        if not user.email_verified:
-            raise AuthenticationFailed(_("Verify your email using OTP before signing in."))
         from .mfa import is_privileged
         if is_privileged(user):
-            raise AuthenticationFailed(_("Use email OTP and authenticator MFA."))
+            # Reached only with a correct password; keeps the documented 403.
+            raise PermissionDenied(_("Privileged accounts must use email OTP and authenticator MFA."))
+        if not user.email_verified:
+            raise AuthenticationFailed(_("Verify your email using OTP before signing in."))
         return issue_user_tokens(user)
 
 
