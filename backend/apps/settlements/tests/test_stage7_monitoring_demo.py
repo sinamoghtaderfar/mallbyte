@@ -14,8 +14,9 @@ from rest_framework.test import APITestCase
 
 from apps.accounts.models import Seller, User
 from apps.inventory.models import Stock, Warehouse
+from apps.notifications.models import Notification
 from apps.orders.models import Cart, CartItem, Order, OrderItem
-from apps.payments.models import Payment
+from apps.payments.models import Payment, PaymentEvent
 from apps.products.models import Category, Product
 from apps.rbac.models import Role
 from apps.rbac.utils import assign_role
@@ -268,6 +269,14 @@ class FinancialMonitoringDemoTests(APITestCase):
         self.assertTrue(again.data["replayed"])
         self.assertEqual(seller_balance(self.seller.pk, "IRR"), Decimal("90.00"))
         self.assertEqual(SellerLedgerEntry.objects.filter(kind="sale").count(), 1)
+        # ARCH-002: the demo gateway writes one audit event and one notification, none on replay.
+        self.assertEqual(PaymentEvent.objects.filter(payment=payment, event_type="payment_success").count(), 1)
+        self.assertEqual(
+            Notification.objects.filter(
+                user=order.user, template_key="payment_successful", related_object_id=str(payment.pk)
+            ).count(),
+            1,
+        )
 
     def test_demo_refund_is_partial_and_replay_safe(self):
         order, payment = self._checkout_and_attempt()

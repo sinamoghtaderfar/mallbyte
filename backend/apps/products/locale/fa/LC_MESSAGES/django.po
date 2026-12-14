@@ -135,6 +135,10 @@ msgstr "دسترسی به پنل فروشنده امکان‌پذیر نیست."
 msgid "Some products not found"
 msgstr "برخی از محصولات پیدا نشدند"
 
+#: apps/products/views.py
+msgid "This item has order or inventory history and cannot be deleted. Deactivate it instead."
+msgstr "این مورد سابقه سفارش یا موجودی دارد و قابل حذف نیست. به‌جای حذف، آن را غیرفعال کنید."
+
 #: apps/products/serializers.py
 msgid "This product is already in your wishlist."
 msgstr "این محصول از قبل در علاقه‌مندی‌های شما وجود دارد."

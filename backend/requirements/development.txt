@@ -1,27 +1,27 @@
 -r base.txt
 
-black==26.3.0
+black==26.10.1
 ruff==0.15.5
 isort==8.0.1
 pre_commit==4.5.1
 cfgv==3.5.0
 click==8.5.1
 colorama==0.4.6
-distlib==0.4.0
-filelock==3.25.0
+distlib==0.4.5
+filelock==4.3.0
 identify==2.6.17
 mccabe==0.7.0
 mypy_extensions==1.1.0
 nodeenv==1.10.0
 packaging==26.3
 pathspec==1.0.4
-platformdirs==4.9.4
+platformdirs==4.14.10
 pycodestyle==2.14.0
 pyflakes==3.4.0
-python-discovery==1.1.1
+python-discovery==1.9.12
 pytokens==0.4.1
 PyYAML==6.0.3
-virtualenv==21.1.0
+virtualenv==21.14.13
 pandas==2.2.3
 openpyxl==3.1.2
 # Match the production Celery range and Kombu's Redis transport minimum.

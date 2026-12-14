@@ -301,7 +301,7 @@ msgstr "Posta kodu 4 ile 10 hane arasında olmalıdır."
 msgid "Postal code must contain only digits."
 msgstr "Posta kodu yalnızca rakam içermelidir."
 
-#: apps/accounts/views.py
+#: apps/accounts/serializers.py
 msgid "Privileged accounts must use email OTP and authenticator MFA."
 msgstr "Ayrıcalıklı hesaplar e-posta doğrulama kodu ve kimlik doğrulama uygulamasıyla MFA kullanmalıdır."
 
@@ -430,10 +430,6 @@ msgstr "Bu mağaza yeni ticari faaliyetlere kapalı."
 #: apps/accounts/serializers.py
 msgid "This store name is already taken"
 msgstr "Bu mağaza adı zaten alınmış"
-
-#: apps/accounts/serializers.py
-msgid "Use email OTP and authenticator MFA."
-msgstr "E-posta doğrulama kodu ve kimlik doğrulama uygulamasıyla MFA kullanın."
 
 #: apps/accounts/offboarding_views.py
 msgid "Use your seller account history to view this case."

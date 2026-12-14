@@ -13,8 +13,9 @@ from rest_framework.test import APITestCase
 
 from apps.accounts.models import Seller, User
 from apps.inventory.models import Stock, Warehouse
+from apps.notifications.models import Notification
 from apps.orders.models import Cart, CartItem, Order, SellerOrderFulfillment
-from apps.payments.models import Payment
+from apps.payments.models import Payment, PaymentEvent
 from apps.products.models import Category, Product
 from apps.returns.models import ReturnItem, ReturnRequest
 from apps.settlements.models import ConfirmedPayout, ConfirmedRefund, ItemAllocation, SellerLedgerEntry
@@ -134,6 +135,14 @@ class FinancialIntegrationTests(APITestCase):
         repeat = self.signed_post("settlement-capture-confirmed", event, CAPTURE_SECRET)
         self.assertEqual(repeat.status_code, 200, repeat.data)
         self.assertEqual(SellerLedgerEntry.objects.filter(kind="sale").count(), 1)
+        # ARCH-002: the bridge writes one audit event and one notification, none on replay.
+        self.assertEqual(PaymentEvent.objects.filter(payment=payment, event_type="payment_success").count(), 1)
+        self.assertEqual(
+            Notification.objects.filter(
+                user=order.user, template_key="payment_successful", related_object_id=str(payment.pk)
+            ).count(),
+            1,
+        )
         self.assertEqual(seller_balance(self.seller.pk, "IRR"), Decimal("90.00"))
 
     def test_signed_partial_refund_reverses_only_confirmed_amount(self):

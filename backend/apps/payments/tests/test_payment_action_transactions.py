@@ -4,6 +4,7 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from apps.inventory.models import StockMovement
+from apps.notifications.models import Notification
 from apps.orders.models import Order, OrderStatusHistory
 from apps.payments.models import Payment, PaymentEvent
 from apps.payments.tests import test_payment_integrity as integrity
@@ -29,15 +30,16 @@ class PaymentActionTransactionTests(APITestCase):
         self.assertFalse(OrderStatusHistory.objects.filter(order=self.order).exists())
         self.assertFalse(StockMovement.objects.exists())
 
-    def failed_notification(self, action):
+    def failed_notification(self, action, target="apps.payments.views.create_payment_notification"):
         payment = self.payment()
-        with patch("apps.payments.views.create_payment_notification", side_effect=RuntimeError("Notification unavailable")):
+        with patch(target, side_effect=RuntimeError("Notification unavailable")):
             with self.assertRaises(RuntimeError):
                 self.client.post(f"/api/payments/payments/{payment.pk}/{action}/", {}, format="json")
         self.assert_unchanged(payment)
 
     def test_success_notification_failure_rolls_back_payment_order_and_inventory(self):
-        self.failed_notification("mark-success")
+        # Capture side effects live in Payment.mark_success (ARCH-002).
+        self.failed_notification("mark-success", "apps.payments.services.create_payment_notification")
 
     def test_failed_notification_rolls_back_payment_and_order(self):
         self.failed_notification("mark-failed")
@@ -51,3 +53,27 @@ class PaymentActionTransactionTests(APITestCase):
             with self.assertRaises(RuntimeError):
                 self.client.post(f"/api/payments/payments/{payment.pk}/mark-success/", {}, format="json")
         self.assert_unchanged(payment)
+
+    def test_mock_success_writes_one_event_with_actor_and_one_notification(self):
+        payment = self.payment()
+        response = self.client.post(f"/api/payments/payments/{payment.pk}/mark-success/", {}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        events = PaymentEvent.objects.filter(payment=payment, event_type="payment_success")
+        self.assertEqual(events.count(), 1)
+        self.assertEqual(events.get().created_by, self.customer)
+        self.assertEqual(
+            Notification.objects.filter(template_key="payment_successful", related_object_id=str(payment.pk)).count(),
+            1,
+        )
+        replay = self.client.post(f"/api/payments/payments/{payment.pk}/mark-success/", {}, format="json")
+        self.assertEqual(replay.status_code, 400)
+        self.assertEqual(events.count(), 1)
+
+    def test_direct_mark_success_writes_event_and_notification(self):
+        payment = self.payment()
+        payment.mark_success(gateway_reference="direct-capture")
+        self.assertEqual(PaymentEvent.objects.filter(payment=payment, event_type="payment_success").count(), 1)
+        self.assertEqual(
+            Notification.objects.filter(template_key="payment_successful", related_object_id=str(payment.pk)).count(),
+            1,
+        )

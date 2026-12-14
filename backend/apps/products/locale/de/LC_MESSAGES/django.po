@@ -135,6 +135,10 @@ msgstr "Der Zugriff auf den Verkäuferbereich ist nicht verfügbar."
 msgid "Some products not found"
 msgstr "Einige Produkte wurden nicht gefunden"
 
+#: apps/products/views.py
+msgid "This item has order or inventory history and cannot be deleted. Deactivate it instead."
+msgstr "Dieser Eintrag hat eine Bestell- oder Lagerhistorie und kann nicht gelöscht werden. Deaktivieren Sie ihn stattdessen."
+
 #: apps/products/serializers.py
 msgid "This product is already in your wishlist."
 msgstr "Dieses Produkt ist bereits auf Ihrer Wunschliste."

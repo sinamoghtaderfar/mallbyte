@@ -135,6 +135,10 @@ msgstr "Satıcı çalışma alanına erişim kullanılamıyor."
 msgid "Some products not found"
 msgstr "Bazı ürünler bulunamadı"
 
+#: apps/products/views.py
+msgid "This item has order or inventory history and cannot be deleted. Deactivate it instead."
+msgstr "Bu öğenin sipariş veya stok geçmişi var ve silinemez. Bunun yerine devre dışı bırakın."
+
 #: apps/products/serializers.py
 msgid "This product is already in your wishlist."
 msgstr "Bu ürün zaten favorilerinizde."

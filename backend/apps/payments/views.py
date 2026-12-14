@@ -130,7 +130,6 @@ class PaymentViewSet(
             )
 
         payment = self.get_object()
-        old_status = payment.status
 
         serializer = PaymentSuccessSerializer(
             data=request.data,
@@ -145,6 +144,7 @@ class PaymentViewSet(
             payment.mark_success(
                 gateway_reference=gateway_reference,
                 gateway_response=gateway_response,
+                actor=request.user,
             )
             payment.refresh_from_db()
         except DjangoValidationError as exc:
@@ -152,25 +152,6 @@ class PaymentViewSet(
                 {"detail": exc.messages if hasattr(exc, "messages") else str(exc)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-        PaymentEvent.objects.create(
-            payment=payment,
-            event_type="payment_success",
-            old_status=old_status,
-            new_status=payment.status,
-            message="Payment marked as successful.",
-            created_by=request.user,
-            data={
-                "gateway_reference": gateway_reference,
-                "gateway_response": gateway_response,
-            },
-        )
-
-        create_payment_notification(
-            payment=payment,
-            template_key="payment_successful",
-            order_id=payment.order.order_number,
-        )
 
         return self._detail_response(payment)
 

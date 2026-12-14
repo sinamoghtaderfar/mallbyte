@@ -1,39 +1,39 @@
 # Findings register
 
-Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority. Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 findings, ARCH-001 to ARCH-015: 1 Critical, 2 High, 6 Medium, 6 Low.
+Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority, with Phase 4 remediation status (see [Phase 4 remediation status](#phase-4-remediation-status)). Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 entries, ARCH-001 to ARCH-015: one intentionally deferred commercial requirement (ARCH-001) and 14 findings (2 High, 6 Medium, 6 Low).
 
 **Scales.** Severity: Critical (blocks a core business capability or loses data at scale), High (incorrect behaviour or data loss in a reachable path), Medium (structural problem with concrete cost), Low (maintainability or clarity). Priority: P0 before launch, P1 next iteration, P2 planned, P3 opportunistic. Complexity (estimate, one engineer familiar with the code): S up to 2 days, M 3 to 10 days, L more than 10 days.
 
-**Finding type.** ARCH-002 to ARCH-015 describe the code as it behaves today in every environment (defects, structural debt or documentation drift). ARCH-001 is different: it is a **production-readiness limitation**, not a defect in the current development environment. The development payment flow (mock provider, payment simulator, demo gateway) works as designed; what is missing is the real payment-provider integration that production needs. Its Critical / P0 rating reflects its effect on a production launch, not a malfunction in development.
+**Finding type.** ARCH-002 to ARCH-015 describe the code as it behaves today in every environment (defects, structural debt or documentation drift). ARCH-001 is not a defect: Mallbyte is a personal software-engineering laboratory, not a commercial marketplace, and the mock payment gateway is the intended architecture. Real payment-provider integration is an **intentionally deferred commercial requirement**. The mock flow and the safeguards that stop simulated payments from being accepted as real payments in production (`production.py` disables mock success, signed mock events and the demo gateway) must be preserved.
 
 ## Summary
 
-| ID | Title | Severity | Priority | Component | Complexity | Basis |
-| --- | --- | --- | --- | --- | --- | --- |
-| ARCH-001 | No real payment-provider integration: production capture not yet possible (production-readiness limitation) | Critical | P0 | payments, settlements, frontend payments | L | Code |
-| ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe |
-| ARCH-003 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 | High | P1 | products, inventory | M | Code + probe |
-| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code |
-| ARCH-005 | Business operations are spread across models, serializers, views and services | Medium | P2 | orders, payments, shipping | L | Code |
-| ARCH-006 | All business apps form one import cycle; the identity core depends on commerce | Medium | P2 | accounts, rbac, all apps | L | Code + measurement |
-| ARCH-007 | State machines are implicit, scattered and declare unreachable states | Medium | P2 | orders, returns, shipping | M | Code |
-| ARCH-008 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default | Medium | P2 | analytics, settlements, observability | S | Code |
-| ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe |
-| ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code (impact unmeasured) |
-| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code |
-| ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code |
-| ARCH-012 | Pending email verification exists only in Redis | Low | P3 | accounts | S | Code |
-| ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code |
-| ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code |
+| ID | Title | Severity | Priority | Component | Complexity | Basis | Phase 4 status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ARCH-001 | No real payment-provider integration | n/a (not a defect) | Deferred | payments, settlements, frontend payments | L | Code | Deferred (intentional commercial requirement) |
+| ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe | **Fixed** (patch 01) |
+| ARCH-003 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 | High | P1 | products, inventory | M | Code + probe | **Fixed** (patch 02) |
+| ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code | Deferred (security-relevant redesign) |
+| ARCH-005 | Business operations are spread across models, serializers, views and services | Medium | P2 | orders, payments, shipping | L | Code | Partially fixed (capture side effects unified, patch 01) |
+| ARCH-006 | All business apps form one import cycle; the identity core depends on commerce | Medium | P2 | accounts, rbac, all apps | L | Code + measurement | Deferred (large refactor) |
+| ARCH-007 | State machines are implicit, scattered and declare unreachable states | Medium | P2 | orders, returns, shipping | M | Code | Deferred (needs data check and migration) |
+| ARCH-008 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default | Medium | P2 | analytics, settlements, observability | S | Code | Partially fixed (report dispatcher installed by `initialize_platform`, patch 03; single registry deferred) |
+| ARCH-015 | API error mapping is per call site with three body shapes and uncaught 500s | Medium | P2 | all views | M | Code + probe | Partially fixed (catalog `ProtectedError` now 409, patch 02; global handler deferred) |
+| ARCH-009 | Request logging writes to the primary database on every request | Low | P3 | observability | S | Code (impact unmeasured) | Deferred (Phase 5, needs measurement) |
+| ARCH-010 | One Celery queue for all workloads; inconsistent task naming | Low | P3 | Celery configuration | S | Code | Deferred (Phase 5) |
+| ARCH-011 | Documentation drift: permission cache and backend structure | Low | P3 | skills, backend/README.md | S | Code | Partially fixed (skills, patch 06; `backend/README.md` deferred to Phase 6) |
+| ARCH-012 | Pending email verification exists only in Redis | Low | P3 | accounts | S | Code | Unresolved (decision needed: accept or persist) |
+| ARCH-013 | Oversized modules and demo code inside production apps | Low | P3 | analytics, accounts, support, settlements | M | Code | Deferred (refactor) |
+| ARCH-014 | Frontend route guards chosen by path prefix; feature-level cycles | Low | P3 | frontend | S | Code | Deferred |
 
 ---
 
-## ARCH-001: No real payment-provider integration: production capture not yet possible (production-readiness limitation)
+## ARCH-001: No real payment-provider integration (intentionally deferred commercial requirement)
 
 | Field | Value |
 | --- | --- |
-| Type | Production-readiness limitation. Not a defect in the current development environment: the mock payment flow works as designed there |
-| Severity / Priority | Critical / P0 for production launch (launch blocker; production has never been deployed) |
+| Type | Intentionally deferred commercial requirement, not a defect. Mallbyte is a laboratory project and the mock payment gateway is the intended architecture |
+| Severity / Priority | n/a / Deferred (would become a launch blocker only if Mallbyte ever took real payments) |
 | Component | `payments`, `settlements` signed bridge, `frontend/src/features/payments` |
 | References | `backend/apps/payments/serializers.py:171-176`; `backend/config/settings/base.py:86-95`; `backend/config/settings/production.py:9-11`; `backend/apps/payments/views.py:126-130`; `backend/apps/settlements/gateway_bridge.py:121-123,140-176`; `backend/apps/payments/models.py:30-34`; `frontend/src/features/payments/components/payment-simulator.tsx:132`; `backend/.env.production.example` |
 
@@ -352,6 +352,26 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority. Eac
 - Production infrastructure (proxy, managed PostgreSQL and Redis, backups) is operator-supplied and was not observable.
 - No performance, load or failover measurements were taken; statements about throughput are structural only.
 
-## Deferred to Phase 4 (security audit)
+## Phase 4 remediation status
 
-Observed during this audit and not assessed here: OTP codes are stored and compared in plain text (`backend/apps/accounts/models.py:354`, `:395-430`); base settings default to `DEBUG=True`, a placeholder `SECRET_KEY` and `ALLOWED_HOSTS="*"` and rely on `production.py` overrides (`backend/config/settings/base.py`); password login at `/api/auth/token/` coexists with OTP sign-in; the observability host runner can restart containers on approved requests; incident data is sent to an LLM provider when configured; the request-scoped user lock (ARCH-004) is part of the revocation model.
+Patches are in `Mallbyte_Phase4_Remediation.zip`; each applies on its own to `9f5f2cf`.
+
+| ID | Item | Result |
+| --- | --- | --- |
+| ARCH-002 | `Payment.mark_success` now writes the `payment_success` event (with the acting user when known) and the `payment_successful` notification in the capture transaction, so the mock view, signed bridge and demo gateway behave the same; idempotent replays add nothing. | Fixed (01) |
+| ARCH-003 | `StockMovement.product` and `StockTransfer.product` are `PROTECT` (migration `inventory.0006`); catalog deletes blocked by order or ledger history return 409 `catalog_record_in_use` and change nothing; deletes without history still work. | Fixed (02) |
+| ARCH-008 | `initialize_platform` installs the analytics report dispatcher (idempotent, one `PeriodicTask`). | Partially fixed (03) |
+| SEC-001 | Password login (`/api/auth/token/`) returned 403 for any privileged email before checking the password, revealing which addresses belong to staff accounts. The refusal now happens only after the password is verified; wrong passwords give the same 401 for all accounts. | Fixed (05) |
+| SEC-002 | Known vulnerabilities in development-only dependencies: backend `virtualenv`, `filelock`, `black` (pip-audit); frontend `cross-spawn` (npm audit, critical on Windows). Pins and the lockfile entry bumped. | Fixed (04) |
+| SEC-003 | Frontend dev dependency `minimatch` 10.x under `@typescript-eslint/typescript-estree` (high, lint tooling only). No patched 10.x release exists and the parent requires `^10.2.2`. | Unresolved (wait for upstream) |
+| ARCH-011 | Skills no longer describe a permission cache. | Partially fixed (06) |
+
+Assessed in Phase 4 and **not** vulnerabilities:
+
+- Base settings defaults (`DEBUG=True`, placeholder `SECRET_KEY`, `ALLOWED_HOSTS="*"`): the production image sets `DJANGO_SETTINGS_MODULE=config.settings.production` (`backend/Dockerfile.production`), which forces `DEBUG=False`, requires `SECRET_KEY` and `MFA_FERNET_KEY` from the environment, and sets explicit hosts, CORS, CSRF, HSTS and secure cookies. Development defaults by design.
+- OTP brute force: six-digit codes expire after 120 s, one unused code per email, and verification is throttled per normalised email (10/hour) and per IP.
+- Refresh tokens: the refresh endpoint re-checks the account security epoch and privileged MFA state before issuing an access token.
+- Payment object access: querysets are scoped to the owner unless the caller has `view_all_payments` / `manage_payments`; mock capture is disabled outside `DEBUG`.
+- Production Python dependencies (`requirements/production.txt`) and frontend production dependencies (`npm audit --omit=dev`): no known vulnerabilities on 2026-12-14.
+
+Deferred hardening (not an exploitable defect on its own): OTP codes are stored in plain text (`backend/apps/accounts/models.py`); hashing them needs a field and data migration and changes to several test modules. The observability host runner and LLM incident egress were not reviewed in Phase 4.
