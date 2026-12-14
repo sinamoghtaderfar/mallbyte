@@ -1,5 +1,7 @@
 # Monorepo migration and readiness
 
+> **Historical record.** This report describes the `chore/monorepo-integration` branch, which merged into `main` as [PR #1](https://github.com/sinamoghtaderfar/mallbyte/pull/1) (merge commit `7147dd9b`) on 26 November 2026. New work starts from `main`.
+
 ## Scope and provenance
 
 The integration branch starts at `04329d2f`. Its two-parent backend import follows the two-parent frontend import at `fbf72e7c`. Both original tips remain ancestors. The audit inventoried 551 backend and 438 frontend tracked files at the import, including application code, migrations, manifests, lockfiles, build contexts, tests, operator tooling, documentation and all ten nested workflows.
@@ -38,8 +40,8 @@ A redacted scan of the integration ancestry also found an **expired JWT** in the
 
 Run the isolated Linux verification procedure on the same commit and require green hosted CI on the reviewed PR. Configure branch protection with the workflows' path filters in mind. Validate real cached authentication, queue processing, HTTPS, SMTP, external providers, private media, backup restoration and rollback with isolated staging resources before promotion. The supplied CD job builds Linux AMD64 images. The protected environment, reviewers and server-side restricted deployment command must be provisioned by the operator. [Linux verification](linux-verification.md) · [Deployment contract](deployment.md)
 
-The complete commit list for this branch, including this report, is available with:
+The complete commit list for this branch, including this report, is available from the second parent of the PR #1 merge commit:
 
 ```sh
-git log --reverse --first-parent --oneline 04329d2f..chore/monorepo-integration
+git log --reverse --first-parent --oneline 04329d2f..7147dd9b^2
 ```

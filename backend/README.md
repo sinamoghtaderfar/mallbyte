@@ -4,7 +4,7 @@ MallByte API is a modular Django REST Framework backend for a marketplace-style 
 
 The project is designed as a realistic backend case study: users can authenticate with email OTP, sellers can manage products and stock, customers can place orders and reviews, and admins can operate the platform through role-based access control, analytics, support, content management, and observability tools.
 
-This repository contains the backend API only. A web or mobile frontend can be developed separately and connected to the API through the documented endpoints.
+This directory contains the backend API of the Mallbyte monorepo. The Next.js storefront and workspaces live in [`../frontend`](../frontend/README.md), and the full local stack is described in the [root README](../README.md).
 
 ---
 
@@ -65,7 +65,7 @@ MallByte API provides the backend foundation for a marketplace application with 
 - admin-facing content and navigation management
 - analytics, scheduled reports, alerts, and observability
 
-The backend is split into separate Django apps to keep business domains isolated and maintainable. This makes the codebase easier to extend, test, and connect to a future frontend.
+The backend is split into separate Django apps to keep business domains isolated and maintainable. This makes the codebase easier to extend, test, and connect to the frontend.
 
 ---
 
@@ -171,7 +171,7 @@ The project uses PostgreSQL for persistent data, Redis for cache/broker-related 
 ## Project Structure
 
 ```text
-mallbyte-api/
+backend/
 ├── apps/
 │   ├── accounts/
 │   ├── analytics/
@@ -710,7 +710,7 @@ The backend currently supports:
 - Makefile-based local workflow
 - automated test execution through Django test runner
 
-The frontend is not included in this repository. It should be developed as a separate client application that communicates with the backend API.
+The Next.js frontend is in the monorepo's [`frontend/`](../frontend/README.md) directory and communicates with this API over HTTP.
 
 ---
 

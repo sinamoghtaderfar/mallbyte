@@ -1,14 +1,15 @@
 # Internationalization implementation status
 
-Resume record for the `feat/internationalization-rtl-support` branch. Updated at
-every checkpoint so work can continue from the last commit without repeating
-finished steps.
+Historical resume record for the `feat/internationalization-rtl-support`
+branch. It was updated at every checkpoint while the work was in progress and
+is kept for its verification evidence. New work starts from `main`.
 
 ## Branch
 
 - Branch: `feat/internationalization-rtl-support`, from `main`.
-- State: implementation and verification complete; pushed for a **draft** PR.
-  Nothing is merged or deployed.
+- State: merged into `main` as
+  [PR #13](https://github.com/sinamoghtaderfar/mallbyte/pull/13) (merge commit
+  `aa17a30b`) on 8 December 2026. Not deployed.
 
 ## Commits
 

@@ -268,7 +268,7 @@ docs/                       Design system, production and E2E notes, UI evidence
 
 ## Current status and limitations
 
-**Implemented and verified on the `design/premium-redesign` branch**
+**Implemented and verified** (the redesign was built on the standalone frontend repository's `design/premium-redesign` branch before the monorepo import and is part of `main`)
 - Customer, seller, admin and super-admin screens listed above, including the Ink & Ember redesign of the storefront, the workspaces and the operational deep screens.
 - Vitest unit and component tests, TypeScript, ESLint, the production build and the Playwright suite with mocked API responses all pass locally.
 
