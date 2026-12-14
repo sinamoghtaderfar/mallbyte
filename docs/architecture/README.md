@@ -33,7 +33,7 @@ Counts and line references are measured at the baseline commit. They drift as th
 | [DESIGN_PATTERNS.md](DESIGN_PATTERNS.md) | Patterns actually used and anti-patterns observed | Implemented |
 | [DEPLOYMENT_ARCHITECTURE.md](DEPLOYMENT_ARCHITECTURE.md) | Local and production topology, delivery, failure behaviour | Implemented (production files never executed) |
 | [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md) | Executive summary and validation report | Audit result |
-| [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) | Findings ARCH-001 to ARCH-014, risks, Phase 4 candidates | Audit result |
+| [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md) | Findings ARCH-001 to ARCH-015 (1 Critical, 2 High, 6 Medium, 6 Low), risks, Phase 4 candidates | Audit result |
 | [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md) | Target modular monolith | Proposed |
 | [ARCHITECTURE_ROADMAP.md](ARCHITECTURE_ROADMAP.md) | Prioritized work packages with acceptance criteria | Proposed |
 | [adr/](adr/README.md) | Inferred historical decisions and proposed decisions | Inferred / Proposed |

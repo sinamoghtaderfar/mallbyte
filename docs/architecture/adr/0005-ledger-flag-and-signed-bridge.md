@@ -14,4 +14,4 @@ Historical orders predate the settlement ledger; financial records must not be p
 ## Consequences
 
 - No unverified money movement can be recorded.
-- Capture itself is coupled to the ledger flag and to an adapter that does not exist in the repository, so production cannot take payments with the shipped configuration (ARCH-001). ADR-0103 proposes decoupling.
+- Capture itself is coupled to the ledger flag and to an adapter that does not exist in the repository, so production cannot take payments with the shipped configuration until a real provider integration exists (ARCH-001, a production-readiness limitation). ADR-0103 proposes decoupling.

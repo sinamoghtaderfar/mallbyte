@@ -200,7 +200,7 @@ _Source: [diagrams/c4-3-frontend-components.mmd](diagrams/c4-3-frontend-componen
 | Access control in UI | Client-side route guards chosen by path prefix in the admin layout; the API remains the authority | `frontend/src/app/[locale]/(admin)/admin/layout.tsx:12-19` (ARCH-014) |
 | Design system | In-house Ink and Ember kit in `src/components/ui/` with tokens in `src/app/globals.css`; no component library | [frontend/docs/design-system.md](../../frontend/docs/design-system.md) |
 | i18n and RTL | next-intl 4, locales `en`, `fa` (RTL), `de`, `tr` from `src/i18n/locales.ts`; messages per namespace in `messages/<locale>/` | [docs/i18n/README.md](../i18n/README.md) |
-| Payments UI | A payment simulator that calls the mock `mark-success` endpoint; no real checkout redirect exists | `frontend/src/features/payments/components/payment-simulator.tsx:132` (ARCH-001) |
+| Payments UI | A payment simulator that calls the mock `mark-success` endpoint, working as designed for development; no real provider checkout exists yet (production-readiness limitation) | `frontend/src/features/payments/components/payment-simulator.tsx:132` (ARCH-001) |
 
 ## Platform services
 

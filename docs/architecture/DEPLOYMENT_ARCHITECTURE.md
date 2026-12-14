@@ -133,7 +133,7 @@ The root `compose.yaml` is the supported development path: two networks, only lo
 | Worker down | Reservations are not expired; reports, media jobs and notices queue up; checkout and capture still work because capture rechecks `reservation_expires_at` | `backend/apps/payments/models.py:203-204` |
 | Beat down or duplicated | Down: periodic work stops. A second Beat cannot start while the first holds the lock | `backend/apps/observability/beat_scheduler.py` |
 | SMTP slow or down | OTP request and email-verification requests block for the SMTP duration and then fail with an error response; email verification runs inside the Bearer request transaction | `backend/apps/accounts/otp_delivery.py:125-137`, `backend/apps/accounts/views.py:729-756` |
-| Gateway adapter absent | No payment can be captured in production | ARCH-001 |
+| Gateway adapter absent (production-readiness limitation) | No payment can be captured in production until a real provider integration exists; development mock capture is unaffected | ARCH-001 |
 
 ## Observability architecture
 

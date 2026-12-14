@@ -48,7 +48,7 @@ _Source: [diagrams/c4-1-system-context.mmd](diagrams/c4-1-system-context.mmd)_
 | System | Direction | Contract | Status at baseline |
 | --- | --- | --- | --- |
 | SMTP relay | Outbound, synchronous in request for OTP and email verification; via `SecurityNotice` retries for security mail | Django mail backend settings (`EMAIL_*`) | Implemented |
-| Payment gateway adapter | Inbound HMAC-signed POSTs to `/api/settlements/integrations/{capture,refund,payout}-confirmed/` | `backend/apps/settlements/gateway_bridge.py:40-71` | Endpoint implemented; **no adapter or PSP client exists in this repository** and the endpoints answer 503 unless `SETTLEMENTS_LEDGER_ENABLED` is true (ARCH-001) |
+| Payment gateway adapter | Inbound HMAC-signed POSTs to `/api/settlements/integrations/{capture,refund,payout}-confirmed/` | `backend/apps/settlements/gateway_bridge.py:40-71` | Endpoint implemented; **no adapter or PSP client exists in this repository yet** and the endpoints answer 503 unless `SETTLEMENTS_LEDGER_ENABLED` is true (ARCH-001, production-readiness limitation) |
 | LLM provider | Outbound from a Celery task when an AI key is configured | `backend/apps/observability/ai_diagnosis.py` | Optional |
 | GitHub Actions and GHCR | CI gate on pull requests; manual release publishes images and calls a restricted SSH command | `.github/workflows/pr-ci-gate.yml`, `.github/workflows/deploy.yml` | `.github/workflows/deploy.yml` has never run (0 runs at audit time) |
 

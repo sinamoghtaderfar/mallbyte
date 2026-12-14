@@ -4,6 +4,8 @@
 
 ## Phase A: launch blockers and data safety (P0 to P1)
 
+A1 and A3 close a production-readiness limitation (ARCH-001: the real payment-provider integration is missing; the development mock flow works). The other Phase A packages fix defects that exist in every environment.
+
 | WP | Work package | Findings | Depends on | Complexity | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
 | A1 | Decide payment provider and integration model; accept ADR-0103 | ARCH-001 | Business decision | S | ADR accepted with provider, callback model and settings |

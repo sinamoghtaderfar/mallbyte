@@ -10,9 +10,9 @@
 
 Mallbyte is a well-engineered **modular monolith**: one Django project with 18 capability apps on one PostgreSQL database, Celery with a single advisory-locked Beat, and a separately built Next.js client released from the same commit. Its strongest qualities are data integrity and concurrency control (76 named constraints, row locks in a documented order, idempotent checkout and ledger postings, append-only stock and financial histories) and a large automated test suite. The modular monolith remains the right architecture; no evidence supports splitting it.
 
-The audit confirmed 15 findings: 1 Critical, 2 High, 6 Medium, 6 Low.
+The audit confirmed 15 findings, ARCH-001 to ARCH-015: 1 Critical, 2 High, 6 Medium, 6 Low. ARCH-001 is a production-readiness limitation; the other 14 describe the code as it behaves today.
 
-1. **ARCH-001 (Critical, P0):** with the shipped production configuration no payment can be captured. Clients can only create `mock` payments, production disables mock capture, the signed capture bridge is off unless the settlement-ledger flag is on, and no payment-provider integration exists in the repository. This blocks launch; it is not a live incident because production has never been deployed.
+1. **ARCH-001 (Critical, P0; production-readiness limitation):** no real payment-provider integration exists yet, so with the shipped production configuration no payment can be captured. Clients can only create `mock` payments, production disables mock capture, and the signed capture bridge is off unless the settlement-ledger flag is on. This is not a defect in the current development environment, where the mock flow works as designed, and not a live incident because production has never been deployed; it blocks a production launch.
 2. **ARCH-002 (High):** the verified capture path skips the payment-success audit event and the customer notification (reproduced).
 3. **ARCH-003 (High):** deleting a category erases products and their stock movement ledger; deleting one with order history returns HTTP 500 (both reproduced).
 4. **Structural debt (Medium):** business operations live in four different layers (ARCH-005), the 17 business apps form a single import cycle with the identity core depending on commerce (ARCH-006), state machines are implicit with unreachable states (ARCH-007), periodic-task registration is fragmented so analytics schedules never run by default (ARCH-008), error mapping is per call site (ARCH-015), and every Bearer request holds a transaction and a user-row lock for its whole duration (ARCH-004, undocumented).
@@ -62,15 +62,15 @@ The dependency script is in [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md#regenerating-t
 
 | ID | Severity | Priority | Title |
 | --- | --- | --- | --- |
-| ARCH-001 | Critical | P0 | No payment can be captured with the production configuration |
+| ARCH-001 | Critical | P0 | No real payment-provider integration: production capture not yet possible (production-readiness limitation) |
 | ARCH-002 | High | P1 | Verified capture skips the payment-success event and customer notification |
 | ARCH-003 | High | P1 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 |
 | ARCH-005 | Medium | P2 | Business operations are spread across models, serializers, views and services |
 | ARCH-006 | Medium | P2 | All business apps form one import cycle; the identity core depends on commerce |
 | ARCH-007 | Medium | P2 | State machines are implicit, scattered and declare unreachable states |
-| ARCH-008 | Medium | P2 | Periodic tasks registered in five places; analytics schedules off by default |
+| ARCH-008 | Medium | P2 | Periodic tasks are registered in five places; analytics schedules and report recovery are off by default |
 | ARCH-015 | Medium | P2 | API error mapping is per call site with three body shapes and uncaught 500s |
-| ARCH-004 | Medium | P2 | Every Bearer request holds one transaction and the caller's user-row lock |
+| ARCH-004 | Medium | P2 | Every Bearer request runs in one transaction holding the caller's user-row lock |
 
 Full register with evidence, root cause, impact, recommendation, complexity, dependencies and acceptance criteria: [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md). Potential risks (not defects), unverified assumptions and Phase 4 candidates are listed at its end.
 

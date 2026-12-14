@@ -137,7 +137,7 @@ sequenceDiagram
 _Source: [diagrams/seq-payment-capture.mmd](diagrams/seq-payment-capture.mmd)_
 
 - The only provider a client can choose is `mock` (`backend/apps/payments/serializers.py:171-176`).
-- Production settings force `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false (`backend/config/settings/production.py:9-11`), and the signed bridge answers 503 while the ledger flag is off (`backend/apps/settlements/gateway_bridge.py:122-123`). With the shipped configuration no request can complete a payment in production (ARCH-001, confirmed by code reading).
+- Production settings force `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false (`backend/config/settings/production.py:9-11`), and the signed bridge answers 503 while the ledger flag is off (`backend/apps/settlements/gateway_bridge.py:122-123`). With the shipped configuration no request can complete a payment in production until a real provider integration exists (ARCH-001, a production-readiness limitation confirmed by code reading). The development mock flow is unaffected.
 - `payment_success` events and the `payment_successful` notification are written only by the mock view (`backend/apps/payments/views.py:156-176`); the bridge and demo paths skip them (ARCH-002, confirmed by an executed probe).
 
 ## Refund

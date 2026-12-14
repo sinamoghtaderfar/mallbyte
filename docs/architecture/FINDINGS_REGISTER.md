@@ -1,14 +1,16 @@
 # Findings register
 
-Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority. Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects.
+Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority. Each finding was verified against the code; "probe" means it was also reproduced in an isolated test database (method in [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#validation-report)). Potential risks and items deferred to Phase 4 are listed separately at the end and are **not** established defects. The register holds 15 findings, ARCH-001 to ARCH-015: 1 Critical, 2 High, 6 Medium, 6 Low.
 
 **Scales.** Severity: Critical (blocks a core business capability or loses data at scale), High (incorrect behaviour or data loss in a reachable path), Medium (structural problem with concrete cost), Low (maintainability or clarity). Priority: P0 before launch, P1 next iteration, P2 planned, P3 opportunistic. Complexity (estimate, one engineer familiar with the code): S up to 2 days, M 3 to 10 days, L more than 10 days.
+
+**Finding type.** ARCH-002 to ARCH-015 describe the code as it behaves today in every environment (defects, structural debt or documentation drift). ARCH-001 is different: it is a **production-readiness limitation**, not a defect in the current development environment. The development payment flow (mock provider, payment simulator, demo gateway) works as designed; what is missing is the real payment-provider integration that production needs. Its Critical / P0 rating reflects its effect on a production launch, not a malfunction in development.
 
 ## Summary
 
 | ID | Title | Severity | Priority | Component | Complexity | Basis |
 | --- | --- | --- | --- | --- | --- | --- |
-| ARCH-001 | No payment can be captured with the production configuration | Critical | P0 | payments, settlements, frontend payments | L | Code |
+| ARCH-001 | No real payment-provider integration: production capture not yet possible (production-readiness limitation) | Critical | P0 | payments, settlements, frontend payments | L | Code |
 | ARCH-002 | Verified capture skips the payment-success event and customer notification | High | P1 | payments | S | Code + probe |
 | ARCH-003 | Catalog hard deletes erase the inventory ledger; protected deletes return 500 | High | P1 | products, inventory | M | Code + probe |
 | ARCH-004 | Every Bearer request runs in one transaction holding the caller's user-row lock | Medium | P2 | accounts middleware | M | Code |
@@ -26,19 +28,20 @@ Confirmed architectural findings at baseline `9f5f2cf`, ordered by priority. Eac
 
 ---
 
-## ARCH-001: No payment can be captured with the production configuration
+## ARCH-001: No real payment-provider integration: production capture not yet possible (production-readiness limitation)
 
 | Field | Value |
 | --- | --- |
-| Severity / Priority | Critical / P0 (launch blocker; production has never been deployed) |
+| Type | Production-readiness limitation. Not a defect in the current development environment: the mock payment flow works as designed there |
+| Severity / Priority | Critical / P0 for production launch (launch blocker; production has never been deployed) |
 | Component | `payments`, `settlements` signed bridge, `frontend/src/features/payments` |
 | References | `backend/apps/payments/serializers.py:171-176`; `backend/config/settings/base.py:86-95`; `backend/config/settings/production.py:9-11`; `backend/apps/payments/views.py:126-130`; `backend/apps/settlements/gateway_bridge.py:121-123,140-176`; `backend/apps/payments/models.py:30-34`; `frontend/src/features/payments/components/payment-simulator.tsx:132`; `backend/.env.production.example` |
 
-**Evidence.** (1) Clients can create payments only with provider `mock`. (2) Production forces `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false, so the mock success endpoint returns 403 and the demo gateway is off. (3) The signed capture endpoint returns 503 unless `SETTLEMENTS_LEDGER_ENABLED` is true, and rejects `mock` payments when signed mock events are disallowed. (4) `zarinpal` and `stripe` exist only as enum values; no gateway client, redirect flow or adapter exists in the repository. (5) The frontend payment page is a simulator calling `mark-success`. (6) Neither `SETTLEMENTS_LEDGER_ENABLED` nor the bridge secrets appear in `backend/.env.production.example`, and no document describes the bridge contract. Result: with the shipped production settings there is no request sequence that moves a payment to `success`.
+**Evidence.** (1) Clients can create payments only with provider `mock`. (2) Production forces `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false, so the mock success endpoint returns 403 and the demo gateway is off. (3) The signed capture endpoint returns 503 unless `SETTLEMENTS_LEDGER_ENABLED` is true, and rejects `mock` payments when signed mock events are disallowed. (4) `zarinpal` and `stripe` exist only as enum values; no gateway client, redirect flow or adapter exists in the repository. (5) The frontend payment page is a simulator calling `mark-success`. (6) Neither `SETTLEMENTS_LEDGER_ENABLED` nor the bridge secrets appear in `backend/.env.production.example`, and no document describes the bridge contract. Result: with the shipped production settings there is no request sequence that moves a payment to `success`. In development (`DEBUG=True`, where mock capture is on by default and the demo gateway is opt-in, `backend/config/settings/base.py:88-90`) the mock provider and the simulator capture payments as intended, so the gap concerns production readiness only.
 
-**Root cause.** Payment capture was designed around an external adapter that posts signed confirmations, and capture enablement was tied to the settlement-ledger rollout flag; the customer-facing provider flow was never built.
+**Root cause.** Payment capture was designed around an external adapter that posts signed confirmations, and capture enablement was tied to the settlement-ledger rollout flag; the real customer-facing provider integration has not been built yet.
 
-**Impact.** Technical: orders can be created and stock reserved, but every order expires after the reservation TTL. Business: the marketplace cannot take money in production. Not an active incident because production has not been deployed.
+**Impact.** Technical: orders can be created and stock reserved, but every order expires after the reservation TTL. Business: the marketplace cannot take money in production. Not an active incident and not a development-environment defect, because production has not been deployed and the development mock flow works as intended.
 
 **Recommendation.** Decide the PSP and integration model ([ADR-0103](adr/0103-payment-gateway-port.md)). Introduce a payment-gateway port with a mock adapter (DEBUG only) and a real adapter; let `PaymentCreateSerializer` accept configured real providers; decouple capture enablement from `SETTLEMENTS_LEDGER_ENABLED` with its own explicit setting; document the bridge contract and add every required variable to `backend/.env.production.example` and [docs/deployment.md](../deployment.md); add "real payment capture verified in staging" to the release gates in [docs/migration-report.md](../migration-report.md).
 
