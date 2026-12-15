@@ -8,6 +8,22 @@
     "backToStore": "Mağazaya dön",
     "metaTitle": "Giriş yap"
   },
+  "emailVerification": {
+    "title": "E-posta adresini doğrula",
+    "metaTitle": "E-posta adresini doğrula",
+    "loading": "E-posta adresiniz doğrulanıyor...",
+    "successTitle": "E-posta doğrulandı",
+    "goToProfile": "Profile git",
+    "signInTitle": "Giriş yapmanız gerekiyor",
+    "signInDescription": "Bu doğrulamayı isteyen hesabınıza giriş yapın ve doğrulama bağlantısını yeniden açın.",
+    "signIn": "Giriş yap",
+    "invalidTitle": "Doğrulama bağlantısı artık geçerli değil",
+    "invalidDescription": "Bu bağlantı geçersiz, süresi dolmuş veya zaten kullanılmış. Hesabınızdan yeni bir doğrulama e-postası isteyin.",
+    "missingTitle": "Doğrulama bağlantısı eksik",
+    "missingDescription": "Bu sayfada doğrulama anahtarı yok. E-postanızdaki tam bağlantıyı açın.",
+    "errorTitle": "E-posta doğrulanamadı",
+    "retry": "Tekrar dene"
+  },
   "otp": {
     "titles": {
       "email": "MallByte'a giriş yapın",

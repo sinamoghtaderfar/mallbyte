@@ -8,6 +8,22 @@
     "backToStore": "Zurück zum Shop",
     "metaTitle": "Anmelden"
   },
+  "emailVerification": {
+    "title": "E-Mail-Adresse bestätigen",
+    "metaTitle": "E-Mail-Adresse bestätigen",
+    "loading": "Ihre E-Mail-Adresse wird bestätigt...",
+    "successTitle": "E-Mail-Adresse bestätigt",
+    "goToProfile": "Zum Profil",
+    "signInTitle": "Anmeldung erforderlich",
+    "signInDescription": "Melden Sie sich bei dem Konto an, das diese Bestätigung angefordert hat, und öffnen Sie den Bestätigungslink erneut.",
+    "signIn": "Anmelden",
+    "invalidTitle": "Der Bestätigungslink ist nicht mehr gültig",
+    "invalidDescription": "Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet. Fordern Sie eine neue Bestätigungs-E-Mail in Ihrem Konto an.",
+    "missingTitle": "Bestätigungslink fehlt",
+    "missingDescription": "Diese Seite enthält kein Bestätigungstoken. Öffnen Sie den vollständigen Link aus Ihrer E-Mail.",
+    "errorTitle": "E-Mail-Adresse konnte nicht bestätigt werden",
+    "retry": "Erneut versuchen"
+  },
   "otp": {
     "titles": {
       "email": "Bei MallByte anmelden",

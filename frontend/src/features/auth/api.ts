@@ -64,6 +64,14 @@ export async function verifyOtp(payload: OtpVerifyPayload) {
   return response.data;
 }
 
+export async function confirmEmailVerification(token: string) {
+  const response = await apiClient.post<{ message: string }>(
+    API_ENDPOINTS.auth.emailVerifyConfirm,
+    { token },
+  );
+  return response.data;
+}
+
 export async function setupAdminMfa(payload: {
   challenge: string;
   password: string;
