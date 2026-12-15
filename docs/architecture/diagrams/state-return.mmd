@@ -1,6 +1,7 @@
 %% Return request state machine (service flow plus additional model rules).
 %% Declared but never assigned by API code: draft, under_review, inspecting,
 %% refund_pending, replaced, closed.
+%% No transition enters closed; ReturnRequest.mark_closed() refuses every other source.
 stateDiagram-v2
     [*] --> submitted: create_return_request
     submitted --> approved: approve_return_request
@@ -25,7 +26,7 @@ stateDiagram-v2
     under_review --> cancelled
     inspecting --> refunded
     refund_pending --> refunded
-    state "Other declared choices" as unused {
+    state "Other declared choices without inbound transitions" as unused {
         replaced
         closed
     }

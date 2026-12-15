@@ -48,6 +48,8 @@ class MailOutsideTransactionTests(TransactionTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data, {"error": "Verification email could not be sent."})
         clear.assert_called_once()
+        self.assertEqual(clear.call_args.args[0].pk, self.user.pk)
+        self.assertTrue(clear.call_args.args[1], "cleanup must be limited to this request's proof")
         self.assertFalse(self.observed[0]["in_atomic"])
 
     def test_revoked_session_is_refused_before_any_mail(self):

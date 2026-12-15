@@ -110,7 +110,7 @@ Orders record whole IRR. Settlement allocations, ledger amounts and confirmed re
 
 ## State machines
 
-`Payment`, `Shipment` and `ReturnRequest` declare model transition tables. The figures separate normal service paths from additional permitted exits on stored rows. [Validation limits](CURRENT.md#commerce-and-model-boundaries) matter for stale objects. Order and fulfilment transitions still depend on workflows.
+`Payment`, `Shipment` and `ReturnRequest` declare model transition tables. The figures separate normal service paths from additional permitted exits on stored rows. Saves that write status are checked against the stored row; see [validation limits](CURRENT.md#commerce-and-model-boundaries). Order and fulfilment transitions still depend on workflows.
 
 ### Order
 
@@ -172,6 +172,7 @@ _Source: [diagrams/state-payment.mmd](diagrams/state-payment.mmd)_
 %% Return request state machine (service flow plus additional model rules).
 %% Declared but never assigned by API code: draft, under_review, inspecting,
 %% refund_pending, replaced, closed.
+%% No transition enters closed; ReturnRequest.mark_closed() refuses every other source.
 stateDiagram-v2
     [*] --> submitted: create_return_request
     submitted --> approved: approve_return_request
@@ -196,7 +197,7 @@ stateDiagram-v2
     under_review --> cancelled
     inspecting --> refunded
     refund_pending --> refunded
-    state "Other declared choices" as unused {
+    state "Other declared choices without inbound transitions" as unused {
         replaced
         closed
     }

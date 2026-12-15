@@ -752,7 +752,9 @@ class EmailVerifyRequestView(generics.GenericAPIView):
             )
 
         except Exception:
-            clear_email_verification_token(user)
+            # Remove only this request's proof: a newer request may already have
+            # recorded its own while this delivery was failing (R4).
+            clear_email_verification_token(user, token)
             return Response(
                 {
                     "error": _("Verification email could not be sent."),

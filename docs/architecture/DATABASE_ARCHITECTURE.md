@@ -269,7 +269,7 @@ Data ownership is per app by convention; orchestrating code writes across apps i
 | Django cache | `CACHES["default"]`, Redis whenever configured or `DEBUG` is false (`backend/config/settings/cache.py`) | See below |
 | DRF throttles | Default cache | Rate window |
 | Observability metrics | `cache.get_or_set(key, collect, 30)` (`backend/apps/observability/metrics.py:35`) | 30 s TTL, no invalidation needed |
-| Pending email verification | `email_verify_<user id>` holds the token hash, target email and `auth_version` (`backend/apps/accounts/utils.py:8-34`) | 1 h TTL, deleted on use or failure; the only copy (ARCH-012) |
+| Pending email verification | `email_verify_<user id>` holds the token hash, target email and `auth_version` (`backend/apps/accounts/utils.py:8-54`) | 1 h TTL, deleted on use, or on delivery failure while still that request's proof; the only copy (ARCH-012) |
 
 There is no catalog, CMS or permission cache. `clear_user_permissions_cache` deletes a key that nothing writes (`backend/apps/rbac/utils.py:6-7,48-58`); see ARCH-011.
 
