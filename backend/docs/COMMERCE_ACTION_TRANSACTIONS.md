@@ -1,5 +1,7 @@
 # Atomic commerce action records
 
+> **Historical backend change record.** Review the three email transactions and mapped rollback paths separately from the original action-level changes. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 This PR is stacked on the commerce-authorization PR (#39). No migration or
 external payment gateway change is required.
 

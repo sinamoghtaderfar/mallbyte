@@ -1,5 +1,7 @@
 # Shared design foundation evidence
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../../../frontend/docs/design-system.md).
+
 These four Chromium screenshots show the Stage A shared foundation. The homepage content remains the existing homepage; its discovery, product and catalog redesign belongs to the dependent storefront stage.
 
 | Screenshot | Source and state |

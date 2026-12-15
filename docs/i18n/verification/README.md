@@ -1,5 +1,7 @@
 # Full-stack browser verification
 
+> Historical full-stack evidence. The original seed and settings under `.local/` are machine-local prerequisites. Use an isolated database, cache, broker, media and mail setup. There is no `test:e2e` npm script. See the [current browser runner](../../../frontend/docs/PLAYWRIGHT_E2E.md).
+
 The i18n branch was checked end to end in a real browser against an isolated
 stack: the Django API on its own PostgreSQL 17 cluster with synthetic data, the
 production Next.js build, file-based email and real sign-in. Nothing touched the
@@ -13,7 +15,7 @@ account on a throwaway database.
 ## What a run does
 
 `frontend/e2e/verification/i18n-fullstack.verify.ts`, run through
-`frontend/e2e/verification/playwright.config.ts` (opt-in; never part of `npm run test:e2e`, the application type check, `next build` or the Docker build context; `frontend/e2e/tsconfig.json` type-checks it):
+`frontend/e2e/verification/playwright.config.ts` (opt-in; outside the default `*.spec.ts` suite, the application type check, `next build` or the Docker build context; `frontend/e2e/tsconfig.json` type-checks it):
 
 1. Captures every screen in 4 languages × 2 palettes (light, dark) × 4 widths
    (390, 768, 1024, 1440):

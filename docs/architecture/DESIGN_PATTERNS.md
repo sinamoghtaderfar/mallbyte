@@ -1,5 +1,7 @@
 # Design patterns
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 Patterns that the code actually implements at baseline `9f5f2cf`, followed by observed anti-patterns. Names describe what the code does; they are not claims of textbook completeness.
 
 ## Patterns in use
@@ -30,13 +32,13 @@ Patterns that the code actually implements at baseline `9f5f2cf`, followed by ob
 | Anti-pattern | Evidence | Finding |
 | --- | --- | --- |
 | Business transaction inside a serializer | `CheckoutSerializer.create` locks rows in seven tables and writes to at least eight | ARCH-005 |
-| Side effects in the view instead of the domain operation | `payment_success` event and notification only in `PaymentViewSet.mark_success` | ARCH-002 |
-| God module | `backend/apps/analytics/services.py` (1,631 lines); views over 900 lines in `accounts` and `support` | ARCH-013 |
+| Side effects in the view instead of the domain operation | At baseline only the mock view wrote both. Now `Payment.mark_success` owns the event and notification. | ARCH-002 |
+| God module | The original 1,631-line analytics module, now a [service package](../../backend/apps/analytics/services/); views over 900 lines in `accounts` and `support` | ARCH-013 |
 | Cyclic dependencies hidden by function-local imports | 17-app strongly connected component | ARCH-006 |
 | Misleading module names | `services.py` in `orders`, `payments`, `shipping`, `inventory` hold only notification helpers | ARCH-005 |
-| Implicit state machine and dead states | Status checks scattered across five modules; six return states and four shipment states never assigned | ARCH-007 |
-| Shotgun configuration of schedules | Five places register periodic tasks | ARCH-008 |
-| Per-call-site error mapping | 23 `except` blocks mapping Django errors; three error body shapes | ARCH-015 |
+| Implicit state machine and dead states | Three models now have transition tables. Six return and four shipment choices have no ordinary inbound API transition. | ARCH-007 |
+| Schedule ownership | One registry and a runtime probe now cover the distributed installers | ARCH-008 |
+| Per-call-site error mapping | Existing local shapes remain. Global handling now covers unhandled Django validation and protected or restricted deletion. | ARCH-015 |
 | Dead code left after a design change | `clear_user_permissions_cache` deletes a key never written | ARCH-011 |
 
 Patterns deliberately **not** present and not recommended without new evidence: microservices, message bus between apps, CQRS read stores, event sourcing, Kubernetes. Reasons are in [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md#what-not-to-change).

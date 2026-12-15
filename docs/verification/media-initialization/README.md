@@ -1,5 +1,7 @@
 # Deployment and recovery rehearsal
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../../frontend/docs/design-system.md).
+
 The rehearsal used the normal host deployment and boot commands with the Compose project `mallbyte-mediainit-v1`, loopback API port 43941 and frontend port 51941. It used synthetic category images, a private sentinel, project-specific PostgreSQL, Redis and media volumes, and real Celery delivery. The host retained its existing worker concurrency and systemd configuration.
 
 | Scenario | Observed result |

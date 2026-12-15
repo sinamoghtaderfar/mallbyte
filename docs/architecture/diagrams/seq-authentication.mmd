@@ -11,24 +11,25 @@ sequenceDiagram
     U->>FE: enter email
     FE->>API: POST /api/auth/otp/request/
     Note over API: throttles otp_ip, otp_email
-    API->>DB: store OTP with expiry
-    API->>SMTP: send code synchronously
+    API->>DB: store email-bound v1 HMAC and expiry
+    API->>SMTP: send code synchronously after issuance transaction
     API-->>FE: 200
     U->>FE: enter code
     FE->>API: POST /api/auth/otp/verify/
-    API->>DB: lock user row, verify OTP, mark email verified
+    API->>DB: lock existing account, verify and consume OTP, get or create account, verify email
     alt account is not privileged
         API-->>FE: 200 access token in body, Set-Cookie refresh HttpOnly path /api/auth/
         FE->>FE: keep access token in memory only
-    else privileged account
+    else privileged including delegated access
         API->>DB: AdminMFAChallenge.issue
-        API-->>FE: 200 mfa_required, challenge
+        API-->>FE: 200 mfa_required and challenge, no login tokens
+        Note over U,API: first setup may require approval and a password
         U->>FE: authenticator or recovery code
         FE->>API: POST /api/auth/mfa/verify/ or setup + complete
         API->>DB: lock device, check code, consume challenge
-        API-->>FE: 200 MFA-verified tokens, refresh cookie
+        API-->>FE: 200 MFA-verified access and HttpOnly refresh cookie
     end
     Note over FE,API: later, on 401 the client calls refresh once
     FE->>API: POST /api/auth/token/refresh/ with cookie
     API->>DB: check auth_version and MFA claim of refresh token
-    API-->>FE: new access token or 401 with cleared cookie
+    API-->>FE: new access token or 401, clearing a rejected cookie when present

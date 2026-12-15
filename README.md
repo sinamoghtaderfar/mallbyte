@@ -4,7 +4,9 @@ Mallbyte is a marketplace with a customer storefront, seller workspaces and an o
 
 ## Project status
 
-Mallbyte is a personal software-engineering laboratory, not a commercial marketplace. The features described in this README and the component guides are implemented; CI runs the backend, frontend, browser and full-stack integration suites. Payments use an intentional mock gateway; production settings disable mock capture and no real payment provider is integrated (a deferred commercial requirement, not a defect). Production images, a gateway and a manual deployment workflow exist, but no production deployment has been run. Open findings, accepted decisions and proposed improvements are tracked in the [findings register](docs/architecture/FINDINGS_REGISTER.md) and the [architecture roadmap](docs/architecture/ARCHITECTURE_ROADMAP.md).
+Mallbyte is a personal computer science and software engineering laboratory, not a commercial marketplace. The features described in this README and the component guides are implemented; CI runs the backend, frontend, browser and full-stack integration suites. Payments use an intentional mock gateway; production settings disable mock capture and no real payment provider is integrated (a deferred commercial requirement, not a defect). Production images, a gateway and a manual deployment workflow exist, but no production deployment has been run. Open findings, accepted decisions and proposed improvements are tracked in the [findings register](docs/architecture/FINDINGS_REGISTER.md) and the [architecture roadmap](docs/architecture/ARCHITECTURE_ROADMAP.md).
+
+Start with [the current architecture](docs/architecture/CURRENT.md), [ports and origins](docs/ports-and-environments.md) and [role onboarding](docs/privileged-role-onboarding.md). For operations, see [server bootstrap](docs/server-bootstrap.md), [release verification](docs/deployment.md) and [recovery drills](backend/docs/STAGING_AND_RECOVERY.md). The [documentation audit](DOCUMENTATION_AUDIT_REPORT.md) separates historical evidence from current checks.
 
 ## Start locally
 
@@ -45,7 +47,7 @@ flowchart LR
 | Background services | Redis 7, Celery and django-celery-beat | Cache and throttling, messaging, task results and database-backed schedules |
 | Delivery | GitHub Actions, production Dockerfiles, Gunicorn, standalone Next.js and Nginx | Per-service checks, integration tests, packaged releases and a manually authorized deployment |
 
-The development project publishes only two loopback ports. The frontend shares an application network with Django. PostgreSQL, Redis, the worker, Beat and Django share a second network. A one-shot service applies migrations after PostgreSQL and Redis pass their health checks. Django, the worker and Beat wait for it to succeed. Next.js waits for the Django liveness probe. Worker health uses a targeted Celery ping. Beat's process starts under Compose and its schedule is stored in PostgreSQL.
+The development project publishes only two loopback ports. The frontend shares an application network with Django. PostgreSQL, Redis, the migration job, the worker, Beat and Django share a second network. A one-shot service applies migrations after PostgreSQL and Redis pass their health checks. Django, the worker and Beat wait for it to succeed. Next.js waits for the Django liveness probe. Worker health uses a targeted Celery ping. Beat's process starts under Compose and its schedule is stored in PostgreSQL.
 
 ## Repository layout
 
@@ -68,14 +70,14 @@ Each application owns its dependencies and image build context. Run service-spec
 | `FRONTEND_PORT`, `API_PORT` | Default to `3000` and `8000`. Compose derives published ports, browser URLs and the allowed CORS origin from these values. Match SSH forwarding to any overrides. |
 | `NEXT_PUBLIC_API_BASE_URL` | Browser-reachable Django origin. Compose sets this to `http://localhost:<API_PORT>`. Production images embed their public HTTPS origin at build time. |
 | `INTERNAL_API_BASE_URL` | Runtime origin for server-rendered CMS reads. Local containers use `http://web:8000`. Outside Compose it falls back to the public origin. |
-| Mail and authentication | Local OTP mail goes to the Django console backend. Follow `docker compose logs -f web` privately while signing in. The API enforces roles and privileged MFA and issues an HttpOnly refresh cookie under `/api/auth/`. |
+| Mail and authentication | Root Compose uses the 120-second default. The separate backend Docker example sets 300 seconds. Local OTP mail goes to the Django console backend. Follow `docker compose logs -f web` privately while signing in. The API enforces roles and privileged MFA and issues an HttpOnly refresh cookie under `/api/auth/`. |
 | Redis | Database 0 carries the broker, 1 the Django cache and 2 task results. Services use Compose DNS; database and cache access are available through `docker compose exec`. |
 
 Local root credentials and machine-specific QA outputs are ignored. Production requires independent secrets, HTTPS, secure cookies, explicit origins and external PostgreSQL/Redis. Public frontend build arguments are visible to browsers. [Deployment configuration and secret names](docs/deployment.md)
 
 ## Development
 
-Edits to `frontend/src/`, `frontend/public/`, `backend/apps/` and `backend/config/` are visible inside the development containers. Next.js and Django reload application code. Restart the worker and Beat after changing task code. Rebuild after changing dependencies, Dockerfiles or files outside the mounted directories. Run exactly one scheduler per project.
+Edits to `frontend/src/`, `frontend/messages/`, `frontend/public/`, `backend/apps/` and `backend/config/` are visible inside the development containers. Next.js and Django reload application code. Restart the worker and Beat after changing task code. Rebuild after changing dependencies, Dockerfiles or files outside the mounted directories. Run exactly one scheduler per project.
 
 ```sh
 docker compose logs -f frontend web
@@ -102,7 +104,7 @@ docker compose exec -T web ruff check apps/content apps/observability config
 docker compose run --rm --no-deps frontend sh -ec 'npm run test:run && npm run lint && npm run build && npm run typecheck'
 ```
 
-Run the full Django suite in the isolated QA project below. Tests can clear the configured Redis cache. The guide also covers both production image builds, a real database-backed SSR check, task dispatch, gateway validation and browser tests. The migration report records the checks actually run on Windows and the outstanding release gates. [Linux commands](docs/linux-verification.md) · [Migration and readiness report](docs/migration-report.md)
+Run the full Django suite in the isolated QA project below. Tests can clear the configured Redis cache and publish tasks. Isolate the database, Redis cache, broker and result backend from development and live workers. The guide also covers both production image builds, a real database-backed SSR check, task dispatch, gateway validation and browser tests. The migration report records the checks actually run on Windows and the outstanding release gates. [Linux commands](docs/linux-verification.md) · [Migration and readiness report](docs/migration-report.md)
 
 ## Git history and releases
 

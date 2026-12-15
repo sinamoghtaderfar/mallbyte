@@ -1,5 +1,7 @@
 # Private reports and return evidence
 
+> **Historical backend change record.** The private volume stays outside the public gateway. Restore media separately from the database. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 Financial reports, return evidence and return shipping labels are private. They
 use the existing persisted private support-media volume by default. An optional
 `PRIVATE_MEDIA_ROOT` Django setting can select another private filesystem root;

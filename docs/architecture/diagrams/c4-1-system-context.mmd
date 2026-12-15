@@ -19,6 +19,6 @@ flowchart TB
     staff -->|"HTTPS: moderation, finance, operations"| mallbyte
     mallbyte -->|"SMTP"| smtp
     psp -->|"POST /api/settlements/integrations/*"| mallbyte
-    mallbyte -->|"HTTPS, only when an AI key is configured"| llm
+    mallbyte -->|"HTTPS, enabled with credential, consent and evidence"| llm
     operator -->|"dispatches deploy.yml"| github
     github -->|"image digests over restricted SSH hook"| mallbyte

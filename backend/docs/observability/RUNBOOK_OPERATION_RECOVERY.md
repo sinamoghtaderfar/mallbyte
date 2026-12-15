@@ -1,17 +1,21 @@
 # Approved Celery restart — recovery and verification runbook
 
+Run from `backend/`. The examples use `development` (backend-only development). For a [managed deployment](../../../docs/server-bootstrap.md), match the installed `--environment` and `--project`. Inspect `mallbyte-observability-ops-<project-or-environment>.timer` and its matching `.service`. Use the same Compose project and files for every diagnostic command.
+
+A preview is a shortlist. At claim time the bridge rechecks an active requester and an approver who still has `approve_observability_operations`. The host validates the UUID, target and token format and independently permits only a single running worker or Beat container. The managed runner shares the deployment lock. Check application health separately after a restart.
+
 `systemd --user` starts the host runner; the runner does not execute Redis restarts. The Django bridge does not get Docker access. Two distinct real users are required for request and approval.
 
 ## Routine validation (safe; no restart)
 
 ```bash
-systemctl --user status mallbyte-observability-ops.timer --no-pager
-systemctl --user status mallbyte-observability-ops.service --no-pager
-journalctl --user -u mallbyte-observability-ops.service -n 60 --no-pager
+systemctl --user status mallbyte-observability-ops-development.timer --no-pager
+systemctl --user status mallbyte-observability-ops-development.service --no-pager
+journalctl --user -u mallbyte-observability-ops-development.service -n 60 --no-pager
 python3 deploy/observability_ops/host_runner.py --environment development --dry-run
 ```
 
-The timer being `active (waiting)` and its one-shot service being `inactive (dead)` with `0/SUCCESS` is expected. Dry-run only lists *eligible* approvals.
+The timer being `active (waiting)` and its one-shot service being `inactive (dead)` with `0/SUCCESS` is expected. Dry-run lists candidates. A claim can still fail authorization.
 
 ## Real restart (staging/development only, during maintenance window)
 1. Verify no live financial reconciliation or other sensitive Celery task is in progress.
@@ -26,8 +30,8 @@ The timer being `active (waiting)` and its one-shot service being `inactive (dea
 If `running` remains after an interrupted host runner, **do not simply reissue a restart**. On the Docker host, first verify no runner is active, no Compose restart is in progress, service is healthy or identify the actual condition, and gather logs:
 
 ```bash
-systemctl --user status mallbyte-observability-ops.service --no-pager
-journalctl --user -u mallbyte-observability-ops.service -n 100 --no-pager
+systemctl --user status mallbyte-observability-ops-development.service --no-pager
+journalctl --user -u mallbyte-observability-ops-development.service -n 100 --no-pager
 docker compose -f compose.yaml -f compose.dev.yaml --profile celery ps
 ```
 
@@ -53,11 +57,11 @@ V3 sets `TimeoutStartSec=300` (seconds) because Compose restart + container chec
 
 ```bash
 python3 deploy/observability_ops/install_timer.py --environment development --install
-systemctl --user cat mallbyte-observability-ops.service
+systemctl --user cat mallbyte-observability-ops-development.service
 ```
 
 Only reconfigure the timer after validating the deployment scripts. It keeps a user-scoped service; permanent unattended production operations require a dedicated host account, least-privilege host policy, and approval architecture review.
 
 Redis must be handled manually according to `RUNBOOK_REDIS.md`; it is never in the runner's hardcoded allowlist.
 
-Select `--environment staging` or `--environment production` explicitly on those hosts. The runner and timer use only that environment’s fixed Compose file; there is no development fallback. Timer unit names include the environment. Remove the old `mallbyte-observability-ops.timer` unit before replacing an existing installation.
+Select `--environment staging` or `--environment production` explicitly on those hosts. The runner and timer use only that environment’s fixed Compose file; there is no development fallback. Unit names use the managed project when supplied, otherwise the environment. Remove the old `mallbyte-observability-ops.timer` unit before replacing an existing installation.

@@ -1,5 +1,7 @@
 # RBAC API identifier validation and role query cost
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 This change depends on the account/RBAC authorization fix in PR #33. It does not
 grant new permissions or relax the superuser-only boundary of management APIs.
 

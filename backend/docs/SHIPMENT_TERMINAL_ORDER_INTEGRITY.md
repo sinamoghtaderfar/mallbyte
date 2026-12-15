@@ -1,5 +1,7 @@
 # Cancelling stale parcels after an order closes
 
+> **Historical backend change record.** Shipment status validation now supplements the existing aggregate order checks. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 Cancelling a seller parcel previously reset its fulfillment to `paid` and
 recalculated the aggregate order status unconditionally. A stale non-delivered
 parcel attached to a refunded, cancelled, already delivered or unpaid order could

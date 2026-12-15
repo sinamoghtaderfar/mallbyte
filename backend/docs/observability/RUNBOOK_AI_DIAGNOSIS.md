@@ -6,7 +6,7 @@ A human operator starts a provider-backed **advisory analysis** of a technical i
 ## Requirements & configuration
 
 - Install migrations and ensure `celery_worker` is running.
-- Put the OpenAI API key in **backend-only** `.env.docker`, never git, never `NEXT_PUBLIC_*` or a browser:
+- For the backend-only development project, set the provider key in ignored `.env.docker` from `backend/`. On managed hosts supply it privately to both web and worker. Keep it out of Git and browser variables. This example uses the OpenAI destination.
 
   ```dotenv
   OBSERVABILITY_AI_API_KEY=REPLACE_WITH_REAL_PROVIDER_KEY
@@ -25,13 +25,13 @@ A human operator starts a provider-backed **advisory analysis** of a technical i
 - Each diagnosis must have `consent_to_external_processing=true`; the UI requires an opt-in checkbox. Incident text is excluded by default; separately opting in can send scrubbed title/description. Redaction is not a guarantee against PII leakage; **do not provide customer details or secrets**.
 - Technical metadata (exception type, route template, severity/status) can still be operationally sensitive; approve provider data processing policy before enabling outside development.
 
-## Test without spending API credits
+## Isolated tests
 
-1. Run tests: `python manage.py test apps.observability.tests_workflows --noinput` in web container.
-2. Create an incident from UI, select it, tick external processing consent, request diagnosis.
-3. Expect `queued` then `running` then `succeeded` (or `failed`) in diagnosis list after Refresh.
-4. Check worker logs; never paste a provider key or raw HTTP body in tickets.
-5. With empty key expect HTTP 503 instead of an unexpected external call.
+Use disposable PostgreSQL, cache, broker and result storage with no shared workers or provider keys. Run `python manage.py test apps.observability.tests_workflows apps.observability.tests_hardening.test_ai_egress_redaction --noinput` in the isolated backend. These use mocked provider calls.
+
+## Optional live check
+
+This sends data outside the deployment and can incur charges. Obtain approval first. Follow the [evidence and consent rules](RUNBOOK_DIAGNOSIS_QUALITY.md) with a synthetic incident. After submitting, check queued, running and terminal status. Review worker logs privately. An empty key disables the feature and a disabled request can return 503.
 
 ## Handling failure
 

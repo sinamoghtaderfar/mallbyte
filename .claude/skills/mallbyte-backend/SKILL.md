@@ -22,8 +22,10 @@ Scope: application code in `backend/apps/` and `backend/config/`. Model, migrati
 | Multi-step business operation, state transition | `apps/<app>/services.py` (or a named workflow module such as `apps/returns/customer_workflows.py`) |
 | Input validation and representation | `apps/<app>/serializers.py` |
 | HTTP wiring, permissions, throttles | `apps/<app>/views.py`, `urls.py` (mounted in `config/urls.py`) |
-| Async or scheduled work | `apps/<app>/tasks.py`; schedules in `CELERY_BEAT_SCHEDULE` or a setup management command |
+| Async or scheduled work | `apps/<app>/tasks.py`; declare task names explicitly and include periodic jobs in `apps/observability/schedules.py` alongside the owning installer |
 | OpenAPI contract details | `config/openapi.py`, `openapi_commerce.py`, `openapi_finance.py`, `openapi_returns.py`, `openapi_fields.py` |
+
+See `apps/common/api_errors.py` for global exception mapping and `apps/orders/fulfillment_workflows.py` for seller and staff status services. Preserve rollback for mapped validation and protected deletion errors.
 
 Some existing views still contain transaction logic. Do not move it as a side effect of an unrelated change.
 

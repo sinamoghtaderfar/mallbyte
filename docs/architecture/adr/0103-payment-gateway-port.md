@@ -1,6 +1,6 @@
 # ADR-0103: Payment gateway port and capture setting independent of the ledger
 
-- **Status:** Proposed (requires a business decision on the provider)
+- **Status:** Proposed and intentionally deferred. ARCH-001 is a future commercial choice. The mock provider is the intended laboratory architecture.
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-001
 

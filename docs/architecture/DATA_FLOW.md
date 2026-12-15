@@ -1,6 +1,8 @@
 # Data flow
 
-How data moves through Mallbyte, as implemented at baseline `9f5f2cf`. Synchronous flows run inside one HTTP request and one database transaction; asynchronous flows go through Celery. Authentication sequences are in [API_ARCHITECTURE.md](API_ARCHITECTURE.md).
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
+How data moves through Mallbyte, as implemented at baseline `9f5f2cf`. Transaction boundaries depend on the operation; asynchronous flows go through Celery. Authentication sequences are in [API_ARCHITECTURE.md](API_ARCHITECTURE.md).
 
 ## Commerce data flow
 
@@ -39,6 +41,7 @@ flowchart LR
     ret -->|"manual restock"| ledger
     payout -.->|"payout debit"| sle
     order --> hist
+    pay -->|"payment_successful"| notif
     order --> notif
     ret --> notif
     ship --> notif
@@ -97,27 +100,33 @@ _Source: [diagrams/seq-checkout.mmd](diagrams/seq-checkout.mmd)_
 
 ## Payment capture
 
+ARCH-001 remains intentionally deferred. The mock provider is deliberate. Signed confirmations record external events and do not implement a payment provider.
+
 <!-- diagram: seq-payment-capture.mmd -->
 ```mermaid
 %% Sequence: payment attempt and capture (implemented). Three entry points reach
-%% Payment.mark_success; only the mock view writes the payment_success event and notification.
+%% Payment.mark_success; this shared method writes the payment_success event and notification.
 sequenceDiagram
     autonumber
     actor C as Customer
     participant FE as Next.js payment simulator
     participant PV as PaymentViewSet
+    participant DM as DemoCaptureView
     participant BR as CaptureConfirmationView
     participant PSP as Gateway adapter, external
     participant PM as Payment.mark_success
     participant DB as PostgreSQL
     C->>FE: pay
     FE->>PV: POST /api/payments/payments/ provider mock
-    PV->>DB: lock Order, recheck pending and reservation, reuse or create Payment pending, PaymentEvent payment_created
+    PV->>DB: lock Order, recheck pending and reservation, reuse matching pending attempt or create Payment and payment_created event
     alt DEBUG with SETTLEMENTS_ALLOW_MOCK_SUCCESS
-        FE->>PV: POST /payments/id/mark-success/
+        FE->>PV: POST /api/payments/payments/{id}/mark-success/
         PV->>PM: mark_success
-        PV->>DB: PaymentEvent payment_success, Notification payment_successful
-    else production: signed bridge, needs SETTLEMENTS_LEDGER_ENABLED
+    else DEBUG with demo and ledger enabled
+        Note over FE,DM: active superuser and mock payment required
+        FE->>DM: POST /api/settlements/demo/capture/
+        DM->>PM: mark_success for a new capture
+    else signed bridge, needs SETTLEMENTS_LEDGER_ENABLED
         PSP->>BR: POST /api/settlements/integrations/capture-confirmed/ HMAC
         BR->>DB: lock Order then Payment, check provider, amount, currency, duplicate reference
         Note over BR: provider mock rejected unless signed mock events are allowed, DEBUG only
@@ -132,20 +141,21 @@ sequenceDiagram
         PM->>DB: post_captured_payment ledger entries
     end
     PM->>DB: fulfilments paid with history, OrderStatusHistory, cancel other pending attempts
+    PM->>DB: PaymentEvent payment_success and Notification payment_successful on transition
 ```
 
 _Source: [diagrams/seq-payment-capture.mmd](diagrams/seq-payment-capture.mmd)_
 
 - The only provider a client can choose is `mock` (`backend/apps/payments/serializers.py:171-176`).
 - Production settings force `SETTLEMENTS_ALLOW_MOCK_SUCCESS`, `SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS` and `SETTLEMENTS_DEMO_ENABLED` to false (`backend/config/settings/production.py:9-11`), and the signed bridge answers 503 while the ledger flag is off (`backend/apps/settlements/gateway_bridge.py:122-123`). With the shipped configuration no request can complete a payment in production until a real provider integration exists (ARCH-001, a production-readiness limitation confirmed by code reading). The development mock flow is unaffected.
-- `payment_success` events and the `payment_successful` notification are written only by the mock view (`backend/apps/payments/views.py:156-176`); the bridge and demo paths skip them (ARCH-002, confirmed by an executed probe).
+- ARCH-002 recorded a baseline omission on bridge and demo paths. [Payment.mark_success](../../backend/apps/payments/models.py) now creates `payment_success` and the `payment_successful` notification in the capture transaction for all three entry points. Replaying a successful transition does not issue a second success notification.
 
 ## Refund
 
 <!-- diagram: seq-refund.mmd -->
 ```mermaid
 %% Sequence: return approval, verified refund and closing (implemented).
-%% returns/services.py, settlements/gateway_bridge.py:179-200, settlements/services.py:171-310
+%% returns/services.py, settlements/gateway_bridge.py, settlements/services.py
 sequenceDiagram
     autonumber
     actor C as Customer
@@ -228,15 +238,16 @@ flowchart LR
         s1["CELERY_BEAT_SCHEDULE in settings<br/>retry-security-notices 300 s<br/>expire-pending-order-reservations 60 s"]
         s2["setup_observability_scheduler<br/>run by initialize_platform"]
         s3["mediaopt.runtime.reconcile_schedules<br/>run by initialize_platform and Beat start"]
-        s4["setup_analytics_report_scheduler<br/>manual, opt-in"]
+        s4["setup_analytics_report_scheduler<br/>initialize_platform, every minute"]
         s5["install_financial_audit_schedule<br/>manual, opt-in"]
     end
-    broker[("Redis db 0 broker")]
-    results[("Redis db 2 results")]
+    registry["observability.schedules.registry<br/>verify_platform_runtime schedules"] -.->|"checks database rows"| schedules
+    broker[("Redis broker, root DB 0")]
+    results[("Redis results, root DB 2, remote examples DB 1")]
     worker["celery_worker<br/>CELERY_TASK_TIME_LIMIT 30 min"]
     subgraph tasks["Registered tasks"]
-        t1["accounts.retry_security_notices"]
-        t2["orders.expire_pending_orders"]
+        t1["apps.accounts.tasks.retry_security_notices"]
+        t2["apps.orders.tasks.expire_pending_orders"]
         t3["observability: health snapshot, cleanup,<br/>AI diagnosis"]
         t4["mediaopt: optimize_image, backfill, probes"]
         t5["analytics: generate report, run due schedules"]
@@ -285,6 +296,7 @@ flowchart LR
     metrics --> dash["/api/observability/ dashboards"]
     el --> inc[("Incident")]
     inc -->|"optional Celery task"| ai[("AIDiagnosis")]
+    ai -.->|"configured provider, scrubbed context"| provider["OpenAI or Groq"]
     commerce[("orders, payments, returns,<br/>settlements tables")] -->|"read-only aggregates"| an["analytics services"]
     an --> rep[("AnalyticsGeneratedReport<br/>file in private storage")]
 ```

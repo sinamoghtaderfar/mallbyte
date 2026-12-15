@@ -1,5 +1,7 @@
 # Architecture as-is
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 Implemented architecture at baseline `9f5f2cf`. Findings referenced as `ARCH-nnn` are detailed in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md).
 
 ## 1. Architectural style
@@ -11,7 +13,7 @@ Mallbyte is a **modular monolith with a separate web client**:
 - Celery worker and a single Celery Beat run from the backend image and share the database.
 - Frontend and backend release from the same commit through one manual workflow (`.github/workflows/deploy.yml`), so the API is not versioned (`/api/<app>/`, `backend/config/urls.py`). See [ADR-0001](adr/0001-modular-monolith.md).
 
-There are no service-to-service network calls inside Mallbyte. Integration with the outside world is SMTP, an optional LLM API, and inbound HMAC-signed gateway confirmations.
+Django domains share a process and database. Next.js also calls Django over HTTP and background work uses the broker. Integration with the outside world is SMTP, an optional LLM API, and inbound HMAC-signed gateway confirmations.
 
 ## 2. Monorepo organisation
 
@@ -37,7 +39,7 @@ The intended layering (HTTP → validation → business operation → persistenc
 | --- | --- |
 | Model methods | `Order.cancel` (`backend/apps/orders/models.py:309-419`), `Payment.mark_success` (`backend/apps/payments/models.py:165-333`), `Shipment.mark_*` (`backend/apps/shipping/models.py:297-460`), `StockMovement.save` (`backend/apps/inventory/models.py:410-454`) |
 | Serializers | `CheckoutSerializer.create` (`backend/apps/orders/serializers.py:712-806`), `PaymentCreateSerializer.create` (`backend/apps/payments/serializers.py:207-260`) |
-| Views | seller fulfilment transition (`backend/apps/orders/views.py:376-450`), payment success event and notification (`backend/apps/payments/views.py:116-176`) |
+| Status and capture | [Fulfilment workflows](../../backend/apps/orders/fulfillment_workflows.py) handle seller and staff updates. The payment model owns success events and notifications. |
 | Service modules | `backend/apps/returns/services.py`, `backend/apps/settlements/services.py`, `backend/apps/discounts/services.py` |
 
 `services.py` in `orders`, `payments`, `shipping` and `inventory` contains only notification helpers. Across non-test code, `transaction.atomic` appears 60 times in view modules and 20 times in service or workflow modules.
@@ -54,8 +56,8 @@ The intended layering (HTTP → validation → business operation → persistenc
 | --- | --- | --- |
 | Authentication | Email OTP, TOTP MFA for privileged roles, Simple JWT access token in memory, refresh token in HttpOnly cookie, per-request `auth_version` and MFA claim check | [API_ARCHITECTURE.md](API_ARCHITECTURE.md#authentication-and-authorization-pipeline) |
 | Authorization | DRF permission classes, RBAC permissions read from the database on each check (no cache), queryset scoping | `backend/apps/rbac/utils.py:22-45`, `backend/apps/rbac/commerce.py` |
-| Transactions | Every Bearer `/api/` request runs in one transaction that locks the caller's user row (ARCH-004); services add nested `atomic` blocks and `select_for_update` | `backend/apps/accounts/mfa_authentication.py:13-34,62-66` |
-| Money | `DecimalField(max_digits=12, decimal_places=0)`, IRR only, check constraints on totals | `backend/apps/orders/models.py:193-197` |
+| Transactions | Most guarded Bearer API requests hold the user lock through commit (see [exceptions](CURRENT.md#identity-and-request-ordering)); services add nested `atomic` blocks and `select_for_update` | `backend/apps/accounts/mfa_authentication.py:13-34,62-66` |
+| Money | Whole IRR on orders and two-place decimals for settlement postings | `backend/apps/orders/models.py:193-197` |
 | Internationalization | Request language middleware; backend gettext catalogs; frontend next-intl with `en`, `fa` (RTL), `de`, `tr` | [docs/i18n/README.md](../i18n/README.md) |
 | Observability | Request and error logs written to PostgreSQL per request, health snapshots, Celery task log via signals, incidents with optional LLM diagnosis | [COMPONENT_ARCHITECTURE.md](COMPONENT_ARCHITECTURE.md#platform-services) |
 | Errors | DRF default exception handler, domain conflicts as `APIException` subclasses with 409, Django `ValidationError` mapped to 400 or 409 per view; no global exception handler | [API_ARCHITECTURE.md](API_ARCHITECTURE.md#errors-and-contracts) |
@@ -68,7 +70,7 @@ The intended layering (HTTP → validation → business operation → persistenc
 | --- | --- | --- |
 | Data integrity | Strong. 76 named database constraints and 145 indexes across 98 models; row locks with a documented lock order; idempotency keys on checkout and ledger postings | [DATABASE_ARCHITECTURE.md](DATABASE_ARCHITECTURE.md) |
 | Testability | Strong coverage, weak isolation. 1,211 backend test functions, 125 frontend test files, Playwright specs; module cycles prevent testing an app without loading most others | `grep -rh "def test_" backend/apps backend/config` |
-| Maintainability | Mixed. Consistent per-app layout, but four styles of business-logic placement and several modules over 800 lines (`analytics/services.py` 1,631) | ARCH-005, ARCH-013 |
+| Maintainability | Mixed. Consistent per-app layout, but four styles of business-logic placement and several modules over 800 lines (formerly 1,631 lines in analytics, now a service package) | ARCH-005, ARCH-013 |
 | Extensibility | Limited for payments and state machines. Adding a payment provider or a return resolution needs changes in models, views, serializers and the settlement bridge | ARCH-001, ARCH-007 |
 | Reliability | Good inside one host: idempotent replays, advisory-lock singletons for Beat and initialization, fail-open request logging. Production payment capture is not yet reachable because the real provider integration is missing (production-readiness limitation; the development mock flow works) | ARCH-001, [DEPLOYMENT_ARCHITECTURE.md](DEPLOYMENT_ARCHITECTURE.md#failure-propagation) |
 | Scalability | Not measured in this audit. Structural limits: local named volumes for media, one Beat, request-scoped transactions with per-user row lock, synchronous request logging | ARCH-004, ARCH-009, [risks](FINDINGS_REGISTER.md#potential-risks-not-confirmed-defects) |

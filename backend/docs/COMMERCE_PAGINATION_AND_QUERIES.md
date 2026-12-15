@@ -1,5 +1,7 @@
 # Commerce pagination and query behavior
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 This change is stacked on `fix/p0-commerce-permissions` (#39). No new migration
 is required. Apply the dependency migrations before deploying this API version.
 

@@ -1,5 +1,7 @@
 # Deep-screen evidence — Phase 4 polish
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../../../frontend/docs/design-system.md).
+
 Screenshots of the operational screens polished in Phase 4, written by `e2e/deep-screens.spec.ts` when `CAPTURE_UI_EVIDENCE=1` is set.
 
 - **Source:** branch `design/premium-redesign`, Next.js dev server, Chromium.

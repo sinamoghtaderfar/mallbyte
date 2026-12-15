@@ -1,5 +1,7 @@
 # Analytics report correctness and delivery
 
+> **Historical backend change record.** The application now installs the minute dispatcher during initialization. Report functions are split into modules. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 Scheduled/export-now reports now resolve every advertised period explicitly in the active Django time zone. `yesterday`, `last_7_days` and `last_30_days` include completed calendar days; `this_month` includes the current partial month; `previous_month` uses the completed prior calendar month. `all` ends at the report creation instant. Retries use that creation instant, so a retry after midnight cannot silently change the data window. Unknown periods are rejected rather than exporting all historical data.
 
 All report-producing API paths and the scheduler publish tasks only after the database transaction commits. A failed broker publish leaves a durable pending row; the existing periodic schedule runner redelivers pending rows older than five minutes and processing rows older than 35 minutes (beyond the configured 30-minute task limit), at most 50 per pass. A row lock claims work; completed reports and fresh active claims are skipped. Finalization verifies the claim timestamp so a superseded worker cannot replace a newer successful report. Storage/database transient errors request up to three Celery retries with capped exponential delay. Non-transient errors fail visibly with a sanitized class-only message and require correction/manual rerun.

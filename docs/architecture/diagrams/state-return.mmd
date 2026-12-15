@@ -1,6 +1,6 @@
-%% Return request state machine (implemented transitions only).
+%% Return request state machine (service flow plus additional model rules).
 %% Declared but never assigned by API code: draft, under_review, inspecting,
-%% refund_pending, replaced, closed (returns/models.py:32-45).
+%% refund_pending, replaced, closed.
 stateDiagram-v2
     [*] --> submitted: create_return_request
     submitted --> approved: approve_return_request
@@ -13,11 +13,19 @@ stateDiagram-v2
     rejected --> [*]
     cancelled --> [*]
     refunded --> [*]
-    state "Declared, unreachable" as dead {
+    state "Additional model sources without normal inbound API transitions" as reserved {
         draft
         under_review
         inspecting
         refund_pending
+    }
+    draft --> cancelled
+    under_review --> approved
+    under_review --> rejected
+    under_review --> cancelled
+    inspecting --> refunded
+    refund_pending --> refunded
+    state "Other declared choices" as unused {
         replaced
         closed
     }

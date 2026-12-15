@@ -23,16 +23,17 @@ flowchart LR
     redis[("Redis")]
     files[("media volumes")]
 
-    reqlog -->|"insert per request"| pg
+    reqlog -->|"insert for logged requests"| pg
     health --> pg
     health --> redis
     sched -->|"reads PeriodicTask"| pg
     sched -->|"calls at start"| runtime
-    init -->|"migrate, setup_observability_scheduler"| pg
+    init -->|"migrate, observability and analytics schedules"| pg
     init --> runtime
+    init -->|"probe"| registry["observability.schedules.registry"]
     incidents -->|"Celery task"| llm
     hostrunner -->|"polls approved operations"| incidents
-    hostrunner -->|"docker compose restart worker or beat"| redis
+    hostrunner -->|"approved restart"| targets["Running worker or Beat"]
     jobs -->|"on_commit enqueue"| redis
     jobs --> files
     reports --> files

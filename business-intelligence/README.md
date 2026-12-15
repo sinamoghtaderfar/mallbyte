@@ -1,6 +1,6 @@
 # Mallbyte Business Intelligence
 
-The business intelligence and reporting component of the Mallbyte marketplace.
+Planning area for business intelligence in the Mallbyte engineering laboratory.
 
 ## Objectives
 
@@ -10,7 +10,7 @@ The business intelligence and reporting component of the Mallbyte marketplace.
 - Power Query and DAX
 - Sales, financial, customer and inventory analytics
 
-## Technology Stack
+## Planned technology stack
 
 - Microsoft Power BI
 - PostgreSQL
@@ -20,4 +20,4 @@ The business intelligence and reporting component of the Mallbyte marketplace.
 
 ## Status
 
-Initial project foundation. Development in progress.
+This directory contains a scaffold for Power BI, synthetic data, SQL, documentation and tests. No report file, SQL views, ERP connector or n8n workflow is delivered here. Existing reports use the [Django analytics services](../backend/apps/analytics/services/) and operational models. See the [current architecture](../docs/architecture/CURRENT.md) for their boundaries.

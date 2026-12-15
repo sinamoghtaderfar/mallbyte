@@ -4,6 +4,10 @@
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-002, ARCH-005, ARCH-015
 
+## Implementation at a9bf7711
+
+The original target below is broader than delivery. The live handler preserves DRF and local shapes, including field errors. The shared capture method and two order status workflows are implemented. Checkout and cancellation still use their original layers.
+
 ## Context
 
 Commerce use cases live in serializers, model methods and view actions; side effects differ by entry point (payment events and notifications exist only on the mock path); domain errors are translated per call site into three body shapes, and uncaught ones become 500.

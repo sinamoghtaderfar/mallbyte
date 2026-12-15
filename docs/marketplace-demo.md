@@ -27,7 +27,7 @@ The following commands use the monorepo's running development service named `web
 Set the database name independently to the intended target. Set the **full seller prefix**, including the plus tag and the word `seller`, without an index or `@`. For example, the fictional prefix `studio+seller` and domain `example.invalid` produce `studio+seller1@example.invalid` through `studio+seller10@example.invalid`. Use your local prefix, domain, and existing superuser address when previewing your own fixture. The prompts keep these values out of shell history.
 
 ```bash
-cd /home/moghtader/projects/mallbyte
+# Start at the Mallbyte repository root.
 export MARKETPLACE_DEMO_ENV=development
 read -rp 'Exact development database name: ' MARKETPLACE_DEMO_DATABASE
 read -rp 'Seller email prefix (including +seller): ' MARKETPLACE_DEMO_SELLER_PREFIX

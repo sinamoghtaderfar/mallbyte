@@ -1,5 +1,7 @@
 # Dependency map
 
+> Historical measurements and commands from the original audit. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 Measured module dependencies at baseline `9f5f2cf`. "Module-level" imports run when a module is imported; "function-local" imports run only when the function executes and are the codebase's existing way to break import cycles (`.claude/skills/mallbyte-architecture/SKILL.md`). Test modules and migrations are excluded.
 
 ## Context-level graph

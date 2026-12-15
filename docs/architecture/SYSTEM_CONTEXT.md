@@ -1,5 +1,7 @@
 # System context
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 C4 levels 1 and 2 for Mallbyte as implemented at baseline `9f5f2cf`.
 
 ## Level 1: system context
@@ -27,7 +29,7 @@ flowchart TB
     staff -->|"HTTPS: moderation, finance, operations"| mallbyte
     mallbyte -->|"SMTP"| smtp
     psp -->|"POST /api/settlements/integrations/*"| mallbyte
-    mallbyte -->|"HTTPS, only when an AI key is configured"| llm
+    mallbyte -->|"HTTPS, enabled with credential, consent and evidence"| llm
     operator -->|"dispatches deploy.yml"| github
     github -->|"image digests over restricted SSH hook"| mallbyte
 ```
@@ -50,7 +52,7 @@ _Source: [diagrams/c4-1-system-context.mmd](diagrams/c4-1-system-context.mmd)_
 | SMTP relay | Outbound, synchronous in request for OTP and email verification; via `SecurityNotice` retries for security mail | Django mail backend settings (`EMAIL_*`) | Implemented |
 | Payment gateway adapter | Inbound HMAC-signed POSTs to `/api/settlements/integrations/{capture,refund,payout}-confirmed/` | `backend/apps/settlements/gateway_bridge.py:40-71` | Endpoint implemented; **no adapter or PSP client exists in this repository yet** and the endpoints answer 503 unless `SETTLEMENTS_LEDGER_ENABLED` is true (ARCH-001, production-readiness limitation) |
 | LLM provider | Outbound from a Celery task when an AI key is configured | `backend/apps/observability/ai_diagnosis.py` | Optional |
-| GitHub Actions and GHCR | CI gate on pull requests; manual release publishes images and calls a restricted SSH command | `.github/workflows/pr-ci-gate.yml`, `.github/workflows/deploy.yml` | `.github/workflows/deploy.yml` has never run (0 runs at audit time) |
+| GitHub Actions and GHCR | CI gate on pull requests; explicitly authorized manual release publishes images and calls a restricted SSH command | `.github/workflows/pr-ci-gate.yml`, `.github/workflows/deploy.yml` | `.github/workflows/deploy.yml` has never run (0 runs at audit time) |
 
 ## Level 2: containers
 
@@ -63,7 +65,7 @@ flowchart LR
 
     subgraph mallbyte["Mallbyte (one release commit, two images)"]
         direction LR
-        next["Next.js app<br/>[Container: Node 22, Next.js 16, React 19]<br/>App Router pages, client features, SSR for public metadata"]
+        next["Next.js app<br/>[Container: Node 22, Next.js 16, React 19]<br/>App Router pages, client features, SSR for public metadata and CMS pages"]
         gateway["API gateway<br/>[Container: Nginx]<br/>static and public media, proxies API"]
         web["Django API<br/>[Container: Gunicorn, Django 5.2, DRF]<br/>18 installed local apps, JWT + MFA auth"]
         worker["Celery worker<br/>[Container: Celery 5]<br/>default queue"]
@@ -73,12 +75,12 @@ flowchart LR
         static[("Static files volume")]
     end
 
-    pg[("PostgreSQL 16<br/>[External managed in production]<br/>business data, Beat schedules, observability logs")]
+    pg[("PostgreSQL<br/>[External managed in production]<br/>business data, Beat schedules, observability logs")]
     redis[("Redis<br/>[External managed in production]<br/>broker, cache and throttles, task results")]
 
     browser -->|"HTTPS via operator TLS proxy"| next
     browser -->|"HTTPS JSON, Bearer JWT, refresh cookie"| gateway
-    next -->|"server-side fetch: product, CMS page, sitemap metadata"| gateway
+    next -->|"server-side fetch: CMS content and public metadata"| gateway
     gateway -->|"HTTP :8000"| web
     gateway --> static
     gateway --> pubmedia
@@ -98,7 +100,7 @@ _Source: [diagrams/c4-2-containers.mmd](diagrams/c4-2-containers.mmd)_
 
 | Container | Technology | Responsibility | Scaling note |
 | --- | --- | --- | --- |
-| Next.js app | Node 22, Next.js 16 standalone, React 19 | Pages for all audiences; server-side fetch only for public product, CMS page and sitemap metadata | Stateless; `NEXT_PUBLIC_API_BASE_URL` is compiled into the image |
+| Next.js app | Node 22, Next.js 16 standalone, React 19 | Pages for all audiences; server-side fetch for CMS content and public metadata | Stateless; `NEXT_PUBLIC_API_BASE_URL` is compiled into the image |
 | API gateway | Nginx (`backend/deploy/nginx/mallbyte-api.conf`) | Serves static and public media, blocks private media prefixes, proxies to Gunicorn | Production only |
 | Django API | Gunicorn with 3 workers (`backend/Dockerfile.production:28`), Django 5.2, DRF | All business logic and persistence | Stateless processes, but media volumes are host-local |
 | Celery worker | Celery 5 | Report generation, media optimisation, audits, reservation expiry, notices | One default queue |

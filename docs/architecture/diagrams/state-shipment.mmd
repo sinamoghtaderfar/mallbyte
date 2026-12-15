@@ -1,4 +1,4 @@
-%% Shipment state machine (implemented transitions only). shipping/models.py:297-460.
+%% Shipment service flow plus model exits for reserved states.
 %% Declared but never assigned: in_transit, out_for_delivery, failed, returned.
 stateDiagram-v2
     [*] --> pending: Shipment.create_from_order per seller fulfilment
@@ -9,5 +9,17 @@ stateDiagram-v2
     pending --> cancelled: cancel
     ready_to_ship --> cancelled: cancel
     shipped --> cancelled: cancel
+    state "Reserved sources without normal inbound service transitions" as reserved {
+        in_transit
+        out_for_delivery
+        failed
+        returned
+    }
+    in_transit --> delivered
+    in_transit --> cancelled
+    out_for_delivery --> delivered
+    out_for_delivery --> cancelled
+    failed --> cancelled
+    returned --> cancelled
     delivered --> [*]
     cancelled --> [*]

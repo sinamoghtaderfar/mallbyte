@@ -1,5 +1,7 @@
 # Revoke pending MFA first factors after account security events
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 An MFA first-factor challenge must not outlive the account security epoch in
 which its email/password proof was accepted. Previously a pending challenge,
 including a password-confirmed enrollment, could still complete after logout or

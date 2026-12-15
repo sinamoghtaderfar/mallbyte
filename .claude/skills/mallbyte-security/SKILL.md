@@ -9,9 +9,10 @@ Scope: any change that decides who can do what, or that handles credentials, tok
 
 ## Verified authentication model
 
-- Sign-in: email OTP via `/api/auth/otp/request/` and `/api/auth/otp/verify/` (`backend/apps/accounts/urls.py`). Privileged accounts then complete TOTP MFA (`/api/auth/mfa/setup/`, `complete/`, `verify/`, code in `apps/accounts/mfa*.py`).
+- Sign-in: email OTP via `/api/auth/otp/request/` and `/api/auth/otp/verify/` (`backend/apps/accounts/urls.py`). Privileged accounts, including delegated users, receive a challenge without tokens before MFA (`/api/auth/mfa/setup/`, `complete/`, `verify/`, code in `apps/accounts/mfa*.py`).
 - Tokens: Simple JWT access token (1 day) and refresh token (7 days, no rotation) in `SIMPLE_JWT` in `backend/config/settings/base.py`. Refresh travels in an HttpOnly cookie (`AUTH_REFRESH_COOKIE_NAME`, path `/api/auth/`); refresh endpoint `CookieTokenRefreshView` at `/api/auth/token/refresh/`.
-- Every request authenticates through `MFAGuardedJWTAuthentication` (`apps/accounts/mfa_authentication.py`): tokens carry `auth_version`; changes to security fields (email, password, privilege flags) and `User.invalidate_sessions()` in `apps/accounts/models.py` bump it and so revoke older tokens. Use `invalidate_sessions()` rather than hand-editing `auth_version`. Also, privileged users without an MFA-verified token get `mfa_required`.
+- Store only the email-bound HMAC of a code. Preserve `OTP_HASH_KEY` or the stable fallback across migration. Keep request, reset and email verification SMTP after their short transactions. The last rechecks the actor under lock.
+- The default JWT path authenticates through `MFAGuardedJWTAuthentication` (`apps/accounts/mfa_authentication.py`): tokens carry `auth_version`; changes to security fields (email, password, privilege flags) and `User.invalidate_sessions()` in `apps/accounts/models.py` bump it and so revoke older tokens. Use `invalidate_sessions()` rather than hand-editing `auth_version`. Also, privileged users without an MFA-verified token get `mfa_required`.
 - Pending MFA challenges are bound to the account security epoch and stored hashed (`backend/docs/MFA_CHALLENGE_REVOCATION.md`).
 - Frontend keeps the access token in memory only; only a logout marker is persisted (`frontend/src/lib/auth/session-storage.ts`).
 

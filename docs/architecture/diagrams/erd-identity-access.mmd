@@ -13,7 +13,7 @@ erDiagram
     ROLE ||--o{ ROLE_PERMISSION : "CASCADE"
     PERMISSION ||--o{ ROLE_PERMISSION : "CASCADE"
     USER }o--o{ ROLE : "User.roles M2M"
-    USER ||--o{ ADMIN_LOG : "SET_NULL"
+    USER |o--o{ ADMIN_LOG : "admin and target_user SET_NULL"
 
     USER {
         bigint id PK
@@ -33,6 +33,7 @@ erDiagram
     OTP {
         bigint id PK
         string email
+        string code_hash "keyed digest"
         datetime expires_at
     }
     SECURITY_NOTICE {
