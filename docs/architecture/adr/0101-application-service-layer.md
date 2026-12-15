@@ -1,6 +1,6 @@
 # ADR-0101: Application service layer and global error mapping
 
-- **Status:** Proposed
+- **Status:** Accepted, partly implemented (final remediation: seller and staff order status services)
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-002, ARCH-005, ARCH-015
 

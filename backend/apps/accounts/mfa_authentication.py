@@ -1,7 +1,10 @@
+from functools import cache
+
 from django.db import transaction
 from django.http import HttpResponseForbidden
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext as _
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, NotAuthenticated
 from rest_framework.permissions import SAFE_METHODS
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
@@ -9,6 +12,46 @@ from apps.localization.middleware import apply_account_language
 
 from .auth_tokens import identity_token_valid
 from .mfa import privileged_token_valid
+
+# Endpoints that send email. They must not hold the request transaction or the
+# user-row lock across SMTP (ARCH-004, ADR-0003), so the middleware leaves them
+# alone: each commits its own state first, and one that acts for the signed-in
+# user re-checks the token under the user-row lock with relock_bearer_user().
+OWN_TRANSACTION_URL_NAMES = ("otp_request", "password_reset_request", "email_verify_request")
+
+
+@cache
+def own_transaction_paths():
+    paths = set()
+    for name in OWN_TRANSACTION_URL_NAMES:
+        try:
+            paths.add(reverse(name))
+        except NoReverseMatch:
+            continue
+    return frozenset(paths)
+
+
+def relock_bearer_user(request):
+    """Authenticate the Bearer token again inside the caller's transaction.
+
+    Gives a view that runs outside BearerTransactionMiddleware the same check and
+    the same user-row lock (and so the same commit order against security and
+    privilege changes) for the short part of its work that needs it.
+    """
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("relock_bearer_user() must run inside transaction.atomic().")
+    result = MFAGuardedJWTAuthentication().authenticate(request)
+    if result is not None:
+        return result[0]
+    # Authenticated by another configured mechanism (tests use force_authenticate):
+    # still take the same row lock and refuse an account that is no longer active.
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated:
+        raise NotAuthenticated()
+    locked = type(user)._base_manager.select_for_update(no_key=True).filter(pk=user.pk, is_active=True).first()
+    if locked is None:
+        raise AuthenticationFailed(_("Account unavailable."))
+    return locked
 
 
 class BearerTransactionMiddleware:
@@ -20,7 +63,8 @@ class BearerTransactionMiddleware:
         path = request.path_info
         native_admin = path.startswith("/admin/") and path not in ("/admin/login/", "/admin/logout/") and request.user.is_authenticated
         scheme = request.headers.get("Authorization", "").split(None, 1)[:1]
-        bearer_api = path.startswith("/api/") and scheme and scheme[0].lower() == "bearer"
+        bearer_api = (path.startswith("/api/") and scheme and scheme[0].lower() == "bearer"
+                      and path not in own_transaction_paths())
         if native_admin or bearer_api:
             with transaction.atomic():
                 if native_admin and not self.verified_admin_session(request):

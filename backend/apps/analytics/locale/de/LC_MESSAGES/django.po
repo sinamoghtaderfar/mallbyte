@@ -35,7 +35,7 @@ msgstr "start_date und end_date sind beide erforderlich."
 msgid "Daily"
 msgstr "Täglich"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Draft content"
 msgstr "Inhalte im Entwurf"
 
@@ -47,7 +47,7 @@ msgstr "Alle N Tage"
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Failed payments"
 msgstr "Fehlgeschlagene Zahlungen"
 
@@ -88,7 +88,7 @@ msgstr "Letzte 7 Kalendertage"
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Low stock items"
 msgstr "Artikel mit niedrigem Lagerbestand"
 
@@ -105,7 +105,7 @@ msgstr "Monatlich"
 msgid "Orders"
 msgstr "Bestellungen"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Out of stock items"
 msgstr "Nicht vorrätige Artikel"
 
@@ -118,15 +118,15 @@ msgstr "Zahlungen"
 msgid "Pending"
 msgstr "Ausstehend"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending payment orders"
 msgstr "Bestellungen mit ausstehender Zahlung"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending return requests"
 msgstr "Offene Rücksendeanträge"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Pending reviews"
 msgstr "Bewertungen mit ausstehender Prüfung"
 
@@ -196,15 +196,15 @@ msgstr "Dieser Wert muss größer oder gleich 1 sein."
 msgid "Today"
 msgstr "Heute"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Unassigned support tickets"
 msgstr "Nicht zugewiesene Supportanfragen"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/breakdowns.py
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: apps/analytics/services.py
+#: apps/analytics/services/alerts.py
 msgid "Urgent support tickets"
 msgstr "Dringende Supportanfragen"
 

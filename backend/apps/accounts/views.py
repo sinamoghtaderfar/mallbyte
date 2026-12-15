@@ -27,7 +27,7 @@ from apps.localization.recipients import interactive_language
 from .auth_tokens import identity_token_valid, issue_user_tokens
 from .lifecycle import retire_locked_account, with_seller_history
 from .mfa import approval_required, is_privileged, privileged_token_valid
-from .mfa_authentication import MFAGuardedJWTAuthentication
+from .mfa_authentication import MFAGuardedJWTAuthentication, relock_bearer_user
 from .mfa_models import AdminMFAChallenge
 from .models import OTP, Address, Profile, Seller
 from .otp_delivery import OTPDeliveryError, mask_email, send_otp_email
@@ -718,10 +718,13 @@ class EmailVerifyRequestView(generics.GenericAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        user = request.user
         new_email = serializer.validated_data["email"]
 
-        token = generate_email_verification_token(user, email=new_email)
+        # Short transaction: re-check the token under the user-row lock, record the
+        # pending address, and commit before any network I/O (ARCH-004).
+        with transaction.atomic():
+            user = relock_bearer_user(request)
+            token = generate_email_verification_token(user, email=new_email)
 
         frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000").rstrip("/")
         language = interactive_language(request, user=user)

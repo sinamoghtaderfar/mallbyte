@@ -231,6 +231,23 @@ class WorkflowQualityAPITests(APITestCase):
             call_command("observability_ops_reconcile", operation_id=str(op.pk),
                 confirm_failed=True, reason="Attempted replay is blocked after resolution")
 
+    def test_bridge_refuses_operation_whose_approver_lost_access(self):
+        op = InfrastructureOperation.objects.create(
+            target="celery_worker", requested_by=self.operator, approved_by=self.admin,
+            approved_at=timezone.now(), status="approved",
+            reason="Synthetic approval revoked before execution")
+        self.admin.is_active = False
+        self.admin.save(update_fields=["is_active"])
+        out = io.StringIO()
+        call_command("observability_ops_bridge", "claim", stdout=out)
+        self.assertEqual(json.loads(out.getvalue()), {"operation": None})
+        op.refresh_from_db()
+        self.assertEqual(op.status, "failed")
+        self.assertFalse(op.execution_token_hash)
+        self.assertTrue(AuditLog.objects.filter(
+            object_type="InfrastructureOperation", object_id=str(op.pk),
+            description__icontains="revoked approval").exists())
+
     def test_bridge_rejects_invalid_token_then_accepts_once(self):
         from django.core.management.base import CommandError
         op = InfrastructureOperation.objects.create(

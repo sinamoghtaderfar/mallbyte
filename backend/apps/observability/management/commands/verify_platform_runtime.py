@@ -17,7 +17,7 @@ class Command(BaseCommand):
     help = "Verify dependency access, real Celery delivery, or a recent scheduler snapshot."
 
     def add_arguments(self, parser):
-        parser.add_argument("probe", choices=("dependencies", "worker", "media", "snapshot"))
+        parser.add_argument("probe", choices=("dependencies", "worker", "media", "snapshot", "schedules"))
         parser.add_argument("--expected-media-policy", help="Normalized deployment policy (media settings only).")
         parser.add_argument("--since", type=datetime.fromisoformat)
 
@@ -46,6 +46,12 @@ class Command(BaseCommand):
                 if not healthy:
                     raise CommandError("Media worker policy or task registration differs from web.")
                 self.stdout.write(json.dumps(status(), sort_keys=True))
+            elif probe == "schedules":
+                from apps.observability.schedules import schedule_problems
+                problems = schedule_problems()
+                for problem in problems:
+                    self.stderr.write(problem)
+                healthy = not problems
             elif probe == "worker":
                 result = debug_task.delay()
                 result.get(timeout=12)

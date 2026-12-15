@@ -1,6 +1,6 @@
 # ADR-0106: Single periodic-task registry
 
-- **Status:** Proposed
+- **Status:** Accepted, implemented as a registry and probe (`apps/observability/schedules.py`, `verify_platform_runtime schedules`); installers unchanged
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-008
 
