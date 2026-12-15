@@ -10,7 +10,9 @@ It covers:
 
 These checks test the browser integration contract only. They do **not** test Django's OTP delivery, database transactions, real payments, email provider, Celery, or staging infrastructure. Those require a seeded, isolated end-to-end environment and separate live-service tests.
 
-Run locally:
+The 14 default spec files also exercise sessions, account deletion, appearance, cart images, CMS banners, deep screens, keyboard dialogs, contrast, locale switching, seller applications and offboarding, and shared navigation. The separate [full-stack i18n exercise](../../docs/i18n/verification/README.md) uses disposable live services.
+
+Run from `frontend/` in a fresh Linux or WSL checkout. The runner is installed separately from application dependencies. Set `PLAYWRIGHT_PORT` to an unused port if 3000 is occupied. Outside CI the runner can reuse an existing server. `PLAYWRIGHT_CHANNEL=msedge` selects an installed Edge browser.
 
 ```sh
 npm ci
@@ -21,5 +23,5 @@ ln -s ../.playwright-runner/node_modules/@playwright node_modules/@playwright
 .playwright-runner/node_modules/.bin/playwright test
 ```
 
-The tests fail closed for unrecognized `/api/**` requests, so they never use or mutate live API data.
+The default mock helpers fail closed for unrecognized `/api/**` requests, so they never use or mutate live API data.
 Do not supply real credentials in tests. CI saves screenshots/traces only after failures.

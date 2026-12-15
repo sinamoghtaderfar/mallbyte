@@ -3,6 +3,10 @@
 - **Status:** Accepted, in effect (reviewed for ARCH-004; see the final remediation change below).
 - **Date:** reconstructed 2026-12-14 from baseline `9f5f2cf`
 
+## Implementation at a9bf7711
+
+The initial decision below records the old lock scope. The Phase 5 and final sections supersede it. The global API handler also marks mapped validation and deletion failures for rollback.
+
 ## Context
 
 Access tokens live one day. Revocation works by comparing the token's `auth_version` (and MFA claim) with the user row on every request. Without ordering, a request authenticated just before a privilege change could commit after it.

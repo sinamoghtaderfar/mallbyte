@@ -36,8 +36,8 @@ flowchart TB
     end
 
     subgraph platform["Platform"]
-        analytics["analytics<br/>reports, exports, schedules"]
-        observability["observability<br/>request and error logs, health,<br/>alerts, incidents, Beat scheduler"]
+        analytics["analytics<br/>report service modules, exports, schedules"]
+        observability["observability<br/>request and error logs, health,<br/>alerts, incidents, Beat registry and scheduler"]
     end
 
     mw --> auth --> urls

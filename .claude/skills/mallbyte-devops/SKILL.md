@@ -9,9 +9,11 @@ description: Mallbyte build, run and delivery infrastructure. Use when changing 
 
 - `python3 scripts/init-dev-env.py` writes a private root `.env` once (`SECRET_KEY`, `DB_PASSWORD`); keep it across restarts. Template: `.env.example`.
 - `docker compose up -d --build --wait --wait-timeout 300`, then `docker compose ps --all` (the `migrate` service must exit 0).
-- Services in `compose.yaml`: `migrate`, `db` (PostgreSQL 16), `redis` (7), `web` (Django), `celery_worker`, `celery_beat`, `frontend` (built from `frontend/Dockerfile.production` target `development`). Two networks: app (frontend, web) and data (web, worker, beat, db, redis). Only `127.0.0.1:${FRONTEND_PORT:-3000}` and `127.0.0.1:${API_PORT:-8000}` are published.
-- Source under `frontend/src`, `frontend/public`, `backend/apps`, `backend/config` is mounted; rebuild after dependency or Dockerfile changes; `docker compose restart celery_worker celery_beat` after task changes. Run exactly one Beat.
+- Services in `compose.yaml`: `migrate`, `db` (PostgreSQL 16), `redis` (7), `web` (Django), `celery_worker`, `celery_beat`, `frontend` (built from `frontend/Dockerfile.production` target `development`). Two networks: app (frontend, web) and data (migrate, web, worker, beat, db, redis). Only `127.0.0.1:${FRONTEND_PORT:-3000}` and `127.0.0.1:${API_PORT:-8000}` are published.
+- Source under `frontend/src`, `frontend/messages`, `frontend/public`, `backend/apps`, `backend/config` is mounted; rebuild after dependency or Dockerfile changes; `docker compose restart celery_worker celery_beat` after task changes. Run exactly one Beat.
 - `backend/Makefile` targets drive the older backend-only stack (`backend/compose.yaml` + `compose.dev.yaml`), not the root project.
+
+For host and internal URLs see `docs/ports-and-environments.md`. The release smoke check follows `/auth` in English and requires the localized redirect header plus a final 200. Check API liveness separately.
 
 ## Images
 
@@ -27,7 +29,7 @@ description: Mallbyte build, run and delivery infrastructure. Use when changing 
 
 - `deploy.yml` is `workflow_dispatch` only, restricted to `main`, reruns all checks, and publishes to GHCR and deploys only when `authorize_deployment` is checked and the protected `production` environment approves. Before stating release status, check its run history (`gh api repos/sinamoghtaderfar/mallbyte/actions/workflows/deploy.yml/runs?per_page=5` or the Actions tab). Operator prerequisites are in `docs/deployment.md` and `docs/migration-report.md` ("Release gates").
 - Host side: `docs/server-bootstrap.md`, `scripts/mallbyte-server.py`, `deploy/compose.remote.yaml`, `deploy/systemd/`, gateway config in `backend/deploy/nginx/`, backup and restore scripts in `backend/ops/`, staging and recovery in `backend/docs/STAGING_AND_RECOVERY.md`.
-- Observability: `apps/observability` plus runbooks in `backend/docs/observability/`; `python manage.py verify_platform_runtime` checks a running platform.
+- Observability: `apps/observability` plus runbooks in `backend/docs/observability/`; `python manage.py verify_platform_runtime schedules` checks schedule records. Worker and dependency probes are separate.
 
 ## Mandatory checks for infrastructure changes
 

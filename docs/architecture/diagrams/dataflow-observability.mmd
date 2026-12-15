@@ -12,5 +12,6 @@ flowchart LR
     metrics --> dash["/api/observability/ dashboards"]
     el --> inc[("Incident")]
     inc -->|"optional Celery task"| ai[("AIDiagnosis")]
+    ai -.->|"configured provider, scrubbed context"| provider["OpenAI or Groq"]
     commerce[("orders, payments, returns,<br/>settlements tables")] -->|"read-only aggregates"| an["analytics services"]
     an --> rep[("AnalyticsGeneratedReport<br/>file in private storage")]

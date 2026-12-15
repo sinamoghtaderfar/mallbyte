@@ -1,5 +1,7 @@
 # Account management authorization and seller decisions
 
+> **Historical backend change record.** Delegated privileged users must complete MFA. Check the original migration and current approval conditions separately. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 `is_staff` controls entry to Django admin and requires privileged-login MFA. Effective administrative RBAC permissions also require MFA.
 See the [privileged onboarding, session revocation and rollout guide](../../docs/privileged-role-onboarding.md). It does not grant business API capabilities. The seller admin endpoints now
 require `view_sellers`, `approve_seller`, or `reject_seller`; account deletion

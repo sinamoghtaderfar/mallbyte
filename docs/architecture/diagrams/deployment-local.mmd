@@ -2,10 +2,10 @@
 flowchart LR
     dev["Developer browser"]
     subgraph appnet["network: app"]
-        fe["frontend<br/>next dev, 127.0.0.1:3000"]
+        fe["frontend<br/>next dev :3000, host FRONTEND_PORT default 3000"]
     end
     subgraph both["networks: app + data"]
-        web["web<br/>runserver, 127.0.0.1:8000"]
+        web["web<br/>runserver :8000, host API_PORT default 8000"]
     end
     subgraph datanet["network: data"]
         mig["migrate<br/>initialize_platform, one-shot"]

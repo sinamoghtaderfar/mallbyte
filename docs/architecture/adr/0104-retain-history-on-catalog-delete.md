@@ -4,6 +4,10 @@
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-003
 
+## Implementation at a9bf7711
+
+The broad retirement proposal remains open. Inventory migration 0006 protects movement and transfer history. Stock rows still cascade and unreferenced catalog deletions remain possible.
+
 ## Context
 
 Category and product deletion cascade into stock rows and the stock movement ledger; deletions blocked by order history surface as HTTP 500.

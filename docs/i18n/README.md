@@ -22,7 +22,7 @@ Related documents:
 
 ## Architecture at a glance
 
-```
+```text
 Browser ──/fa/products?page=2──▶ Next.js proxy (next-intl)
                                    │  /products → 307 to cookie > Accept-Language > en
                                    ▼
@@ -63,13 +63,13 @@ localized not-found page. Static files, `_next`, `api` and `healthz` are never
 redirected.
 
 **Language precedence.** URL locale > explicit choice (`NEXT_LOCALE`, written
-only by the language selector) > browser language > English. Opening a shared
+by the selector or when adopting a different saved language at sign-in) > browser language > English. Opening a shared
 `/de/...` link does not replace a stored choice. A signed-in account's saved
 `preferred_language` is adopted at sign-in only when the device has no explicit
-choice yet. Choosing a language while signed in saves it to the account.
+choice yet. Choosing a language while signed in attempts a profile update without blocking navigation.
 
-**Language selector.** A native `<select>` labelled "Language", available in the
-header and the mobile menu. It shows each locale's English name with
+**Language selector.** A native `<select>` with a translated accessible label, available in the
+header and the mobile menu. It shows `LOCALE_DEFINITIONS[code].englishName` (English, Persian, German or Turkish) with
 `lang="en"` and `dir="ltr"`, preserves the path, query and fragment, and remembers the choice. It is
 keyboard and screen-reader accessible.
 
@@ -110,7 +110,7 @@ and `Vary: Accept-Language`, so shared caches keep languages apart.
 
 **Account language.** `User.preferred_language` (`accounts 0024`; blank means
 not chosen) is part of the profile API. Choosing a language in the web app
-while signed in updates it.
+while signed in attempts to update it. A failed PATCH leaves the device choice intact.
 
 **Messages.** API messages, validation errors, choice labels and email text go
 through Django gettext. Catalogs live in `apps/<app>/locale/<lang>/LC_MESSAGES/`.
@@ -263,39 +263,28 @@ All schema changes are additive:
 - New columns have database defaults (`db_default=""` or `{}`) or are generated
   by PostgreSQL, so code from before this change can still insert rows after a
   code-only rollback.
-- Verified on a database populated with `main`'s code:
+- Historical i18n rehearsal against the then-current `main`, before later inventory and OTP migrations
   1. The upgrade leaves the data unchanged.
   2. Legacy content is served unchanged in all four languages.
   3. `main`'s code writes on the upgraded schema.
-  4. The schema rollback below succeeds, and `main`'s code writes again.
+  4. The historical schema rollback succeeded, and `main`'s code writes again.
   5. The re-upgrade applies cleanly.
-- No data is rewritten.
+- These localization additions preserve existing source strings. Later migrations have independent data effects.
 - Existing records keep their text and show it in every language until
   someone adds translations.
 
 **Deploy.** No new services or settings are required.
 `python3 -B scripts/mallbyte-server.py deploy --environment development` runs
-the migrations as before. Optionally set `SITE_URL` to the public origin in
-staging and production; it falls back to `FRONTEND_URL`.
+the migrations as before. Set `SITE_URL` to the public site origin and `FRONTEND_URL` for backend-generated links. Only the [managed remote overlay](../../deploy/compose.remote.yaml) supplies that fallback.
 
-**Rollback.**
-1. Code only (preferred): deploy the previous image. The new columns and
-   tables stay and are ignored. Locale-prefixed URLs stop resolving, so
-   expect 404s for `/fa/...` links shared while the feature was live.
-2. Schema: run this only after a code rollback, and only if the tables must
-   go. It drops all translations:
-   ```bash
-   python manage.py migrate notifications 0004
-   python manage.py migrate content 0004
-   python manage.py migrate products 0012
-   python manage.py migrate accounts 0023
-   ```
-   Back up the database first.
+**Rollback planning.** The historical pre-i18n targets were notifications 0004, content 0004, products 0012 and accounts 0023. They are unsafe as a general rollback recipe. Reversing products can also reverse inventory 0006 and remove history protection. Reversing accounts crosses [0026](../architecture/CURRENT.md#identity-and-request-ordering), which retires outstanding OTPs. Older code may require columns that have since been dropped. Removing translation tables loses translations and pre-locale routes may fail for shared links.
+
+Before a release, back up data and media, verify restore in isolation and review the exact image and migration graph. In a disposable copy using the source that contains all applied migrations, inspect each proposed target with `python manage.py migrate --plan` and the app and target, for example `python manage.py migrate products 0012 --plan`. Review dependencies again after each planned step. Prefer a compatible code rollback or a tested forward correction. Never infer compatibility with today's schema from the historical rehearsal.
 
 ## Adding a language
 
-1. Add the code and native name to `frontend/src/i18n/locales.ts` and
-   `backend/apps/localization/languages.py`. Mark RTL languages in both.
+1. Add the code, `englishName` and native name to `frontend/src/i18n/locales.ts`.
+   Add the code and native name to `backend/apps/localization/languages.py`. Mark RTL languages in both.
 2. Copy `frontend/messages/en/` to the new code and translate. The message
    tests list every gap.
 3. Run `python manage.py localization_catalogs` and translate the new `.po`
@@ -304,10 +293,11 @@ staging and production; it falls back to `FRONTEND_URL`.
    the script needs one.
 5. Add the language to the e2e matrix and the verification screenshots.
 
-No migration is needed: language columns store codes validated against the
-registry.
+Language choices can be serialized in Django migration state. Check field length and constraints, run `python manage.py makemigrations --check --dry-run` and review any required migrations. Recompile catalogs after translation.
 
 ## Testing
+
+Isolate PostgreSQL, cache, result storage and broker from shared workers. For browser tests use the [separate runner](../../frontend/docs/PLAYWRIGHT_E2E.md).
 
 | Layer | Command | Covers |
 | --- | --- | --- |
@@ -315,7 +305,7 @@ registry.
 | Components | `npx vitest run` | every screen renders with real messages; translation manager |
 | Types | `npx tsc --noEmit -p .` | message keys are typed |
 | Browser types | `npx tsc --noEmit -p e2e/tsconfig.json` (with the Playwright runner linked, as in the e2e workflow) | browser tests and Playwright configs, kept out of the application build |
-| Browser | `npx playwright test e2e/i18n.spec.ts` | redirects and query strings, cookie precedence, Persian RTL and `Accept-Language`, fallback text `lang`/`dir`, language selector, hreflang/canonical/OG, noindex |
+| Browser | `.playwright-runner/node_modules/.bin/playwright test e2e/i18n.spec.ts` | redirects and query strings, cookie precedence, Persian RTL and `Accept-Language`, fallback text `lang`/`dir`, language selector, hreflang/canonical/OG, noindex |
 | Backend | `python manage.py test apps.localization` and the full suite | language resolution, fallback, drafts never public, permissions, moderation, audit, search folding, notifications and emails, catalogs, migrations |
 | Catalogs | `python manage.py localization_catalogs --check` | backend catalogs complete and compiled |
 | Schema | `python manage.py spectacular --validate --fail-on-warn` | OpenAPI documentation |

@@ -1,5 +1,7 @@
 # Target architecture (proposed)
 
+> Original design proposals. See the [roadmap](ARCHITECTURE_ROADMAP.md) for what shipped. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 > **Status: proposed.** Nothing in this document is implemented at baseline `9f5f2cf`. It evolves the current system; it does not replace it.
 
 ## Goals and constraints

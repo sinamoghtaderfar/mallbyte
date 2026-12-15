@@ -124,8 +124,8 @@ def has_diagnostic_evidence(incident, *, include_description=False):
 def ai_ready():
     """Provider enabled when an explicit server-only key has been configured.
 
-    No outbound request is initiated without a separate, consented user action.
-    OBSERVABILITY_AI_ENABLED=false remains an immediate kill switch.
+    The request workflow checks consent separately. Apply a disabled setting
+    to both the web and worker processes before relying on it.
     """
     override = str(getattr(settings, "OBSERVABILITY_AI_ENABLED", "auto")).lower()
     return override != "false" and bool(getattr(settings, "OBSERVABILITY_AI_API_KEY", "").strip())

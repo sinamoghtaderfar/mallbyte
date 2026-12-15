@@ -5,7 +5,7 @@ flowchart LR
 
     subgraph mallbyte["Mallbyte (one release commit, two images)"]
         direction LR
-        next["Next.js app<br/>[Container: Node 22, Next.js 16, React 19]<br/>App Router pages, client features, SSR for public metadata"]
+        next["Next.js app<br/>[Container: Node 22, Next.js 16, React 19]<br/>App Router pages, client features, SSR for public metadata and CMS pages"]
         gateway["API gateway<br/>[Container: Nginx]<br/>static and public media, proxies API"]
         web["Django API<br/>[Container: Gunicorn, Django 5.2, DRF]<br/>18 installed local apps, JWT + MFA auth"]
         worker["Celery worker<br/>[Container: Celery 5]<br/>default queue"]
@@ -15,12 +15,12 @@ flowchart LR
         static[("Static files volume")]
     end
 
-    pg[("PostgreSQL 16<br/>[External managed in production]<br/>business data, Beat schedules, observability logs")]
+    pg[("PostgreSQL<br/>[External managed in production]<br/>business data, Beat schedules, observability logs")]
     redis[("Redis<br/>[External managed in production]<br/>broker, cache and throttles, task results")]
 
     browser -->|"HTTPS via operator TLS proxy"| next
     browser -->|"HTTPS JSON, Bearer JWT, refresh cookie"| gateway
-    next -->|"server-side fetch: product, CMS page, sitemap metadata"| gateway
+    next -->|"server-side fetch: CMS content and public metadata"| gateway
     gateway -->|"HTTP :8000"| web
     gateway --> static
     gateway --> pubmedia

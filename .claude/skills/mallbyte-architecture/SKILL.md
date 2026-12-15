@@ -36,7 +36,7 @@ Routes in `frontend/src/app/[locale]/` are grouped by audience and stay thin; ea
 - Frontend and backend ship from one release commit, so an API contract change updates both sides in the same change.
 - Exactly one Beat scheduler per deployment (`backend/apps/observability/beat_scheduler.py`).
 - A configured Redis cache is never silently replaced by process-local memory (`backend/config/settings/cache.py`).
-- External side effects run after the database transaction commits.
+- Prefer external effects after commit. Verify actual ordering per caller, including direct financial audit dispatch. The dependency test in `backend/config/tests/test_module_dependencies.py` limits new layer violations while recorded exceptions remain.
 - Production releases go only through the manual `.github/workflows/deploy.yml` on `main`.
 
 ## Impact check for structural changes

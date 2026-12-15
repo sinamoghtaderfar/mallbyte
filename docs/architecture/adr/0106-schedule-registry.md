@@ -6,11 +6,11 @@
 
 ## Context
 
-Periodic tasks are registered by settings, two setup commands run at initialization, and two manual commands; analytics schedules do nothing unless an undocumented command is run.
+At audit time the analytics dispatcher required a separate command. Initialization now installs it.
 
 ## Decision
 
-Declare every periodic task once (name, task path, interval or crontab, enable setting) in one registry module. `initialize_platform` reconciles the `django_celery_beat` tables with it, and `verify_platform_runtime` reports missing or extra entries. Opt-in jobs are enabled by settings, not by remembering a command. Existing `PeriodicTask` names are kept to avoid duplicates.
+The accepted scope is an inventory of names, task paths, installers and required flags in [the registry](../../../backend/apps/observability/schedules.py). The owners retain cadence and reconciliation. `verify_platform_runtime schedules` detects missing required name/task pairs and multiple enabled rows per registered task. It does not validate every interval, an arbitrary extra row, or actual execution. Financial audit installation remains manual.
 
 ## Consequences
 

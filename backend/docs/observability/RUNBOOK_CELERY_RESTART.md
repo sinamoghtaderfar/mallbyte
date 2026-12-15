@@ -1,5 +1,9 @@
 # MallByte — Controlled Celery Restarts Runbook
 
+Run from `backend/`. The examples use `monorepo` (root Compose development). For a [managed deployment](../../../docs/server-bootstrap.md), match the installed `--environment` and `--project`. Inspect `mallbyte-observability-ops-<project-or-environment>.timer` and its matching `.service`. Use the same Compose project and files for every diagnostic command.
+
+A preview is a shortlist. At claim time the bridge rechecks an active requester and an approver who still has `approve_observability_operations`. The host validates the UUID, target and token format and independently permits only a single running worker or Beat container. The managed runner shares the deployment lock. Check application health separately after a restart.
+
 ## Why a separate control plane
 
 The Django web process can request/approve an operation, but **cannot** call Docker, spawn a shell, mount `/var/run/docker.sock` or execute a restart. A separate **host-only** `deploy/observability_ops/host_runner.py` claims already approved requests from the DB, performs a hard-allowlisted Docker Compose restart and sends outcome back. Never put the host runner in a web/Celery entrypoint.
@@ -7,7 +11,7 @@ The Django web process can request/approve an operation, but **cannot** call Doc
 ## Initial host setup (after Backend tests and migration)
 
 ```bash
-cd ~/projects/mallbyte/backend
+# Run from backend/ in the selected checkout.
 python3 deploy/observability_ops/host_runner.py --environment monorepo --dry-run
 # Only after reviewing runbook and confirming Docker Compose works on the host:
 python3 deploy/observability_ops/install_timer.py --environment monorepo --install
@@ -35,7 +39,7 @@ The `monorepo` target selects the root development Compose project and its priva
 ## Manual host-only smoke test
 
 ```bash
-cd ~/projects/mallbyte/backend
+# Run from backend/ in the selected checkout.
 python3 deploy/observability_ops/host_runner.py --environment monorepo --dry-run
 # Only after a different admin has approved a genuine operation:
 python3 deploy/observability_ops/host_runner.py --environment monorepo
@@ -55,7 +59,7 @@ Disabling the timer does **not** revoke approved DB requests; review/cancel outs
 
 ## Failure handling
 
-- If `approved` remains: check timer status and journal `journalctl --user -u mallbyte-observability-ops.service -n 80`; verify web container running and Docker permissions.
+- If `approved` remains: check timer status and journal `journalctl --user -u mallbyte-observability-ops-monorepo.service -n 80`; verify web container running and Docker permissions.
 - If `failed`: check Compose service health/exit status and preserve task logs, assess whether restart caused in-flight task retries. No automatic retry of host restart.
 - If `running` is stuck: the host runner may have died after claim. **Never blindly set it back to approved**; check Docker events/timestamps and audit trail, then reconcile under change control. A finished operation uses a one-time token that is never exposed over HTTP.
 - Celery tasks must be idempotent where possible; Worker restart can interrupt tasks or cause redelivery. Verify financial tasks carefully before retrying anything.
@@ -64,4 +68,4 @@ Disabling the timer does **not** revoke approved DB requests; review/cancel outs
 
 No Docker socket in `web` or `celery_worker`, no unrestricted user-defined Compose args, no direct restarts on GET/POST, no supervisor privilege via Django user roles. This host runner itself has high OS privilege and requires normal host change-management/audit controls.
 
-Select `--environment staging` or `--environment production` explicitly on those hosts. The runner and timer use only that environment’s fixed Compose file; there is no development fallback. Timer unit names include the environment. Remove the old `mallbyte-observability-ops.timer` unit before replacing an existing installation.
+Select `--environment staging` or `--environment production` explicitly on those hosts. The runner and timer use only that environment’s fixed Compose file; there is no development fallback. Unit names use the managed project when supplied, otherwise the environment. Remove the old `mallbyte-observability-ops.timer` unit before replacing an existing installation.

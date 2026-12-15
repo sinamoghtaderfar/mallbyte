@@ -1,5 +1,7 @@
 # Component architecture
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 C4 level 3 views of the major subsystems, as implemented at baseline `9f5f2cf`. Relationships between apps are simplified here; measured import edges are in [DEPENDENCY_MAP.md](DEPENDENCY_MAP.md).
 
 ## Django API components
@@ -44,8 +46,8 @@ flowchart TB
     end
 
     subgraph platform["Platform"]
-        analytics["analytics<br/>reports, exports, schedules"]
-        observability["observability<br/>request and error logs, health,<br/>alerts, incidents, Beat scheduler"]
+        analytics["analytics<br/>report service modules, exports, schedules"]
+        observability["observability<br/>request and error logs, health,<br/>alerts, incidents, Beat registry and scheduler"]
     end
 
     mw --> auth --> urls
@@ -68,7 +70,7 @@ flowchart TB
 
 _Source: [diagrams/c4-3-backend-components.mmd](diagrams/c4-3-backend-components.mmd)_
 
-Each app follows the same file layout (`models.py`, `serializers.py`, `views.py`, `urls.py`, `admin.py`, `tests/`). Apps are mounted at `/api/<app>/` in `backend/config/urls.py`, except `accounts` (`/api/auth/`), `localization` (helpers used by `products` and `content` translation routes) and `mediaopt` (no HTTP surface).
+Domain apps generally follow a common file layout (`models.py`, `serializers.py`, `views.py`, `urls.py`, `admin.py`, `tests/`). Apps are mounted at `/api/<app>/` in `backend/config/urls.py`, except `accounts` (`/api/auth/`), `localization` (helpers used by `products` and `content` translation routes) and `mediaopt` (no HTTP surface).
 
 | Context | Apps | Owns | Main inbound dependencies |
 | --- | --- | --- | --- |
@@ -90,7 +92,7 @@ Where each commerce operation is implemented today. The same kind of operation l
 flowchart LR
     subgraph api["HTTP layer"]
         ov["OrderViewSet.checkout / cancel<br/>orders/views.py"]
-        sov["seller fulfilment update<br/>orders/views.py:376-450"]
+        sov["seller and staff updates<br/>orders/views.py"]
         pv["PaymentViewSet.create / mark-success<br/>payments/views.py"]
         bridge["Capture/Refund/Payout views<br/>settlements/gateway_bridge.py"]
         demo["Demo gateway views<br/>settlements/demo_gateway.py<br/>DEBUG only"]
@@ -98,16 +100,17 @@ flowchart LR
         rv["ReturnRequestViewSet actions<br/>returns/views.py"]
     end
     subgraph ser["Serializers"]
-        cs["CheckoutSerializer.create<br/>orders/serializers.py:712"]
-        pcs["PaymentCreateSerializer.create<br/>payments/serializers.py:207"]
+        cs["CheckoutSerializer.create<br/>orders/serializers.py"]
+        pcs["PaymentCreateSerializer.create<br/>payments/serializers.py"]
     end
     subgraph dom["Model methods"]
-        oc["Order.cancel / mark_paid<br/>orders/models.py:291-419"]
-        pm["Payment.mark_success / mark_failed / cancel<br/>payments/models.py:165-405"]
-        sm["Shipment.mark_ready/shipped/delivered/cancel<br/>shipping/models.py:297-460"]
+        oc["Order.cancel / mark_paid<br/>orders/models.py"]
+        pm["Payment.mark_success / mark_failed / cancel<br/>payments/models.py"]
+        sm["Shipment.mark_ready/shipped/delivered/cancel<br/>shipping/models.py"]
         st["Stock.reserve / release_reservation<br/>StockMovement.save<br/>inventory/models.py"]
     end
     subgraph svc["Service modules"]
+        fw["orders/fulfillment_workflows.py"]
         rs["returns/services.py<br/>returns/customer_workflows.py"]
         ss["settlements/services.py<br/>allocations, ledger, refunds, payouts"]
         ds["discounts/services.py"]
@@ -117,7 +120,9 @@ flowchart LR
     cs --> ds
     cs -.-> ss
     ov --> oc --> st
-    sov --> ns
+    sov --> fw
+    fw -->|"staff notification"| ns
+    pm --> ns
     pv --> pcs
     pv --> pm
     bridge --> pm
@@ -141,7 +146,7 @@ _Source: [diagrams/c4-3-commerce-components.mmd](diagrams/c4-3-commerce-componen
 | Cancel order | `POST /api/orders/orders/{id}/cancel/`, Beat expiry | `Order.cancel` (`backend/apps/orders/models.py:309-419`) | Order, stock, discount usage, pending payments, fulfilments |
 | Start payment | `POST /api/payments/payments/` | `PaymentCreateSerializer.create` (`backend/apps/payments/serializers.py:207-260`); provider limited to `mock` (`:171-176`) | Order |
 | Capture | mock view, demo view, signed bridge | `Payment.mark_success` (`backend/apps/payments/models.py:165-333`) | Order then Payment, stock, fulfilments, other attempts |
-| Seller starts preparation | `POST /api/orders/orders/{id}/seller-status/` | View body (`backend/apps/orders/views.py:376-450`) | Order, fulfilment |
+| Seller starts preparation | `POST /api/orders/orders/{id}/seller-status/` | `update_seller_fulfillment` in `backend/apps/orders/fulfillment_workflows.py` | Order, fulfilment |
 | Ship, deliver, cancel shipment | `/api/shipping/shipments/{id}/mark-*/` | `Shipment` methods (`backend/apps/shipping/models.py:297-460`) | Order, shipment |
 | Return workflow | `/api/returns/requests/...` | `backend/apps/returns/services.py`, `customer_workflows.py`, `inventory_restoration.py` | Order, return request |
 | Verified refund, payout | signed bridge | `backend/apps/settlements/services.py:171-310`, `:313-355` | Order, payment, return, allocations, seller users |
@@ -154,12 +159,12 @@ _Source: [diagrams/c4-3-commerce-components.mmd](diagrams/c4-3-commerce-componen
 flowchart TB
     proxy["proxy.ts<br/>next-intl locale negotiation"]
     subgraph routes["app/[locale]/ route groups (thin pages)"]
-        pub["products/, pages/[slug], faq/<br/>server metadata fetch"]
+        pub["products/, pages/[slug], faq/<br/>server metadata and CMS page body"]
         cust["(customer)<br/>cart, checkout, orders, returns, support"]
         sell["(seller)/seller"]
-        adm["(admin)/admin<br/>client route guards by path prefix"]
+        adm["(admin)/admin<br/>adminGuardFor by section"]
         ops["(operations)/warehouse"]
-        authr["(auth)/auth"]
+        authr["(auth)/auth, verify-email/"]
     end
     subgraph features["features/&lt;domain&gt;/ (31 modules)"]
         fapi["api.ts + types.ts"]
@@ -197,7 +202,7 @@ _Source: [diagrams/c4-3-frontend-components.mmd](diagrams/c4-3-frontend-componen
 | State | Zustand only for cross-route state: `auth-store.ts`, `cart-store.ts`, `notification-store.ts`; screen data in component state. Stores drop responses from an older session generation | `frontend/src/features/cart/cart-store.ts`, `frontend/src/lib/auth/session-storage.ts` |
 | API integration | Axios `apiClient` adds bearer and language, retries once after a single shared refresh on 401; `sessionClient` for refresh and logout | `frontend/src/lib/api/client.ts:25-130` |
 | Server vs client | 117 of 210 non-test TSX files are client components. Server code fetches only public data with `cache: "no-store"` and short timeouts (`products/[id]/page.tsx`, `pages/[slug]/page.tsx`, `sitemap.ts`, `features/products/catalog-header.ts`) | `frontend/src/app/[locale]/products/[id]/page.tsx:15-29` |
-| Access control in UI | Client-side route guards chosen by path prefix in the admin layout; the API remains the authority | `frontend/src/app/[locale]/(admin)/admin/layout.tsx:12-19` (ARCH-014) |
+| Access control in UI | `adminGuardFor` maps admin sections to client guards in `frontend/src/features/auth/admin-area-guards.ts`; the API remains the authority | `frontend/src/app/[locale]/(admin)/admin/layout.tsx` (ARCH-014) |
 | Design system | In-house Ink and Ember kit in `src/components/ui/` with tokens in `src/app/globals.css`; no component library | [frontend/docs/design-system.md](../../frontend/docs/design-system.md) |
 | i18n and RTL | next-intl 4, locales `en`, `fa` (RTL), `de`, `tr` from `src/i18n/locales.ts`; messages per namespace in `messages/<locale>/` | [docs/i18n/README.md](../i18n/README.md) |
 | Payments UI | A payment simulator that calls the mock `mark-success` endpoint, working as designed for development; no real provider checkout exists yet (production-readiness limitation) | `frontend/src/features/payments/components/payment-simulator.tsx:132` (ARCH-001) |
@@ -233,16 +238,17 @@ flowchart LR
     redis[("Redis")]
     files[("media volumes")]
 
-    reqlog -->|"insert per request"| pg
+    reqlog -->|"insert for logged requests"| pg
     health --> pg
     health --> redis
     sched -->|"reads PeriodicTask"| pg
     sched -->|"calls at start"| runtime
-    init -->|"migrate, setup_observability_scheduler"| pg
+    init -->|"migrate, observability and analytics schedules"| pg
     init --> runtime
+    init -->|"probe"| registry["observability.schedules.registry"]
     incidents -->|"Celery task"| llm
     hostrunner -->|"polls approved operations"| incidents
-    hostrunner -->|"docker compose restart worker or beat"| redis
+    hostrunner -->|"approved restart"| targets["Running worker or Beat"]
     jobs -->|"on_commit enqueue"| redis
     jobs --> files
     reports --> files
@@ -254,4 +260,4 @@ _Source: [diagrams/uml-component-platform.mmd](diagrams/uml-component-platform.m
 - `RequestLogMiddleware` writes one `RequestLog` row per non-excluded request after the response is built and never fails the request (`backend/apps/observability/middleware.py:16-31`). ARCH-009.
 - `SingletonDatabaseScheduler` takes `pg_try_advisory_lock` on a dedicated connection, verifies it on every tick and reconciles media schedules on start (`backend/apps/observability/beat_scheduler.py`).
 - `initialize_platform` serialises migrations and scheduler setup under a second advisory lock (`backend/apps/observability/management/commands/initialize_platform.py:15-32`).
-- The host runner (`backend/deploy/observability_ops/host_runner.py`) runs outside containers and restarts `celery_worker` or `celery_beat` only for approved operations; it is a security-relevant component for Phase 4.
+- The host runner (`backend/deploy/observability_ops/host_runner.py`) runs outside containers and restarts `celery_worker` or `celery_beat` only for approved operations; see the [current checks](CURRENT.md#scheduling-and-operations).

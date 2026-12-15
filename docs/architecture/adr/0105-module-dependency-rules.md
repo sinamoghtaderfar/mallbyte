@@ -4,6 +4,10 @@
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-006
 
+## Implementation at a9bf7711
+
+The enforced layer test covers the declared imports and allow-list. The original C2 module moves below remain outstanding.
+
 ## Context
 
 Seventeen apps form one module-level import cycle; the identity apps import commerce apps for offboarding, lifecycle and super-admin features.

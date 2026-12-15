@@ -1,5 +1,7 @@
 # Explicit inventory restoration for received returns
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 An authorized manager can explicitly restore inspected, sellable units. Receiving
 a return or refunding money never restores stock automatically. No gateway or
 quarantine/disposal policy is introduced.

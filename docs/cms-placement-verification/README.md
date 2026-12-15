@@ -1,5 +1,7 @@
 # Chromium storefront verification
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../frontend/docs/design-system.md).
+
 These screenshots use synthetic CMS campaigns published through Django in an isolated PostgreSQL and media project. Chromium checked all seven placements at 1440, 820, and 390 CSS pixels. The checkout screenshot uses a synthetic browser session and cart while reading the actual banner from the isolated API.
 
 | Screenshot | Viewport | Storefront location |

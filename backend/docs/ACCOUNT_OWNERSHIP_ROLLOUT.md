@@ -1,5 +1,7 @@
 # Email ownership and provisional accounts
 
+> **Historical backend change record.** Account schema changes now include keyed OTP storage in accounts 0026. Review code and schema compatibility before rollback. Migration 0017 and 0026 have different effects on outstanding codes. Current RBAC checks read the database directly. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 Apply migration `accounts.0016_user_auth_version` before deploying these views.
 Every existing JWT must be replaced by a fresh login: legacy tokens have no
 security version and are rejected even if their account is subsequently verified.

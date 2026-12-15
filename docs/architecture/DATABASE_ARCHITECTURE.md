@@ -1,5 +1,7 @@
 # Database architecture
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 PostgreSQL and Redis usage at baseline `9f5f2cf`. Integrity rules for contributors are in `.claude/skills/mallbyte-database/SKILL.md`; this document describes the schema as built.
 
 ## Schema organisation
@@ -41,7 +43,7 @@ erDiagram
     ROLE ||--o{ ROLE_PERMISSION : "CASCADE"
     PERMISSION ||--o{ ROLE_PERMISSION : "CASCADE"
     USER }o--o{ ROLE : "User.roles M2M"
-    USER ||--o{ ADMIN_LOG : "SET_NULL"
+    USER |o--o{ ADMIN_LOG : "admin and target_user SET_NULL"
 
     USER {
         bigint id PK
@@ -61,6 +63,7 @@ erDiagram
     OTP {
         bigint id PK
         string email
+        string code_hash "keyed digest"
         datetime expires_at
     }
     SECURITY_NOTICE {
@@ -84,22 +87,22 @@ _Source: [diagrams/erd-identity-access.mmd](diagrams/erd-identity-access.mmd)_
 ```mermaid
 %% ERD: catalog and inventory (implemented). On-delete rule in the relationship label.
 erDiagram
-    CATEGORY ||--o{ CATEGORY : "parent CASCADE"
+    CATEGORY |o--o{ CATEGORY : "parent CASCADE"
     CATEGORY ||--o{ PRODUCT : "CASCADE"
-    BRAND ||--o{ PRODUCT : "SET_NULL"
+    BRAND |o--o{ PRODUCT : "SET_NULL"
     USER ||--o{ PRODUCT : "seller CASCADE"
     PRODUCT ||--o{ PRODUCT_IMAGE : "CASCADE"
     PRODUCT ||--o{ PRODUCT_VARIANT : "CASCADE"
     PRODUCT ||--o{ PRODUCT_TRANSLATION : "CASCADE"
     PRODUCT ||--o{ STOCK : "CASCADE"
     WAREHOUSE ||--o{ STOCK : "PROTECT"
-    PRODUCT ||--o{ STOCK_MOVEMENT : "CASCADE"
+    PRODUCT ||--o{ STOCK_MOVEMENT : "PROTECT"
     WAREHOUSE ||--o{ STOCK_MOVEMENT : "PROTECT"
-    PRODUCT ||--o{ STOCK_TRANSFER : "CASCADE"
+    PRODUCT ||--o{ STOCK_TRANSFER : "PROTECT"
     WAREHOUSE ||--o{ STOCK_TRANSFER : "from/to PROTECT"
     WAREHOUSE ||--o{ WAREHOUSE_MEMBERSHIP : "CASCADE"
-    PRODUCT ||--o{ BANNER : "PROTECT"
-    CATEGORY ||--o{ BANNER : "PROTECT"
+    PRODUCT |o--o{ BANNER : "PROTECT"
+    CATEGORY |o--o{ BANNER : "PROTECT"
 
     PRODUCT {
         bigint id PK
@@ -118,7 +121,7 @@ erDiagram
     }
     STOCK_MOVEMENT {
         bigint id PK
-        string movement_type "purchase, sale, return, transfer, adjustment, damaged"
+        string movement_type "purchase, sale, return, transfer_in, transfer_out, adjustment, damaged"
         int quantity "signed, CHECK != 0"
         int before_quantity
         int after_quantity
@@ -138,15 +141,15 @@ erDiagram
     CART ||--o{ CART_ITEM : "CASCADE"
     PRODUCT ||--o{ CART_ITEM : "CASCADE"
     USER ||--o{ ORDER : "PROTECT"
-    ORDER ||--|{ ORDER_ITEM : "CASCADE"
+    ORDER ||--o{ ORDER_ITEM : "CASCADE"
     PRODUCT ||--o{ ORDER_ITEM : "PROTECT"
-    WAREHOUSE ||--o{ ORDER_ITEM : "PROTECT"
-    ORDER ||--|{ SELLER_ORDER_FULFILLMENT : "CASCADE"
+    WAREHOUSE |o--o{ ORDER_ITEM : "PROTECT"
+    ORDER ||--o{ SELLER_ORDER_FULFILLMENT : "CASCADE"
     USER ||--o{ SELLER_ORDER_FULFILLMENT : "seller PROTECT"
     SELLER_ORDER_FULFILLMENT ||--o{ SELLER_ORDER_FULFILLMENT_HISTORY : "CASCADE"
     ORDER ||--o{ ORDER_STATUS_HISTORY : "CASCADE"
     DISCOUNT ||--o{ DISCOUNT_USAGE : "PROTECT"
-    ORDER ||--o| DISCOUNT_USAGE : "PROTECT"
+    ORDER |o--o| DISCOUNT_USAGE : "PROTECT"
     ORDER ||--o{ PAYMENT : "PROTECT"
     PAYMENT ||--o{ PAYMENT_EVENT : "CASCADE"
 
@@ -187,10 +190,10 @@ _Source: [diagrams/erd-ordering-payments.mmd](diagrams/erd-ordering-payments.mmd
 %% ERD: shipping, returns and settlements (implemented). On-delete rule in the label.
 erDiagram
     ORDER ||--o{ SHIPMENT : "PROTECT"
-    SELLER_ORDER_FULFILLMENT ||--o{ SHIPMENT : "PROTECT"
+    SELLER_ORDER_FULFILLMENT |o--o{ SHIPMENT : "PROTECT"
     SHIPMENT ||--o{ SHIPMENT_EVENT : "CASCADE"
     ORDER ||--o{ RETURN_REQUEST : "PROTECT"
-    RETURN_REQUEST ||--|{ RETURN_ITEM : "CASCADE"
+    RETURN_REQUEST ||--o{ RETURN_ITEM : "CASCADE"
     ORDER_ITEM ||--o{ RETURN_ITEM : "PROTECT"
     RETURN_REQUEST ||--o{ RETURN_ATTACHMENT : "CASCADE"
     RETURN_REQUEST ||--o| RETURN_SHIPMENT : "CASCADE"
@@ -202,8 +205,8 @@ erDiagram
     RETURN_REQUEST ||--o{ CONFIRMED_REFUND : "PROTECT"
     CONFIRMED_REFUND ||--o{ REFUND_ALLOCATION : "PROTECT"
     ITEM_ALLOCATION ||--o{ REFUND_ALLOCATION : "PROTECT"
-    ITEM_ALLOCATION ||--o{ SELLER_LEDGER_ENTRY : "PROTECT"
-    CONFIRMED_REFUND ||--o{ SELLER_LEDGER_ENTRY : "PROTECT"
+    ITEM_ALLOCATION |o--o{ SELLER_LEDGER_ENTRY : "PROTECT"
+    CONFIRMED_REFUND |o--o{ SELLER_LEDGER_ENTRY : "PROTECT"
     USER ||--o{ SELLER_LEDGER_ENTRY : "seller PROTECT"
     USER ||--o{ CONFIRMED_PAYOUT : "seller PROTECT"
     FINANCIAL_AUDIT_RUN ||--o{ FINANCIAL_AUDIT_ALERT : "PROTECT"
@@ -228,16 +231,21 @@ _Source: [diagrams/erd-fulfilment-returns-settlements.mmd](diagrams/erd-fulfilme
 
 ## Delete semantics
 
-Foreign keys use `CASCADE` 68 times, `SET_NULL` 75 times and `PROTECT` 41 times. The financial chain (orders, payments, shipments, returns, settlement ledger) is protected with `PROTECT` from the customer side. The catalog side is not:
+Baseline counts were 68 CASCADE, 75 SET_NULL and 41 PROTECT. The table reflects current Django deletion rules. Cascades can be blocked by any protected dependent.
 
 | Relation | Rule | Consequence |
 | --- | --- | --- |
 | `Product.category` | `CASCADE` (`backend/apps/products/models.py:91`) | Deleting a category deletes its products and, through `Category.parent`, child categories |
 | `Product.seller` | `CASCADE` (`backend/apps/products/models.py:84`) | Hard-deleting a user would delete their products; accounts use soft delete (`backend/apps/accounts/lifecycle.py:24-28`), so this is not reachable through the API |
-| `Stock.product`, `StockMovement.product`, `StockTransfer.product` | `CASCADE` (`backend/apps/inventory/models.py:135,297,480`) | Deleting a product erases its stock rows and its movement ledger |
+| `Stock.product` | `CASCADE` | A deletion that is otherwise permitted removes the stock row. |
+| `StockMovement.product`, `StockTransfer.product` | `PROTECT` since `inventory.0006` | Movement and transfer history block deletion. Catalog views report a conflict (409). |
 | `OrderItem.product` | `PROTECT` | Deleting an ordered product raises `ProtectedError` |
 
 Executed probe at baseline (isolated test database): deleting through the API a category whose product had one purchase movement returned 204 and removed the product and the movement; deleting a category whose product had an order item returned 500. ARCH-003.
+
+### Reading the current relationships
+
+The 66 lines describe selected schema relationships. The left marker `|o` means a child may omit that parent. It applies to category parent, product brand, both banner targets, shipment fulfilment, both ledger sources, both user references summarized for admin logs, order-item warehouse and discount-usage order. Business rules can further constrain combinations. An order can have zero items or fulfilments at the schema level and a return can have zero lines. Normal creation workflows require lines. The user-to-role line summarizes the many-to-many relation separately from its association model.
 
 ## Consistency and transaction boundaries
 
@@ -246,7 +254,7 @@ Executed probe at baseline (isolated test database): deleting through the API a 
 | Row locks | `select_for_update` in 173 non-test call sites; `no_key=True` variants where only the row must not change | `grep -rn select_for_update backend/apps` (non-test) |
 | Lock order | Order before payment before stock; order before return; documented in code comments | `backend/apps/payments/models.py:172-175`, `backend/apps/returns/services.py:440-442` |
 | Counters | `F()` updates for discount usage and stock-related counters | `backend/apps/discounts/services.py:48` |
-| Request transaction | All Bearer API requests run in one transaction and hold a lock on the caller's user row | ARCH-004 |
+| Request transaction | Ordinary guarded Bearer requests hold the user lock through commit. See the [three exceptions](CURRENT.md#identity-and-request-ordering) | ARCH-004 |
 | Idempotency in the database | Unique checkout key per user, unique ledger `source_key`, unique refund and payout idempotency keys and references | [DOMAIN_MODEL.md](DOMAIN_MODEL.md#aggregates-and-their-invariants) |
 | Singletons | PostgreSQL advisory locks for Beat dispatch and platform initialization | `backend/apps/observability/beat_scheduler.py:7-23`, `backend/apps/observability/management/commands/initialize_platform.py:18-23` |
 

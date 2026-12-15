@@ -1,5 +1,7 @@
 # Domain model
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 Bounded contexts, aggregates, invariants and state machines as implemented at baseline `9f5f2cf`. Entity-level schemas are in [DATABASE_ARCHITECTURE.md](DATABASE_ARCHITECTURE.md).
 
 ## Bounded contexts
@@ -16,11 +18,11 @@ flowchart TB
         A2["rbac: Role, Permission, UserRole, AdminLog"]
     end
     subgraph CAT["Catalog and content"]
-        C1["products: Category, Brand, Product, Variant, Wishlist"]
+        C1["products: Category, Brand, Product, ProductVariant, Wishlist"]
         C2["content: ContentPage, Banner, FAQ, Navigation"]
     end
     subgraph COM["Commerce (core domain)"]
-        M1["inventory: Warehouse, Stock, StockMovement"]
+        M1["inventory: Warehouse, Stock, StockMovement, StockTransfer"]
         M2["orders: Cart, Order, OrderItem, SellerOrderFulfillment"]
         M3["discounts: Discount, DiscountUsage"]
         M4["payments: Payment, PaymentEvent"]
@@ -38,7 +40,7 @@ flowchart TB
         S3["mediaopt"]
     end
     subgraph PL["Platform and reporting"]
-        P1["analytics (read-only consumer)"]
+        P1["analytics (reads commerce, owns reports)"]
         P2["observability"]
     end
     IAM -->|"identity and permissions for all"| CAT
@@ -94,7 +96,7 @@ Invariants are listed only when the code enforces them; the enforcing mechanism 
 | `Discount` | `DiscountUsage` | Usage counter non-negative; one usage per order | Constraint `discount_used_count_non_negative`; `DiscountUsage.order` one-to-one; lock in `apply_discount_to_order` |
 | `User` | `Profile`, `Address`, MFA device | Case-insensitive unique email; one default address; one unused OTP per email | Constraints `accounts_user_email_case_insensitive_unique`, `accounts_one_default_address_per_user`, `accounts_otp_one_unused_per_email` |
 
-Money is integer IRR in `DecimalField(decimal_places=0)`; no currency conversion exists. Recommendations in [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md) preserve every invariant above.
+Orders record whole IRR. Settlement allocations, ledger amounts and confirmed refunds use two decimal places. There is no currency conversion.
 
 ## Commerce workflows
 
@@ -108,22 +110,22 @@ Money is integer IRR in `DecimalField(decimal_places=0)`; no currency conversion
 
 ## State machines
 
-All state machines are implicit: transitions are guarded by `if status not in {...}` checks spread across modules, and there is no transition table (ARCH-007). The diagrams below show only transitions that code performs.
+`Payment`, `Shipment` and `ReturnRequest` declare model transition tables. The figures separate normal service paths from additional permitted exits on stored rows. [Validation limits](CURRENT.md#commerce-and-model-boundaries) matter for stale objects. Order and fulfilment transitions still depend on workflows.
 
 ### Order
 
-Writers: `backend/apps/orders/models.py` (`mark_paid`, `cancel`), `backend/apps/orders/views.py:376-500`, `backend/apps/payments/models.py:251`, `backend/apps/shipping/models.py:241-295`, `backend/apps/settlements/services.py:297-310`.
+Writers: `backend/apps/orders/models.py` (`mark_paid`, `cancel`), `backend/apps/orders/fulfillment_workflows.py`, `backend/apps/payments/models.py:251`, `backend/apps/shipping/models.py:241-295`, `backend/apps/settlements/services.py:297-310`.
 
 <!-- diagram: state-order.mmd -->
 ```mermaid
-%% Order state machine (implemented). Writers: orders/models.py, orders/views.py,
+%% Order state machine (implemented). Writers: orders/models.py, orders/fulfillment_workflows.py,
 %% payments/models.py, shipping/models.py (_sync_order_status), settlements/services.py.
 stateDiagram-v2
     [*] --> pending_payment: CheckoutSerializer.create
     pending_payment --> paid: Payment.mark_success via Order.mark_paid
     pending_payment --> cancelled: Order.cancel, customer, staff or reservation expiry
     paid --> processing: seller-status, staff update-status, or shipment ready
-    paid --> shipped: all seller fulfilments shipped
+    paid --> shipped: all seller fulfilments shipped or delivered with at least one shipped
     processing --> shipped: all seller fulfilments shipped or delivered
     shipped --> delivered: all seller fulfilments delivered
     processing --> paid: shipment cancelled, sync recomputes
@@ -149,7 +151,7 @@ _Source: [diagrams/state-order.mmd](diagrams/state-order.mmd)_
 
 <!-- diagram: state-payment.mmd -->
 ```mermaid
-%% Payment state machine (implemented). payments/models.py, settlements/services.py:297-301.
+%% Payment.STATUS_TRANSITIONS in payments/models.py, including the verified settlements path.
 stateDiagram-v2
     [*] --> pending: PaymentCreateSerializer.create
     pending --> success: mark_success, mock view, demo or signed capture
@@ -157,7 +159,6 @@ stateDiagram-v2
     pending --> cancelled: Payment.cancel, Order.cancel, or another attempt succeeded
     success --> refunded: verified refunds equal amount
     failed --> cancelled: Payment.cancel
-    failed --> [*]
     cancelled --> [*]
     refunded --> [*]
 ```
@@ -168,9 +169,9 @@ _Source: [diagrams/state-payment.mmd](diagrams/state-payment.mmd)_
 
 <!-- diagram: state-return.mmd -->
 ```mermaid
-%% Return request state machine (implemented transitions only).
+%% Return request state machine (service flow plus additional model rules).
 %% Declared but never assigned by API code: draft, under_review, inspecting,
-%% refund_pending, replaced, closed (returns/models.py:32-45).
+%% refund_pending, replaced, closed.
 stateDiagram-v2
     [*] --> submitted: create_return_request
     submitted --> approved: approve_return_request
@@ -183,11 +184,19 @@ stateDiagram-v2
     rejected --> [*]
     cancelled --> [*]
     refunded --> [*]
-    state "Declared, unreachable" as dead {
+    state "Additional model sources without normal inbound API transitions" as reserved {
         draft
         under_review
         inspecting
         refund_pending
+    }
+    draft --> cancelled
+    under_review --> approved
+    under_review --> rejected
+    under_review --> cancelled
+    inspecting --> refunded
+    refund_pending --> refunded
+    state "Other declared choices" as unused {
         replaced
         closed
     }
@@ -195,13 +204,13 @@ stateDiagram-v2
 
 _Source: [diagrams/state-return.mmd](diagrams/state-return.mmd)_
 
-The request accepts resolutions `refund`, `replacement`, `store_credit`, `repair` and `other` (`backend/apps/returns/serializers.py:42-45`), but only the refund path has a completing transition. Django admin (enabled only when `DJANGO_ADMIN_ENABLED`, off in production) can edit `status` directly (`backend/apps/returns/admin.py:70-76` lists it as editable).
+The request accepts resolutions `refund`, `replacement`, `store_credit`, `repair` and `other` (`backend/apps/returns/serializers.py:42-45`), but only the refund path has a completing transition. Django admin (enabled only when `DJANGO_ADMIN_ENABLED`, off in production) applies model validation to edits of `status` (`backend/apps/returns/admin.py:70-76` lists it as editable).
 
 ### Shipment
 
 <!-- diagram: state-shipment.mmd -->
 ```mermaid
-%% Shipment state machine (implemented transitions only). shipping/models.py:297-460.
+%% Shipment service flow plus model exits for reserved states.
 %% Declared but never assigned: in_transit, out_for_delivery, failed, returned.
 stateDiagram-v2
     [*] --> pending: Shipment.create_from_order per seller fulfilment
@@ -212,6 +221,18 @@ stateDiagram-v2
     pending --> cancelled: cancel
     ready_to_ship --> cancelled: cancel
     shipped --> cancelled: cancel
+    state "Reserved sources without normal inbound service transitions" as reserved {
+        in_transit
+        out_for_delivery
+        failed
+        returned
+    }
+    in_transit --> delivered
+    in_transit --> cancelled
+    out_for_delivery --> delivered
+    out_for_delivery --> cancelled
+    failed --> cancelled
+    returned --> cancelled
     delivered --> [*]
     cancelled --> [*]
 ```

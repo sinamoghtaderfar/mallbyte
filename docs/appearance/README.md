@@ -1,5 +1,7 @@
 # Adaptive appearance verification
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../frontend/docs/design-system.md).
+
 The shared Appearance control offers Light, Dark and System on the storefront, in all account and staff workspaces, and on the sign-in page. The [design guide](../../frontend/docs/design-system.md) describes the preference, document attributes, Tailwind tokens and chart integration.
 
 ## Browser coverage

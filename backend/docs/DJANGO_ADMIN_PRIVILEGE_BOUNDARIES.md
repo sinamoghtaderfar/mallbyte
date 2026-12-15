@@ -1,5 +1,7 @@
 # Django admin authorization boundaries
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 Production already disables the password/session-based Django admin route with
 `DJANGO_ADMIN_ENABLED = False` in production settings. API staff/superuser login
 continues to use the existing MFA flow. This change does not add a separate MFA

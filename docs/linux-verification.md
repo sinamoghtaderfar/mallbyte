@@ -71,7 +71,8 @@ docker compose config --quiet
 docker compose up -d --build --wait --wait-timeout 300
 docker compose ps --all
 curl -fsS http://localhost:8000/healthz/
-curl -fsS -o /dev/null http://localhost:3000/auth
+test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:3000/en/auth)" = 200
+test "$(curl -sS -H 'Accept-Language: en' -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost:3000/auth)" = '307 http://localhost:3000/en/auth'
 ```
 
 Open VS Code's **Ports** panel and forward remote ports 3000 and 8000 to local 3000 and 8000 with private visibility. Alternatively, keep this tunnel open in a separate **local Windows** terminal:
@@ -80,7 +81,7 @@ Open VS Code's **Ports** panel and forward remote ports 3000 and 8000 to local 3
 ssh -N -L 3000:127.0.0.1:3000 -L 8000:127.0.0.1:8000 mallbyte-linux
 ```
 
-Visit **http://localhost:3000**. If a host port is occupied, change the corresponding port in the root `.env`, run the Compose start command again and forward the new port to the same local number. Use `docker compose logs --tail 100 migrate web frontend celery_worker celery_beat` to diagnose startup on your own host. Console OTP messages are private development logs.
+Visit **http://localhost:3000/en**. See [ports and origins](ports-and-environments.md) for Windows diagnostics and alternate ports. If a host port is occupied, change the corresponding port in the root `.env`, run the Compose start command again and forward the new port to the same local number. Use `docker compose logs --tail 100 migrate web frontend celery_worker celery_beat` to diagnose startup on your own host. Console OTP messages are private development logs.
 
 ## Verify a disposable copy of the exact commit
 
@@ -95,6 +96,7 @@ git ls-files --eol -- '*.sh'
 release=$(git rev-parse --short=12 HEAD)
 qa=$(mktemp -d)
 chmod 700 "$qa"
+# This snapshot excludes uncommitted changes and ignored local environments.
 git archive HEAD | tar -x -C "$qa"
 cd "$qa"
 unset COMPOSE_FILE COMPOSE_ENV_FILES COMPOSE_PROFILES
@@ -132,7 +134,8 @@ tr -d '\r' < "$qa/catalog.headers" | grep -Fix "access-control-allow-origin: htt
 tr -d '\r' < "$qa/catalog.headers" | grep -Fix 'access-control-allow-credentials: true'
 test "$(curl -sS -o /dev/null -w '%{http_code}' "http://localhost:$API_PORT/api/auth/profile/")" = 401
 docker compose exec -T web python manage.py shell -c 'from apps.content.models import ContentPage; ContentPage.objects.update_or_create(slug="qa-integration", defaults={"title":"Local QA","content":"mallbyte-ssr-verified","status":"published"})'
-curl -fsS "http://localhost:$FRONTEND_PORT/pages/qa-integration" -o "$qa/cms.html"
+test "$(curl -sS -H 'Accept-Language: en' -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:$FRONTEND_PORT/pages/qa-integration")" = "307 http://localhost:$FRONTEND_PORT/en/pages/qa-integration"
+test "$(curl -sS -w '%{http_code}' "http://localhost:$FRONTEND_PORT/en/pages/qa-integration" -o "$qa/cms.html")" = 200
 grep -Fq 'mallbyte-ssr-verified' "$qa/cms.html"
 ```
 
@@ -182,7 +185,7 @@ The existing production image workflow additionally starts the standalone web se
 ```bash
 preview=$(docker run -d --rm -p 127.0.0.1::3000 "mallbyte-frontend-qa:$release")
 preview_address=$(docker port "$preview" 3000/tcp)
-curl --retry 15 --retry-delay 2 --retry-connrefused -fsS -o /dev/null "http://$preview_address/"
+test "$(curl --retry 15 --retry-delay 2 --retry-connrefused -sS -o /dev/null -w '%{http_code}' "http://$preview_address/en/auth")" = 200
 docker stop "$preview"
 ```
 

@@ -1,5 +1,7 @@
 # CMS query and write integrity
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 See the [storefront CMS runbook](../../docs/cms-storefront.md) for placement, targeting, category media and verified demo backfill.
 
 This patch depends on the repository quality PR (which in turn depends on observability quality). It fixes the CMS portions of audit findings 26, 29 and 42 and closes a publication-state race found during the final bounded QA pass.

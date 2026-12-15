@@ -1,22 +1,26 @@
 %% Sequence: payment attempt and capture (implemented). Three entry points reach
-%% Payment.mark_success; only the mock view writes the payment_success event and notification.
+%% Payment.mark_success; this shared method writes the payment_success event and notification.
 sequenceDiagram
     autonumber
     actor C as Customer
     participant FE as Next.js payment simulator
     participant PV as PaymentViewSet
+    participant DM as DemoCaptureView
     participant BR as CaptureConfirmationView
     participant PSP as Gateway adapter, external
     participant PM as Payment.mark_success
     participant DB as PostgreSQL
     C->>FE: pay
     FE->>PV: POST /api/payments/payments/ provider mock
-    PV->>DB: lock Order, recheck pending and reservation, reuse or create Payment pending, PaymentEvent payment_created
+    PV->>DB: lock Order, recheck pending and reservation, reuse matching pending attempt or create Payment and payment_created event
     alt DEBUG with SETTLEMENTS_ALLOW_MOCK_SUCCESS
-        FE->>PV: POST /payments/id/mark-success/
+        FE->>PV: POST /api/payments/payments/{id}/mark-success/
         PV->>PM: mark_success
-        PV->>DB: PaymentEvent payment_success, Notification payment_successful
-    else production: signed bridge, needs SETTLEMENTS_LEDGER_ENABLED
+    else DEBUG with demo and ledger enabled
+        Note over FE,DM: active superuser and mock payment required
+        FE->>DM: POST /api/settlements/demo/capture/
+        DM->>PM: mark_success for a new capture
+    else signed bridge, needs SETTLEMENTS_LEDGER_ENABLED
         PSP->>BR: POST /api/settlements/integrations/capture-confirmed/ HMAC
         BR->>DB: lock Order then Payment, check provider, amount, currency, duplicate reference
         Note over BR: provider mock rejected unless signed mock events are allowed, DEBUG only
@@ -31,3 +35,4 @@ sequenceDiagram
         PM->>DB: post_captured_payment ledger entries
     end
     PM->>DB: fulfilments paid with history, OrderStatusHistory, cancel other pending attempts
+    PM->>DB: PaymentEvent payment_success and Notification payment_successful on transition

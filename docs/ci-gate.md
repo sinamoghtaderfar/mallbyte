@@ -17,4 +17,4 @@ Existing PRs may need to update their branch or receive a new commit before the 
 
 Inspect failed reusable jobs in the PR Actions run. The final gate prints each dependency result and never treats skipped or cancelled jobs as success. Fix the cause and rerun failed jobs or push a new commit. A superseded run is cancelled by the concurrency policy. Keep the gate dependency list and expected job count synchronized when adding or removing verification workflows.
 
-This workflow validates pull requests only. It does not deploy, seed a database, or modify any host configuration. Existing main-branch push and release verification workflows remain available.
+This workflow validates pull requests only. It creates disposable integration data, including the `ci-integration` CMS page for localized SSR checks. It does not deploy or seed a persistent environment. Existing main-branch push and release verification workflows remain available.

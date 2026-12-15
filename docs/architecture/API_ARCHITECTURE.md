@@ -1,5 +1,7 @@
 # API architecture
 
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 REST API of the Django backend at baseline `9f5f2cf`. The generated OpenAPI schema (`/api/schema/`, browsable at `/swagger/`) is the authoritative endpoint reference; this document describes structure and conventions. See also [backend/docs/OPENAPI_CONTRACTS.md](../../backend/docs/OPENAPI_CONTRACTS.md).
 
 ## Surface
@@ -57,27 +59,28 @@ sequenceDiagram
     U->>FE: enter email
     FE->>API: POST /api/auth/otp/request/
     Note over API: throttles otp_ip, otp_email
-    API->>DB: store OTP with expiry
-    API->>SMTP: send code synchronously
+    API->>DB: store email-bound v1 HMAC and expiry
+    API->>SMTP: send code synchronously after issuance transaction
     API-->>FE: 200
     U->>FE: enter code
     FE->>API: POST /api/auth/otp/verify/
-    API->>DB: lock user row, verify OTP, mark email verified
+    API->>DB: lock existing account, verify and consume OTP, get or create account, verify email
     alt account is not privileged
         API-->>FE: 200 access token in body, Set-Cookie refresh HttpOnly path /api/auth/
         FE->>FE: keep access token in memory only
-    else privileged account
+    else privileged including delegated access
         API->>DB: AdminMFAChallenge.issue
-        API-->>FE: 200 mfa_required, challenge
+        API-->>FE: 200 mfa_required and challenge, no login tokens
+        Note over U,API: first setup may require approval and a password
         U->>FE: authenticator or recovery code
         FE->>API: POST /api/auth/mfa/verify/ or setup + complete
         API->>DB: lock device, check code, consume challenge
-        API-->>FE: 200 MFA-verified tokens, refresh cookie
+        API-->>FE: 200 MFA-verified access and HttpOnly refresh cookie
     end
     Note over FE,API: later, on 401 the client calls refresh once
     FE->>API: POST /api/auth/token/refresh/ with cookie
     API->>DB: check auth_version and MFA claim of refresh token
-    API-->>FE: new access token or 401 with cleared cookie
+    API-->>FE: new access token or 401, clearing a rejected cookie when present
 ```
 
 _Source: [diagrams/seq-authentication.mmd](diagrams/seq-authentication.mmd)_
@@ -99,21 +102,27 @@ sequenceDiagram
     FE->>LM: request with Authorization Bearer
     LM->>RL: language resolved
     RL->>TX: start timer
-    TX->>DB: BEGIN, path under /api/ with Bearer scheme
-    TX->>AU: dispatch
-    AU->>DB: SELECT user FOR NO KEY UPDATE
-    AU->>AU: auth_version matches token, privileged token has MFA claim
-    AU->>V: request.user
-    V->>DB: HasPermission: permission codenames by DISTINCT join, not cached
-    V->>DB: queryset scoped by owner, seller or view_all permission
-    V-->>TX: response
-    alt status 500 or above
-        TX->>DB: ROLLBACK
-    else any other status
-        TX->>DB: COMMIT and run on_commit callbacks
+    alt OTP request, password reset request or email verification request
+        TX->>V: dispatch without request-wide transaction
+        Note over V,DB: email change rechecks Bearer under a user lock
+        V->>DB: commit short write before SMTP
+        V-->>TX: delivery result
+    else other Bearer API routes using JWT authentication
+        TX->>DB: BEGIN
+        TX->>AU: dispatch
+        AU->>DB: GET, HEAD, OPTIONS use FOR SHARE, writes use FOR NO KEY UPDATE
+        AU->>AU: check auth_version and required MFA claim
+        AU->>V: authenticated user
+        V->>DB: applicable RBAC joins and scoped queryset
+        V-->>TX: response
+        alt 5xx or rollback marked, including mapped validation and deletion errors
+            TX->>DB: ROLLBACK
+        else normal completion
+            TX->>DB: COMMIT and run on_commit callbacks
+        end
     end
     TX-->>RL: response
-    RL->>DB: INSERT RequestLog, outside the request transaction
+    RL->>DB: if logged, insert RequestLog, outside the request transaction
     RL-->>FE: response with X-Request-ID
 ```
 
@@ -121,11 +130,11 @@ _Source: [diagrams/seq-authorization-request.mmd](diagrams/seq-authorization-req
 
 Key properties:
 
-- **Revocation without a token blacklist**: every request re-reads the user and compares the token's `auth_version` (`backend/apps/accounts/mfa_authentication.py:62-75`). Access tokens live one day and refresh tokens seven days without rotation (`backend/config/settings/base.py:215-217`); revocation relies on this per-request check.
-- **Request-scoped transaction**: `BearerTransactionMiddleware` wraps every `/api/` request with a Bearer header in `transaction.atomic()` and rolls back only on status 500 or higher (`backend/apps/accounts/mfa_authentication.py:13-34`). Inside it, authentication locks the user row with `SELECT ... FOR NO KEY UPDATE` (`:64-67`). Concurrent Bearer requests from the same user are therefore serialised for the duration of each request, and on-commit hooks run at the end of the whole request. This is undocumented outside the code (ARCH-004, [ADR-0003](adr/0003-request-scoped-transaction.md)).
-- **Authorization data is never cached**: permission codenames are read with one `DISTINCT` join per check (`backend/apps/rbac/utils.py:22-45`). The skills describe a permission cache that no longer exists (ARCH-011).
+- **Revocation without a token blacklist**: guarded JWT authentication re-reads the user and compares the token's `auth_version` (`backend/apps/accounts/mfa_authentication.py`). Access tokens live one day and refresh tokens seven days without rotation (`backend/config/settings/base.py:215-217`); revocation relies on this per-request check.
+- **Request ordering.** See [ADR-0003](adr/0003-request-scoped-transaction.md) for the three email exceptions, shared safe-method locks, write locks and 5xx rollback. The global handler also marks open transactions for rollback on the mapped errors below.
+- **Authorization data is never cached**: permission codenames are read with one `DISTINCT` join per check (`backend/apps/rbac/utils.py:22-45`). Legacy key-deletion helpers do not cache authorization.
 - **Commerce scoping**: `view_all_<resource>` and `manage_<resource>` permissions gate cross-customer access; otherwise querysets are scoped to the owner or seller (`backend/apps/rbac/commerce.py`, [backend/docs/COMMERCE_AUTHORIZATION.md](../../backend/docs/COMMERCE_AUTHORIZATION.md)).
-- **Password login also exists** at `/api/auth/token/` (`ThrottledTokenObtainPairView`, `backend/config/urls.py:15-19`) next to OTP sign-in. Its security posture belongs to Phase 4.
+- **Password login also exists** at `/api/auth/token/` (`ThrottledTokenObtainPairView`, `backend/config/urls.py:15-19`) next to OTP sign-in. Password issuance requires verified email and refuses privileged accounts.
 
 ## Errors and contracts
 
@@ -135,7 +144,7 @@ Key properties:
 | Domain rule raised as Django `ValidationError` | Caught per call site (23 `except` blocks in view modules) and mapped to 400 in most views, 409 in signed bridge views; body `{"detail": [messages]}` | `backend/apps/returns/views.py:201-212`, `backend/apps/settlements/gateway_bridge.py:131-136` |
 | Domain conflict as `APIException` | 409 with translated `default_detail` (for example `ReturnConflict`) | `backend/apps/returns/customer_workflows.py:24-27` |
 | Hand-built error bodies | `{"error": "..."}` in 31 places, mainly `accounts` and `rbac` views | `backend/apps/rbac/views.py:62` |
-| Uncaught Django exceptions | 500, because `REST_FRAMEWORK` sets no `EXCEPTION_HANDLER`. Executed probe: deleting a category whose product has order history returns **500** (`ProtectedError` re-raised at `backend/apps/products/views.py:80-83`) | ARCH-003, ARCH-015 |
+| Unhandled Django validation and protected or restricted deletion | The baseline 500 probe is historical (ARCH-003). The global handler now maps validation to 400 and protected or restricted deletion to 409 with `code` equal to `protected`. Catalog conflicts can use `catalog_record_in_use`. | [Handler](../../backend/apps/common/api_errors.py) |
 
 The frontend reads errors through `getApiErrorMessage` and per-field helpers, so it tolerates the three body shapes (`frontend/src/lib/api/errors.ts:87-110`).
 

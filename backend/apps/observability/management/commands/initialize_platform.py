@@ -1,4 +1,4 @@
-"""Serialize migrations and initialization even when deployment clients disconnect."""
+"""Serialize migrations, observability and analytics setup, media policy and remote static collection."""
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection

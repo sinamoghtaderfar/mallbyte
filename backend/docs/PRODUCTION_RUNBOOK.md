@@ -1,12 +1,14 @@
 # MallByte Production Deployment Runbook
 
+These manual commands run from `backend/` with the reviewed source release. Set backend `FRONTEND_URL` explicitly and match [ports, origins and Redis assignments](../../docs/ports-and-environments.md). Supply the frontend separately or follow [managed bootstrap](../../docs/server-bootstrap.md). For an authorized digest-based rollout use the [release hook](../../docs/deployment.md) and skip local builds. Pause incompatible writers before [schema changes](../../docs/architecture/CURRENT.md#identity-and-request-ordering). Verify one Beat instance, run `python manage.py verify_platform_runtime schedules` in the deployed web container and separately check worker delivery and fresh snapshots.
+
 This is a deployment **scaffold**, not a completed deployment. Do not expose it publicly before the security and disaster-recovery checklist is complete.
 
 ## Prerequisites
 
 - A trusted HTTPS reverse proxy terminating TLS and forwarding only expected headers.
 - Managed PostgreSQL with strong credentials and tested backups.
-- Managed Redis with authentication/TLS where supported.
+- Use authenticated TLS Redis for production. Review the [bootstrap requirements](../../docs/server-bootstrap.md) for all three endpoints.
 - A secure secret store for `SECRET_KEY`, database/Redis/SMTP credentials and API keys.
 - Appropriate DNS, firewall, monitoring and operational ownership.
 
@@ -15,19 +17,20 @@ This is a deployment **scaffold**, not a completed deployment. Do not expose it 
 1. Copy `.env.production.example` to `.env.production` on the deployment host.
 2. Replace all placeholders with real noncommitted secrets.
 3. Set `ALLOWED_HOSTS` to the API hostnames and retain `127.0.0.1` for the container's HTTP liveness probe. Set `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS` to the exact HTTPS origins in use.
-4. Ensure only the trusted reverse proxy can reach `127.0.0.1:8000`.
+4. Keep the API listener private. Send public API traffic through the trusted proxy to the gateway on loopback 8080 by default.
 5. Persist `/app/media`, `/app/private_media`, `/app/static`; expose public media/static via an authenticated or trusted web layer as applicable. NEVER expose private_support_media directly.
 6. Set up the separate Celery worker and beat using the production image and the same environment, with only one beat scheduler.
 
 ## Preflight checks
 
 ```sh
-docker compose -f compose.production.yaml config
-docker compose -f compose.production.yaml run --rm web python manage.py check --deploy
+docker compose --env-file .env.production -f compose.production.yaml config --quiet
+docker compose --env-file .env.production -f compose.production.yaml build web celery_worker celery_beat
+docker compose --env-file .env.production -f compose.production.yaml run --rm web python manage.py check --deploy
 # Migrates, installs Beat schedules (observability, report dispatcher, media) and collects static files under a deployment lock.
-docker compose -f compose.production.yaml run --rm web python manage.py initialize_platform --remote
-docker compose -f compose.production.yaml up -d --build web
-docker compose -f compose.production.yaml ps
+docker compose --env-file .env.production -f compose.production.yaml run --rm web python manage.py initialize_platform --remote
+docker compose --env-file .env.production -f compose.production.yaml up -d --no-build web celery_worker celery_beat gateway
+docker compose --env-file .env.production -f compose.production.yaml ps
 ```
 
 `check --deploy` may surface further issues. Resolve all warnings; do not bypass production checks.

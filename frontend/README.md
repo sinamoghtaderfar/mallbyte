@@ -60,7 +60,7 @@ Each permission-gated screen asks the API for the signed-in user's permissions (
 | Area | Technology |
 | --- | --- |
 | Framework | Next.js 16 (App Router, `output: "standalone"`), React 19, TypeScript 5 |
-| Styling | Tailwind CSS 4 with design tokens in `src/app/globals.css`; self-hosted Geist, Geist Mono and Instrument Serif via `next/font/local` |
+| Styling | Tailwind CSS 4 with design tokens in `src/app/globals.css`; self-hosted Geist, Geist Mono and Instrument Serif and Persian Vazirmatn via `next/font/local` |
 | State | Zustand (auth session, cart, notifications); component state for screen data |
 | Data access | Axios client with bearer token, refresh-on-401 and session invalidation |
 | Forms and validation | React Hook Form, Zod |
@@ -80,13 +80,13 @@ flowchart LR
     Client --> Session["Session storage<br/>access token in memory"]
   end
   Client -- "HTTPS + JSON<br/>Authorization: Bearer" --> API["Django REST Framework<br/>mallbyte-api"]
-  API -- "httpOnly refresh cookie" --> Client
+  API -- "HttpOnly refresh cookie" --> Client
 ```
 
-- **Routing.** Route groups separate audiences: `(customer)`, `(seller)`, `(admin)`, `(operations)` and `(auth)`, plus public storefront routes (`/`, `/products`, `/pages/[slug]`, `/faq`). Route pages are thin and render a feature component.
+- **Routing.** Public, customer, seller, admin, operations and auth routes live below `src/app/[locale]`. Paths like `/en/products`, `/fa/pages/[slug]` and `/tr/verify-email` include their locale. The proxy redirects unprefixed requests. Public CMS pages render content on the server. See [i18n](../docs/i18n/README.md).
 - **Frames.** `ShellFrame` picks the page frame from the route and the signed-in role: the storefront frame, the customer account frame (sidebar on desktop, horizontal rail on mobile) or `WorkspaceShell` with grouped navigation for seller and admin areas (`src/components/layout/workspace-nav.ts`).
 - **Feature modules.** Each folder in `src/features` owns its API calls (`api.ts`), types, helpers and components, with tests next to them in `__tests__`.
-- **Authorisation.** Route guards (`AdminOnlyRoute`, `SellerOnlyRoute`, `SuperAdminOnlyRoute`, `PlatformAnalyticsRoute`, `CmsRoute`, `ObservabilityRoute`) decide what to render; screens with finer permissions read `/api/rbac/my-permissions/` and default to read-only when the check fails.
+- **Authorisation.** `adminGuardFor` selects the admin guard by area. Route guards (`AdminOnlyRoute`, `SellerOnlyRoute`, `SuperAdminOnlyRoute`, `PlatformAnalyticsRoute`, `CmsRoute`, `ObservabilityRoute`) decide what to render; screens with finer permissions read `/api/rbac/my-permissions/` and default to read-only when the check fails.
 
 ### Authentication flow
 
@@ -99,8 +99,13 @@ sequenceDiagram
   W->>A: POST /api/auth/otp/request/
   U->>W: One-time code
   W->>A: POST /api/auth/otp/verify/
-  A-->>W: Access token (kept in memory) + httpOnly refresh cookie
-  Note over W,A: Staff and superusers complete TOTP MFA<br/>(/api/auth/mfa/setup, complete, verify)
+  alt privileged, including delegated access
+    A-->>W: MFA challenge only
+    W->>A: verify TOTP or recovery code, or complete approved setup
+  else ordinary account
+    Note over W,A: OTP completes authentication
+  end
+  A-->>W: Successful login returns in-memory access and sets HttpOnly refresh cookie
   W->>A: API requests with Authorization: Bearer
   A-->>W: 401 when the access token expires
   W->>A: POST /api/auth/token/refresh/ (cookie)
@@ -157,7 +162,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000/en>. Check the port printed by Next.js. See [development ports, origin matching and Windows setup](../docs/ports-and-environments.md).
 
 ### Environment variables
 
@@ -165,6 +170,7 @@ Open <http://localhost:3000>.
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Origin of the Django API. Inlined into the client bundle at build time, so it must never contain a secret. |
 | `INTERNAL_API_BASE_URL` | Browser API origin | Optional runtime origin for server-rendered CMS pages. Root Compose sets this to `http://web:8000` for container DNS. |
+| `SITE_URL` | `http://localhost:<PORT>` fallback | Public storefront origin for canonical, alternate and sitemap links. Set explicitly on remote hosts. |
 
 ### Scripts
 
@@ -182,7 +188,7 @@ Open <http://localhost:3000>.
 Root Compose connects both applications. To point a separately running client at the API, follow the [backend setup](../backend/README.md) and configure the following settings.
 
 1. Serve the API at the origin set in `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8000`).
-2. Allow the web origin (for example `http://localhost:3000`) in the API's CORS settings **with credentials**, because the refresh token travels in an httpOnly cookie and the client sends `withCredentials: true`.
+2. Allow the web origin (for example `http://localhost:3000`) in the API's CORS settings **with credentials**, because the refresh token travels in an HttpOnly cookie and the client sends `withCredentials: true`.
 3. Make sure the refresh cookie's `Secure`/`SameSite` settings match how you serve both apps (plain HTTP on localhost versus HTTPS across origins in staging).
 4. Use an email backend that lets you read one-time codes in development, and enrol an authenticator app for staff accounts, which must pass MFA.
 
@@ -201,7 +207,7 @@ On Node.js 25 or newer, the built-in Web Storage API shadows jsdom's `localStora
 
 ### Browser tests (Playwright)
 
-The Playwright suite runs Chromium against a real Next.js dev server with **mocked** API responses. Unrecognised API calls fail closed, so tests never touch a live backend. It covers catalogue deep links and history, MFA enrolment and recovery-code sign-in, session expiry, dialog keyboard behaviour, form contrast, shared navigation, and the operational deep screens at 390, 834 and 1440 pixels wide with a check that the page never scrolls horizontally.
+The default Playwright suite runs Chromium against a real Next.js dev server with **mocked** API responses. Unrecognised API calls fail closed, so tests never touch a live backend. It covers catalogue deep links and history, MFA enrolment and recovery-code sign-in, session expiry, dialog keyboard behaviour, form contrast, shared navigation, and the operational deep screens at 390, 834 and 1440 pixels wide with a check that the page never scrolls horizontally.
 
 ```bash
 mkdir -p .playwright-runner
@@ -235,7 +241,11 @@ docker build -f Dockerfile.production \
 
 ```text
 src/
-  app/                      App Router routes, root layout, fonts and globals.css (design tokens)
+  i18n/                     Routing, locale definitions and formatting
+  app/                      Fonts and globals.css (design tokens)
+  app/[locale]/             Localized App Router layout and routes
+    (auth)/auth/            OTP and MFA
+    verify-email/           Authenticated email change confirmation
     (customer)/             Account area: orders, returns, wishlist, addresses, notifications, support, seller onboarding
     (seller)/               Seller fulfilment: orders and returns
     (admin)/admin/          Operations workspace, finance, CMS, observability, super admin
@@ -253,27 +263,28 @@ src/
     auth/                   In-memory session and cross-tab logout marker
     media/                  Image URL normalisation
   types/                    Shared API types (pagination)
+messages/                   English, Persian, German and Turkish namespaces
 e2e/                        Playwright specs and API mock helpers
 docs/                       Design system, production and E2E notes, UI evidence
 ```
 
 ## Security considerations
 
-- **Tokens.** The access token lives only in memory; the refresh token is an httpOnly cookie set by the API. No credential or user record is written to browser storage.
+- **Tokens.** The access token lives only in memory; the refresh token is an HttpOnly cookie set by the API. No credential or user record is written to browser storage.
 - **Authorisation.** The client hides what a role cannot use, but the API enforces every permission. Permission checks fail closed, and privileged accounts cannot be changed from the Super Admin Console.
 - **Sessions.** Logout in one tab ends the session in all tabs, refresh is retried once, and responses that arrive after logout or an account switch are discarded.
 - **Content.** CMS content is rendered as text and never as HTML. CMS links are restricted to internal paths or http(s) URLs, and image URLs are normalised before use.
 - **Secrets and configuration.** The browser receives `NEXT_PUBLIC_API_BASE_URL`. Only the Next.js server reads `INTERNAL_API_BASE_URL`. Local environment files are git-ignored and excluded from the Docker build context. Never put a secret in a `NEXT_PUBLIC_*` variable.
-- **Tests.** Browser tests use mocked API responses with `example.test` identities and fail closed on unknown requests.
+- **Tests.** Default browser specs use mocked API responses with `example.test` identities and fail closed on unknown requests.
 
 ## Current status and limitations
 
-**Implemented and verified** (the redesign was built on the standalone frontend repository's `design/premium-redesign` branch before the monorepo import and is part of `main`)
+**Historical redesign evidence** (the redesign was built on the standalone frontend repository's `design/premium-redesign` branch before the monorepo import and is part of `main`)
 - Customer, seller, admin and super-admin screens listed above, including the Ink & Ember redesign of the storefront, the workspaces and the operational deep screens.
-- Vitest unit and component tests, TypeScript, ESLint, the production build and the Playwright suite with mocked API responses all pass locally.
+- Historical local checks belong to that revision. See the [audit report](../DOCUMENTATION_AUDIT_REPORT.md) for validation of the current documentation baseline.
 
-**Not verified by this repository**
-- End-to-end behaviour against a live API (OTP email delivery, payment provider settlement, Celery tasks, bank reconciliation). The Playwright suite exercises only the browser contract.
+**Outside the default browser suite**
+- End-to-end behaviour against a live API (OTP email delivery, payment provider settlement, Celery tasks, bank reconciliation). An opt-in [i18n exercise](../docs/i18n/verification/README.md) uses its own seeded backend.
 - A formal WCAG audit or cross-browser testing beyond Chromium.
 - Any deployment. No hosted environment is described or implied here.
 

@@ -34,6 +34,7 @@ Use logical start/end alignment for new controls, keep selector geometry stable,
 Fonts are self-hosted via `next/font/local` (SIL OFL, see `src/app/fonts/LICENSE-fonts.txt`); no runtime font CDN.
 
 - **Geist** (variable) — all UI text. Body 14–16px, workspace headings semibold with tight tracking.
+- **Vazirmatn** covers Persian body and display text. Preserve RTL alignment and isolate English language names in LTR.
 - **Instrument Serif** — editorial display only: storefront section titles, hero, product names, customer account titles (`.mb-display`, `font-display`). Use the italic for a single emphasised word, not whole sentences.
 - **Geist Mono** — order numbers and codes.
 
@@ -79,6 +80,7 @@ The deep workspace screens (super admin, CMS, support, notifications, seller pro
 ## Interaction and accessibility
 
 - Visible 2px ember focus outline on every interactive element; skip link to `#main-content`.
+- `HeaderPreferences` groups the globe and English language name with the appearance icon from `sm` upward. Below `sm` the group is in the mobile menu. Native selects retain keyboard behavior and localized labels. Sun, Moon and Monitor represent Light, Dark and System.
 - Mobile header menu is an inline disclosure (Escape closes and restores focus). Catalog filters collapse behind a disclosure below `lg`; sorting applies immediately; applied filters appear as removable chips.
 - Motion is limited to short transitions and image hover scale; `prefers-reduced-motion` disables them.
 - Loading, empty and error states are distinct: skeletons with `role="status"`, empty states with a next action, errors with recovery actions.
