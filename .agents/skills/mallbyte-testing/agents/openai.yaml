@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Test Engineering"
+  short_description: "Design isolated regression tests and diagnose flaky tests"
+  default_prompt: "Use $mallbyte-testing to stabilize a report test that sometimes fails at midnight."

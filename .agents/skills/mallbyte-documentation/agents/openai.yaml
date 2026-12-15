@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Engineering Documentation"
+  short_description: "Synchronize runbooks, ADRs and diagrams with source"
+  default_prompt: "Use $mallbyte-documentation to correct the scheduling runbook after a registry change."

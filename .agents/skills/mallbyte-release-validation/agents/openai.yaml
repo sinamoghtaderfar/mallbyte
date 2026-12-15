@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Release Readiness"
+  short_description: "Assess release evidence and rollback readiness"
+  default_prompt: "Use $mallbyte-release-validation to assess this candidate for release without deploying it."

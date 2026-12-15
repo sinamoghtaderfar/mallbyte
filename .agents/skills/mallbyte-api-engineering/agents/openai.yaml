@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte API Contracts"
+  short_description: "Evolve DRF endpoints, schemas and client contracts"
+  default_prompt: "Use $mallbyte-api-engineering to check the response contract for a protected deletion."

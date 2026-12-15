@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Analytics and BI"
+  short_description: "Validate metrics, scoped exports and BI feasibility"
+  default_prompt: "Use $mallbyte-business-intelligence to define seller sales for last month and assess Power BI readiness."

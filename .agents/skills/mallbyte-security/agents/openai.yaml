@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Identity and Access"
+  short_description: "Verify OTP, MFA, session and object authorization"
+  default_prompt: "Use $mallbyte-security to verify access after revoking a delegated operator role."

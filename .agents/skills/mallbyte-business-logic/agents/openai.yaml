@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Commerce Rules"
+  short_description: "Protect checkout, capture, fulfilment and refund rules"
+  default_prompt: "Use $mallbyte-business-logic to check a repeated mock capture after a reservation expires."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Platform Engineering"
+  short_description: "Configure Compose, Celery, images and CI infrastructure"
+  default_prompt: "Use $mallbyte-devops to check an API port change in the local Compose stack."

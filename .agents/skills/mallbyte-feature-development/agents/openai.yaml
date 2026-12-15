@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Cross-Stack Features"
+  short_description: "Deliver a user story across Django and Next.js"
+  default_prompt: "Use $mallbyte-feature-development to plan an order detail field from API to localized UI."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Change Review"
+  short_description: "Review a diff for concrete regressions and missing tests"
+  default_prompt: "Use $mallbyte-code-review to review the seller order list diff without editing it."
