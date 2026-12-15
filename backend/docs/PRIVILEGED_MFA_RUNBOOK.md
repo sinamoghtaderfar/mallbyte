@@ -17,8 +17,8 @@ The Next.js admin console uses email OTP as the **first factor** and TOTP as the
 ## First privileged login
 
 1. Request email OTP at `/api/auth/otp/request/`.
-2. Verify at `/api/auth/otp/verify/`: privileged users receive `{mfa_required:true,challenge,mfa_enrolled:false}`, **not a JWT**.
-3. Obtain independent approval for the account and current enrollment reference. Confirm an existing password or establish the first password using the five-minute challenge at `/api/auth/mfa/setup/`.
+2. Verify at `/api/auth/otp/verify/`: first-time privileged users receive `mfa_required`, `challenge`, `mfa_enrolled=false`, `establish_password` and a nullable `approval_reference`, **not a JWT**.
+3. Obtain independent approval for the account and current enrollment reference when required. Only a superuser with a usable operator-provisioned password bypasses this approval step. MFA still applies. Confirm an existing password or establish the first password using the five-minute challenge at `/api/auth/mfa/setup/`.
 4. Scan the locally generated QR or use the manual secret in a TOTP authenticator.
 5. Verify its current 6-digit code at `/api/auth/mfa/complete/`; store the **ten single-use recovery codes** in a password manager. Never store them in the app.
 6. Subsequent logins use `/api/auth/mfa/verify/` after email OTP, supplying either a TOTP or an unused recovery code.

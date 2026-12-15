@@ -1,5 +1,7 @@
 # Administrative account deletion
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../frontend/docs/design-system.md).
+
 Open **Super Admin → Users** or **User management** in the admin workspace. Search by email or name and inspect **View user**. To retire an eligible account, choose **Delete user**, check the identity and roles, enter its email and record a business reason (5–500 characters). Keep credentials and sensitive case evidence out of the reason. Submit **Delete Account**. The list refreshes and the overview reads updated counts the next time it opens.
 
 | Actor with a current verified session | Permitted actions |

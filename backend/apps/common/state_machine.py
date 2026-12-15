@@ -1,12 +1,10 @@
 """Declared status transitions for aggregates (ARCH-007, ADR-0102).
 
 A model lists its allowed transitions in ``STATUS_TRANSITIONS`` (source ->
-targets). Every save that writes the status field of an existing row, from any
-module, is checked against the value currently stored in the database, so a
-stale in-memory copy cannot skip a step. ``clean()`` runs the same check, so
-Django admin shows a form error instead of saving an invalid status. Inserts are
-not transitions and are not checked; ``QuerySet.update()`` bypasses models and
-is not used for these status fields.
+targets). clean() and saves that include status check changes to an existing
+row. A value equal to _loaded_status skips the database lookup. This is
+validation, not concurrency control. Lock and refresh rows before mutation.
+Inserts and QuerySet.update() bypass the transition check.
 """
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _

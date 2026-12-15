@@ -6,11 +6,11 @@ flowchart TB
         A2["rbac: Role, Permission, UserRole, AdminLog"]
     end
     subgraph CAT["Catalog and content"]
-        C1["products: Category, Brand, Product, Variant, Wishlist"]
+        C1["products: Category, Brand, Product, ProductVariant, Wishlist"]
         C2["content: ContentPage, Banner, FAQ, Navigation"]
     end
     subgraph COM["Commerce (core domain)"]
-        M1["inventory: Warehouse, Stock, StockMovement"]
+        M1["inventory: Warehouse, Stock, StockMovement, StockTransfer"]
         M2["orders: Cart, Order, OrderItem, SellerOrderFulfillment"]
         M3["discounts: Discount, DiscountUsage"]
         M4["payments: Payment, PaymentEvent"]
@@ -28,7 +28,7 @@ flowchart TB
         S3["mediaopt"]
     end
     subgraph PL["Platform and reporting"]
-        P1["analytics (read-only consumer)"]
+        P1["analytics (reads commerce, owns reports)"]
         P2["observability"]
     end
     IAM -->|"identity and permissions for all"| CAT

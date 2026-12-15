@@ -1,12 +1,11 @@
 """Keyed hashing for email one-time passwords.
 
 Six-digit codes have about 20 bits of entropy, so an unkeyed or slow
-password hash would still be brute-forced offline in seconds from a database
-copy. A server-side HMAC key is what protects them: without the key a stolen
-table reveals nothing, and verification stays a constant-time comparison.
-The key is ``OTP_HASH_KEY`` when set, otherwise a value derived from
-``SECRET_KEY`` with a domain-separation label. Rotating either key only
-invalidates codes that are still within their short validity window.
+password hash permits offline guessing from a database copy. The HMAC binds
+the code to the normalized email, and verification uses compare_digest.
+Email and other row metadata remain visible. A configured OTP_HASH_KEY takes
+precedence over the domain-separated SECRET_KEY fallback. Changing the
+effective key invalidates outstanding codes.
 """
 
 import hashlib

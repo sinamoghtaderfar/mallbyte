@@ -1,5 +1,7 @@
 # Physical and saleable stock
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 `stock`/`total_stock` and `reserved_stock` retain their physical totals across all
 warehouses, including deactivated warehouses. `available_stock` and `is_in_stock`
 now use only unreserved stock in active warehouses, matching checkout's existing

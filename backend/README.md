@@ -351,17 +351,7 @@ Never commit real values for:
 
 ## Email OTP Authentication
 
-MallByte supports email-based OTP authentication.
-
-The authentication flow is:
-
-1. The client sends an email address to the OTP request endpoint.
-2. The backend generates a short OTP code.
-3. The backend stores the OTP metadata.
-4. The backend sends the OTP code by email.
-5. The user enters the OTP code in the frontend.
-6. The frontend sends the code to the verification endpoint.
-7. The backend verifies the code and returns JWT tokens.
+The API sends a six-digit code by email and stores an email-bound keyed digest. The response includes the effective expiry in seconds. Base settings and root Compose default to 120 seconds. The backend-only Docker example below overrides this to 300. Base OTP throttles default to 30 per IP and 10 per email per hour. Production defaults to 10 and 5 respectively. Both are configurable. See [authentication and migration details](../docs/architecture/CURRENT.md#identity-and-request-ordering).
 
 ### Request OTP
 
@@ -390,29 +380,15 @@ curl -X POST http://localhost:8000/api/auth/otp/verify/ \
   -d '{"email":"user@example.com","code":"123456"}'
 ```
 
-Example response:
+A successful ordinary sign-in returns `access`, `is_new` and `user`. The session user includes profile fields, staff and superuser flags, language and sorted capabilities. The refresh token travels only in an HttpOnly cookie (default `mallbyte_refresh`, path `/api/auth/`). With credentials enabled, POST to `/api/auth/token/refresh/` to obtain another access token. Default lifetimes are one day for access and seven days for refresh, without rotation. Invalid, revoked or insufficiently verified refresh credentials return 401.
 
-```json
-{
-  "user": {
-    "id": 1,
-    "email": "user@example.com",
-    "phone": null,
-    "full_name": "User user",
-    "is_seller": false,
-    "email_verified": true
-  },
-  "refresh": "refresh-token",
-  "access": "access-token",
-  "is_new": true
-}
-```
+Staff, superusers and delegated privileged users instead get an HTTP 200 challenge with `mfa_required`, `challenge`, `mfa_enrolled`, `establish_password` and a nullable `approval_reference`. **No login tokens are issued at this step.** Use `/api/auth/mfa/verify/` for an enrolled account or `/api/auth/mfa/setup/` then `/api/auth/mfa/complete/` for first enrolment. Setup requires approval except for a superuser with a usable operator-provisioned password. Follow the [privileged MFA runbook](docs/PRIVILEGED_MFA_RUNBOOK.md).
 
-Use the access token for authenticated API calls:
+After sign-in, supply the access token privately in the shell environment. The example uses the protected profile endpoint.
 
 ```bash
-curl http://localhost:8000/api/products/ \
-  -H "Authorization: Bearer your-access-token"
+curl http://localhost:8000/api/auth/profile/ \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 ---
@@ -463,12 +439,15 @@ Backend landing page:  http://localhost:8000/
 Django admin:          http://localhost:8000/admin/
 OpenAPI schema:        http://localhost:8000/api/schema/
 Swagger UI:            http://localhost:8000/swagger/
-Health endpoint:       http://localhost:8000/api/observability/health/
+Public liveness:       http://localhost:8000/healthz/
+Protected snapshot:       http://localhost:8000/api/observability/health/
 ```
 
 The root endpoint returns service metadata and useful API links.
 
 ---
+
+Use `/healthz/` for process liveness. The observability health endpoint requires authentication and `view_observability`. It can return 503 without a snapshot. Inspect `is_stale` and `stale_after_seconds` as well as status. After a successful email change, sign in with the confirmed address because the security version changes. See [OpenAPI contracts](docs/OPENAPI_CONTRACTS.md) and the [localized email verification flow](../docs/architecture/CURRENT.md#links-and-verification).
 
 ## API Modules
 
@@ -476,13 +455,13 @@ The backend exposes the following top-level API groups:
 
 | Module         | Base Path             | Purpose                                                          |
 | -------------- | --------------------- | ---------------------------------------------------------------- |
-| Authentication | `/api/auth/`          | OTP, account, login, profile, password reset, seller application |
+| Authentication | `/api/auth/`          | OTP, MFA, profile, addresses, password reset, seller application |
 | RBAC           | `/api/rbac/`          | roles, permissions, and user role assignments                    |
 | Products       | `/api/products/`      | product catalog and product-related operations                   |
 | Inventory      | `/api/inventory/`     | stock and inventory management                                   |
 | Orders         | `/api/orders/`        | carts, checkout, and orders                                      |
 | Payments       | `/api/payments/`      | payment-related APIs                                             |
-| Shipping       | `/api/shipping/`      | shipping addresses and shipping operations                       |
+| Shipping       | `/api/shipping/`      | shipments, tracking and shipping operations                       |
 | Discounts      | `/api/discounts/`     | discounts and promotional rules                                  |
 | Returns        | `/api/returns/`       | return management                                                |
 | Notifications  | `/api/notifications/` | user notifications and preferences                               |
@@ -496,6 +475,8 @@ The backend exposes the following top-level API groups:
 ---
 
 ## Development Workflow
+
+The commands below are a reference. Reserve `make test` for a disposable project and `make down-volumes` for deliberate data destruction.
 
 The project includes a Makefile for common development commands.
 
@@ -525,7 +506,6 @@ make tools              # Start optional development tools
 make up-detach
 make logs
 make check
-make test
 ```
 
 When dependencies change:
@@ -552,7 +532,7 @@ Run Django system checks:
 make check
 ```
 
-Run the full test suite:
+Use a disposable checkout, PostgreSQL database and user, cache, Celery broker and result backend. Stop any shared workers. Tests may flush Redis and the runner may recreate the test database. A test database name alone leaves other services exposed. Follow the [isolated QA procedure](../docs/linux-verification.md) for root Compose. In an equally isolated backend-only stack, run the full suite with
 
 ```bash
 make test
@@ -651,7 +631,7 @@ Open PostgreSQL shell:
 make psql
 ```
 
-Reset the Docker database:
+**Destructive reset.** Verify the Compose project and back up any data first. This removes its volumes, including any persisted cache and media in those volumes.
 
 ```bash
 make down-volumes
@@ -691,7 +671,7 @@ Development reminders:
 
 ## Production Deployment Notes
 
-`compose.yaml` and `compose.dev.yaml` are for local development. Production assets exist but have never been used for a real deployment: `Dockerfile.production`, `compose.production.yaml`, `compose.staging.yaml`, `config.settings.production`, the Nginx gateway in `deploy/nginx/` and the manual `deploy.yml` workflow. See [deployment](../docs/deployment.md), [server bootstrap](../docs/server-bootstrap.md), the [production runbook](docs/PRODUCTION_RUNBOOK.md) and [staging and recovery](docs/STAGING_AND_RECOVERY.md). Payments use the intentional mock gateway; production disables mock capture and no real payment provider is integrated.
+`compose.yaml` and `compose.dev.yaml` are for local development. For deployment procedures and evidence requirements see the [production runbook](docs/PRODUCTION_RUNBOOK.md). Production assets include `Dockerfile.production`, `compose.production.yaml`, `compose.staging.yaml`, `config.settings.production`, the Nginx gateway in `deploy/nginx/` and the manual `deploy.yml` workflow. See [deployment](../docs/deployment.md), [server bootstrap](../docs/server-bootstrap.md), the [production runbook](docs/PRODUCTION_RUNBOOK.md) and [staging and recovery](docs/STAGING_AND_RECOVERY.md). Payments use the intentional mock gateway; production disables mock capture and no real payment provider is integrated.
 
 A production deployment needs:
 

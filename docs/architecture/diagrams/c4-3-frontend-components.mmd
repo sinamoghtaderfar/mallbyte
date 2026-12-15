@@ -2,12 +2,12 @@
 flowchart TB
     proxy["proxy.ts<br/>next-intl locale negotiation"]
     subgraph routes["app/[locale]/ route groups (thin pages)"]
-        pub["products/, pages/[slug], faq/<br/>server metadata fetch"]
+        pub["products/, pages/[slug], faq/<br/>server metadata and CMS page body"]
         cust["(customer)<br/>cart, checkout, orders, returns, support"]
         sell["(seller)/seller"]
-        adm["(admin)/admin<br/>client route guards by path prefix"]
+        adm["(admin)/admin<br/>adminGuardFor by section"]
         ops["(operations)/warehouse"]
-        authr["(auth)/auth"]
+        authr["(auth)/auth, verify-email/"]
     end
     subgraph features["features/&lt;domain&gt;/ (31 modules)"]
         fapi["api.ts + types.ts"]

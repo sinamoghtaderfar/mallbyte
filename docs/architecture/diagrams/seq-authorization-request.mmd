@@ -13,19 +13,25 @@ sequenceDiagram
     FE->>LM: request with Authorization Bearer
     LM->>RL: language resolved
     RL->>TX: start timer
-    TX->>DB: BEGIN, path under /api/ with Bearer scheme
-    TX->>AU: dispatch
-    AU->>DB: SELECT user FOR NO KEY UPDATE
-    AU->>AU: auth_version matches token, privileged token has MFA claim
-    AU->>V: request.user
-    V->>DB: HasPermission: permission codenames by DISTINCT join, not cached
-    V->>DB: queryset scoped by owner, seller or view_all permission
-    V-->>TX: response
-    alt status 500 or above
-        TX->>DB: ROLLBACK
-    else any other status
-        TX->>DB: COMMIT and run on_commit callbacks
+    alt OTP request, password reset request or email verification request
+        TX->>V: dispatch without request-wide transaction
+        Note over V,DB: email change rechecks Bearer under a user lock
+        V->>DB: commit short write before SMTP
+        V-->>TX: delivery result
+    else other Bearer API routes using JWT authentication
+        TX->>DB: BEGIN
+        TX->>AU: dispatch
+        AU->>DB: GET, HEAD, OPTIONS use FOR SHARE, writes use FOR NO KEY UPDATE
+        AU->>AU: check auth_version and required MFA claim
+        AU->>V: authenticated user
+        V->>DB: applicable RBAC joins and scoped queryset
+        V-->>TX: response
+        alt 5xx or rollback marked, including mapped validation and deletion errors
+            TX->>DB: ROLLBACK
+        else normal completion
+            TX->>DB: COMMIT and run on_commit callbacks
+        end
     end
     TX-->>RL: response
-    RL->>DB: INSERT RequestLog, outside the request transaction
+    RL->>DB: if logged, insert RequestLog, outside the request transaction
     RL-->>FE: response with X-Request-ID

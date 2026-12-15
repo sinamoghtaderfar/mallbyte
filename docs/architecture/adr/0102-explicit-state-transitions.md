@@ -4,6 +4,10 @@
 - **Date:** 2026-12-14
 - **Addresses:** ARCH-007
 
+## Implementation at a9bf7711
+
+The implemented mixin validates status changes for three models, with a shortcut for unchanged loaded values. Order and seller fulfilment remain workflow-driven. See the [current limits](../CURRENT.md#commerce-and-model-boundaries).
+
 ## Context
 
 Order status has five writers; return and shipment enums contain states that no code assigns; return resolutions other than refund cannot complete.

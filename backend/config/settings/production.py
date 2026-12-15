@@ -17,8 +17,8 @@ CACHES = build_cache_settings(
 
 # Separate, stable Fernet key for encrypted privileged authenticator seeds.
 MFA_FERNET_KEY = os.environ["MFA_FERNET_KEY"]
-# Django admin uses session passwords, not the MFA-protected JWT flow.
-# Keep it unavailable in production until Django admin-specific MFA is integrated.
+# Keep native Django admin disabled in production. Development maintenance
+# uses an MFA-verified session, separate from ordinary Bearer API requests.
 DJANGO_ADMIN_ENABLED = False
 
 SECRET_KEY = os.environ["SECRET_KEY"]

@@ -29,6 +29,7 @@ flowchart LR
     ret -->|"manual restock"| ledger
     payout -.->|"payout debit"| sle
     order --> hist
+    pay -->|"payment_successful"| notif
     order --> notif
     ret --> notif
     ship --> notif

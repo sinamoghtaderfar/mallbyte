@@ -1,5 +1,7 @@
 # Catalog and review moderation contract
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 Seller changes to product content, images or variants return the product to
 `pending` and clear the previous approval. The storefront hides it until a
 product administrator approves it again. Parent and component edits serialize

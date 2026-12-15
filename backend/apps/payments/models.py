@@ -41,7 +41,7 @@ class Payment(StatusTransitionMixin, models.Model):
         CANCELLED = "cancelled", _("Cancelled")
         REFUNDED = "refunded", _("Refunded")
 
-    # ARCH-007: the only status changes any code path may make.
+    # ARCH-007: permitted changes checked by StatusTransitionMixin.
     STATUS_TRANSITIONS = {
         StatusChoices.PENDING: {StatusChoices.SUCCESS, StatusChoices.FAILED, StatusChoices.CANCELLED},
         StatusChoices.FAILED: {StatusChoices.CANCELLED},

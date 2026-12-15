@@ -1,5 +1,7 @@
 # Catalog filtering and cart image verification
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../frontend/docs/design-system.md).
+
 The screenshots use the same isolated PostgreSQL and media fixture before and after the application change. The marketplace demo seeder created 500 products in 20 parent categories and 40 subcategories. The browser signed in as a test shopper using the isolated mail and PostgreSQL services.
 
 | Scenario | Before | After |

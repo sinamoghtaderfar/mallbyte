@@ -46,12 +46,12 @@ def get_user_permissions(user):
 
 
 def clear_user_permissions_cache(user):
-    """Clear cached permissions for a user."""
+    """Delete the legacy key. Permission checks read current database grants."""
     cache.delete(get_permissions_cache_key(user))
 
 
 def clear_role_permissions_cache(role):
-    """Clear permissions cache for all active users assigned to a role."""
+    """Delete legacy keys for matching role assignments."""
     user_roles = role.role_users.select_related("user").filter(is_active=True)
 
     for user_role in user_roles:
@@ -113,7 +113,7 @@ def remove_role(user, role):
 
 
 def sync_user_permissions(user):
-    """Refresh a user's permission cache."""
+    """Remove the legacy permission key without repopulating it."""
     clear_user_permissions_cache(user)
 
 

@@ -1,21 +1,21 @@
 %% ERD: catalog and inventory (implemented). On-delete rule in the relationship label.
 erDiagram
-    CATEGORY ||--o{ CATEGORY : "parent CASCADE"
+    CATEGORY |o--o{ CATEGORY : "parent CASCADE"
     CATEGORY ||--o{ PRODUCT : "CASCADE"
-    BRAND ||--o{ PRODUCT : "SET_NULL"
+    BRAND |o--o{ PRODUCT : "SET_NULL"
     USER ||--o{ PRODUCT : "seller CASCADE"
     PRODUCT ||--o{ PRODUCT_IMAGE : "CASCADE"
     PRODUCT ||--o{ PRODUCT_VARIANT : "CASCADE"
     PRODUCT ||--o{ PRODUCT_TRANSLATION : "CASCADE"
     PRODUCT ||--o{ STOCK : "CASCADE"
     WAREHOUSE ||--o{ STOCK : "PROTECT"
-    PRODUCT ||--o{ STOCK_MOVEMENT : "CASCADE"
+    PRODUCT ||--o{ STOCK_MOVEMENT : "PROTECT"
     WAREHOUSE ||--o{ STOCK_MOVEMENT : "PROTECT"
-    PRODUCT ||--o{ STOCK_TRANSFER : "CASCADE"
+    PRODUCT ||--o{ STOCK_TRANSFER : "PROTECT"
     WAREHOUSE ||--o{ STOCK_TRANSFER : "from/to PROTECT"
     WAREHOUSE ||--o{ WAREHOUSE_MEMBERSHIP : "CASCADE"
-    PRODUCT ||--o{ BANNER : "PROTECT"
-    CATEGORY ||--o{ BANNER : "PROTECT"
+    PRODUCT |o--o{ BANNER : "PROTECT"
+    CATEGORY |o--o{ BANNER : "PROTECT"
 
     PRODUCT {
         bigint id PK
@@ -34,7 +34,7 @@ erDiagram
     }
     STOCK_MOVEMENT {
         bigint id PK
-        string movement_type "purchase, sale, return, transfer, adjustment, damaged"
+        string movement_type "purchase, sale, return, transfer_in, transfer_out, adjustment, damaged"
         int quantity "signed, CHECK != 0"
         int before_quantity
         int after_quantity

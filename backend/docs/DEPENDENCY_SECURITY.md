@@ -1,6 +1,10 @@
 # Runtime security maintenance
 
-The runtime remains on Django's supported 5.2 LTS line. The November 2026
+**15 December 2026.** The [backend pins](../requirements/base.txt) now specify Django 5.2.20 and DRF 3.18.3. The [frontend lockfile](../../frontend/package-lock.json) resolves the TypeScript ESLint parser to 8.76.0 and the nested `typescript-estree` minimatch dependency to 11.0.13. The earlier override is absent. These are resolved versions, not a new advisory scan. See [audit evidence](../../DOCUMENTATION_AUDIT_REPORT.md).
+
+## Historical backend maintenance
+
+The November 2026
 remediation updates Django to 5.2.19, DRF to 3.18.3, PyJWT to 2.15.1,
 SQLParse to 0.6.0, urllib3 to 2.8.0, Requests to 2.33.1, Pillow to 13.0.0
 and Cryptography to 50.0.2. Rebuild web, worker and beat

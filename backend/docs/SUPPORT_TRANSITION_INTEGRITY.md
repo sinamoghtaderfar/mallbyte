@@ -1,5 +1,7 @@
 # Support transaction and collection behavior
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 All detail mutations (reply, status changes, assignment, priority, tags and
 attachment uploads) now acquire the ticket row lock in one transaction. The
 status checked by a reply/upload is current under that lock, so a concurrent

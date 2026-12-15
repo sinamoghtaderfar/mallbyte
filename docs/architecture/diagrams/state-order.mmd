@@ -1,11 +1,11 @@
-%% Order state machine (implemented). Writers: orders/models.py, orders/views.py,
+%% Order state machine (implemented). Writers: orders/models.py, orders/fulfillment_workflows.py,
 %% payments/models.py, shipping/models.py (_sync_order_status), settlements/services.py.
 stateDiagram-v2
     [*] --> pending_payment: CheckoutSerializer.create
     pending_payment --> paid: Payment.mark_success via Order.mark_paid
     pending_payment --> cancelled: Order.cancel, customer, staff or reservation expiry
     paid --> processing: seller-status, staff update-status, or shipment ready
-    paid --> shipped: all seller fulfilments shipped
+    paid --> shipped: all seller fulfilments shipped or delivered with at least one shipped
     processing --> shipped: all seller fulfilments shipped or delivered
     shipped --> delivered: all seller fulfilments delivered
     processing --> paid: shipment cancelled, sync recomputes

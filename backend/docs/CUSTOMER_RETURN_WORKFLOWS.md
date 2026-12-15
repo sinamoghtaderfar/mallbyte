@@ -1,5 +1,7 @@
 # Customer return submissions
 
+> **Historical backend change record.** Return choices include reserved states with no ordinary inbound API transition. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 Requires the private-media PR first. Existing return eligibility and moderation
 rules remain authoritative; these endpoints do not authorize refunds or restock.
 

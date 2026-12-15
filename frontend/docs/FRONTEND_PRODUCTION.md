@@ -28,9 +28,12 @@ Django CORS and cookie settings match the actual browser origins.
 
 ## Staging
 
+Run from `frontend/`. The standalone file binds loopback 3000. Set `SITE_URL` for public metadata and separately set the API's `FRONTEND_URL` for verification links and product QR images. See [environment matching](../../docs/ports-and-environments.md) for the managed overlay and [release probes](../../docs/deployment.md) for localized redirects.
+
 ```sh
 export NEXT_PUBLIC_API_BASE_URL=https://staging-api.example.com
-docker compose -f compose.staging.yaml config
+export SITE_URL=https://staging.example.com
+docker compose -f compose.staging.yaml config --quiet
 docker compose -f compose.staging.yaml up -d --build
 ```
 

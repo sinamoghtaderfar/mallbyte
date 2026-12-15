@@ -1,5 +1,7 @@
 # Architecture audit, Phase 3
 
+> Historical measurements and commands from the original audit. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
 | Item | Value |
 | --- | --- |
 | Baseline | `main` at `9f5f2cf91873a8a3434715ada3626c2968d1e7ec`, 2026-12-14 |

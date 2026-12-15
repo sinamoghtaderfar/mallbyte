@@ -42,7 +42,7 @@ def registry():
 
 
 def schedule_problems():
-    """Required jobs that are missing and tasks that would run more than once per interval."""
+    """Report missing required name/task pairs and multiple enabled rows per registered task."""
     from django_celery_beat.models import PeriodicTask
 
     problems = []

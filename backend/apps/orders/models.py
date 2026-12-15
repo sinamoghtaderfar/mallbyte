@@ -142,8 +142,8 @@ class Order(models.Model):
     """
     Final order after checkout.
 
-    Payment app will later update payment_status.
-    Shipping app will later update shipping_status.
+    Payment workflows update payment_status. Shipment transitions synchronize
+    the aggregate order status from seller fulfilments.
     """
 
     class StatusChoices(models.TextChoices):
@@ -291,7 +291,7 @@ class Order(models.Model):
     def mark_paid(self, paid_at=None):
         """
         Mark order as paid.
-        Payment app will use this later.
+        Payment.mark_success calls this during capture.
         """
         self.status = self.StatusChoices.PAID
         self.payment_status = self.PaymentStatusChoices.PAID
@@ -439,7 +439,7 @@ class OrderItem(models.Model):
     )
 
     # Optional warehouse reference.
-    # Later checkout can reserve stock from a specific warehouse.
+    # Checkout records the warehouse that supplied the reservation.
     warehouse = models.ForeignKey(
         Warehouse,
         on_delete=models.PROTECT,

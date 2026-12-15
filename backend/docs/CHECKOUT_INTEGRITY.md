@@ -1,5 +1,7 @@
 # Checkout integrity and deployment
 
+> **Historical backend change record.** Capture side effects now run in the shared payment transition. Order status services own seller and staff preparation. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 This change depends on `fix/p0-stock-concurrency` (inventory history protection).
 Apply the order migrations before deploying the API and workers.
 

@@ -1,5 +1,7 @@
 # Staging, backup, restore and release gates
 
+These manual commands run from `backend/` with the reviewed source release. Set backend `FRONTEND_URL` explicitly and match [ports, origins and Redis assignments](../../docs/ports-and-environments.md). Supply the frontend separately or follow [managed bootstrap](../../docs/server-bootstrap.md). For an authorized digest-based rollout use the [release hook](../../docs/deployment.md) and skip local builds. Pause incompatible writers before [schema changes](../../docs/architecture/CURRENT.md#identity-and-request-ordering). Verify one Beat instance, run `python manage.py verify_platform_runtime schedules` in the deployed web container and separately check worker delivery and fresh snapshots.
+
 ## What this delivers
 
 A dedicated, loopback-bound staging application + Celery worker + single beat,
@@ -22,13 +24,13 @@ and scripts for PostgreSQL custom-format backups with integrity checks and
 3. Configure HTTPS termination and a frontend staging origin separately.
 4. Build and validate:
    ```sh
-   docker compose -f compose.staging.yaml config
-   docker compose -f compose.staging.yaml build
-   docker compose -f compose.staging.yaml run --rm web python manage.py check --deploy
+   docker compose --env-file .env.staging -f compose.staging.yaml config --quiet
+   docker compose --env-file .env.staging -f compose.staging.yaml build
+   docker compose --env-file .env.staging -f compose.staging.yaml run --rm web python manage.py check --deploy
    # Migrates, installs Beat schedules (observability, report dispatcher, media) and collects static files under a deployment lock.
-   docker compose -f compose.staging.yaml run --rm web python manage.py initialize_platform --remote
-   docker compose -f compose.staging.yaml up -d
-   docker compose -f compose.staging.yaml ps
+   docker compose --env-file .env.staging -f compose.staging.yaml run --rm web python manage.py initialize_platform --remote
+   docker compose --env-file .env.staging -f compose.staging.yaml up -d --no-build web celery_worker celery_beat gateway
+   docker compose --env-file .env.staging -f compose.staging.yaml ps
    ```
 5. Confirm a real email OTP → Authenticator login, restricted admin access,
    store/product moderation, customer cart/checkout, order cancellation,
@@ -54,8 +56,30 @@ bash ops/postgres-backup.sh
 ```
 
 The script uses `pg_dump -Fc`, checks the dump with `pg_restore --list`,
-restricts file permissions, and writes a SHA-256 manifest. **A checksum is
-not encryption**. Move the dump to encrypted off-site storage.
+restricts permissions and, if `sha256sum` is installed, writes a sibling
+`.dump.sha256` from the dump directory using the dump basename. Move both
+files unchanged into encrypted off-site storage. Authenticate the expected digest
+independently. A matching checksum alone establishes neither provenance nor recoverability.
+
+Before restoration, set `BACKUP_FILE` to the **relocated** dump. Inspect the
+manifest for a single entry naming that exact basename. Check it from the
+destination directory. For an older absolute-path record, compare the selected
+file's digest directly against the trusted digest. A successful check against
+an original path says nothing about the relocated file.
+
+```bash
+(
+  set -eu
+  cd "$(dirname -- "$BACKUP_FILE")"
+  archive=$(basename -- "$BACKUP_FILE")
+  sha256sum -c -- "$archive.sha256"
+  sha256sum -- "$archive"
+)
+```
+
+The restore script runs the sidecar check when present and requires the tool
+in that case. An absent manifest skips the check. Obtain trusted verification
+before proceeding. The relocation regression uses synthetic bytes.
 
 Note: PostgreSQL dumps do **not** contain public media, private support
 attachments, Redis data or the MFA encryption key; back these up separately.
@@ -64,7 +88,7 @@ Ensure backup retention and off-site restore permissions are defined.
 ## Destructive restore DRILL (staging only)
 
 Isolate the staging environment, stop web/worker/beat, provide a fresh
-empty or disposable staging DB and an authorized backup path:
+empty or disposable staging DB and an authorized backup path. Independently verify the host and database identity. The script checks for `staging` in the database name, exact confirmation and a stopped-services declaration. It cannot verify host ownership or whether services really stopped.
 
 ```sh
 export BACKUP_FILE=/secure/mallbyte-staging-backups/your-file.dump
@@ -73,10 +97,10 @@ export STAGING_SERVICES_STOPPED=YES
 bash ops/postgres-restore-staging.sh
 ```
 
-After restoration, verify migrations, row counts, OTP/MFA decryptability
-(using the original encryption key), media references, order integrity,
+After restoration, verify migrations, row counts, MFA secret decryption
+(with the original MFA key) and fresh OTP issuance and verification, media references, order integrity,
 worker schedules and internal error logs. Record measured RPO/RTO and
-perform a negative test proving production restore targets are refused.
+check refusal of a non-staging database name using dummy inputs in isolation. Never test against a real production target.
 
 ## Launch gates
 
@@ -88,7 +112,7 @@ perform a negative test proving production restore targets are refused.
 - Rate limiting, privilege/ownership and session expiry tested
 - Postgres, Redis, worker, beat and media health monitored
 - Real backup and restore drill recorded
-- TLS, webhook signatures, payment sandbox/production cutover reviewed
+- TLS and any enabled signed integration verified. A real provider cutover is outside the laboratory scope (ARCH-001).
 - Load test meets agreed latency/error thresholds
 - Operator-approved rollback and incident response documented
 

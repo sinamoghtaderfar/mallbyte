@@ -1,10 +1,10 @@
 %% Deployment topology: production as specified in the repository (implemented files,
-%% never executed: deploy.yml has 0 runs at baseline). Host-side pieces are operator-supplied.
+%% baseline reported zero deploy.yml runs). Host-side pieces are operator-supplied.
 flowchart TB
     subgraph gh["GitHub"]
         wf["deploy.yml<br/>workflow_dispatch on main"]
         ghcr[("GHCR<br/>backend and frontend images by digest")]
-        env["production environment<br/>required reviewers"]
+        env["production environment<br/>reviewers configured by operator"]
     end
     subgraph host["Single Linux host (operator-provisioned)"]
         hook["restricted SSH release command<br/>operator-supplied"]
@@ -23,7 +23,8 @@ flowchart TB
     rd[("Managed Redis")]
     smtp["SMTP relay"]
 
-    wf --> env --> ghcr
+    wf -->|"authorized release"| env --> ghcr
+    wf -->|"verify localized auth and API health"| tls
     wf -->|"SSH: deploy sha digests"| hook
     hook -->|"pull digests, initialize_platform --remote, roll out"| compose
     tls -->|"storefront"| fe
@@ -38,7 +39,7 @@ flowchart TB
     bt --> rd
     web --> vol
     wk --> vol
-    gwy --> vol
+    gwy -->|"public media and static only"| vol
     web --> smtp
     wk --> smtp
     timer -->|"restart worker or beat"| compose

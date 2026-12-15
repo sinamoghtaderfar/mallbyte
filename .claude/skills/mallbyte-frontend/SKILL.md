@@ -16,6 +16,7 @@ Next.js 16 App Router (`output: "standalone"`), React 19, TypeScript strict, Tai
 ## Structure
 
 - Routes: `src/app/[locale]/` with groups `(auth)`, `(customer)`, `(seller)`, `(admin)`, `(operations)` and public `products/`, `pages/`, `faq/`. Route files stay thin and render a feature component.
+- Use `src/features/auth/admin-area-guards.ts` for admin presentation gates. Keep authorization on the API. Preserve the localized verification route and English selector names from `LOCALE_DEFINITIONS` in the compact preference group.
 - Feature modules: `src/features/<domain>/` with `api.ts`, `types.ts`, helpers, `components/`, `__tests__/`.
 - Shells and navigation: `src/components/layout/` (`shell-frame.tsx`, `workspace-shell.tsx`, `workspace-nav.ts`).
 - API: `src/lib/api/client.ts` (bearer token, single refresh-on-401 retry), `endpoints.ts`, `errors.ts` (`getApiErrorMessage`).

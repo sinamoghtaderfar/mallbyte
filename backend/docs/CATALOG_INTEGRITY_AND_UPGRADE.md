@@ -1,5 +1,7 @@
 # Catalog integrity, query behavior and upgrade requirements
 
+> **Historical backend change record.** Inventory 0006 protects stock movement and transfer history. Catalog conflict handling now returns 409. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 This change depends on the catalog moderation/security PR. It introduces product/variant nonnegative selling-price and dimension constraints, compare prices at least equal to selling prices, one main image and one default variant per product. Product and variant `final_price` both return the selling price; compare price is a display reference, never the chargeable price.
 
 Nested writes validate duplicate/existing variant SKUs before mutation and execute atomically. Constraint races return a DRF validation error after rollback. Explicit empty images/variants/tags lists clear those collections; omitted collections remain intact. Component parent IDs, category cycles, supported labels, image size and bounded CSV/XLSX imports now validate at the API boundary. XLSX compressed uploads are limited to 8 MB and expanded archive entries to 64 MB, and imports read at most 1001 rows to enforce the 1000-row limit. Imports share the normal product serializer: required catalog fields must be present and invalid rows return sanitized row errors.

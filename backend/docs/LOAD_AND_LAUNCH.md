@@ -10,7 +10,7 @@ infrastructure, dataset, network conditions and realistic traffic mix.
 
 ## Run against isolated staging
 
-Install k6 locally or use a pinned k6 Docker image. Deploy staging with
+Run from `backend/`. [Static CI](../../.github/workflows/loadtest-static-ci.yml) and local microbenchmarks provide no measurement of staging capacity. Install k6 locally or use a pinned k6 Docker image. Deploy staging with
 a realistically populated catalog and working external PostgreSQL + Redis.
 
 ```sh
@@ -44,7 +44,7 @@ product-specific traffic, hardware and a representative dataset.
 | Databases | Migrations, backups, staging restore drill, RPO/RTO documented |
 | Workers | Celery worker/beat logs and task execution verified |
 | Assets | Static files and private support attachments served safely |
-| External integrations | SMTP sandbox, verified payment callbacks, retry safety |
+| External integrations | SMTP sandbox, enabled signed integrations and retry safety. Real provider onboarding remains deferred. |
 | Performance | k6 results from staging + latency/error dashboards |
 | Operations | Runbook, rollback plan, domain, DNS, on-call and incident alerts |
 
@@ -53,7 +53,7 @@ product-specific traffic, hardware and a representative dataset.
 1. Record release Git commit SHA for each service and database migration plan.
 2. Make a tested and encrypted off-site backup (DB and media), then restore on staging.
 3. Provision HTTPS, strict origins, secrets and external dependencies.
-4. Validate `manage.py check --deploy`, migrate and collectstatic on staging.
+4. Use the selected image and [remote initialization procedure](STAGING_AND_RECOVERY.md) on staging.
 5. Run API integration tests, browser E2E with a real staging API, MFA enrollment and the load smoke test.
 6. Ship during an approved maintenance window; monitor for rollback signals.
 7. Verify login, catalog, orders, Celery and observability after launch.

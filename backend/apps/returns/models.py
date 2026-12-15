@@ -47,8 +47,8 @@ class ReturnRequest(StatusTransitionMixin, TimeStampedModel):
 
     # ARCH-007. Only states some code path assigns have inbound transitions.
     # draft, under_review, inspecting, refund_pending, replaced and closed are
-    # retained (rows, filters and labels may use them) but nothing moves a
-    # request into them; see docs/architecture/FINDINGS_REGISTER.md ARCH-007.
+    # retained for rows, filters and labels. There is no inbound table edge.
+    # mark_closed() only assigns in memory. See ARCH-007 in the findings register.
     STATUS_TRANSITIONS = {
         Status.DRAFT: {Status.CANCELLED},
         Status.SUBMITTED: {Status.APPROVED, Status.REJECTED, Status.CANCELLED},

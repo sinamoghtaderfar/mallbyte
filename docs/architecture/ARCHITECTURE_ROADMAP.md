@@ -12,14 +12,14 @@
 | A5 | Done in Phase 4 for `StockMovement.product` and `StockTransfer.product` (`inventory.0006`) |
 | B1 | Done: global exception handler; existing bodies kept, so no frontend change was needed (`getApiErrorMessage` already reads `detail` and `non_field_errors`) |
 | B2 | Partly done: seller preparation and staff processing are application services; checkout, cancel order and start payment not moved |
-| B3 | Partly done: transition tables enforced for payment, shipment and return request; order and seller fulfilment open |
+| B3 | Partly done: model transition checks for payment, shipment and return request (see [limits](CURRENT.md#commerce-and-model-boundaries)); order and seller fulfilment open |
 | B4 | Investigated: unreachable states retained without inbound transitions; removal or implementation needs a product decision and a data check |
 | B5 | Done: report dispatcher installed by `initialize_platform` (Phase 4); registry and `verify_platform_runtime schedules` (final remediation) |
-| B6 | Done: ADR-0003 accepted; SMTP outside request transactions; same-user concurrency measured in Phase 5 (staging load tests are D1) |
+| B6 | Done: ADR-0003 accepted; SMTP outside request transactions for the three named mail paths; same-user concurrency measured in Phase 5 (staging load tests are D1) |
 | C1 | Done: dependency-rule test with a shrinking allow-list |
 | C2 | Not started |
 | C3 | Done: explicit task names; no queue split (no measured need) |
-| C4 | Partly done: `analytics/services.py` split; demo tooling not moved |
+| C4 | Partly done: [analytics service package](../../backend/apps/analytics/services/) split by report family; demo tooling not moved |
 | C5 | Done for guards; one-way feature type imports not done |
 | C6 | Done (Phase 4 skills, Phase 6 `backend/README.md`; ARCH-012 accepted) |
 | D1, D2 | Partly done: Phase 5 in-process micro-benchmarks; staging load tests not run |
@@ -36,7 +36,7 @@ A1 and A3 (ARCH-001, real payment-provider integration) are **intentionally defe
 | A2 | `capture_payment` service used by mock view, demo gateway and signed bridge; event and after-commit notification inside it | ARCH-002 | none | S | One `payment_success` event and one notification per capture on all three paths; none on replay |
 | A3 | Payment gateway port, production adapter, provider selection in `PaymentCreateSerializer`, capture setting decoupled from the ledger flag, `.env.production.example` and deployment docs updated, release gate added | ARCH-001 | A1, A2 | L | Staging with production settings completes checkout and payment end to end; mock is impossible with `DEBUG=False` (test) |
 | A4 | Retire-instead-of-delete for categories and products with history; 409 for protected deletes | ARCH-003 | none | M | Protected delete returns 409 and changes nothing; movement count unchanged (test) |
-| A5 | Migration: `StockMovement.product` and `Stock.product` to `PROTECT` | ARCH-003 | A4 | S | `makemigrations --check` clean; migration reversible; tests from A4 pass |
+| A5 | Original proposal covered movement and stock. Delivered `PROTECT` on movement and transfer. `Stock.product` still cascades. | ARCH-003 | A4 | S | `makemigrations --check` clean; migration reversible; tests from A4 pass |
 
 ## Phase B: consistency of the backend (P2)
 
@@ -46,7 +46,7 @@ A1 and A3 (ARCH-001, real payment-provider integration) are **intentionally defe
 | B2 | Application services for checkout, cancel order, start payment, seller preparation, staff processing | ARCH-005 | A2 | L | No `transaction.atomic` in those views or serializers; existing integrity tests unchanged and green |
 | B3 | Transition tables for order, fulfilment, payment, shipment, return; status writes go through them | ARCH-007 | B2 | M | Transition test per aggregate; status write outside the table fails a test |
 | B4 | Decide and implement or remove unreachable return and shipment states and unsupported resolutions | ARCH-007 | B3, product decision | M | Every declared state reachable by a tested path or removed by migration |
-| B5 | Schedule registry reconciled by `initialize_platform`; analytics dispatcher installed by default or explicitly flagged; `verify_platform_runtime` checks the registry | ARCH-008 | none | S | Fresh database plus `initialize_platform` yields every enabled job exactly once (test) |
+| B5 | Owner installers run at initialization including the analytics dispatcher. The `schedules` runtime probe reads the registry | ARCH-008 | none | S | Fresh database plus `initialize_platform` yields every enabled job exactly once (test) |
 | B6 | Record ADR-0003; move SMTP out of request transactions; measure same-user concurrency under load | ARCH-004 | Phase 4 input | M | No network I/O inside a request transaction (test); load-test numbers recorded |
 
 ## Phase C: boundaries and maintainability (P2 to P3)

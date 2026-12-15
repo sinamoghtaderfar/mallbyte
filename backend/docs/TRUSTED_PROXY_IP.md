@@ -1,5 +1,7 @@
 # Authentication throttle identity
 
+Authentication and RBAC throttles use `AUTH_TRUSTED_PROXY_NETWORKS`. Observability has its own `OBSERVABILITY_TRUST_PROXY_HEADERS` and `OBSERVABILITY_TRUSTED_PROXIES` controls. Configure each against the actual trusted hops and verify header replacement at the [gateway](../../docs/deployment.md).
+
 Production traffic must use the trusted TLS terminator, then the loopback-only
 internal Nginx gateway. On the TLS terminator, overwrite these headers rather
 than appending incoming client values:

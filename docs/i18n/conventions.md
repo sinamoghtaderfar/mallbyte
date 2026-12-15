@@ -4,7 +4,8 @@ These rules apply to every component under `frontend/src`. The architecture, rou
 
 ## Messages
 
-- Every user-visible string comes from `frontend/messages/<locale>/<namespace>.json`: labels, headings, placeholders, `aria-label`, `title`, `alt`, empty states, toasts, confirmation dialogs, validation and fallback error text, document titles and metadata. Brand names, product data from the API and technical identifiers are not messages.
+- The language selector uses `LOCALE_DEFINITIONS[code].englishName` for the displayed selection and options with English LTR semantics. Translate the control label. Keep native names available to other consumers.
+- Every ordinary user-visible interface string comes from `frontend/messages/<locale>/<namespace>.json`: labels, headings, placeholders, `aria-label`, `title`, `alt`, empty states, toasts, confirmation dialogs, validation and fallback error text, document titles and metadata. Brand names, product data from the API and technical identifiers are not messages.
 - English (`messages/en`) is the source. Keep an existing English string byte-for-byte when moving it into a message, so tests and screenshots stay comparable. Add the same key to `fa`, `de` and `tr` in the same change; CI fails on missing or extra keys and on placeholder mismatches.
 - Nest keys by screen or component, then by purpose: `orders.detail.cancelDialog.title`. Keys are camelCase English identifiers that describe meaning, not wording (`emptyTitle`, not `noOrdersYet`).
 - Use ICU syntax. Interpolate values with named arguments (`"Order {number}"`), plurals with `{count, plural, one {# item} other {# items}}` (Persian and Turkish still need both branches; German uses `one`/`other`), and alternatives with `select`. Never concatenate translated fragments or build sentences from separate messages.

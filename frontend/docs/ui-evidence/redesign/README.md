@@ -1,5 +1,7 @@
 # Redesign evidence — Ink & Ember
 
+> Historical evidence from the recorded exercise. The original images and any measurements are preserved. For current header and appearance behavior see the [design guide](../../../../frontend/docs/design-system.md).
+
 Pairs of `before-*` / `after-*` screenshots (widths 1440 and 390, cropped).
 
 - **Before:** `main` at `3bef22a`. **After:** branch `design/premium-redesign`.

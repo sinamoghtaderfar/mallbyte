@@ -1,5 +1,7 @@
 # Return and refund integrity
 
+> **Historical backend change record.** The return and payment models now validate changes against transition tables. Refund evidence and restocking remain separate. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 This change is stacked on `fix/p0-private-media` (#25), because it extends that
 return migration graph. Apply `returns.0003_refund_amount_precision` before
 starting the API/workers. The migration expands monetary precision and adds

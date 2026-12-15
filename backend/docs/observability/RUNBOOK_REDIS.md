@@ -12,10 +12,10 @@
 
 ## Last resort on the trusted Docker host
 
-Only after verifying the above and following team change control:
+The following commands are specific to backend-only development. For root Compose run from the root with its own project and `compose.yaml`. For a managed project use its exact environment and project selection. Staging and production use external Redis, so follow the provider recovery procedure there. Verify ownership and approval first.
 
 ```bash
-cd ~/projects/mallbyte/backend
+cd backend  # from the repository root
 docker compose -f compose.yaml -f compose.dev.yaml ps redis
 docker compose -f compose.yaml -f compose.dev.yaml logs --tail=100 redis
 # DANGEROUS, MANUAL ONLY, AFTER EXPLICIT HUMAN CHANGE APPROVAL:

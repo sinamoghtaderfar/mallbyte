@@ -1,5 +1,7 @@
 # Commerce business permissions
 
+> **Historical backend change record.** Effective permissions are read from the database. Legacy cache cleanup does not participate in grant evaluation. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
+
 This PR is stacked on `fix/p0-rbac-permissions` (#33), which seeds the permissions
 and repairs permission-cache invalidation. Apply `rbac.0014` first. Django
 `is_staff` grants access to Django administration subject to its model permissions;

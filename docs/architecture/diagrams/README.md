@@ -2,7 +2,7 @@
 
 Editable Mermaid sources for every diagram in [docs/architecture](../README.md). Each document embeds a copy of the matching file; edit the `.mmd` file first and copy its content into the fenced `mermaid` block that follows the `<!-- diagram: name.mmd -->` marker.
 
-Files whose first line starts with `%% PROPOSED` describe the target architecture and are not implemented. All others describe the implementation at baseline `9f5f2cf`.
+Sources beginning `%% PROPOSED` describe the original target. See the [roadmap](../ARCHITECTURE_ROADMAP.md) for partial adoption. The two module dependency graphs preserve historical import evidence at `9f5f2cf`. The other diagrams were reviewed against [the merged implementation](../CURRENT.md) at `a9bf7711`. The original audit copies remain available in Git at `454734c5`.
 
 | File | Type | Used in |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Render all sources (syntax check) with the Mermaid CLI, from the repository root
 
 ```sh
 for f in docs/architecture/diagrams/*.mmd; do
-  npx -y @mermaid-js/mermaid-cli -q -i "$f" -o "/tmp/$(basename "$f" .mmd).svg" || echo "FAIL $f"
+  npx -y @mermaid-js/mermaid-cli -q -i "$f" -o "/tmp/$(basename "$f" .mmd).svg" || exit 1
 done
 ```
 
@@ -49,5 +49,6 @@ for doc in root.glob("*.md"):
             bad += 1
             print("out of sync:", doc.name, name)
 print("ok" if not bad else f"{bad} out of sync")
+raise SystemExit(bool(bad))
 PY
 ```

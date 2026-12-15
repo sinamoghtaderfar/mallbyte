@@ -1,5 +1,7 @@
 # OpenAPI contract repair
 
+> **15 December 2026.** This is the original branch repair record. Generate the current contract from `backend/` with `python manage.py spectacular --validate --fail-on-warn`. See [request and response rules](../../docs/architecture/API_ARCHITECTURE.md) and [email verification](../../docs/architecture/CURRENT.md#links-and-verification). The schema alone does not establish authorization or transaction behavior.
+
 The initial schema command on the quality branch reported 514 warnings (210
 unique) and 192 serializer-inference errors (45 unique). The custom JWT
 authenticator was undocumented; APIViews lost response schemas, computed arrays

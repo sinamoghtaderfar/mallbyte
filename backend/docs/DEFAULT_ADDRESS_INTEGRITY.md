@@ -1,5 +1,7 @@
 # Default address consistency
 
+> Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
+
 At most one address per user may be the default. Having no default is supported;
 deleting or explicitly clearing a default does not automatically choose a new
 address on the customer's behalf.

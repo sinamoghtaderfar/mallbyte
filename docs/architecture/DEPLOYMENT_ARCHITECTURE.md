@@ -1,18 +1,20 @@
 # Deployment architecture
 
-Runtime topology and delivery as specified in the repository at baseline `9f5f2cf`. The production workflow and host scripts exist but have **never been executed** (`.github/workflows/deploy.yml` had 0 runs at audit time; check with `gh api repos/sinamoghtaderfar/mallbyte/actions/workflows/deploy.yml/runs`). Operator procedures are authoritative in [docs/deployment.md](../deployment.md) and [docs/server-bootstrap.md](../server-bootstrap.md); this document describes the shape and failure behaviour.
+> Counts, probes and numbered source references belong to the original architecture audit. The [diagram index](diagrams/README.md) identifies current and historical figures. Use [current architecture](CURRENT.md) for the merged behavior at `a9bf7711`.
+
+Runtime topology and delivery as specified in the repository at baseline `9f5f2cf`. The original audit reported zero deployment workflow runs at that revision. This document makes no claim about later runs or host execution. Operator procedures are authoritative in [docs/deployment.md](../deployment.md) and [docs/server-bootstrap.md](../server-bootstrap.md); this document describes the shape and failure behaviour.
 
 ## Production topology (specified)
 
 <!-- diagram: deployment-production.mmd -->
 ```mermaid
 %% Deployment topology: production as specified in the repository (implemented files,
-%% never executed: deploy.yml has 0 runs at baseline). Host-side pieces are operator-supplied.
+%% baseline reported zero deploy.yml runs). Host-side pieces are operator-supplied.
 flowchart TB
     subgraph gh["GitHub"]
         wf["deploy.yml<br/>workflow_dispatch on main"]
         ghcr[("GHCR<br/>backend and frontend images by digest")]
-        env["production environment<br/>required reviewers"]
+        env["production environment<br/>reviewers configured by operator"]
     end
     subgraph host["Single Linux host (operator-provisioned)"]
         hook["restricted SSH release command<br/>operator-supplied"]
@@ -31,7 +33,8 @@ flowchart TB
     rd[("Managed Redis")]
     smtp["SMTP relay"]
 
-    wf --> env --> ghcr
+    wf -->|"authorized release"| env --> ghcr
+    wf -->|"verify localized auth and API health"| tls
     wf -->|"SSH: deploy sha digests"| hook
     hook -->|"pull digests, initialize_platform --remote, roll out"| compose
     tls -->|"storefront"| fe
@@ -46,7 +49,7 @@ flowchart TB
     bt --> rd
     web --> vol
     wk --> vol
-    gwy --> vol
+    gwy -->|"public media and static only"| vol
     web --> smtp
     wk --> smtp
     timer -->|"restart worker or beat"| compose
@@ -74,10 +77,10 @@ _Source: [diagrams/deployment-production.mmd](diagrams/deployment-production.mmd
 flowchart LR
     dev["Developer browser"]
     subgraph appnet["network: app"]
-        fe["frontend<br/>next dev, 127.0.0.1:3000"]
+        fe["frontend<br/>next dev :3000, host FRONTEND_PORT default 3000"]
     end
     subgraph both["networks: app + data"]
-        web["web<br/>runserver, 127.0.0.1:8000"]
+        web["web<br/>runserver :8000, host API_PORT default 8000"]
     end
     subgraph datanet["network: data"]
         mig["migrate<br/>initialize_platform, one-shot"]
@@ -107,7 +110,7 @@ The root `compose.yaml` is the supported development path: two networks, only lo
 | Stage | Implementation |
 | --- | --- |
 | Pull request | `pr-ci-gate.yml` calls 11 reusable workflows; the final gate job fails on any failed, cancelled or skipped dependency ([docs/ci-gate.md](../ci-gate.md)) |
-| Release | `.github/workflows/deploy.yml`: `workflow_dispatch` on `main`, reruns all checks, builds both images, publishes to GHCR, requires the protected `production` environment, calls the restricted SSH hook with commit and digests, probes `/auth` and `/healthz/` |
+| Release | `.github/workflows/deploy.yml`: `workflow_dispatch` on `main`, reruns verification. Publication and rollout require explicit authorization. The release step checks the English `/auth` redirect and final 200 plus the direct `/healthz/` JSON response |
 | Concurrency | Release runs are serialised by a workflow `concurrency` group |
 | Rollback | Reapply previous digests through the host hook; data recovery for incompatible migrations is a separate rehearsed plan ([backend/docs/STAGING_AND_RECOVERY.md](../../backend/docs/STAGING_AND_RECOVERY.md)) |
 
@@ -128,17 +131,17 @@ The root `compose.yaml` is the supported development path: two networks, only lo
 
 | Failure | Effect | Containment in code |
 | --- | --- | --- |
-| PostgreSQL unavailable | All API requests fail; Beat loses its advisory lock and stops (`RuntimeError` on tick) | Liveness `/healthz/` does not write to the database, so containers are not restarted in a loop (`backend/config/views.py`) |
+| PostgreSQL unavailable | Database-dependent requests fail and Beat loses its advisory lock and stops (`RuntimeError` on tick) | Liveness `/healthz/` does not write to the database, so containers are not restarted in a loop (`backend/config/views.py`) |
 | Redis unavailable | Throttled endpoints, cached metrics, email verification and task publishing fail; publishes registered with `robust=True` are logged and skipped | `backend/apps/accounts/security_mail.py:25`, `backend/apps/mediaopt/apps.py:32-35` |
-| Worker down | Reservations are not expired; reports, media jobs and notices queue up; checkout and capture still work because capture rechecks `reservation_expires_at` | `backend/apps/payments/models.py:203-204` |
+| Worker down | Scheduled expiry stalls and jobs queue. A capture still checks `reservation_expires_at` and rejects an expired reservation. | `backend/apps/payments/models.py:203-204` |
 | Beat down or duplicated | Down: periodic work stops. A second Beat cannot start while the first holds the lock | `backend/apps/observability/beat_scheduler.py` |
-| SMTP slow or down | OTP request and email-verification requests block for the SMTP duration and then fail with an error response; email verification runs inside the Bearer request transaction | `backend/apps/accounts/otp_delivery.py:125-137`, `backend/apps/accounts/views.py:729-756` |
-| Gateway adapter absent (production-readiness limitation) | No payment can be captured in production until a real provider integration exists; development mock capture is unaffected | ARCH-001 |
+| SMTP slow or down | OTP, password reset and email verification requests wait for delivery outside their short write transactions. Delivery failures return 503 (see [ADR-0003](adr/0003-request-scoped-transaction.md)) | `backend/apps/accounts/otp_delivery.py:125-137`, `backend/apps/accounts/views.py:729-756` |
+| Gateway adapter absent (intentional laboratory boundary) | No payment can be captured in production until a real provider integration exists; development mock capture is unaffected | ARCH-001 |
 
 ## Observability architecture
 
 - Application-level telemetry is stored in PostgreSQL (`RequestLog`, `ErrorLog`, `AuditLog`, `CeleryTaskLog`, `SystemHealthSnapshot`) and exposed under `/api/observability/`. There is no external metrics, tracing or log shipping integration in the repository; Gunicorn writes access and error logs to stdout.
-- Runbooks: [backend/docs/observability/](../../backend/docs/observability/). Runtime self-check: `python manage.py verify_platform_runtime`.
+- Runbooks: [backend/docs/observability/](../../backend/docs/observability/). Inspect the registry with `python manage.py verify_platform_runtime schedules`. Use separate dependency, worker and snapshot probes as described in the [bootstrap guide](../server-bootstrap.md).
 
 ## Scalability boundaries (structural, not measured)
 
@@ -146,5 +149,5 @@ No load or capacity measurements were taken in this audit; the repository's load
 
 - Horizontal API scaling beyond one host needs shared media storage, because media lives in host-local named volumes.
 - Beat is a deliberate singleton.
-- Each Bearer request holds a transaction and a lock on the caller's user row until the response is built (ARCH-004).
-- Each request inserts a `RequestLog` row into the primary database (ARCH-009).
+- Ordinary guarded Bearer requests hold the user lock through commit. The [three short mail paths](CURRENT.md#identity-and-request-ordering) use their own boundaries.
+- Request instrumentation attempts a synchronous `RequestLog` write for included paths (ARCH-009). Health, static, media, favicon and observability prefixes are excluded by default.
