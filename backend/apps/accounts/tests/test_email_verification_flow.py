@@ -47,6 +47,15 @@ class EmailVerificationFlowTests(AccountsTestMixin, APITestCase):
                 )
 
     @override_settings(**EMAIL_TEST_SETTINGS)
+    def test_signed_out_confirmation_is_rejected(self):
+        response = APIClient().post(
+            "/api/auth/email/verify-confirm/",
+            {"token": "signed-out-token"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    @override_settings(**EMAIL_TEST_SETTINGS)
     def test_valid_token_succeeds_and_reuse_is_rejected(self):
         user = self.create_user(email="reuse@example.test", email_verified=False)
         self.authenticate(user)

@@ -29,6 +29,16 @@ describe("EmailVerification", () => {
     expect(await screen.findByText("Email verified")).toBeInTheDocument();
   });
 
+  it("asks a signed-out user to sign in", async () => {
+    const error = new AxiosError("Unauthorized");
+    error.response = { status: 401, data: { detail: "Authentication credentials were not provided." } } as AxiosResponse;
+    vi.mocked(confirmEmailVerification).mockRejectedValue(error);
+    render(<EmailVerification />);
+
+    expect(await screen.findByText("Sign in required")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+  });
+
   it("handles a missing token safely", async () => {
     search.value = "";
     vi.mocked(confirmEmailVerification).mockResolvedValue({ message: "unexpected" });
