@@ -47,8 +47,8 @@ class ReturnRequest(StatusTransitionMixin, TimeStampedModel):
 
     # ARCH-007. Only states some code path assigns have inbound transitions.
     # draft, under_review, inspecting, refund_pending, replaced and closed are
-    # retained for rows, filters and labels. There is no inbound table edge.
-    # mark_closed() only assigns in memory. See ARCH-007 in the findings register.
+    # retained for rows, filters and labels. There is no inbound table edge, so
+    # mark_closed() refuses every other source. See ARCH-007 in the findings register.
     STATUS_TRANSITIONS = {
         Status.DRAFT: {Status.CANCELLED},
         Status.SUBMITTED: {Status.APPROVED, Status.REJECTED, Status.CANCELLED},
@@ -192,6 +192,10 @@ class ReturnRequest(StatusTransitionMixin, TimeStampedModel):
         self.reviewed_at = timezone.now()
 
     def mark_closed(self):
+        # No declared transition enters closed (ARCH-007): refuse before changing
+        # anything, so a partial save cannot record closed_at on an open request.
+        if self.status != self.Status.CLOSED and self.Status.CLOSED not in self.allowed_status_targets(self.status):
+            raise self.status_transition_error(self.status, self.Status.CLOSED)
         self.status = self.Status.CLOSED
         self.closed_at = timezone.now()
 

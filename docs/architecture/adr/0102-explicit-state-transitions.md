@@ -8,6 +8,8 @@
 
 The implemented mixin validates status changes for three models, with a shortcut for unchanged loaded values. Order and seller fulfilment remain workflow-driven. See the [current limits](../CURRENT.md#commerce-and-model-boundaries).
 
+**Amendment (2026-12-15).** Audit findings R1 and R2 showed that the shortcut let a stale full save restore an earlier status and let a partial save refresh the marker without writing status. Saves that write status now always compare with the stored row, and only a status write refreshes the marker. `clean()` keeps the shortcut. `ReturnRequest.mark_closed()` refuses sources without a declared edge (R3).
+
 ## Context
 
 Order status has five writers; return and shipment enums contain states that no code assigns; return resolutions other than refund cannot complete.

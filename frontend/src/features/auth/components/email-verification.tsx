@@ -26,33 +26,39 @@ export function EmailVerification() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token")?.trim() || "";
   const [attempt, setAttempt] = useState(0);
-  const pending = useRef(false);
-  const [state, setState] = useState<VerificationState>(() =>
-    token ? { kind: "loading" } : { kind: "missing" },
-  );
+  // One confirmation per token and retry. The key survives the development double
+  // effect, and only the latest key may set the result, so a response for a token
+  // the URL no longer shows is discarded.
+  const requestKey = token ? `${attempt}:${token}` : "";
+  const sentKey = useRef("");
+  const latestKey = useRef("");
+  const [outcome, setOutcome] = useState<{ key: string; state: VerificationState } | null>(null);
+  const state: VerificationState = !token
+    ? { kind: "missing" }
+    : outcome?.key === requestKey
+      ? outcome.state
+      : { kind: "loading" };
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
-    if (pending.current) return;
+    latestKey.current = requestKey;
+    if (!requestKey || sentKey.current === requestKey) return;
+    sentKey.current = requestKey;
 
-    pending.current = true;
+    const settle = (next: VerificationState) => {
+      if (latestKey.current === requestKey) setOutcome({ key: requestKey, state: next });
+    };
     void confirmEmailVerification(token)
-      .then((response) => setState({ kind: "success", message: response.message }))
+      .then((response) => settle({ kind: "success", message: response.message }))
       .catch((error: unknown) => {
         if (isAxiosError(error) && error.response?.status === 401) {
-          setState({ kind: "sign-in" });
+          settle({ kind: "sign-in" });
         } else if (isAxiosError(error) && error.response?.status === 400) {
-          setState({ kind: "invalid" });
+          settle({ kind: "invalid" });
         } else {
-          setState({ kind: "error", message: getApiErrorMessage(error) });
+          settle({ kind: "error", message: getApiErrorMessage(error) });
         }
-      })
-      .finally(() => {
-        pending.current = false;
       });
-  }, [token, attempt]);
+  }, [requestKey, token]);
 
   if (state.kind === "loading") {
     return (
@@ -100,10 +106,7 @@ export function EmailVerification() {
 
   return (
     <Notice tone="danger" title={t("errorTitle")} action={
-    <Button variant="secondary" size="small" onClick={() => {
-      setState({ kind: "loading" });
-      setAttempt((value) => value + 1);
-    }}>{t("retry")}</Button>
+    <Button variant="secondary" size="small" onClick={() => setAttempt((value) => value + 1)}>{t("retry")}</Button>
     }>
       <Ltr>{state.message}</Ltr>
     </Notice>

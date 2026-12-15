@@ -10,7 +10,8 @@ from django.test import TestCase
 from django_celery_beat.models import IntervalSchedule, PeriodicTask
 
 from apps.mediaopt.runtime import reconcile_schedules
-from apps.observability.schedules import registry, schedule_problems
+from apps.observability.management.commands.setup_observability_scheduler import HEALTH_TASK
+from apps.observability.schedules import ANALYTICS_DISPATCHER, registry, schedule_problems
 from config.celery import app
 
 BACKEND = Path(settings.BASE_DIR)
@@ -57,6 +58,36 @@ class ScheduleRegistryTests(TestCase):
         PeriodicTask.objects.filter(task="apps.observability.tasks.cleanup_observability_logs").update(enabled=False)
         initialize_schedules()
         self.assertFalse(PeriodicTask.objects.get(task="apps.observability.tasks.cleanup_observability_logs").enabled)
+
+    def test_operator_renamed_observability_job_is_preserved_and_not_reported_missing(self):
+        # R5: the installer matches its rows by task, so the probe must accept the same row.
+        initialize_schedules()
+        PeriodicTask.objects.filter(task=HEALTH_TASK).update(name="Ops: health snapshot")
+        output = io.StringIO()
+        call_command("setup_observability_scheduler", stdout=output)
+        self.assertIn(f"Preserved {HEALTH_TASK}", output.getvalue())
+        self.assertEqual(list(PeriodicTask.objects.filter(task=HEALTH_TASK).values_list("name", flat=True)),
+                         ["Ops: health snapshot"])
+        self.assertEqual(schedule_problems(), [])
+        call_command("verify_platform_runtime", "schedules", stdout=io.StringIO())
+
+    def test_operator_disabled_canonical_observability_job_is_present(self):
+        initialize_schedules()
+        PeriodicTask.objects.filter(task=HEALTH_TASK).update(enabled=False)
+        initialize_schedules()
+        self.assertFalse(PeriodicTask.objects.get(task=HEALTH_TASK).enabled)
+        self.assertEqual(schedule_problems(), [])
+
+    def test_absent_observability_job_is_still_reported(self):
+        initialize_schedules()
+        PeriodicTask.objects.filter(task=HEALTH_TASK).delete()
+        self.assertEqual(schedule_problems(), ["missing schedule: Collect observability health snapshot"])
+
+    def test_name_matched_installer_keeps_requiring_its_canonical_name(self):
+        # setup_analytics_report_scheduler upserts by name: a renamed row is not what it maintains.
+        initialize_schedules()
+        PeriodicTask.objects.filter(task=ANALYTICS_DISPATCHER[1]).update(name="Ops: analytics dispatcher")
+        self.assertEqual(schedule_problems(), [f"missing schedule: {ANALYTICS_DISPATCHER[0]}"])
 
 
 class ExplicitTaskNameTests(TestCase):

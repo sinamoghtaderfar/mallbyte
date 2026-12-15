@@ -4,7 +4,7 @@
 
 ## Result
 
-The documentation is synchronized with the merged implementation at `a9bf7711bdd7271a7535c5bf98b63fb864963ff3`. The [implementation guide](docs/architecture/CURRENT.md) records current behavior, partial remediation and operational limits. The [environment guide](docs/ports-and-environments.md) distinguishes host ports, internal listeners, redirect origins and bindings. No documentation entry is pending. The implementation findings below remain open.
+The documentation is synchronized with the merged implementation at `a9bf7711bdd7271a7535c5bf98b63fb864963ff3`. The [implementation guide](docs/architecture/CURRENT.md) records current behavior, partial remediation and operational limits. The [environment guide](docs/ports-and-environments.md) distinguishes host ports, internal listeners, redirect origins and bindings. No documentation entry is pending. The implementation findings below remain open. A dated [follow-up](#follow-up-remediation-of-r1r6-15-december-2026) records their later disposition.
 
 Before editing, GitHub main, local main, origin/main and the existing branch `docs/comprehensive-documentation-audit` agreed on that commit. The tree was clean. Two file hash snapshots were stable. The process and lock checks found no competing writer attached to this checkout. These are point-in-time observations.
 
@@ -87,6 +87,21 @@ These are separate from the resolved checkpoint items. No application fix was ap
 | R6 · client navigation risk | [EmailVerification](frontend/src/features/auth/components/email-verification.tsx) lines 27–54 uses a shared pending flag. If the component stays mounted while the query changes, a second token can be skipped while a previous confirmation is pending. An absent token after a previous result can retain that result. | Rerender with a different token before resolving the first request, then remove the token. Assert the displayed state corresponds to the latest URL and each intended request is sent once. |
 
 The two confirmed cases used Django with the real mixin and a disposable SQLite in-memory model, with no repository schema changes. The observations concern model behavior. API reachability and production impact were not demonstrated. R3–R6 are source observations without end-to-end reproduction.
+
+### Follow-up remediation of R1–R6 (15 December 2026)
+
+The rows above are kept as recorded. A later pass on branch `fix/post-audit-regressions` reproduced each finding with a regression test that failed before its fix, on a disposable PostgreSQL 17 cluster (locmem cache, in-memory broker) or in Vitest. The changes are uncommitted working-tree edits.
+
+| ID | Disposition | Fix | Regression |
+| --- | --- | --- | --- |
+| R1 | Confirmed on PostgreSQL for payment, shipment and return request | Every save that writes status compares it with the stored row | [persistence tests](backend/apps/returns/tests/test_status_transition_persistence.py) |
+| R2 | Confirmed for all three models | Only a status write refreshes `_loaded_status`. The R1 check also refuses the later status-only save | Same file |
+| R3 | Confirmed as a partial write. A save with status was already refused from every source, but `update_fields=["closed_at"]` recorded `closed_at` on an open request. Combined with R2, a later status-only save could persist `closed` | No transition was added because no business rule defines one. `mark_closed()` refuses sources without a declared edge before changing fields | Same file |
+| R4 | Confirmed through the API with an interleaved request | Delivery-failure cleanup deletes the entry only while it holds this request's proof, comparing under the user-row lock that proof creation takes | [race tests](backend/apps/accounts/tests/test_email_verification_delivery_race.py) |
+| R5 | Confirmed: a renamed snapshot row was preserved and reported missing. A disabled canonical row was already reported present | The probe matches observability jobs by task, as their installer does. Name-matched installers keep the name and task check | [registry tests](backend/apps/observability/tests_hardening/test_schedule_registry.py) |
+| R6 | Confirmed: a second token was not sent while the first was pending | Results are keyed by token and attempt. Only the current key may set state. A missing token always shows the missing-link state. The development double effect still sends once | [component tests](frontend/src/features/auth/components/email-verification.test.tsx) |
+
+Limits: transition validation is still not concurrency control. Two unlocked writers can both pass the check, so workflows must lock and refresh rows. Each status-writing save now runs one extra primary-key query. The R4 comparison relies on proof creation holding the user-row lock, which only the request view does. Revisiting an earlier verification URL submits that token again. Current documentation, ADR amendments and the return state diagram were updated. The Mermaid change was not rendered.
 
 ## Validation
 
