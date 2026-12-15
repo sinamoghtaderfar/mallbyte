@@ -8,6 +8,22 @@
     "backToStore": "Back to store",
     "metaTitle": "Sign in"
   },
+  "emailVerification": {
+    "title": "Verify email address",
+    "metaTitle": "Verify email address",
+    "loading": "Verifying your email address...",
+    "successTitle": "Email verified",
+    "goToProfile": "Go to profile",
+    "signInTitle": "Sign in required",
+    "signInDescription": "Sign in to the account that requested this verification, then open the verification link again.",
+    "signIn": "Sign in",
+    "invalidTitle": "Verification link is no longer valid",
+    "invalidDescription": "This link is invalid, expired, or has already been used. Request a new verification email from your account.",
+    "missingTitle": "Missing verification link",
+    "missingDescription": "This page has no verification token. Open the complete link from your email.",
+    "errorTitle": "Could not verify email",
+    "retry": "Try again"
+  },
   "otp": {
     "titles": {
       "email": "Sign in to MallByte",

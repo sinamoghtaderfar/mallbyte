@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
@@ -724,7 +726,7 @@ class EmailVerifyRequestView(generics.GenericAPIView):
         frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000").rstrip("/")
         language = interactive_language(request, user=user)
         # The link opens the storefront in the language the email is written in.
-        verification_link = f"{frontend_url}/{language}/verify-email?token={token}"
+        verification_link = f"{frontend_url}/{language}/verify-email?{urlencode({'token': token})}"
 
         try:
             with translation.override(language):
