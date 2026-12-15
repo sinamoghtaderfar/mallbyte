@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Interface Quality"
+  short_description: "Refine responsive layouts, themes, RTL and keyboard UX"
+  default_prompt: "Use $mallbyte-ui-ux to check the header preference controls in Persian on mobile."

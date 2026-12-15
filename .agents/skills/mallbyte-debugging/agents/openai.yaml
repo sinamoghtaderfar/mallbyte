@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Diagnostics"
+  short_description: "Trace incidents, request failures and missing tasks"
+  default_prompt: "Use $mallbyte-debugging to diagnose a missing observability snapshot without restarting services."

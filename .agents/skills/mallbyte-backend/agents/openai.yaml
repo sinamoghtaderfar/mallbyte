@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Django Backend"
+  short_description: "Implement Django services, tasks and transaction hooks"
+  default_prompt: "Use $mallbyte-backend to keep QR generation outside the product write transaction."

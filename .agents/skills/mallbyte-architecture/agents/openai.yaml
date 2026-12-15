@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Architecture"
+  short_description: "Decide module ownership and dependency direction"
+  default_prompt: "Use $mallbyte-architecture to assess whether orders can import analytics to compute a dashboard total."

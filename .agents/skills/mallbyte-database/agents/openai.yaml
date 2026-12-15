@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Database Integrity"
+  short_description: "Plan constraints, migrations and concurrent writes"
+  default_prompt: "Use $mallbyte-database to assess an upgrade across accounts migration 0026."

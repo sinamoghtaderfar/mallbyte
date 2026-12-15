@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Performance"
+  short_description: "Measure query growth, latency and rendering costs"
+  default_prompt: "Use $mallbyte-performance to measure whether seller order queries grow per row."

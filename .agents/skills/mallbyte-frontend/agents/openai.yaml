@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mallbyte Storefront Engineering"
+  short_description: "Implement Next.js routes, client state and localization"
+  default_prompt: "Use $mallbyte-frontend to preserve filters and a fragment when switching language."

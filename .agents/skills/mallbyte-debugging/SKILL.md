@@ -1,0 +1,24 @@
+---
+name: mallbyte-debugging
+description: "Diagnose a Mallbyte runtime symptom, failing request, worker delay or stale snapshot using evidence. Use testing for harness-only flakiness and performance for cost measurement."
+---
+
+# Mallbyte Diagnostics
+
+Record the symptom, expected result, revision, environment, role, locale and a narrow time range. Start read-only. Reproduce in a disposable environment using synthetic data where possible.
+
+1. Locate the first divergent boundary. Compare the browser origin and locale route with the API call, response, transaction outcome and deferred work. Use a sanitized `X-Request-ID` from [request logging](../../../backend/apps/observability/middleware.py) when available. Correlate with timestamps and approved task identifiers. Do not assume one ID propagates to workers.
+2. For missing work inspect the commit callback, publication, broker, registration, claim, retry and final record. The [registry](../../../backend/apps/observability/schedules.py) probe checks required name/task pairs and duplicate enabled rows. A disabled required row can pass. For missing snapshots inspect the enabled flag, interval, Beat ownership, worker processing and freshness separately.
+3. State a falsifiable hypothesis and one check that would rule it out. Distinguish a missing row from a disabled job or an old successful result. Compare an adjacent healthy path before suggesting a change.
+4. Follow [incident handling](../../../backend/docs/observability/RUNBOOK_INCIDENTS.md). Minimize evidence even after [sanitization](../../../backend/apps/observability/sanitization.py). AI diagnosis needs separate permission, consent, evidence and an enabled provider. Do not send logs externally or initiate host actions. Preserve independent request and approval checks in [operations recovery](../../../backend/docs/observability/RUNBOOK_OPERATION_RECOVERY.md).
+
+## Evidence
+
+In an authorized isolated `backend/` environment with initialized schedules, check the registry. Run regressions with separate disposable test services.
+
+```sh
+python manage.py verify_platform_runtime schedules
+python manage.py test apps.observability.tests_hardening.test_schedule_registry apps.observability.tests_hardening.test_ai_egress_redaction --noinput
+```
+
+Worker and media probes can enqueue tasks. Avoid them during passive inspection. Return a sanitized timeline, first failed boundary, confidence, remaining alternatives and the regression check. A restart is not proof of recovery.
