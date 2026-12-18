@@ -1,0 +1,12 @@
+flowchart TD
+  n0["MB01 · Marketplace home"]
+  n1["MB06-search · Product catalog · search"]
+  n0 -->|Search Garden| n1
+  n2["MB06-category · Product catalog · category"]
+  n1 -->|Choose a category| n2
+  n3["MB06-sort · Product catalog · sort"]
+  n2 -->|Sort by price| n3
+  n4["MB06-empty · Product catalog · empty"]
+  n3 -->|Try an unmatched query| n4
+  n5["MB06 · Product catalog"]
+  n4 -->|Clear filters| n5

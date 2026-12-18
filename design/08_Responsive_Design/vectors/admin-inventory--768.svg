@@ -1,0 +1,771 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="768" height="4700" viewBox="0 0 768 4700"><style>@font-face{font-family:Geist;src:url(../../11_Visual_Assets/fonts/geist-latin-wght.woff2)}@font-face{font-family:'Instrument Serif';src:url(../../11_Visual_Assets/fonts/instrument-serif-latin-400.woff2)}@font-face{font-family:'Instrument Serif';font-style:italic;src:url(../../11_Visual_Assets/fonts/instrument-serif-latin-400-italic.woff2)}@font-face{font-family:'Vazirmatn';src:url(../../11_Visual_Assets/fonts/vazirmatn-arabic-wght.woff2)}@font-face{font-family:'Geist Mono';src:url(../../11_Visual_Assets/fonts/geist-mono-latin-wght.woff2)}</style><title>MB44-768 / Inventory</title><rect width="100%" height="100%" fill="#f7f5f0"/>
+<g transform="translate(0 0)" id="p1-59a1e81dc67c"><title>Header / MB38-768 • 59a1e</title><clipPath id="crop1"><rect width="768" height="137"/></clipPath><g clip-path="url(#crop1)"><rect x="0" y="0" width="768" height="137" rx="0" fill="#f8f5f0cc" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="0" y="136" width="768" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="24" y="23" viewBox="0 0 32 32" aria-hidden="true" focusable="false" stroke="none" fill="rgb(0, 0, 0)" color="rgb(18, 18, 17)" stroke-width="1px" font-size="21px" font-weight="600" opacity="1" visibility="visible" display="block" xmlns="http://www.w3.org/2000/svg" width="32" height="32"><rect width="32" height="32" rx="9" fill="rgb(18, 18, 17)" stroke="none" color="rgb(18, 18, 17)" stroke-width="1px" font-size="21px" font-weight="600" opacity="1" visibility="visible" display="inline"></rect><path d="M8 23V14.5a3.5 3.5 0 0 1 7 0V23M15 23v-8.5a3.5 3.5 0 0 1 7 0V23" fill="none" stroke="rgb(255, 255, 255)" stroke-width="2.6px" stroke-linecap="round" stroke-linejoin="round" color="rgb(18, 18, 17)" font-size="21px" font-weight="600" opacity="1" visibility="visible" display="inline"></path><rect x="22.2" y="19.6" width="3.6" height="3.6" rx="0.9" fill="rgb(236, 90, 32)" stroke="none" color="rgb(18, 18, 17)" stroke-width="1px" font-size="21px" font-weight="600" opacity="1" visibility="visible" display="inline"></rect></svg>
+<text x="66" y="45.94" fill="#121211" font-family="Geist,Arial,sans-serif" font-size="21" font-weight="600" letter-spacing="-0.735"  >mallbyte</text>
+<g transform="translate(24 76)" id="p6-6774028df201"><title>Search / MB01-768 • 67740</title><clipPath id="crop6"><rect width="720" height="48"/></clipPath><g clip-path="url(#crop6)"><rect x="0" y="0" width="720" height="48" rx="24" fill="#ffffff" stroke="#837e75" stroke-width="1" opacity="1"/>
+<svg x="16" y="15" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="m21 21-4.34-4.34" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><circle cx="11" cy="11" r="8" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle></svg>
+<text x="44" y="28.76" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Search products, brands and makers</text>
+<rect x="676" y="4" width="40" height="40" rx="20" fill="#121211" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="687.5" y="15.5" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgb(255, 255, 255)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(255, 255, 255)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="m21 21-4.34-4.34" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><circle cx="11" cy="11" r="8" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle></svg></g></g>
+<g transform="translate(269.8 16)" id="p12-56c26fcffaef"><title>Preferences / MB01 • 56c26</title><clipPath id="crop12"><rect width="160.1" height="46"/></clipPath><g clip-path="url(#crop12)"><rect x="0" y="0" width="160.1" height="46" rx="23" fill="#ffffff" stroke="#e4e1da" stroke-width="1" opacity="1"/>
+<svg x="11" y="14.5" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="1.7px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><circle cx="12" cy="12" r="10" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M2 12h20" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="36" y="27.76" fill="#403e39" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >English</text>
+<svg x="92.1" y="17" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="m6 9 6 6 6-6" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="2px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<svg x="128.1" y="14" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="1.7px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><circle cx="12" cy="12" r="4" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle><path d="M12 2v2" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 20v2" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m4.93 4.93 1.41 1.41" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m17.66 17.66 1.41 1.41" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M2 12h2" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M20 12h2" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m6.34 17.66-1.41 1.41" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m19.07 4.93-1.41 1.41" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg></g></g>
+<svg x="451.9" y="29" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(85, 82, 75)" stroke-width="1.7px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(85, 82, 75)" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="block"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" stroke="rgb(85, 82, 75)" fill="none" color="rgb(85, 82, 75)" stroke-width="1.7px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path></svg>
+<svg x="497.9" y="29" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="1.7px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="M10.268 21a2 2 0 0 0 3.464 0" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<svg x="543.9" y="29" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="1.7px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="block"><path d="M16 10a4 4 0 0 1-8 0" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M3.103 6.034h17.794" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="1.7px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path></svg>
+<rect x="584.9" y="23" width="32" height="32" rx="16" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="596.9" y="43.08" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="-0.07"  >S</text>
+<text x="624.9" y="43.76" fill="#55524b" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="-0.07"  >Account</text>
+<svg x="711.5" y="28.5" xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="rgb(85, 82, 75)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(85, 82, 75)" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="block"><path d="M4 5h16" stroke="rgb(85, 82, 75)" fill="none" color="rgb(85, 82, 75)" stroke-width="2px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M4 12h16" stroke="rgb(85, 82, 75)" fill="none" color="rgb(85, 82, 75)" stroke-width="2px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M4 19h16" stroke="rgb(85, 82, 75)" fill="none" color="rgb(85, 82, 75)" stroke-width="2px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path></svg></g></g>
+<g transform="translate(0 137)" id="p25-48d17a348e0d"><title>Workspace sidebar / MB44-768 • 48d17</title><clipPath id="crop25"><rect width="768" height="61"/></clipPath><g clip-path="url(#crop25)"><rect x="0" y="0" width="768" height="61" rx="0" fill="#ffffff" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="0" y="60" width="768" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<g transform="translate(0 0)" id="p28-f774d871b214"><title>Section navigation / MB44-768 • f774d</title><clipPath id="crop28"><rect width="768" height="60"/></clipPath><g clip-path="url(#crop28)"><svg x="38" y="22" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="m12 14 4-4" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M3.34 19a10 10 0 1 1 17.32 0" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="64" y="34.76" fill="#55524b" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Control center</text>
+<svg x="187.8" y="22" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 11h4" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 16h4" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M8 11h.01" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M8 16h.01" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="213.8" y="34.76" fill="#55524b" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Orders</text>
+<svg x="288.8" y="22" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="M12 22V12" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m16 17 2 2 4-4" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M3.29 7 12 12l8.71-5" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m7.5 4.27 8.997 5.148" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="314.8" y="34.76" fill="#55524b" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Returns</text>
+<svg x="396.9" y="22" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M15 18H9" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><circle cx="17" cy="18" r="2" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle><circle cx="7" cy="18" r="2" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle></svg>
+<text x="422.9" y="34.76" fill="#55524b" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Shipments</text>
+<rect x="509.7" y="10" width="115.5" height="40" rx="20" fill="#121211" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="523.7" y="22" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(255, 255, 255)" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(255, 255, 255)" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="block"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="m7 16.5-4.74-2.85" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="m7 16.5 5-3" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M7 16.5v5.17" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="m17 16.5-5-3" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="m17 16.5 4.74-2.85" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M17 16.5v5.17" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M12 8 7.26 5.15" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="m12 8 4.74-2.85" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path><path d="M12 13.5V8" stroke="rgb(255, 255, 255)" fill="none" color="rgb(255, 255, 255)" stroke-width="1.8px" font-size="14px" font-weight="500" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="549.7" y="34.76" fill="#ffffff" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Inventory</text>
+<svg x="643.2" y="22" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(107, 103, 95)" stroke-width="1.8px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(107, 103, 95)" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M6 13h12" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M6 17h12" stroke="rgb(107, 103, 95)" fill="none" color="rgb(107, 103, 95)" stroke-width="1.8px" font-size="14px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="669.2" y="34.76" fill="#55524b" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Stock transfers</text></g></g></g></g>
+<text x="24" y="238.08" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="1.68"  >ADMIN</text>
+<text x="24" y="277.52" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="28" font-weight="600" letter-spacing="-0.56"  >Inventory management</text>
+<text x="24" y="315.9" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="15" font-weight="400" letter-spacing="0"  >Monitor stock across warehouses, review reserved inventory, audit movements, and</text>
+<text x="24" y="343.9" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="15" font-weight="400" letter-spacing="0"  >manage transfers.</text>
+<rect x="24" y="373.3" width="152.3" height="44" rx="12" fill="#ffffff" stroke="#cfcac2cc" stroke-width="1" opacity="1"/>
+<text x="43" y="400.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="-0.07"  >Admin dashboard</text>
+<rect x="24" y="441.3" width="352" height="142" rx="14" fill="#ffffff" stroke="#e4e1da" stroke-width="1" opacity="1"/>
+<text x="45" y="483.06" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Total stock</text>
+<rect x="323" y="462.3" width="32" height="32" rx="8" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="331" y="470.3" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m7 16.5-4.74-2.85" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m7 16.5 5-3" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M7 16.5v5.17" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m17 16.5-5-3" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m17 16.5 4.74-2.85" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M17 16.5v5.17" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 8 7.26 5.15" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m12 8 4.74-2.85" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 13.5V8" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="45" y="529.82" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="28" font-weight="600" letter-spacing="-0.7"  >778</text>
+<text x="45" y="556.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Across 36 stock records</text>
+<rect x="392" y="441.3" width="352" height="142" rx="14" fill="#ffffff" stroke="#e4e1da" stroke-width="1" opacity="1"/>
+<text x="413" y="483.06" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Available</text>
+<rect x="691" y="462.3" width="32" height="32" rx="8" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="699" y="470.3" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="M12 22V12" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m16 17 2 2 4-4" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M3.29 7 12 12l8.71-5" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="m7.5 4.27 8.997 5.148" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="413" y="529.82" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="28" font-weight="600" letter-spacing="-0.7"  >778</text>
+<text x="413" y="556.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Ready for new orders</text>
+<rect x="24" y="599.3" width="352" height="142" rx="14" fill="#ffffff" stroke="#e4e1da" stroke-width="1" opacity="1"/>
+<text x="45" y="641.06" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Reserved</text>
+<rect x="323" y="620.3" width="32" height="32" rx="8" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="331" y="628.3" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="45" y="687.82" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="28" font-weight="600" letter-spacing="-0.7"  >0</text>
+<text x="45" y="714.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Reserved by pending orders</text>
+<rect x="392" y="599.3" width="352" height="142" rx="14" fill="#fff4ed" stroke="#fec9aa" stroke-width="1" opacity="1"/>
+<text x="413" y="641.06" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Low stock</text>
+<rect x="691" y="620.3" width="32" height="32" rx="8" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<svg x="699" y="628.3" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgb(64, 62, 57)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(64, 62, 57)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 9v4" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><path d="M12 17h.01" stroke="rgb(64, 62, 57)" fill="none" color="rgb(64, 62, 57)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path></svg>
+<text x="413" y="687.82" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="28" font-weight="600" letter-spacing="-0.7"  >2</text>
+<text x="413" y="714.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Requires attention</text>
+<rect x="24" y="765.3" width="720" height="4210" rx="14" fill="#ffffff" stroke="#e4e1da" stroke-width="1" opacity="1"/>
+<text x="49" y="807.24" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="16" font-weight="600" letter-spacing="-0.4"  >Stock</text>
+<text x="49" y="835.06" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Current product inventory across active warehouses.</text>
+<svg x="63" y="871.8" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgb(139, 135, 126)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" color="rgb(139, 135, 126)" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="block"><path d="m21 21-4.34-4.34" stroke="rgb(139, 135, 126)" fill="none" color="rgb(139, 135, 126)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></path><circle cx="11" cy="11" r="8" stroke="rgb(139, 135, 126)" fill="none" color="rgb(139, 135, 126)" stroke-width="2px" font-size="16px" font-weight="400" opacity="1" visibility="visible" display="inline"></circle></svg>
+<rect x="49" y="858.3" width="670" height="44" rx="12" fill="#ffffff" stroke="#837e75" stroke-width="1" opacity="1"/>
+<text x="89" y="885.06" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >Search product, SKU, or warehouse...</text>
+<rect x="49" y="914.3" width="670" height="44" rx="12" fill="#ffffff" stroke="#837e75" stroke-width="1" opacity="1"/>
+<text x="63" y="941.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >All warehouses</text>
+<rect x="49" y="970.3" width="670" height="44" rx="12" fill="#ffffff" stroke="#cfcac2cc" stroke-width="1" opacity="1"/>
+<rect x="64" y="984.3" width="16" height="16" rx="3" fill="none" stroke="#1c1b19" stroke-width="1" opacity="1"/>
+<text x="88" y="997.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Low stock only</text>
+<rect x="25" y="1038.3" width="718" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="25" y="1039.3" width="242.8" height="43" rx="0" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="25" y="1081.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1064.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.48"  >Product</text>
+<rect x="267.8" y="1039.3" width="143.1" height="43" rx="0" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="267.8" y="1081.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1064.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.48"  >Warehouse</text>
+<rect x="410.9" y="1039.3" width="62.8" height="43" rx="0" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="410.9" y="1081.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="426.9" y="1064.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.48"  >Total</text>
+<rect x="473.7" y="1039.3" width="90.1" height="43" rx="0" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="473.7" y="1081.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="489.7" y="1064.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.48"  >Reserved</text>
+<rect x="563.8" y="1039.3" width="96" height="43" rx="0" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="563.8" y="1081.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="586.7" y="1064.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.48"  >Available</text>
+<rect x="659.8" y="1039.3" width="93.2" height="43" rx="0" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1081.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="675.8" y="1064.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="600" letter-spacing="0.48"  >Threshold</text>
+<rect x="25" y="1188.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1111.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Alpine Pass in Indigo · Postcard</text>
+<text x="41" y="1132.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Set No. 4</text>
+<text x="41" y="1152.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1152.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P22</text>
+<text x="41" y="1170.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1188.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1120.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="1141.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="1161.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="1188.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="449.3" y="1139.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >2</text>
+<rect x="473.7" y="1188.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1139.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1188.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="635" y="1134.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >2</text>
+<rect x="579.8" y="1146.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1146.8" width="64" height="4" rx="2" fill="#fe9a00" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1188.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1139.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1295.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1218.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Alpine Pass in Indigo · Postcard</text>
+<text x="41" y="1239.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Set No. 6</text>
+<text x="41" y="1259.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1259.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P36</text>
+<text x="41" y="1277.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1295.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1227.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="1248.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="1268.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="1295.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1246.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >20</text>
+<rect x="473.7" y="1295.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1246.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1295.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1241.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >20</text>
+<rect x="579.8" y="1253.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1253.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1295.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1246.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1402.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1325.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Alpine Pass in Ochre · Art Print</text>
+<text x="41" y="1346.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 1</text>
+<text x="41" y="1366.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1366.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P1</text>
+<text x="41" y="1384.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1402.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1334.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="1355.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="1375.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="1402.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="449.3" y="1353.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >2</text>
+<rect x="473.7" y="1402.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1353.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1402.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="635" y="1348.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >2</text>
+<rect x="579.8" y="1360.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1360.8" width="64" height="4" rx="2" fill="#fe9a00" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1402.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1353.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1509.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1432.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Alpine Pass in Rose · Postcard</text>
+<text x="41" y="1453.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Set No. 2</text>
+<text x="41" y="1473.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1473.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P8</text>
+<text x="41" y="1491.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1509.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1441.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="1462.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="1482.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="1509.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1460.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >19</text>
+<rect x="473.7" y="1509.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1460.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1509.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1455.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >19</text>
+<rect x="579.8" y="1467.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1467.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1509.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1460.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1616.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1539.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Alpine Pass in Sage · Art Print</text>
+<text x="41" y="1560.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 3</text>
+<text x="41" y="1580.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1580.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P15</text>
+<text x="41" y="1598.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1616.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1548.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="1569.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="1589.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="1616.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1567.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >26</text>
+<rect x="473.7" y="1616.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1567.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1616.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1562.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >26</text>
+<rect x="579.8" y="1574.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1574.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1616.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1567.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1723.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1646.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Alpine Pass in Sea Glass · Art</text>
+<text x="41" y="1667.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 5</text>
+<text x="41" y="1687.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1687.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P29</text>
+<text x="41" y="1705.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1723.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1655.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="1676.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="1696.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="1723.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1674.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >13</text>
+<rect x="473.7" y="1723.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1674.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1723.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1669.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >13</text>
+<rect x="579.8" y="1681.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1681.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1723.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1674.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1830.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1753.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Garden Arcade in Indigo ·</text>
+<text x="41" y="1774.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 4</text>
+<text x="41" y="1794.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1794.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P26</text>
+<text x="41" y="1812.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1830.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1762.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="1783.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="1803.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="1830.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1781.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >37</text>
+<rect x="473.7" y="1830.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1781.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1830.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1776.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >37</text>
+<rect x="579.8" y="1788.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1788.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1830.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1781.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="1937.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1860.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Garden Arcade in Ochre · Art</text>
+<text x="41" y="1881.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 5</text>
+<text x="41" y="1901.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="1901.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P33</text>
+<text x="41" y="1919.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="1937.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1869.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="1890.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="1910.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="1937.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1888.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >17</text>
+<rect x="473.7" y="1937.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1888.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="1937.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1883.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >17</text>
+<rect x="579.8" y="1895.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="1895.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="1937.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1888.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2044.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="1967.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Garden Arcade in Ochre ·</text>
+<text x="41" y="1988.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 2</text>
+<text x="41" y="2008.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2008.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P12</text>
+<text x="41" y="2026.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2044.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="1976.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="1997.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="2017.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="2044.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="1995.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >23</text>
+<rect x="473.7" y="2044.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="1995.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2044.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="1990.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >23</text>
+<rect x="579.8" y="2002.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2002.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2044.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="1995.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2151.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2074.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Garden Arcade in Rose · Art</text>
+<text x="41" y="2095.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 3</text>
+<text x="41" y="2115.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2115.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P19</text>
+<text x="41" y="2133.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2151.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2083.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="2104.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="2124.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="2151.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2102.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >30</text>
+<rect x="473.7" y="2151.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2102.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2151.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2097.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >30</text>
+<rect x="579.8" y="2109.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2109.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2151.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2102.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2258.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2181.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Garden Arcade in Sage · Art</text>
+<text x="41" y="2202.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 1</text>
+<text x="41" y="2222.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2222.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P5</text>
+<text x="41" y="2240.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2258.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2190.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="2211.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="2231.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="2258.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2209.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >16</text>
+<rect x="473.7" y="2258.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2209.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2258.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2204.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >16</text>
+<rect x="579.8" y="2216.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2216.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2258.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2209.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2365.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2288.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Linden Branch in Indigo · Art</text>
+<text x="41" y="2309.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 1</text>
+<text x="41" y="2329.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2329.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P3</text>
+<text x="41" y="2347.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2365.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2297.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="2318.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="2338.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="2365.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2316.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >14</text>
+<rect x="473.7" y="2365.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2316.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2365.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2311.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >14</text>
+<rect x="579.8" y="2323.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2323.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2365.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2316.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2472.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2395.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Linden Branch in Rose · Art Print</text>
+<text x="41" y="2416.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 3</text>
+<text x="41" y="2436.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2436.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P17</text>
+<text x="41" y="2454.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2472.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2404.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="2425.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="2445.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="2472.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2423.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >28</text>
+<rect x="473.7" y="2472.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2423.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2472.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2418.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >28</text>
+<rect x="579.8" y="2430.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2430.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2472.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2423.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2579.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2502.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Linden Branch in Rose · Art Print</text>
+<text x="41" y="2523.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 5</text>
+<text x="41" y="2543.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2543.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P31</text>
+<text x="41" y="2561.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2579.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2511.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="2532.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="2552.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="2579.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2530.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >15</text>
+<rect x="473.7" y="2579.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2530.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2579.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2525.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >15</text>
+<rect x="579.8" y="2537.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2537.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2579.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2530.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2686.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2609.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Linden Branch in Rose ·</text>
+<text x="41" y="2630.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 2</text>
+<text x="41" y="2650.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2650.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P10</text>
+<text x="41" y="2668.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2686.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2618.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="2639.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="2659.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="2686.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2637.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >21</text>
+<rect x="473.7" y="2686.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2637.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2686.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2632.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >21</text>
+<rect x="579.8" y="2644.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2644.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2686.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2637.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2793.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2716.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Linden Branch in Rose ·</text>
+<text x="41" y="2737.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 4</text>
+<text x="41" y="2757.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2757.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P24</text>
+<text x="41" y="2775.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2793.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2725.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="2746.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="2766.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="2793.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2744.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >35</text>
+<rect x="473.7" y="2793.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2744.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2793.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2739.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >35</text>
+<rect x="579.8" y="2751.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2751.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2793.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2744.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="2900.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2823.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Mesa Ridge in Indigo · Postcard</text>
+<text x="41" y="2844.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Set No. 4</text>
+<text x="41" y="2864.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2864.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P27</text>
+<text x="41" y="2882.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="2900.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2832.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="2853.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="2873.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="2900.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2851.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >38</text>
+<rect x="473.7" y="2900.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2851.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="2900.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2846.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >38</text>
+<rect x="579.8" y="2858.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2858.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="2900.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2851.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3007.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="2930.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Mesa Ridge in Ochre · Art Print</text>
+<text x="41" y="2951.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 3</text>
+<text x="41" y="2971.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="2971.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P20</text>
+<text x="41" y="2989.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3007.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="2939.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="2960.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="2980.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="3007.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="2958.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >31</text>
+<rect x="473.7" y="3007.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="2958.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3007.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="2953.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >31</text>
+<rect x="579.8" y="2965.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="2965.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3007.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="2958.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3114.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3037.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Mesa Ridge in Rose · Art Print</text>
+<text x="41" y="3058.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 1</text>
+<text x="41" y="3078.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3078.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P6</text>
+<text x="41" y="3096.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3114.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3046.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="3067.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="3087.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="3114.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3065.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >17</text>
+<rect x="473.7" y="3114.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3065.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3114.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3060.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >17</text>
+<rect x="579.8" y="3072.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3072.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3114.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3065.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3221.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3144.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Mesa Ridge in Rose · Postcard</text>
+<text x="41" y="3165.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Set No. 2</text>
+<text x="41" y="3185.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3185.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P13</text>
+<text x="41" y="3203.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3221.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3153.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="3174.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="3194.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="3221.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3172.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >24</text>
+<rect x="473.7" y="3221.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3172.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3221.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3167.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >24</text>
+<rect x="579.8" y="3179.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3179.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3221.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3172.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3328.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3251.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Mesa Ridge in Sage · Art Print</text>
+<text x="41" y="3272.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 5</text>
+<text x="41" y="3292.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3292.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P34</text>
+<text x="41" y="3310.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3328.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3260.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="3281.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="3301.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="3328.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3279.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >18</text>
+<rect x="473.7" y="3328.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3279.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3328.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3274.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >18</text>
+<rect x="579.8" y="3286.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3286.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3328.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3279.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3435.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3358.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Moon Transit in Indigo · Art Print</text>
+<text x="41" y="3379.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 5</text>
+<text x="41" y="3399.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3399.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P32</text>
+<text x="41" y="3417.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3435.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3367.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="3388.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="3408.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="3435.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3386.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >16</text>
+<rect x="473.7" y="3435.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3386.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3435.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3381.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >16</text>
+<rect x="579.8" y="3393.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3393.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3435.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3386.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3542.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3465.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Moon Transit in Ochre ·</text>
+<text x="41" y="3486.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 2</text>
+<text x="41" y="3506.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3506.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P11</text>
+<text x="41" y="3524.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3542.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3474.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="3495.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="3515.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="3542.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3493.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >22</text>
+<rect x="473.7" y="3542.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3493.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3542.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3488.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >22</text>
+<rect x="579.8" y="3500.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3500.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3542.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3493.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3649.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3572.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Moon Transit in Ochre ·</text>
+<text x="41" y="3593.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 4</text>
+<text x="41" y="3613.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3613.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P25</text>
+<text x="41" y="3631.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3649.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3581.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="3602.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="3622.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="3649.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3600.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >36</text>
+<rect x="473.7" y="3649.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3600.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3649.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3595.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >36</text>
+<rect x="579.8" y="3607.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3607.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3649.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3600.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3756.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3679.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Moon Transit in Rose · Art Print</text>
+<text x="41" y="3700.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 3</text>
+<text x="41" y="3720.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3720.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P18</text>
+<text x="41" y="3738.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3756.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3688.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="3709.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="3729.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="3756.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3707.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >29</text>
+<rect x="473.7" y="3756.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3707.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3756.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3702.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >29</text>
+<rect x="579.8" y="3714.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3714.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3756.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3707.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3863.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3786.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Moon Transit in Sage · Art Print</text>
+<text x="41" y="3807.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 1</text>
+<text x="41" y="3827.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3827.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P4</text>
+<text x="41" y="3845.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3863.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3795.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="3816.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="3836.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="3863.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3814.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >15</text>
+<rect x="473.7" y="3863.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3814.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3863.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3809.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >15</text>
+<rect x="579.8" y="3821.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3821.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3863.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3814.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="3970.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="3893.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Sound Passage in Indigo · Art</text>
+<text x="41" y="3914.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 1</text>
+<text x="41" y="3934.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="3934.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P7</text>
+<text x="41" y="3952.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="3970.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="3902.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="3923.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="3943.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="3970.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="3921.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >18</text>
+<rect x="473.7" y="3970.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="3921.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="3970.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="3916.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >18</text>
+<rect x="579.8" y="3928.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="3928.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="3970.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="3921.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="4077.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="4000.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Sound Passage in Indigo ·</text>
+<text x="41" y="4021.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 4</text>
+<text x="41" y="4041.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4041.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P28</text>
+<text x="41" y="4059.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="4077.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="4009.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tehran Print</text>
+<text x="283.8" y="4030.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 1</text>
+<text x="283.8" y="4050.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W1</text>
+<rect x="410.9" y="4077.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="4028.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >12</text>
+<rect x="473.7" y="4077.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="4028.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="4077.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="4023.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >12</text>
+<rect x="579.8" y="4035.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4035.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="4077.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4028.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="4184.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="4107.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Sound Passage in Ochre · Art</text>
+<text x="41" y="4128.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 3</text>
+<text x="41" y="4148.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4148.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P21</text>
+<text x="41" y="4166.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="4184.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="4116.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="4137.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="4157.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="4184.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="4135.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >32</text>
+<rect x="473.7" y="4184.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="4135.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="4184.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="4130.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >32</text>
+<rect x="579.8" y="4142.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4142.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="4184.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4135.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="4291.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="4214.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Sound Passage in Rose ·</text>
+<text x="41" y="4235.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Postcard Set No. 2</text>
+<text x="41" y="4255.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4255.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P14</text>
+<text x="41" y="4273.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="4291.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="4223.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="4244.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="4264.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="4291.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="4242.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >25</text>
+<rect x="473.7" y="4291.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="4242.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="4291.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="4237.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >25</text>
+<rect x="579.8" y="4249.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4249.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="4291.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4242.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="4398.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="4321.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Sound Passage in Sage · Art</text>
+<text x="41" y="4342.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Print No. 5</text>
+<text x="41" y="4362.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4362.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P35</text>
+<text x="41" y="4380.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="4398.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="4330.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="4351.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="4371.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="4398.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="4349.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >19</text>
+<rect x="473.7" y="4398.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="4349.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="4398.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="4344.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >19</text>
+<rect x="579.8" y="4356.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4356.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="4398.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4349.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="4505.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="4428.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tide Pool in Indigo · Art Print</text>
+<text x="41" y="4449.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 1</text>
+<text x="41" y="4469.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4469.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P2</text>
+<text x="41" y="4487.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="4505.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="4437.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tabriz Print</text>
+<text x="283.8" y="4458.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 2</text>
+<text x="283.8" y="4478.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W2</text>
+<rect x="410.9" y="4505.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="4456.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >13</text>
+<rect x="473.7" y="4505.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="4456.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="4505.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="4451.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >13</text>
+<rect x="579.8" y="4463.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4463.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="4505.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4456.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<rect x="25" y="4612.3" width="242.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="41" y="4535.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tide Pool in Indigo · Art Print</text>
+<text x="41" y="4556.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >No. 5</text>
+<text x="41" y="4576.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4576.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P30</text>
+<text x="41" y="4594.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<rect x="267.8" y="4612.3" width="143.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="283.8" y="4544.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="4565.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="4585.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<rect x="410.9" y="4612.3" width="62.8" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="440.9" y="4563.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >14</text>
+<rect x="473.7" y="4612.3" width="90.1" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="539.4" y="4563.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<rect x="563.8" y="4612.3" width="96" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="626.3" y="4558.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >14</text>
+<rect x="579.8" y="4570.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4570.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="659.8" y="4612.3" width="93.2" height="1" rx="0" fill="#e4e1da" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4563.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text>
+<text x="41" y="4642.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Tide Pool in Indigo · Postcard</text>
+<text x="41" y="4663.06" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Set No. 2</text>
+<text x="41" y="4683.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >SKU:</text>
+<text x="77" y="4683.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-P9</text>
+<text x="41" y="4701.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >Updated Dec 12, 2026, 9:09 PM</text>
+<text x="283.8" y="4651.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Shiraz Print</text>
+<text x="283.8" y="4672.06" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="500" letter-spacing="0"  >Depot 3</text>
+<text x="283.8" y="4692.38" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="12" font-weight="400" letter-spacing="0"  >MBDEMO-W3</text>
+<text x="440.9" y="4670.56" fill="#2a2926" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >20</text>
+<text x="539.4" y="4670.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >0</text>
+<text x="626.3" y="4665.56" fill="#1c1b19" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="0"  >20</text>
+<rect x="579.8" y="4677.8" width="64" height="4" rx="2" fill="#f1efea" stroke="none" stroke-width="0" opacity="1"/>
+<rect x="579.8" y="4677.8" width="64" height="4" rx="2" fill="#00bc7d" stroke="none" stroke-width="0" opacity="1"/>
+<text x="728.5" y="4670.56" fill="#6b675f" font-family="Geist,Arial,sans-serif" font-size="14" font-weight="400" letter-spacing="0"  >5</text></svg>

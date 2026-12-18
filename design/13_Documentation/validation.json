@@ -1,0 +1,85 @@
+{
+  "source": "58adaeb",
+  "browser": "158.0.8127.108",
+  "offlineLoads": 188,
+  "networkAndScriptErrors": [],
+  "heightDifferences": [],
+  "observedOverflow": [
+    [
+      "admin-inventory--768",
+      106
+    ],
+    [
+      "admin-inventory--375",
+      266
+    ],
+    [
+      "admin-inventory--1024",
+      138
+    ],
+    [
+      "admin-inventory--fa-375",
+      212
+    ]
+  ],
+  "componentBackgroundToggle": [
+    "rgb(247, 245, 240)",
+    "rgb(20, 19, 18)"
+  ],
+  "componentDirectionResult": "rtl",
+  "transitions": 86,
+  "preferenceChanges": 7,
+  "importerUIMessage": [
+    "import",
+    188,
+    "preview",
+    true,
+    "MB-58adaeb-v1"
+  ],
+  "allFrameIndexTargets": 836,
+  "missingIndexTargets": 0,
+  "guidedScreenVisits": 108,
+  "guidedScriptErrors": [],
+  "catalogLocaleAndModeChecks": [
+    "products",
+    "products--dark",
+    "products--fa",
+    "products--de-light",
+    "products--de-dark",
+    "products--de-system",
+    "products--tr-light",
+    "products--tr-dark",
+    "products--tr-system",
+    "products--en-system",
+    "products--fa-dark",
+    "products--fa-system"
+  ],
+  "staticCheck": {
+    "scope": "Local HTML, CSS, SVG and Markdown targets, route sources, CSV implementation paths, JSON and SVG parsing, design references. Directories counted separately from files.",
+    "fileTypes": {
+      ".html": 196,
+      ".md": 9,
+      ".cjs": 1,
+      ".js": 5,
+      ".ts": 2,
+      ".json": 14,
+      ".svg": 393,
+      ".mmd": 24,
+      ".csv": 5,
+      ".css": 5,
+      ".pdf": 2,
+      ".woff2": 18,
+      ".txt": 2,
+      ".png": 231
+    },
+    "linkChecks": 3273,
+    "errors": []
+  },
+  "nativeFigma": "Not run. See 01_Figma/validation.json for simulated construction.",
+  "pdf": {
+    "englishPages": 8,
+    "germanPages": 8,
+    "textExtraction": "Passed on all pages",
+    "visualReview": "Rendered with Poppler and inspected"
+  }
+}

@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB16 · Profile"]
+  n1["MB12 · Orders"]
+  n0 -->|Open orders| n1
+  n2["MB13 · Orders detail"]
+  n1 -->|Read progress| n2
+  n3["MB22 · Support"]
+  n2 -->|Ask for help| n3
+  n4["MB23 · Support tickets detail"]
+  n3 -->|Read ticket| n4

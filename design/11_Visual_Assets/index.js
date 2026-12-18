@@ -1,0 +1,8 @@
+const $=id=>document.getElementById(id);
+function render(){
+ const featured=["home","products","products-detail","checkout","seller-dashboard","admin","products--fa","products--dark","products--375"];const rank=f=>featured.includes(f.key)?featured.indexOf(f.key):100;const list=mallbyteAtlas.frames.slice().sort((a,b)=>rank(a)-rank(b)).filter(r=>(!$('group').value||r.group===$('group').value)&&(!$('loc').value||r.loc===$('loc').value)&&(!$('width').value||r.width==+$('width').value)&&(!$('scheme').value||r.mode===$('scheme').value)&&($('type').value==='all'||($('type').value==='extra')===!!r.base)&&[r.route,r.title,r.key,r.id,r.heading].join(' ').toLowerCase().includes($('query').value.toLowerCase()));
+ $('count').textContent=list.length+' frames • Open the picture for a scaled preview';
+ $('gallery').innerHTML=list.map(r=>'<article class="tile"><a href="10_Prototypes/index.html#frame='+r.key+'"><div class="shot"><img loading="lazy" src="'+r.screen+'" alt="'+r.title+'"></div><small>'+r.id+' · '+r.group+' / '+r.loc+' · '+r.width+' · '+r.mode+'</small><h3>'+r.title+(r.base?' · '+r.key.split('--')[1]:'')+'</h3></a><p>'+r.route+'</p><div class="links"><a href="'+r.fileName+'">Editable HTML</a><a href="'+r.screen+'">PNG</a><a href="'+r.fileName.replace(/([^/]+)\.html$/,'vectors/$1.svg')+'">Vector</a>'+(!r.base||r.key.endsWith('--375')&&!r.key.includes('fa-')?'<a href="04_Wireframes/'+r.key+'.svg">Wireframe</a>':'')+'</div></article>').join('')
+}
+document.querySelector('.bar').oninput=e=>{if(['loc','scheme','width','query'].includes(e.target.id))$('type').value='all';render()};
+$('reset').onclick=()=>{document.querySelectorAll('select').forEach(e=>e.selectedIndex=0);$('query').value='';render()};render();

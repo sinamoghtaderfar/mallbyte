@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB38 · Control center"]
+  n1["MB41 · Content"]
+  n0 -->|Open library| n1
+  n2["MB41-editor · Content · editor"]
+  n1 -->|Create draft| n2
+  n3["MB41-banners · Content · banners"]
+  n2 -->|Review banner library| n3
+  n4["MB01 · Marketplace home"]
+  n3 -->|Inspect storefront| n4

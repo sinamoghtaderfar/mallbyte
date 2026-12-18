@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB48 · Orders"]
+  n1["MB54 · Shipments"]
+  n0 -->|Find shipment| n1
+  n2["MB55 · Shipments detail"]
+  n1 -->|Read timeline| n2
+  n3["MB49 · Returns"]
+  n2 -->|Check return queue| n3
+  n4["MB50 · Returns detail"]
+  n3 -->|Inspect resolution| n4

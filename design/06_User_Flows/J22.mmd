@@ -1,0 +1,6 @@
+flowchart TD
+  n0["MB06-loading · Product catalog · loading"]
+  n1["MB06-error · Product catalog · error"]
+  n0 -->|Inspect failure| n1
+  n2["MB06 · Product catalog"]
+  n1 -->|Retry with data| n2

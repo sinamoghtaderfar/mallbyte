@@ -1,0 +1,639 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="3000" viewBox="0 0 1440 3000" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><rect x="0" y="0" width="1440" height="123" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="0" y="122" width="1440" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="23" width="32" height="32" rx="10.666666666666666" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="90" y="49.3" font-weight="600" font-size="21" fill="#252b2f">mallbyte</text>
+<rect x="227.7" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="211.7" y="15" width="633.7" height="48" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="255.7" y="32.28" width="533.7" height="8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="801.4" y="19" width="40" height="40" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="812.9" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="885.4" y="16" width="160.1" height="46" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="896.4" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="921.4" y="36.48" width="48.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.4" y="33" width="12" height="12" rx="4" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1013.4" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1067.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1113.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1157.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1185.4" y="46" font-weight="500" font-size="14" fill="#252b2f">Cart</text>
+<rect x="1232.9" y="23" width="32" height="32" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="1244.9" y="45" font-weight="600" font-size="12" fill="#252b2f">S</text>
+<text x="1272.9" y="46" font-weight="500" font-size="14" fill="#252b2f">Account</text>
+<rect x="1361" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="52" y="103" font-weight="500" font-size="14" fill="#252b2f">Home</text>
+<text x="118.3" y="103" font-weight="500" font-size="14" fill="#252b2f">Products</text>
+<text x="205.2" y="103" font-weight="500" font-size="14" fill="#252b2f">Orders</text>
+<text x="277.5" y="103" font-weight="500" font-size="14" fill="#252b2f">Support</text>
+<text x="358.3" y="103" font-weight="500" font-size="14" fill="#252b2f">FAQ</text>
+<text x="413.1" y="103" font-weight="500" font-size="14" fill="#252b2f">Profile</text>
+<rect x="1133.7" y="78" width="85.2" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1146.7" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1166.7" y="102.3" font-weight="500" font-size="13" fill="#252b2f">Admin</text>
+<rect x="1224.9" y="78" width="94" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1237.9" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1257.9" y="102.3" font-weight="500" font-size="13" fill="#252b2f">Finance</text>
+<rect x="1324.9" y="78" width="75.1" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1337.9" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1357.9" y="102.3" font-weight="500" font-size="13" fill="#252b2f">CMS</text>
+<rect x="48" y="155" width="248" height="816" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="49" y="232" width="246" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="69" y="177.76" width="100.9" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="69" y="200.56" width="145.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="253.04" width="85" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="276.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="291.5" font-weight="400" font-size="14" fill="#252b2f">Control center</text>
+<rect x="71" y="312.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="327.5" font-weight="400" font-size="14" fill="#252b2f">Orders</text>
+<rect x="71" y="348.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="363.5" font-weight="400" font-size="14" fill="#252b2f">Returns</text>
+<rect x="61" y="375.5" width="222" height="34" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="49" y="381.5" width="4" height="24" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="71" y="384.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="399.5" font-weight="500" font-size="14" fill="#252b2f">Shipments</text>
+<rect x="71" y="420.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="435.5" font-weight="400" font-size="14" fill="#252b2f">Inventory</text>
+<rect x="71" y="456.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="471.5" font-weight="400" font-size="14" fill="#252b2f">Stock transfers</text>
+<rect x="71" y="492.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="507.5" font-weight="400" font-size="14" fill="#252b2f">Seller offboarding</text>
+<rect x="71" y="528.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="543.5" font-weight="400" font-size="14" fill="#252b2f">Sellers</text>
+<rect x="71" y="564.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="579.5" font-weight="400" font-size="14" fill="#252b2f">Product categories</text>
+<rect x="71" y="600.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="615.5" font-weight="400" font-size="14" fill="#252b2f">Support</text>
+<rect x="71" y="647.54" width="58.6" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="671" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="686" font-weight="400" font-size="14" fill="#252b2f">Financial overview</text>
+<rect x="71" y="707" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="722" font-weight="400" font-size="14" fill="#252b2f">Cash-flow analytics</text>
+<rect x="71" y="743" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="758" font-weight="400" font-size="14" fill="#252b2f">Reconciliation</text>
+<rect x="71" y="779" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="794" font-weight="400" font-size="14" fill="#252b2f">Audit monitoring</text>
+<rect x="71" y="826.04" width="71.4" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="849.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="864.5" font-weight="400" font-size="14" fill="#252b2f">Content &amp; CMS</text>
+<rect x="71" y="885.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="900.5" font-weight="400" font-size="14" fill="#252b2f">Observability</text>
+<rect x="71" y="921.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="936.5" font-weight="400" font-size="14" fill="#252b2f">Ops workflows</text>
+<rect x="71" y="957.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="972.5" font-weight="400" font-size="14" fill="#252b2f">User management</text>
+<rect x="328" y="160.76" width="48.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="328" y="208" font-weight="600" font-size="22" fill="#252b2f">Shipping management</text>
+<rect x="328" y="237.14000000000001" width="639.9" height="5.7" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1239.7" y="210.3" width="152.3" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1258.7" y="239.3" font-weight="500" font-size="14" fill="#252b2f">Admin dashboard</text>
+<rect x="328" y="278.3" width="254" height="114" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="349" y="312.78000000000003" width="103.9" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="529" y="299.3" width="32" height="32" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="537" y="307.3" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="349" y="368.3" font-weight="600" font-size="22" fill="#252b2f">148</text>
+<rect x="598" y="278.3" width="254" height="114" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="619" y="312.78000000000003" width="53.4" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="799" y="299.3" width="32" height="32" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="807" y="307.3" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="619" y="368.3" font-weight="600" font-size="22" fill="#252b2f">0</text>
+<rect x="868" y="278.3" width="254" height="114" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="889" y="312.78000000000003" width="58.6" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1069" y="299.3" width="32" height="32" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1077" y="307.3" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="889" y="368.3" font-weight="600" font-size="22" fill="#252b2f">4</text>
+<rect x="1138" y="278.3" width="254" height="114" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1159" y="312.78000000000003" width="62" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1339" y="299.3" width="32" height="32" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1347" y="307.3" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1159" y="368.3" font-weight="600" font-size="22" fill="#252b2f">144</text>
+<rect x="328" y="416.3" width="1064" height="292" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="353" y="449.86" width="138.3" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="353" y="478.78000000000003" width="723.6" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1154.2" y="460.78000000000003" width="44.8" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1207" y="441.3" width="160" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1221" y="470.3" font-weight="400" font-size="14" fill="#252b2f">Post</text>
+<rect x="329" y="517.3" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="785.5" y="565.78" width="149.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.3" y="588.06" width="389.4" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="329" y="638.3" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="349" y="670.78" width="184.4" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="978.6" y="651.3" width="204.8" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="993.6" y="665.3" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1017.6" y="680.3" font-weight="500" font-size="14" fill="#252b2f">Previous eligible orders</text>
+<rect x="1191.4" y="651.3" width="179.6" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1206.4" y="680.3" font-weight="500" font-size="14" fill="#252b2f">Next eligible orders</text>
+<rect x="1340" y="665.3" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="353" y="765.8599999999999" width="78.8" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="353" y="794.78" width="344.6" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1191" y="757.3" width="176" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1205" y="786.3" font-weight="400" font-size="14" fill="#252b2f">All statuses</text>
+<rect x="329" y="833.3" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="329" y="834.3" width="336.4" height="43" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="329" y="876.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="853.06" width="59.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="834.3" width="163.7" height="43" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="876.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="853.06" width="35.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="834.3" width="148.6" height="43" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="876.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="853.06" width="40.8" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="834.3" width="117.4" height="43" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="876.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="853.06" width="43" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="834.3" width="151.2" height="43" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1095" y="876.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="853.06" width="49.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="834.3" width="144.8" height="43" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="876.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="329" y="949.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="910.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O153-S</text>
+<rect x="345" y="922.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="949.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="901.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="921.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="949.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="901.3" width="78.6" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="911.06" width="46.6" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="949.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="901.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="922.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="949.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="910.28" width="85.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="949.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="891.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="920.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1022.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="983.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O154-S</text>
+<rect x="345" y="995.56" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1022.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="974.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="994.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1022.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="974.3" width="78.6" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="984.06" width="46.6" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1022.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="974.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="995.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1022.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="983.28" width="85.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1022.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="964.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="993.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1095.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1056.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O155-S</text>
+<rect x="345" y="1068.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1095.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1047.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1067.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1095.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1047.3" width="78.6" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1057.06" width="46.6" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1095.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1047.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1068.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1095.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1056.28" width="85.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1095.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1037.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1066.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1168.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1129.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O156-S</text>
+<rect x="345" y="1141.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1168.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1120.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1140.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1168.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1120.3" width="78.6" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1130.06" width="46.6" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1168.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1120.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1141.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1168.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1129.28" width="85.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1168.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1110.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1139.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1241.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1202.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O160-S</text>
+<rect x="345" y="1214.56" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1241.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1193.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1213.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1241.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1193.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1203.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1241.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1193.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1214.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1241.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1202.28" width="77.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1241.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1183.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1212.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1314.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1275.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O159-S</text>
+<rect x="345" y="1287.56" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1314.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1266.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1286.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1314.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1266.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1276.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1314.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1266.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1287.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1314.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1275.28" width="77.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1314.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1256.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1285.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1387.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1348.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O157-S</text>
+<rect x="345" y="1360.56" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1387.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1339.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1359.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1387.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1339.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1349.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1387.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1339.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1360.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1387.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1348.28" width="77.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1387.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1329.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1358.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1460.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1421.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O158-S</text>
+<rect x="345" y="1433.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1460.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1412.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1432.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1460.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1412.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1422.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1460.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1412.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1433.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1460.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1421.28" width="77.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1460.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1402.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1431.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1533.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1494.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O146-S</text>
+<rect x="345" y="1506.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1533.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1485.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1505.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1533.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1485.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1495.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1533.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1485.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1506.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1533.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1494.28" width="85.7" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1533.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1475.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1504.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1606.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1567.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O145-S</text>
+<rect x="345" y="1579.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1606.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1558.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1578.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1606.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1558.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1568.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1606.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1558.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1579.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1606.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1567.28" width="85.7" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1606.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1548.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1577.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1679.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1640.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O148-S</text>
+<rect x="345" y="1652.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1679.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1631.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1651.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1679.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1631.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1641.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1679.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1631.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1652.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1679.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1640.28" width="85.7" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1679.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1621.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1650.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1752.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1713.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O147-S</text>
+<rect x="345" y="1725.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1752.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1704.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1724.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1752.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1704.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1714.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1752.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1704.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1725.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1752.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1713.28" width="85.7" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1752.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1694.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1723.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1825.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1786.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O143-S</text>
+<rect x="345" y="1798.56" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1825.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1777.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1797.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1825.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1777.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1787.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1825.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1777.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1798.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1825.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1786.28" width="77.3" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1825.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1767.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1796.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1898.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1859.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O144-S</text>
+<rect x="345" y="1871.56" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1898.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1850.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1870.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1898.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1850.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1860.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1898.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1850.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1871.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1898.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1859.28" width="77.3" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1898.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1840.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1869.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="1971.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="1932.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O142-S</text>
+<rect x="345" y="1944.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="1971.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1923.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1943.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="1971.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1923.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="1933.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="1971.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1923.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1944.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="1971.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="1932.28" width="77.3" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="1971.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1913.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="1942.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2044.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2005.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O141-S</text>
+<rect x="345" y="2017.56" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2044.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="1996.7199999999998" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2016.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2044.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="1996.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2006.06" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2044.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="1996.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2017.56" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2044.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2005.28" width="77.3" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2044.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="1986.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2015.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2117.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2078.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O139-S</text>
+<rect x="345" y="2090.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2117.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2069.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2089.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2117.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2069.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2079.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2117.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2069.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2090.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2117.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2078.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2117.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2059.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2088.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2190.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2151.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O137-S</text>
+<rect x="345" y="2163.5600000000004" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2190.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2142.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2162.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2190.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2142.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2152.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2190.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2142.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2163.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2190.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2151.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2190.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2132.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2161.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2263.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2224.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O140-S</text>
+<rect x="345" y="2236.5600000000004" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2263.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2215.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2235.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2263.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2215.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2225.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2263.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2215.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2236.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2263.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2224.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2263.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2205.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2234.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2336.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2297.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O138-S</text>
+<rect x="345" y="2309.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2336.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2288.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2308.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2336.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2288.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2298.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2336.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2288.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2309.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2336.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2297.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2336.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2278.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2307.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2409.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2370.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O135-S</text>
+<rect x="345" y="2382.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2409.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2361.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2381.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2409.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2361.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2371.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2409.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2361.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2382.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2409.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2370.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2409.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2351.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2380.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2482.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2443.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O136-S</text>
+<rect x="345" y="2455.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2482.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2434.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2454.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2482.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2434.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2444.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2482.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2434.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2455.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2482.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2443.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2482.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2424.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2453.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2555.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2516.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O134-S</text>
+<rect x="345" y="2528.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2555.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2507.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2527.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2555.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2507.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2517.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2555.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2507.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2528.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2555.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2516.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2555.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2497.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2526.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2628.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2589.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O133-S</text>
+<rect x="345" y="2601.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2628.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2580.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2600.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2628.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2580.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2590.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2628.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2580.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2601.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2628.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2589.28" width="83.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2628.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2570.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2599.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2701.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2662.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O130-S</text>
+<rect x="345" y="2674.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2701.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2653.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2673.86" width="90.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2701.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2653.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2663.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2701.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2653.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2674.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2701.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2662.28" width="75.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2701.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2643.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2672.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2774.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2735.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O129-S</text>
+<rect x="345" y="2747.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2774.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2726.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2746.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2774.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2726.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2736.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2774.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2726.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2747.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2774.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2735.28" width="75.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2774.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2716.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2745.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2847.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2808.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O132-S</text>
+<rect x="345" y="2820.5600000000004" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2847.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2799.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2819.86" width="78.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2847.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2799.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2809.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2847.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2799.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2820.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2847.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2808.28" width="75.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2847.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2789.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2818.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2920.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2881.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O131-S</text>
+<rect x="345" y="2893.5600000000004" width="233.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2920.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2872.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2892.86" width="97.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2920.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2872.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2882.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2920.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2872.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2893.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2920.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2881.28" width="75.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2920.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2862.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2891.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text>
+<rect x="329" y="2993.3" width="336.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="345" y="2954.8" font-weight="600" font-size="13" fill="#252b2f">MBDEMO-O125-S</text>
+<rect x="345" y="2966.5600000000004" width="226" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="665.4" y="2993.3" width="163.7" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2945.72" width="85.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="681.4" y="2965.86" width="61.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="829.1" y="2993.3" width="148.6" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="845.1" y="2945.3" width="85.2" height="24" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="867.1" y="2955.0600000000004" width="53.2" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.7" y="2993.3" width="117.4" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2945.28" width="29" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="993.7" y="2966.5600000000004" width="60.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1095" y="2993.3" width="151.2" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1111" y="2954.28" width="85.4" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1246.2" y="2993.3" width="144.8" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1292.9" y="2935.3" width="82.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1307.9" y="2964.3" font-weight="500" font-size="14" fill="#252b2f">Manage</text></svg>

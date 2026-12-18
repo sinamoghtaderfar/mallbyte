@@ -1,0 +1,8 @@
+flowchart TD
+  n0["MB38 · Control center"]
+  n1["MB44 · Inventory"]
+  n0 -->|Review stock| n1
+  n2["MB44-adjust · Inventory · adjust"]
+  n1 -->|Inspect adjustment| n2
+  n3["MB58 · Warehouse transfers"]
+  n2 -->|Open transfers| n3

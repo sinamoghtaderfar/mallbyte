@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB12 · Orders"]
+  n1["MB13 · Orders detail"]
+  n0 -->|Inspect a delivery| n1
+  n2["MB15 · Request a return"]
+  n1 -->|Check eligibility| n2
+  n3["MB18 · Returns"]
+  n2 -->|Review submitted requests| n3
+  n4["MB19 · Returns detail"]
+  n3 -->|Inspect resolution| n4

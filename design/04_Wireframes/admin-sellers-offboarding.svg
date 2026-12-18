@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1076" viewBox="0 0 1440 1076" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><rect x="0" y="0" width="1440" height="123" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="0" y="122" width="1440" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="23" width="32" height="32" rx="10.666666666666666" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="90" y="49.3" font-weight="600" font-size="21" fill="#252b2f">mallbyte</text>
+<rect x="227.7" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="211.7" y="15" width="633.7" height="48" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="255.7" y="32.28" width="533.7" height="8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="801.4" y="19" width="40" height="40" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="812.9" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="885.4" y="16" width="160.1" height="46" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="896.4" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="921.4" y="36.48" width="48.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.4" y="33" width="12" height="12" rx="4" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1013.4" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1067.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1113.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1157.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1185.4" y="46" font-weight="500" font-size="14" fill="#252b2f">Cart</text>
+<rect x="1232.9" y="23" width="32" height="32" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="1244.9" y="45" font-weight="600" font-size="12" fill="#252b2f">S</text>
+<text x="1272.9" y="46" font-weight="500" font-size="14" fill="#252b2f">Account</text>
+<rect x="1361" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="52" y="103" font-weight="500" font-size="14" fill="#252b2f">Home</text>
+<text x="118.3" y="103" font-weight="500" font-size="14" fill="#252b2f">Products</text>
+<text x="205.2" y="103" font-weight="500" font-size="14" fill="#252b2f">Orders</text>
+<text x="277.5" y="103" font-weight="500" font-size="14" fill="#252b2f">Support</text>
+<text x="358.3" y="103" font-weight="500" font-size="14" fill="#252b2f">FAQ</text>
+<text x="413.1" y="103" font-weight="500" font-size="14" fill="#252b2f">Profile</text>
+<rect x="1133.7" y="78" width="85.2" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1146.7" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1166.7" y="102.3" font-weight="500" font-size="13" fill="#252b2f">Admin</text>
+<rect x="1224.9" y="78" width="94" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1237.9" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1257.9" y="102.3" font-weight="500" font-size="13" fill="#252b2f">Finance</text>
+<rect x="1324.9" y="78" width="75.1" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1337.9" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1357.9" y="102.3" font-weight="500" font-size="13" fill="#252b2f">CMS</text>
+<rect x="48" y="155" width="248" height="816" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="49" y="232" width="246" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="69" y="177.76" width="100.9" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="69" y="200.56" width="145.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="253.04" width="85" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="276.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="291.5" font-weight="400" font-size="14" fill="#252b2f">Control center</text>
+<rect x="71" y="312.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="327.5" font-weight="400" font-size="14" fill="#252b2f">Orders</text>
+<rect x="71" y="348.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="363.5" font-weight="400" font-size="14" fill="#252b2f">Returns</text>
+<rect x="71" y="384.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="399.5" font-weight="400" font-size="14" fill="#252b2f">Shipments</text>
+<rect x="71" y="420.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="435.5" font-weight="400" font-size="14" fill="#252b2f">Inventory</text>
+<rect x="71" y="456.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="471.5" font-weight="400" font-size="14" fill="#252b2f">Stock transfers</text>
+<rect x="61" y="483.5" width="222" height="34" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="49" y="489.5" width="4" height="24" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="71" y="492.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="507.5" font-weight="500" font-size="14" fill="#252b2f">Seller offboarding</text>
+<rect x="71" y="528.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="543.5" font-weight="400" font-size="14" fill="#252b2f">Sellers</text>
+<rect x="71" y="564.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="579.5" font-weight="400" font-size="14" fill="#252b2f">Product categories</text>
+<rect x="71" y="600.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="615.5" font-weight="400" font-size="14" fill="#252b2f">Support</text>
+<rect x="71" y="647.54" width="58.6" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="671" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="686" font-weight="400" font-size="14" fill="#252b2f">Financial overview</text>
+<rect x="71" y="707" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="722" font-weight="400" font-size="14" fill="#252b2f">Cash-flow analytics</text>
+<rect x="71" y="743" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="758" font-weight="400" font-size="14" fill="#252b2f">Reconciliation</text>
+<rect x="71" y="779" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="794" font-weight="400" font-size="14" fill="#252b2f">Audit monitoring</text>
+<rect x="71" y="826.04" width="71.4" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="849.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="864.5" font-weight="400" font-size="14" fill="#252b2f">Content &amp; CMS</text>
+<rect x="71" y="885.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="900.5" font-weight="400" font-size="14" fill="#252b2f">Observability</text>
+<rect x="71" y="921.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="936.5" font-weight="400" font-size="14" fill="#252b2f">Ops workflows</text>
+<rect x="71" y="957.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="972.5" font-weight="400" font-size="14" fill="#252b2f">User management</text>
+<text x="348" y="181.5" font-weight="600" font-size="22" fill="#252b2f">Seller offboarding</text>
+<rect x="348" y="207" width="1024" height="74" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="389.9" y="240.56" width="146" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="275.48" width="923.9" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="295.48" width="247.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="328.56" width="61.6" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="344" width="974" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="373" y="408.56" width="134.2" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="424" width="974" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="373" y="488.56" width="54.8" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="504" width="974" height="112" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="373" y="643.56" width="110.3" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="659" width="974" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="373" y="723.56" width="100.3" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="739" width="974" height="112" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="373" y="870" width="974" height="44" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="825.5" y="889.48" width="69" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="348" y="301" width="1024" height="262" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="373" y="334.56" width="134.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="362" width="974" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="387" y="377.84" width="946" height="8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="414" width="974" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="387" y="429.84" width="920" height="8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="478.56" width="143.2" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="373" y="513.48" width="49.4" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1144.2" y="494" width="110" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1159.2" y="508" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1183.2" y="523" font-weight="500" font-size="14" fill="#252b2f">Previous</text>
+<rect x="1262.2" y="494" width="84.8" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1277.2" y="523" font-weight="500" font-size="14" fill="#252b2f">Next</text>
+<rect x="1316" y="508" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="0" y="1003" width="1440" height="73" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="0" y="1003" width="1440" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="1037.76" width="225.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="1236.3" y="1046" font-weight="400" font-size="12" fill="#252b2f">Products</text>
+<text x="1305.4" y="1046" font-weight="400" font-size="12" fill="#252b2f">FAQ</text>
+<text x="1348" y="1046" font-weight="400" font-size="12" fill="#252b2f">Support</text></svg>

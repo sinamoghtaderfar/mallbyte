@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="558" viewBox="0 0 1280 558" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#f7f5f0"/><text x="48" y="47" font-weight="600" font-size="13" fill="#a8340d">MALLBYTE    /    J13    /    GUIDED PATH</text>
+<text x="48" y="100" font-weight="600" font-size="34" fill="#121211">Inventory movement</text>
+<rect x="48" y="144" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="68" y="170" font-weight="600" font-size="12" fill="#a8340d">MB38   /   ADMINISTRATION</text>
+<text x="68" y="198" font-weight="600" font-size="18" fill="#121211">Control center</text>
+<text x="68" y="249" font-weight="500" font-size="14" fill="#55524b">Review stock</text>
+<text x="421" y="206" font-weight="500" font-size="22" fill="#c93d0b">→</text>
+<rect x="453" y="144" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="473" y="170" font-weight="600" font-size="12" fill="#a8340d">MB44   /   ADMINISTRATION</text>
+<text x="473" y="198" font-weight="600" font-size="18" fill="#121211">Inventory</text>
+<text x="473" y="249" font-weight="500" font-size="14" fill="#55524b">Inspect adjustment</text>
+<text x="826" y="206" font-weight="500" font-size="22" fill="#c93d0b">→</text>
+<rect x="858" y="144" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="878" y="170" font-weight="600" font-size="12" fill="#a8340d">MB44-adjust   /   ADMINISTRATION</text>
+<text x="878" y="198" font-weight="600" font-size="18" fill="#121211">Inventory · adjust</text>
+<text x="878" y="249" font-weight="500" font-size="14" fill="#55524b">Open transfers</text>
+<text x="1033" y="291" font-weight="500" font-size="22" fill="#c93d0b">↓</text>
+<rect x="858" y="308" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="878" y="334" font-weight="600" font-size="12" fill="#a8340d">MB58   /   OPERATIONS</text>
+<text x="878" y="362" font-weight="600" font-size="18" fill="#121211">Warehouse transfers</text>
+<text x="878" y="413" font-weight="500" font-size="14" fill="#55524b">End of walkthrough</text>
+<text x="48" y="505" font-weight="500" font-size="15" fill="#504c45">An adjustment and a transfer are alternative tasks. Confirm the warehouse, quantity and reason before committing either.</text></svg>

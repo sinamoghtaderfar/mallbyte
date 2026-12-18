@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="722" viewBox="0 0 1280 722" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#f7f5f0"/><text x="48" y="47" font-weight="600" font-size="13" fill="#a8340d">MALLBYTE    /    J01    /    GUIDED PATH</text>
+<text x="48" y="100" font-weight="600" font-size="34" fill="#121211">Buy a print</text>
+<rect x="48" y="144" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="68" y="170" font-weight="600" font-size="12" fill="#a8340d">MB01   /   STOREFRONT</text>
+<text x="68" y="198" font-weight="600" font-size="18" fill="#121211">Marketplace home</text>
+<text x="68" y="249" font-weight="500" font-size="14" fill="#55524b">Browse prints</text>
+<text x="421" y="206" font-weight="500" font-size="22" fill="#c93d0b">→</text>
+<rect x="453" y="144" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="473" y="170" font-weight="600" font-size="12" fill="#a8340d">MB06   /   STOREFRONT</text>
+<text x="473" y="198" font-weight="600" font-size="18" fill="#121211">Product catalog</text>
+<text x="473" y="249" font-weight="500" font-size="14" fill="#55524b">Choose an edition</text>
+<text x="826" y="206" font-weight="500" font-size="22" fill="#c93d0b">→</text>
+<rect x="858" y="144" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="878" y="170" font-weight="600" font-size="12" fill="#a8340d">MB07   /   STOREFRONT</text>
+<text x="878" y="198" font-weight="600" font-size="18" fill="#121211">Product detail</text>
+<text x="878" y="249" font-weight="500" font-size="14" fill="#55524b">Sign in and add</text>
+<text x="1033" y="291" font-weight="500" font-size="22" fill="#c93d0b">↓</text>
+<rect x="858" y="308" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="878" y="334" font-weight="600" font-size="12" fill="#a8340d">MB09   /   ACCOUNT</text>
+<text x="878" y="362" font-weight="600" font-size="18" fill="#121211">Cart</text>
+<text x="878" y="413" font-weight="500" font-size="14" fill="#55524b">Review delivery</text>
+<text x="828" y="370" font-weight="500" font-size="22" fill="#c93d0b">←</text>
+<rect x="453" y="308" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="473" y="334" font-weight="600" font-size="12" fill="#a8340d">MB10   /   ACCOUNT</text>
+<text x="473" y="362" font-weight="600" font-size="18" fill="#121211">Checkout</text>
+<text x="473" y="413" font-weight="500" font-size="14" fill="#55524b">Place demo order</text>
+<text x="423" y="370" font-weight="500" font-size="22" fill="#c93d0b">←</text>
+<rect x="48" y="308" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="68" y="334" font-weight="600" font-size="12" fill="#a8340d">MB14-pending   /   ACCOUNT</text>
+<text x="68" y="362" font-weight="600" font-size="18" fill="#121211">Order payment · pending</text>
+<text x="68" y="413" font-weight="500" font-size="14" fill="#55524b">Create mock attempt</text>
+<text x="223" y="455" font-weight="500" font-size="22" fill="#c93d0b">↓</text>
+<rect x="48" y="472" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="68" y="498" font-weight="600" font-size="12" fill="#a8340d">MB14-attempt   /   ACCOUNT</text>
+<text x="68" y="526" font-weight="600" font-size="18" fill="#121211">Order payment · attempt</text>
+<text x="68" y="577" font-weight="500" font-size="14" fill="#55524b">Simulate success</text>
+<text x="421" y="534" font-weight="500" font-size="22" fill="#c93d0b">→</text>
+<rect x="453" y="472" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="473" y="498" font-weight="600" font-size="12" fill="#a8340d">MB14   /   ACCOUNT</text>
+<text x="473" y="526" font-weight="600" font-size="18" fill="#121211">Order payment</text>
+<text x="473" y="577" font-weight="500" font-size="14" fill="#55524b">Open order</text>
+<text x="826" y="534" font-weight="500" font-size="22" fill="#c93d0b">→</text>
+<rect x="858" y="472" width="368" height="124" rx="15" fill="#ffffff" stroke="#cfcbc2" stroke-width="1"/>
+<text x="878" y="498" font-weight="600" font-size="12" fill="#a8340d">MB13   /   ACCOUNT</text>
+<text x="878" y="526" font-weight="600" font-size="18" fill="#121211">Orders detail</text>
+<text x="878" y="577" font-weight="500" font-size="14" fill="#55524b">End of walkthrough</text>
+<text x="48" y="669" font-weight="500" font-size="15" fill="#504c45">Guest cart actions require sign-in. The simulator can also fail or cancel an attempt. A paid order stops retries.</text></svg>

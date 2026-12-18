@@ -1,0 +1,18 @@
+flowchart TD
+  n0["MB01 · Marketplace home"]
+  n1["MB06 · Product catalog"]
+  n0 -->|Browse prints| n1
+  n2["MB07 · Product detail"]
+  n1 -->|Choose an edition| n2
+  n3["MB09 · Cart"]
+  n2 -->|Sign in and add| n3
+  n4["MB10 · Checkout"]
+  n3 -->|Review delivery| n4
+  n5["MB14-pending · Order payment · pending"]
+  n4 -->|Place demo order| n5
+  n6["MB14-attempt · Order payment · attempt"]
+  n5 -->|Create mock attempt| n6
+  n7["MB14 · Order payment"]
+  n6 -->|Simulate success| n7
+  n8["MB13 · Orders detail"]
+  n7 -->|Open order| n8

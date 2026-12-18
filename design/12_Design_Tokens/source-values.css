@@ -1,0 +1,13 @@
+/* Exact elevation and corner values from globals.css. */
+:root {
+  --elevation: light-dark(rgb(18 18 17 / 0.12), rgb(0 0 0 / 0.42));
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+  --shadow-xs: 0 1px 1px rgb(18 18 17 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(18 18 17 / 0.04), 0 1px 1px rgb(18 18 17 / 0.03);
+  --shadow-md: 0 1px 2px rgb(18 18 17 / 0.05), 0 6px 16px -6px rgb(18 18 17 / 0.10);
+  --shadow-lg: 0 2px 4px rgb(18 18 17 / 0.04), 0 18px 40px -16px var(--elevation);
+  --shadow-xl: 0 4px 8px rgb(18 18 17 / 0.05), 0 28px 60px -24px var(--elevation);
+  --shadow-2xl: 0 40px 80px -32px rgb(18 18 17 / 0.35);
+}

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2132" height="1740" viewBox="0 0 2132 1740" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#f7f5f0"/><text x="48" y="50" font-weight="600" font-size="14" fill="#a8340d">MALLBYTE    /    APPLICATION MAP</text>
+<text x="48" y="112" font-weight="600" font-size="38" fill="#121211">One storefront, five route groups</text>
+<text x="48" y="151" font-weight="500" font-size="17" fill="#1c1b19">Each path is relative to /[locale]. Account includes seller applications. Operations has its own warehouse route.</text>
+<rect x="48" y="207" width="388" height="66" rx="12" fill="#121211" stroke="none" stroke-width="1"/>
+<text x="66" y="247" font-weight="600" font-size="21" fill="#ffffff">Storefront   /   7</text>
+<rect x="48" y="286" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="309" font-weight="600" font-size="15" fill="#121211">MB01   Marketplace home</text>
+<text x="62" y="332" font-weight="500" font-size="13" fill="#55524b">/</text>
+<rect x="48" y="356" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="379" font-weight="600" font-size="15" fill="#121211">MB02   Unknown route</text>
+<text x="62" y="402" font-weight="500" font-size="13" fill="#55524b">/[...rest]</text>
+<rect x="48" y="426" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="449" font-weight="600" font-size="15" fill="#121211">MB03   Email sign-in</text>
+<text x="62" y="472" font-weight="500" font-size="13" fill="#55524b">/auth</text>
+<rect x="48" y="496" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="519" font-weight="600" font-size="15" fill="#121211">MB04   Frequently asked questions</text>
+<text x="62" y="542" font-weight="500" font-size="13" fill="#55524b">/faq</text>
+<rect x="48" y="566" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="589" font-weight="600" font-size="15" fill="#121211">MB05   Published article</text>
+<text x="62" y="612" font-weight="500" font-size="13" fill="#55524b">/pages/[slug]</text>
+<rect x="48" y="636" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="659" font-weight="600" font-size="15" fill="#121211">MB06   Product catalog</text>
+<text x="62" y="682" font-weight="500" font-size="13" fill="#55524b">/products</text>
+<rect x="48" y="706" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="62" y="729" font-weight="600" font-size="15" fill="#121211">MB07   Product detail</text>
+<text x="62" y="752" font-weight="500" font-size="13" fill="#55524b">/products/[id]</text>
+<rect x="458" y="207" width="388" height="66" rx="12" fill="#121211" stroke="none" stroke-width="1"/>
+<text x="476" y="247" font-weight="600" font-size="21" fill="#ffffff">Account   /   17</text>
+<rect x="458" y="286" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="309" font-weight="600" font-size="15" fill="#121211">MB08   Addresses</text>
+<text x="472" y="332" font-weight="500" font-size="13" fill="#55524b">/addresses</text>
+<rect x="458" y="356" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="379" font-weight="600" font-size="15" fill="#121211">MB09   Cart</text>
+<text x="472" y="402" font-weight="500" font-size="13" fill="#55524b">/cart</text>
+<rect x="458" y="426" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="449" font-weight="600" font-size="15" fill="#121211">MB10   Checkout</text>
+<text x="472" y="472" font-weight="500" font-size="13" fill="#55524b">/checkout</text>
+<rect x="458" y="496" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="519" font-weight="600" font-size="15" fill="#121211">MB11   Notifications</text>
+<text x="472" y="542" font-weight="500" font-size="13" fill="#55524b">/notifications</text>
+<rect x="458" y="566" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="589" font-weight="600" font-size="15" fill="#121211">MB12   Orders</text>
+<text x="472" y="612" font-weight="500" font-size="13" fill="#55524b">/orders</text>
+<rect x="458" y="636" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="659" font-weight="600" font-size="15" fill="#121211">MB13   Orders detail</text>
+<text x="472" y="682" font-weight="500" font-size="13" fill="#55524b">/orders/[id]</text>
+<rect x="458" y="706" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="729" font-weight="600" font-size="15" fill="#121211">MB14   Order payment</text>
+<text x="472" y="752" font-weight="500" font-size="13" fill="#55524b">/orders/[id]/payment</text>
+<rect x="458" y="776" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="799" font-weight="600" font-size="15" fill="#121211">MB15   Request a return</text>
+<text x="472" y="822" font-weight="500" font-size="13" fill="#55524b">/orders/[id]/return</text>
+<rect x="458" y="846" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="869" font-weight="600" font-size="15" fill="#121211">MB16   Profile</text>
+<text x="472" y="892" font-weight="500" font-size="13" fill="#55524b">/profile</text>
+<rect x="458" y="916" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="939" font-weight="600" font-size="15" fill="#121211">MB17   Recently viewed</text>
+<text x="472" y="962" font-weight="500" font-size="13" fill="#55524b">/recently-viewed</text>
+<rect x="458" y="986" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1009" font-weight="600" font-size="15" fill="#121211">MB18   Returns</text>
+<text x="472" y="1032" font-weight="500" font-size="13" fill="#55524b">/returns</text>
+<rect x="458" y="1056" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1079" font-weight="600" font-size="15" fill="#121211">MB19   Returns detail</text>
+<text x="472" y="1102" font-weight="500" font-size="13" fill="#55524b">/returns/[id]</text>
+<rect x="458" y="1126" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1149" font-weight="600" font-size="15" fill="#121211">MB20   Apply</text>
+<text x="472" y="1172" font-weight="500" font-size="13" fill="#55524b">/seller/apply</text>
+<rect x="458" y="1196" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1219" font-weight="600" font-size="15" fill="#121211">MB21   Status</text>
+<text x="472" y="1242" font-weight="500" font-size="13" fill="#55524b">/seller/status</text>
+<rect x="458" y="1266" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1289" font-weight="600" font-size="15" fill="#121211">MB22   Support</text>
+<text x="472" y="1312" font-weight="500" font-size="13" fill="#55524b">/support</text>
+<rect x="458" y="1336" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1359" font-weight="600" font-size="15" fill="#121211">MB23   Support tickets detail</text>
+<text x="472" y="1382" font-weight="500" font-size="13" fill="#55524b">/support/tickets/[id]</text>
+<rect x="458" y="1406" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="472" y="1429" font-weight="600" font-size="15" fill="#121211">MB24   Wishlist</text>
+<text x="472" y="1452" font-weight="500" font-size="13" fill="#55524b">/wishlist</text>
+<rect x="868" y="207" width="388" height="66" rx="12" fill="#121211" stroke="none" stroke-width="1"/>
+<text x="886" y="247" font-weight="600" font-size="21" fill="#ffffff">Seller   /   13</text>
+<rect x="868" y="286" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="309" font-weight="600" font-size="15" fill="#121211">MB25   Analytics</text>
+<text x="882" y="332" font-weight="500" font-size="13" fill="#55524b">/seller/analytics</text>
+<rect x="868" y="356" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="379" font-weight="600" font-size="15" fill="#121211">MB26   Dashboard</text>
+<text x="882" y="402" font-weight="500" font-size="13" fill="#55524b">/seller/dashboard</text>
+<rect x="868" y="426" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="449" font-weight="600" font-size="15" fill="#121211">MB27   Finance</text>
+<text x="882" y="472" font-weight="500" font-size="13" fill="#55524b">/seller/finance</text>
+<rect x="868" y="496" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="519" font-weight="600" font-size="15" fill="#121211">MB28   Offboarding</text>
+<text x="882" y="542" font-weight="500" font-size="13" fill="#55524b">/seller/offboarding</text>
+<rect x="868" y="566" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="589" font-weight="600" font-size="15" fill="#121211">MB29   Orders</text>
+<text x="882" y="612" font-weight="500" font-size="13" fill="#55524b">/seller/orders</text>
+<rect x="868" y="636" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="659" font-weight="600" font-size="15" fill="#121211">MB30   Orders detail</text>
+<text x="882" y="682" font-weight="500" font-size="13" fill="#55524b">/seller/orders/[id]</text>
+<rect x="868" y="706" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="729" font-weight="600" font-size="15" fill="#121211">MB31   Products</text>
+<text x="882" y="752" font-weight="500" font-size="13" fill="#55524b">/seller/products</text>
+<rect x="868" y="776" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="799" font-weight="600" font-size="15" fill="#121211">MB32   Products detail</text>
+<text x="882" y="822" font-weight="500" font-size="13" fill="#55524b">/seller/products/[id]</text>
+<rect x="868" y="846" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="869" font-weight="600" font-size="15" fill="#121211">MB33   Edit product</text>
+<text x="882" y="892" font-weight="500" font-size="13" fill="#55524b">/seller/products/[id]/edit</text>
+<rect x="868" y="916" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="939" font-weight="600" font-size="15" fill="#121211">MB34   New product</text>
+<text x="882" y="962" font-weight="500" font-size="13" fill="#55524b">/seller/products/new</text>
+<rect x="868" y="986" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="1009" font-weight="600" font-size="15" fill="#121211">MB35   Returns</text>
+<text x="882" y="1032" font-weight="500" font-size="13" fill="#55524b">/seller/returns</text>
+<rect x="868" y="1056" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="1079" font-weight="600" font-size="15" fill="#121211">MB36   Returns detail</text>
+<text x="882" y="1102" font-weight="500" font-size="13" fill="#55524b">/seller/returns/[id]</text>
+<rect x="868" y="1126" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="882" y="1149" font-weight="600" font-size="15" fill="#121211">MB37   Store</text>
+<text x="882" y="1172" font-weight="500" font-size="13" fill="#55524b">/seller/store</text>
+<rect x="1278" y="207" width="388" height="66" rx="12" fill="#121211" stroke="none" stroke-width="1"/>
+<text x="1296" y="247" font-weight="600" font-size="21" fill="#ffffff">Administration   /   20</text>
+<rect x="1278" y="286" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="309" font-weight="600" font-size="15" fill="#121211">MB38   Control center</text>
+<text x="1292" y="332" font-weight="500" font-size="13" fill="#55524b">/admin</text>
+<rect x="1278" y="356" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="379" font-weight="600" font-size="15" fill="#121211">MB39   Analytics</text>
+<text x="1292" y="402" font-weight="500" font-size="13" fill="#55524b">/admin/analytics</text>
+<rect x="1278" y="426" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="449" font-weight="600" font-size="15" fill="#121211">MB40   Categories</text>
+<text x="1292" y="472" font-weight="500" font-size="13" fill="#55524b">/admin/categories</text>
+<rect x="1278" y="496" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="519" font-weight="600" font-size="15" fill="#121211">MB41   Content</text>
+<text x="1292" y="542" font-weight="500" font-size="13" fill="#55524b">/admin/content</text>
+<rect x="1278" y="566" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="589" font-weight="600" font-size="15" fill="#121211">MB42   Platform finance</text>
+<text x="1292" y="612" font-weight="500" font-size="13" fill="#55524b">/admin/finance</text>
+<rect x="1278" y="636" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="659" font-weight="600" font-size="15" fill="#121211">MB43   Financial workspace</text>
+<text x="1292" y="682" font-weight="500" font-size="13" fill="#55524b">/admin/financial</text>
+<rect x="1278" y="706" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="729" font-weight="600" font-size="15" fill="#121211">MB44   Inventory</text>
+<text x="1292" y="752" font-weight="500" font-size="13" fill="#55524b">/admin/inventory</text>
+<rect x="1278" y="776" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="799" font-weight="600" font-size="15" fill="#121211">MB45   Monitoring</text>
+<text x="1292" y="822" font-weight="500" font-size="13" fill="#55524b">/admin/monitoring</text>
+<rect x="1278" y="846" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="869" font-weight="600" font-size="15" fill="#121211">MB46   Observability</text>
+<text x="1292" y="892" font-weight="500" font-size="13" fill="#55524b">/admin/observability</text>
+<rect x="1278" y="916" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="939" font-weight="600" font-size="15" fill="#121211">MB47   Operations workbench</text>
+<text x="1292" y="962" font-weight="500" font-size="13" fill="#55524b">/admin/observability/workflows</text>
+<rect x="1278" y="986" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1009" font-weight="600" font-size="15" fill="#121211">MB48   Orders</text>
+<text x="1292" y="1032" font-weight="500" font-size="13" fill="#55524b">/admin/orders</text>
+<rect x="1278" y="1056" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1079" font-weight="600" font-size="15" fill="#121211">MB49   Returns</text>
+<text x="1292" y="1102" font-weight="500" font-size="13" fill="#55524b">/admin/returns</text>
+<rect x="1278" y="1126" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1149" font-weight="600" font-size="15" fill="#121211">MB50   Returns detail</text>
+<text x="1292" y="1172" font-weight="500" font-size="13" fill="#55524b">/admin/returns/[id]</text>
+<rect x="1278" y="1196" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1219" font-weight="600" font-size="15" fill="#121211">MB51   Sellers</text>
+<text x="1292" y="1242" font-weight="500" font-size="13" fill="#55524b">/admin/sellers</text>
+<rect x="1278" y="1266" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1289" font-weight="600" font-size="15" fill="#121211">MB52   Sellers detail</text>
+<text x="1292" y="1312" font-weight="500" font-size="13" fill="#55524b">/admin/sellers/[id]</text>
+<rect x="1278" y="1336" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1359" font-weight="600" font-size="15" fill="#121211">MB53   Sellers offboarding</text>
+<text x="1292" y="1382" font-weight="500" font-size="13" fill="#55524b">/admin/sellers/offboarding</text>
+<rect x="1278" y="1406" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1429" font-weight="600" font-size="15" fill="#121211">MB54   Shipments</text>
+<text x="1292" y="1452" font-weight="500" font-size="13" fill="#55524b">/admin/shipments</text>
+<rect x="1278" y="1476" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1499" font-weight="600" font-size="15" fill="#121211">MB55   Shipments detail</text>
+<text x="1292" y="1522" font-weight="500" font-size="13" fill="#55524b">/admin/shipments/[id]</text>
+<rect x="1278" y="1546" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1569" font-weight="600" font-size="15" fill="#121211">MB56   Super Admin Console</text>
+<text x="1292" y="1592" font-weight="500" font-size="13" fill="#55524b">/admin/super</text>
+<rect x="1278" y="1616" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1292" y="1639" font-weight="600" font-size="15" fill="#121211">MB57   Users</text>
+<text x="1292" y="1662" font-weight="500" font-size="13" fill="#55524b">/admin/users</text>
+<rect x="1688" y="207" width="388" height="66" rx="12" fill="#121211" stroke="none" stroke-width="1"/>
+<text x="1706" y="247" font-weight="600" font-size="21" fill="#ffffff">Operations   /   1</text>
+<rect x="1688" y="286" width="388" height="62" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1702" y="309" font-weight="600" font-size="15" fill="#121211">MB58   Warehouse transfers</text>
+<text x="1702" y="332" font-weight="500" font-size="13" fill="#55524b">/warehouse/transfers</text></svg>

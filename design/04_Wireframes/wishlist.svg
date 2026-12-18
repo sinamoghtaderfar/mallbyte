@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1459" viewBox="0 0 1440 1459" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><rect x="0" y="0" width="1440" height="123" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="0" y="122" width="1440" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="23" width="32" height="32" rx="10.666666666666666" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="90" y="49.3" font-weight="600" font-size="21" fill="#252b2f">mallbyte</text>
+<rect x="227.7" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="211.7" y="15" width="607.3" height="48" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="255.7" y="32.28" width="507.29999999999995" height="8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="775" y="19" width="40" height="40" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="786.5" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="859" y="16" width="160.1" height="46" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="870" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="895" y="36.48" width="48.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="951" y="33" width="12" height="12" rx="4" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="987" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1041" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1087" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1131" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1159" y="46" font-weight="500" font-size="14" fill="#252b2f">Cart</text>
+<rect x="1195.5" y="29.8" width="18.4" height="18.4" rx="9.2" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="1202.3" y="44.3" font-weight="600" font-size="11" fill="#252b2f">1</text>
+<rect x="1232.9" y="23" width="32" height="32" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="1244.4" y="45" font-weight="600" font-size="12" fill="#252b2f">N</text>
+<text x="1272.9" y="46" font-weight="500" font-size="14" fill="#252b2f">Account</text>
+<rect x="1361" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="52" y="103" font-weight="500" font-size="14" fill="#252b2f">Home</text>
+<text x="118.3" y="103" font-weight="500" font-size="14" fill="#252b2f">Products</text>
+<text x="205.2" y="103" font-weight="500" font-size="14" fill="#252b2f">Orders</text>
+<text x="277.5" y="103" font-weight="500" font-size="14" fill="#252b2f">Support</text>
+<text x="358.3" y="103" font-weight="500" font-size="14" fill="#252b2f">FAQ</text>
+<text x="413.1" y="103" font-weight="500" font-size="14" fill="#252b2f">Profile</text>
+<rect x="60" y="168.76" width="114.6" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="60" y="191.56" width="82.9" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="60" y="239" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="254" font-weight="400" font-size="14" fill="#252b2f">Overview</text>
+<rect x="60" y="283" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="298" font-weight="400" font-size="14" fill="#252b2f">Orders</text>
+<rect x="48" y="315" width="232" height="40" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="60" y="327" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="342" font-weight="500" font-size="14" fill="#252b2f">Wishlist</text>
+<rect x="60" y="371" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="386" font-weight="400" font-size="14" fill="#252b2f">Addresses</text>
+<rect x="60" y="415" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="430" font-weight="400" font-size="14" fill="#252b2f">Returns</text>
+<rect x="60" y="459" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="474" font-weight="400" font-size="14" fill="#252b2f">Notifications</text>
+<rect x="60" y="503" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="518" font-weight="400" font-size="14" fill="#252b2f">Support</text>
+<rect x="60" y="547" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="86" y="562" font-weight="400" font-size="14" fill="#252b2f">Recently viewed</text>
+<rect x="320" y="163" width="1072" height="801.1" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="353" y="201.76" width="69.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="353" y="254.5" font-weight="400" font-size="22" fill="#252b2f">Saved products</text>
+<rect x="353" y="284.78000000000003" width="181.4" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="353" y="322.78000000000003" width="110" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="353" y="367.3" width="319.3" height="399.2" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="353" y="367.3" width="319.3" height="399.2" rx="9" fill="#d9dde0" stroke="#adb4b7" stroke-width="1"/>
+<text x="365" y="390.3" font-weight="500" font-size="11" fill="#5b6268">Image</text>
+<text x="353" y="795.5" font-weight="500" font-size="15" fill="#252b2f">Moon Transit in Sage · Art Print No. 1</text>
+<rect x="353" y="810.58" width="55.6" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="353" y="835.1" width="319.3" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="488.1" y="859.1" font-weight="500" font-size="13" fill="#252b2f">Remove</text>
+<rect x="696.3" y="367.3" width="319.3" height="399.2" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="696.3" y="367.3" width="319.3" height="399.2" rx="9" fill="#d9dde0" stroke="#adb4b7" stroke-width="1"/>
+<text x="708.3" y="390.3" font-weight="500" font-size="11" fill="#5b6268">Image</text>
+<text x="696.3" y="795.5" font-weight="500" font-size="15" fill="#252b2f">Tide Pool in Indigo · Art Print No. 5</text>
+<rect x="696.3" y="810.58" width="67.5" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="696.3" y="835.1" width="319.3" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="831.4" y="859.1" font-weight="500" font-size="13" fill="#252b2f">Remove</text>
+<rect x="1039.7" y="367.3" width="319.3" height="399.2" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="1039.7" y="367.3" width="319.3" height="399.2" rx="9" fill="#d9dde0" stroke="#adb4b7" stroke-width="1"/>
+<text x="1051.7" y="390.3" font-weight="500" font-size="11" fill="#5b6268">Image</text>
+<text x="1039.7" y="795.5" font-weight="500" font-size="15" fill="#252b2f">Garden Arcade in Ochre · Art Print No. 5</text>
+<rect x="1039.7" y="810.58" width="55.6" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1039.7" y="835.1" width="319.3" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1174.8" y="859.1" font-weight="500" font-size="13" fill="#252b2f">Remove</text>
+<rect x="353" y="895.1" width="78.5" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="366" y="919.1" font-weight="500" font-size="13" fill="#252b2f">Previous</text>
+<rect x="834.4" y="910.58" width="66.8" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1304.1" y="895.1" width="54.9" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1317.1" y="919.1" font-weight="500" font-size="13" fill="#252b2f">Next</text>
+<rect x="0" y="1028.1" width="1440" height="431.1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="1098.1" width="32" height="32" rx="10.666666666666666" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="90" y="1124.3" font-weight="600" font-size="21" fill="#252b2f">mallbyte</text>
+<text x="48" y="1189.1" font-weight="400" font-size="22" fill="#252b2f">Independent makers.</text>
+<text x="48" y="1223.6" font-weight="400" font-size="22" fill="#252b2f">One considered marketplace.</text>
+<rect x="48" y="1255.68" width="357" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="48" y="1279.68" width="225" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="606.5" y="1097.86" width="40.5" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="606.5" y="1149.1" font-weight="400" font-size="14" fill="#252b2f">All products</text>
+<text x="606.5" y="1189.1" font-weight="400" font-size="14" fill="#252b2f">New arrivals</text>
+<text x="606.5" y="1229.1" font-weight="400" font-size="14" fill="#252b2f">On sale</text>
+<text x="606.5" y="1269.1" font-weight="400" font-size="14" fill="#252b2f">Wishlist</text>
+<rect x="879" y="1097.86" width="37.1" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="879" y="1149.1" font-weight="400" font-size="14" fill="#252b2f">Help centre</text>
+<text x="879" y="1189.1" font-weight="400" font-size="14" fill="#252b2f">Contact support</text>
+<text x="879" y="1229.1" font-weight="400" font-size="14" fill="#252b2f">Orders</text>
+<text x="879" y="1269.1" font-weight="400" font-size="14" fill="#252b2f">Returns</text>
+<rect x="1151.5" y="1097.86" width="36" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="1151.5" y="1149.1" font-weight="400" font-size="14" fill="#252b2f">Become a seller</text>
+<text x="1151.5" y="1189.1" font-weight="400" font-size="14" fill="#252b2f">Application status</text>
+<text x="1151.5" y="1229.1" font-weight="400" font-size="14" fill="#252b2f">Seller dashboard</text>
+<rect x="48" y="1350.2" width="1344" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="1394.96" width="200.8" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="1217" y="1404.2" font-weight="400" font-size="14" fill="#252b2f">Products</text>
+<text x="1294.3" y="1404.2" font-weight="400" font-size="14" fill="#252b2f">FAQ</text>
+<text x="1340.6" y="1404.2" font-weight="400" font-size="14" fill="#252b2f">Support</text></svg>

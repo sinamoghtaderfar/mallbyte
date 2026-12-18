@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;padding:24px;color:var(--figma-color-text,#181714);background:var(--figma-color-bg,#faf9f6);font:13px/1.45 Inter,Arial,sans-serif}h1{font-size:22px;letter-spacing:-.7px;margin:0 0 7px}b{color:#e25a27}p{margin:5px 0 16px}select,button,input[type=file]{font:inherit;width:100%;margin:5px 0 12px}select,button{padding:10px;border-radius:8px}button{background:#a8340d;color:#fff;border:0;cursor:pointer;font-weight:600}button:disabled{opacity:.5}#msg{font-size:12px;max-height:85px;overflow:auto}label{display:block;font-weight:500}</style>
+<h1>mallbyte<b>.</b> Design importer</h1>
+<p>Choose <strong>Mallbyte.design.json</strong> from 01_Figma. Start with a preview in an empty design file.</p>
+<label>Local design file<input type="file" id="file" accept=".json"></label>
+<label>Import scope<select id="scope"><option value="preview">Preview · 5 screens and a linked path</option><option value="library">Foundations and component samples</option><option value="routes">58 routes, wireframes and flows</option><option value="responsive">Responsive and interaction states</option><option value="journeys">22 linked journeys</option><option value="full">Complete set · large file</option></select></label>
+<label><input id="single" type="checkbox" checked> Use current page only for limited plans</label>
+<button id="go" disabled>Create editable designs</button><div id="msg" role="status">Runs locally. No network access.</div>
+<script>
+const $=id=>document.getElementById(id)
+$('file').onchange=()=>{$('go').disabled=!$('file').files[0]}
+$('go').onclick=async()=>{try{$('go').disabled=true;$('msg').textContent='Reading data…';const data=JSON.parse(await $('file').files[0].text());if(data.version!=='MB-58adaeb-v1')throw Error('Choose Mallbyte.design.json');parent.postMessage({pluginMessage:{type:'import',data,scope:$('scope').value,single:$('single').checked}},'*')}catch(e){$('msg').textContent=e.message;$('go').disabled=false}}
+window.onmessage=e=>{const m=e.data.pluginMessage;if(!m)return;$('msg').textContent=m.text;if(m.error)$('go').disabled=false;if(m.done){$('go').textContent='Close importer';$('go').disabled=false;$('go').onclick=()=>parent.postMessage({pluginMessage:{type:'close'}},'*')}}
+</script>

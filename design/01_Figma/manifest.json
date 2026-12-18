@@ -1,0 +1,16 @@
+{
+  "name": "Mallbyte • Ink & Ember",
+  "id": "1649518031000025810",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma"
+  ],
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}

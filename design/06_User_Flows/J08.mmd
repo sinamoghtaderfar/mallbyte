@@ -1,0 +1,12 @@
+flowchart TD
+  n0["MB16 · Profile"]
+  n1["MB20 · Apply"]
+  n0 -->|Apply to sell| n1
+  n2["MB21 · Status"]
+  n1 -->|Review status entry| n2
+  n3["MB21-approved · Status · approved"]
+  n2 -->|Switch to approved example| n3
+  n4["MB26 · Dashboard"]
+  n3 -->|Enter studio| n4
+  n5["MB37 · Store"]
+  n4 -->|Edit store| n5
