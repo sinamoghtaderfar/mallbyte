@@ -1,0 +1,394 @@
+[
+  {
+    "id": "J01",
+    "name": "Buy a print",
+    "keys": [
+      "home",
+      "products",
+      "products-detail",
+      "cart",
+      "checkout",
+      "orders-detail-payment--pending",
+      "orders-detail-payment--attempt",
+      "orders-detail-payment",
+      "orders-detail"
+    ],
+    "steps": [
+      "Browse prints",
+      "Choose an edition",
+      "Sign in and add",
+      "Review delivery",
+      "Place demo order",
+      "Create mock attempt",
+      "Simulate success",
+      "Open order"
+    ],
+    "note": "Guest cart actions require sign-in. The simulator can also fail or cancel an attempt. A paid order stops retries."
+  },
+  {
+    "id": "J02",
+    "name": "Sign in and manage an account",
+    "keys": [
+      "auth",
+      "auth--code",
+      "profile",
+      "addresses",
+      "notifications"
+    ],
+    "steps": [
+      "Request email code",
+      "Verify demo identity",
+      "Review address book",
+      "Manage notifications"
+    ],
+    "note": "The email step can create an account. Privileged users may need a password, authenticator setup, a factor or recovery code."
+  },
+  {
+    "id": "J03",
+    "name": "Search and narrow",
+    "keys": [
+      "home",
+      "products--search",
+      "products--category",
+      "products--sort",
+      "products--empty",
+      "products"
+    ],
+    "steps": [
+      "Search Garden",
+      "Choose a category",
+      "Sort by price",
+      "Try an unmatched query",
+      "Clear filters"
+    ],
+    "note": "Search uses a GET query. Category, price, stock and ordering share the catalog route. The examples demonstrate independent result sets."
+  },
+  {
+    "id": "J04",
+    "name": "Save for later",
+    "keys": [
+      "products",
+      "products-detail",
+      "wishlist",
+      "cart"
+    ],
+    "steps": [
+      "Inspect a print",
+      "Save as customer",
+      "Review saved item in bag"
+    ],
+    "note": "Sign in before saving. An unavailable item needs a fresh stock check before adding."
+  },
+  {
+    "id": "J05",
+    "name": "Track an order",
+    "keys": [
+      "profile",
+      "orders",
+      "orders-detail",
+      "support",
+      "support-tickets-detail"
+    ],
+    "steps": [
+      "Open orders",
+      "Read progress",
+      "Ask for help",
+      "Read ticket"
+    ],
+    "note": "Use shipment and order history for context. The ticket is a separate demonstration record."
+  },
+  {
+    "id": "J06",
+    "name": "Request a return",
+    "keys": [
+      "orders",
+      "orders-detail",
+      "orders-detail-return",
+      "returns",
+      "returns-detail"
+    ],
+    "steps": [
+      "Inspect a delivery",
+      "Check eligibility",
+      "Review submitted requests",
+      "Inspect resolution"
+    ],
+    "note": "Only delivered quantities still eligible for return can be selected. The last two screens show an existing resolved example."
+  },
+  {
+    "id": "J07",
+    "name": "Customer support",
+    "keys": [
+      "support",
+      "support-tickets-detail",
+      "notifications"
+    ],
+    "steps": [
+      "Open thread",
+      "Check updates"
+    ],
+    "note": "Category, message and attachments provide context. Agents have separate assignment and internal-note permissions."
+  },
+  {
+    "id": "J08",
+    "name": "Become a seller",
+    "keys": [
+      "profile",
+      "seller-apply",
+      "seller-status",
+      "seller-status--approved",
+      "seller-dashboard",
+      "seller-store"
+    ],
+    "steps": [
+      "Apply to sell",
+      "Review status entry",
+      "Switch to approved example",
+      "Enter studio",
+      "Edit store"
+    ],
+    "note": "The first status screen is the no-application branch. Approval requires a separate administrative decision."
+  },
+  {
+    "id": "J09",
+    "name": "Publish a product",
+    "keys": [
+      "seller-dashboard",
+      "seller-products",
+      "seller-products-new",
+      "seller-products-detail",
+      "seller-products-detail-edit",
+      "seller-products-detail-edit--translations"
+    ],
+    "steps": [
+      "Open catalog",
+      "Add a product",
+      "Inspect saved example",
+      "Edit fields",
+      "Manage translations"
+    ],
+    "note": "A saved product may require moderation. Translation visibility depends on the selected publication state and permissions."
+  },
+  {
+    "id": "J10",
+    "name": "Fulfil an order",
+    "keys": [
+      "seller-dashboard",
+      "seller-orders",
+      "seller-orders-detail",
+      "seller-returns",
+      "seller-returns-detail"
+    ],
+    "steps": [
+      "Open fulfilment",
+      "Inspect order",
+      "Review returns queue",
+      "Inspect request"
+    ],
+    "note": "Seller scope limits items and status transitions. A completed sale need not offer another fulfilment action."
+  },
+  {
+    "id": "J11",
+    "name": "Manage identities",
+    "keys": [
+      "admin",
+      "admin-users",
+      "admin-users--dialog",
+      "admin-super--roles",
+      "admin-super--audit"
+    ],
+    "steps": [
+      "Open user management",
+      "Inspect user",
+      "Review permissions",
+      "Review audit history"
+    ],
+    "note": "User detail and role administration are separate actions. System roles and superuser controls have additional restrictions."
+  },
+  {
+    "id": "J12",
+    "name": "Moderate products",
+    "keys": [
+      "admin",
+      "admin-super",
+      "admin-super--products",
+      "admin-categories"
+    ],
+    "steps": [
+      "Open console",
+      "Review product queue",
+      "Inspect taxonomy"
+    ],
+    "note": "The seed may leave the moderation queue empty. Category management is a separate workspace."
+  },
+  {
+    "id": "J13",
+    "name": "Inventory movement",
+    "keys": [
+      "admin",
+      "admin-inventory",
+      "admin-inventory--adjust",
+      "warehouse-transfers"
+    ],
+    "steps": [
+      "Review stock",
+      "Inspect adjustment",
+      "Open transfers"
+    ],
+    "note": "An adjustment and a transfer are alternative tasks. Confirm the warehouse, quantity and reason before committing either."
+  },
+  {
+    "id": "J14",
+    "name": "Finance and BI",
+    "keys": [
+      "admin",
+      "admin-financial",
+      "admin-analytics",
+      "admin-finance",
+      "admin-monitoring"
+    ],
+    "steps": [
+      "Open financial operations",
+      "Compare cash flow",
+      "Inspect reconciliation",
+      "Review audit alerts"
+    ],
+    "note": "Preserve time window, currency and role scope. Summary and reconciliation answer different questions."
+  },
+  {
+    "id": "J15",
+    "name": "Navigate seller reporting",
+    "keys": [
+      "seller-dashboard",
+      "seller-analytics",
+      "seller-finance",
+      "seller-dashboard"
+    ],
+    "steps": [
+      "Review sales",
+      "Read statement",
+      "Return to overview"
+    ],
+    "note": "The seller sees their own statement. Never aggregate amounts with different currencies."
+  },
+  {
+    "id": "J16",
+    "name": "Resolve an incident",
+    "keys": [
+      "admin",
+      "admin-observability",
+      "admin-observability--alerts",
+      "admin-observability-workflows",
+      "admin-observability-workflows--operations"
+    ],
+    "steps": [
+      "Review health",
+      "Inspect alerts",
+      "Triage incident",
+      "Review operations"
+    ],
+    "note": "Operational changes require their own permission and approval. The prototype stops at review."
+  },
+  {
+    "id": "J17",
+    "name": "Editorial workflow",
+    "keys": [
+      "admin",
+      "admin-content",
+      "admin-content--editor",
+      "admin-content--banners",
+      "home"
+    ],
+    "steps": [
+      "Open library",
+      "Create draft",
+      "Review banner library",
+      "Inspect storefront"
+    ],
+    "note": "Draft, publish and archive are separate decisions. The home screen shows a seeded published banner."
+  },
+  {
+    "id": "J18",
+    "name": "Shipment and returns",
+    "keys": [
+      "admin-orders",
+      "admin-shipments",
+      "admin-shipments-detail",
+      "admin-returns",
+      "admin-returns-detail"
+    ],
+    "steps": [
+      "Find shipment",
+      "Read timeline",
+      "Check return queue",
+      "Inspect resolution"
+    ],
+    "note": "These screens show independent examples of operations queues. Inspect identifiers before acting."
+  },
+  {
+    "id": "J19",
+    "name": "Change language",
+    "keys": [
+      "products",
+      "products--de-light",
+      "products--tr-light",
+      "products--fa",
+      "products"
+    ],
+    "steps": [
+      "Choose German",
+      "Choose Turkish",
+      "Choose Persian",
+      "Return to English"
+    ],
+    "note": "Use the native selector in the catalog prototype. English language names stay left-to-right in the Persian interface."
+  },
+  {
+    "id": "J20",
+    "name": "Change appearance",
+    "keys": [
+      "products",
+      "products--dark",
+      "products--en-system",
+      "products"
+    ],
+    "steps": [
+      "Choose Dark",
+      "Follow the OS",
+      "Choose Light"
+    ],
+    "note": "The system reference was captured with a dark OS. The standalone prototype lets the browser resolve the live system preference."
+  },
+  {
+    "id": "J21",
+    "name": "Mobile discovery",
+    "keys": [
+      "products--375",
+      "products--menu-en",
+      "products--menu-fa",
+      "products--fa-375",
+      "products--filters"
+    ],
+    "steps": [
+      "Open menu",
+      "Inspect Persian menu",
+      "Close menu",
+      "Compare expanded filters"
+    ],
+    "note": "The final step returns to the English example. Mobile filters expand within the catalog."
+  },
+  {
+    "id": "J22",
+    "name": "Recover from catalog failure",
+    "keys": [
+      "products--loading",
+      "products--error",
+      "products"
+    ],
+    "steps": [
+      "Inspect failure",
+      "Retry with data"
+    ],
+    "note": "The loading and failure examples use delayed and failed fixture responses."
+  }
+]

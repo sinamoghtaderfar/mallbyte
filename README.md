@@ -54,6 +54,7 @@ The development project publishes only two loopback ports. The frontend shares a
 | Path | Contents |
 | --- | --- |
 | `frontend/` | Next.js application, feature modules, lockfile, Vitest and Playwright suites, development and production image stages |
+| [design/](design/) | UI/UX design system, editable screens, offline prototypes and bilingual portfolio studies |
 | `backend/` | Django apps and migrations, settings, Python requirements, production gateway, staging/recovery manifests and operator runbooks |
 | `.github/workflows/` | Ten migrated component workflows, full-stack CI, the pull-request CI gate and manual production delivery |
 | `compose.yaml`, `.env.example`, `scripts/` | Local project definition, environment template, credential generator and server/maintenance scripts |

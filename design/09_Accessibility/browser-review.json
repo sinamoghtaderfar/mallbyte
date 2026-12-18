@@ -1,0 +1,319 @@
+{
+  "tool": "axe-core in Playwright / reduced motion",
+  "rules": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "pages": {
+    "admin-users": {
+      "passes": 31,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "admin": {
+      "passes": 29,
+      "incomplete": [],
+      "findings": []
+    },
+    "auth": {
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "cart": {
+      "passes": 30,
+      "incomplete": [
+        "aria-prohibited-attr"
+      ],
+      "findings": []
+    },
+    "checkout": {
+      "passes": 32,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "home": {
+      "passes": 32,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "products--375": {
+      "passes": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "products--dark": {
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "products--fa-375": {
+      "passes": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "products--menu-fa": {
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "products-detail": {
+      "passes": 31,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "products": {
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    },
+    "seller-dashboard": {
+      "passes": 30,
+      "incomplete": [],
+      "findings": []
+    },
+    "warehouse-transfers": {
+      "passes": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "findings": []
+    }
+  },
+  "keyboard": [
+    {
+      "key": "products",
+      "tab": [
+        [
+          "A",
+          "Skip to content",
+          "#main-content"
+        ],
+        [
+          "A",
+          "MallByte home",
+          "/en"
+        ],
+        [
+          "INPUT",
+          "Search marketplace",
+          ""
+        ],
+        [
+          "BUTTON",
+          "Search",
+          ""
+        ],
+        [
+          "SELECT",
+          "Language",
+          ""
+        ],
+        [
+          "SELECT",
+          "Appearance",
+          ""
+        ]
+      ],
+      "appearance": [
+        "dark",
+        "dark"
+      ],
+      "path": "/fa/products?search=Garden#main-content",
+      "direction": "rtl",
+      "targets": [
+        [
+          "A",
+          120,
+          44
+        ],
+        [
+          "INPUT",
+          672,
+          48
+        ],
+        [
+          "BUTTON",
+          40,
+          40
+        ],
+        [
+          "SELECT",
+          112,
+          44
+        ],
+        [
+          "SELECT",
+          44,
+          44
+        ],
+        [
+          "A",
+          44,
+          44
+        ],
+        [
+          "A",
+          102,
+          44
+        ],
+        [
+          "A",
+          83,
+          44
+        ],
+        [
+          "A",
+          49,
+          44
+        ],
+        [
+          "A",
+          80,
+          44
+        ],
+        [
+          "A",
+          80,
+          44
+        ],
+        [
+          "A",
+          72,
+          44
+        ],
+        [
+          "A",
+          128,
+          44
+        ],
+        [
+          "A",
+          52,
+          44
+        ]
+      ]
+    },
+    {
+      "key": "products--375",
+      "tab": [
+        [
+          "A",
+          "Skip to content",
+          "#main-content"
+        ],
+        [
+          "SELECT",
+          "Language",
+          ""
+        ]
+      ],
+      "opened": "true",
+      "focusRestored": true,
+      "targets": [
+        [
+          "A",
+          124,
+          44
+        ],
+        [
+          "INPUT",
+          343,
+          48
+        ],
+        [
+          "BUTTON",
+          40,
+          40
+        ],
+        [
+          "A",
+          44,
+          44
+        ],
+        [
+          "A",
+          51,
+          44
+        ],
+        [
+          "BUTTON",
+          44,
+          44
+        ]
+      ]
+    },
+    {
+      "key": "products--fa-375",
+      "tab": [
+        [
+          "A",
+          "رفتن به محتوای اصلی",
+          "#main-content"
+        ],
+        [
+          "SELECT",
+          "زبان",
+          ""
+        ]
+      ],
+      "opened": "true",
+      "focusRestored": true,
+      "targets": [
+        [
+          "A",
+          120,
+          44
+        ],
+        [
+          "INPUT",
+          343,
+          48
+        ],
+        [
+          "BUTTON",
+          40,
+          40
+        ],
+        [
+          "A",
+          44,
+          44
+        ],
+        [
+          "A",
+          51,
+          44
+        ],
+        [
+          "BUTTON",
+          44,
+          44
+        ]
+      ]
+    }
+  ]
+}

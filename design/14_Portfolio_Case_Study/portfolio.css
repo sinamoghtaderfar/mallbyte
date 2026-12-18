@@ -1,0 +1,12 @@
+@page{size:1280px 900px;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#d8d6d1;color:#1c1b19;font-size:20px;line-height:1.48}
+.sheet{width:1280px;height:900px;margin:24px auto;position:relative;padding:0 62px;background:#f7f5f0;overflow:hidden;break-after:page}.sheet:last-child{break-after:auto}
+.head,.bottom{position:absolute;left:62px;right:62px;display:flex;align-items:center;justify-content:space-between;font:500 14px Mono,monospace;text-transform:uppercase;letter-spacing:1px}
+.head{height:88px;top:0;border-bottom:1px solid #d5d0c7}.bottom{height:54px;bottom:0;border-top:1px solid #d5d0c7;color:#625c53;font-size:12px}
+.brand{font:650 24px Geist,Arial;letter-spacing:-1px;text-transform:lowercase;display:flex;gap:12px;align-items:center}.brand img{width:32px}
+h1,h2{font:400 74px/.99 Serif,Georgia;letter-spacing:-.028em;margin:0 0 27px}h2:last-child{margin-bottom:0}h1{font-size:119px;line-height:.96}h3{font-size:22px;font-weight:600;line-height:1.22;margin:0 0 8px}p{font-size:19px;line-height:1.44}b{font-weight:600}.big{font-size:23px;line-height:1.42;letter-spacing:-.012em}.eyebrow{display:block;color:#a8340d;font:500 14px Mono,monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:24px}
+.col{position:absolute}.photo{display:block;position:absolute;overflow:hidden;border:1px solid #ddd7cc;border-radius:12px;box-shadow:0 9px 23px #2920130c}
+.photo img{display:block;width:100%;height:auto}.caption{font:500 14px/1.35 Mono,monospace;letter-spacing:.03em;color:#686157;position:absolute}
+.entry{border-top:1px solid #d5d0c7;padding:18px 0 19px}.entry p{font-size:18px}
+.dark{color:#f7f5f0;background:#191816}.dark p,.dark .caption,.dark .bottom{color:#c6c0b7}.dark em,.dark .eyebrow{color:#f58a5b}.dark .head,.dark .bottom,.dark .entry{border-color:#423e39}.dark .photo{border-color:#47433f}
+.dark .brand img{background:#fff;border-radius:10px;padding:2px}.chapter{color:#a8340d}.dark .chapter{color:#f58a5b}
+@media print{body{background:none}.sheet{margin:0}}

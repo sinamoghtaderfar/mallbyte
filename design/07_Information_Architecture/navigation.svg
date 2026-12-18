@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1690" height="1840" viewBox="0 0 1690 1840" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#f7f5f0"/><text x="44" y="76" font-weight="600" font-size="36" fill="#121211">Navigation by role</text>
+<text x="44" y="125" font-weight="500" font-size="17" fill="#504c45">Visible links follow identity and capability. The server authorizes each operation.</text>
+<text x="44" y="191" font-weight="600" font-size="21" fill="#a8340d">Shared header</text>
+<rect x="44" y="220" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="243" font-weight="600" font-size="16" fill="#121211">/</text>
+<text x="56" y="262" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="300" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="323" font-weight="600" font-size="16" fill="#121211">/products</text>
+<text x="56" y="342" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="380" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="403" font-weight="600" font-size="16" fill="#121211">/orders</text>
+<text x="56" y="422" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="460" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="483" font-weight="600" font-size="16" fill="#121211">/support</text>
+<text x="56" y="502" font-weight="500" font-size="12" fill="#55524b">view_all_support_tickets</text>
+<rect x="44" y="540" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="563" font-weight="600" font-size="16" fill="#121211">/faq</text>
+<text x="56" y="582" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="620" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="643" font-weight="600" font-size="16" fill="#121211">/profile</text>
+<text x="56" y="662" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="700" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="723" font-weight="600" font-size="16" fill="#121211">/wishlist</text>
+<text x="56" y="742" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="780" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="803" font-weight="600" font-size="16" fill="#121211">/cart</text>
+<text x="56" y="822" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<rect x="44" y="860" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="56" y="883" font-weight="600" font-size="16" fill="#121211">/auth</text>
+<text x="56" y="902" font-weight="500" font-size="12" fill="#55524b">Destination guard applies</text>
+<text x="449" y="191" font-weight="600" font-size="21" fill="#a8340d">Account</text>
+<rect x="449" y="220" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="243" font-weight="600" font-size="16" fill="#121211">/profile</text>
+<text x="461" y="262" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<rect x="449" y="300" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="323" font-weight="600" font-size="16" fill="#121211">/orders</text>
+<text x="461" y="342" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<rect x="449" y="380" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="403" font-weight="600" font-size="16" fill="#121211">/wishlist</text>
+<text x="461" y="422" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<rect x="449" y="460" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="483" font-weight="600" font-size="16" fill="#121211">/addresses</text>
+<text x="461" y="502" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<rect x="449" y="540" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="563" font-weight="600" font-size="16" fill="#121211">/returns</text>
+<text x="461" y="582" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<rect x="449" y="620" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="643" font-weight="600" font-size="16" fill="#121211">/notifications</text>
+<text x="461" y="662" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<rect x="449" y="700" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="723" font-weight="600" font-size="16" fill="#121211">/support</text>
+<text x="461" y="742" font-weight="500" font-size="12" fill="#55524b">view_all_support_tickets</text>
+<rect x="449" y="780" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="461" y="803" font-weight="600" font-size="16" fill="#121211">/recently-viewed</text>
+<text x="461" y="822" font-weight="500" font-size="12" fill="#55524b">Signed in</text>
+<text x="854" y="191" font-weight="600" font-size="21" fill="#a8340d">Seller</text>
+<rect x="854" y="220" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="243" font-weight="600" font-size="16" fill="#121211">/seller/offboarding</text>
+<text x="866" y="262" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="300" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="323" font-weight="600" font-size="16" fill="#121211">/seller/dashboard</text>
+<text x="866" y="342" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="380" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="403" font-weight="600" font-size="16" fill="#121211">/seller/analytics</text>
+<text x="866" y="422" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="460" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="483" font-weight="600" font-size="16" fill="#121211">/seller/finance</text>
+<text x="866" y="502" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="540" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="563" font-weight="600" font-size="16" fill="#121211">/seller/products</text>
+<text x="866" y="582" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="620" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="643" font-weight="600" font-size="16" fill="#121211">/seller/products/new</text>
+<text x="866" y="662" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="700" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="723" font-weight="600" font-size="16" fill="#121211">/seller/orders</text>
+<text x="866" y="742" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="780" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="803" font-weight="600" font-size="16" fill="#121211">/seller/returns</text>
+<text x="866" y="822" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<rect x="854" y="860" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="866" y="883" font-weight="600" font-size="16" fill="#121211">/seller/store</text>
+<text x="866" y="902" font-weight="500" font-size="12" fill="#55524b">Seller</text>
+<text x="1259" y="191" font-weight="600" font-size="21" fill="#a8340d">Administration</text>
+<rect x="1259" y="220" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="243" font-weight="600" font-size="16" fill="#121211">/admin</text>
+<text x="1271" y="262" font-weight="500" font-size="12" fill="#55524b">Admin landing</text>
+<rect x="1259" y="300" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="323" font-weight="600" font-size="16" fill="#121211">/admin/orders</text>
+<text x="1271" y="342" font-weight="500" font-size="12" fill="#55524b">manage_orders or view_all_orders</text>
+<rect x="1259" y="380" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="403" font-weight="600" font-size="16" fill="#121211">/admin/returns</text>
+<text x="1271" y="422" font-weight="500" font-size="12" fill="#55524b">manage_returns or view_all_returns</text>
+<rect x="1259" y="460" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="483" font-weight="600" font-size="16" fill="#121211">/admin/shipments</text>
+<text x="1271" y="502" font-weight="500" font-size="12" fill="#55524b">manage_shipments or view_all_shipments</text>
+<rect x="1259" y="540" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="563" font-weight="600" font-size="16" fill="#121211">/admin/inventory</text>
+<text x="1271" y="582" font-weight="500" font-size="12" fill="#55524b">view_inventory</text>
+<rect x="1259" y="620" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="643" font-weight="600" font-size="16" fill="#121211">/warehouse/transfers</text>
+<text x="1271" y="662" font-weight="500" font-size="12" fill="#55524b">view_inventory</text>
+<rect x="1259" y="700" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="723" font-weight="600" font-size="16" fill="#121211">/admin/sellers/offboarding</text>
+<text x="1271" y="742" font-weight="500" font-size="12" fill="#55524b">manage_seller_exit or clear_seller_finances or</text>
+<text x="1271" y="758" font-weight="500" font-size="12" fill="#55524b">manage_orders or view_all_support_tickets</text>
+<rect x="1259" y="780" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="803" font-weight="600" font-size="16" fill="#121211">/admin/sellers</text>
+<text x="1271" y="822" font-weight="500" font-size="12" fill="#55524b">view_sellers</text>
+<rect x="1259" y="860" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="883" font-weight="600" font-size="16" fill="#121211">/admin/categories</text>
+<text x="1271" y="902" font-weight="500" font-size="12" fill="#55524b">role:product_admin or manage_categories</text>
+<rect x="1259" y="940" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="963" font-weight="600" font-size="16" fill="#121211">/support</text>
+<text x="1271" y="982" font-weight="500" font-size="12" fill="#55524b">view_all_support_tickets</text>
+<rect x="1259" y="1020" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1043" font-weight="600" font-size="16" fill="#121211">/admin/financial</text>
+<text x="1271" y="1062" font-weight="500" font-size="12" fill="#55524b">view_platform_analytics</text>
+<rect x="1259" y="1100" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1123" font-weight="600" font-size="16" fill="#121211">/admin/analytics</text>
+<text x="1271" y="1142" font-weight="500" font-size="12" fill="#55524b">view_platform_analytics</text>
+<rect x="1259" y="1180" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1203" font-weight="600" font-size="16" fill="#121211">/admin/finance</text>
+<text x="1271" y="1222" font-weight="500" font-size="12" fill="#55524b">view_platform_analytics</text>
+<rect x="1259" y="1260" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1283" font-weight="600" font-size="16" fill="#121211">/admin/monitoring</text>
+<text x="1271" y="1302" font-weight="500" font-size="12" fill="#55524b">view_platform_analytics</text>
+<rect x="1259" y="1340" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1363" font-weight="600" font-size="16" fill="#121211">/admin/content</text>
+<text x="1271" y="1382" font-weight="500" font-size="12" fill="#55524b">view_content_drafts or manage_content or</text>
+<text x="1271" y="1398" font-weight="500" font-size="12" fill="#55524b">publish_content</text>
+<rect x="1259" y="1420" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1443" font-weight="600" font-size="16" fill="#121211">/admin/observability</text>
+<text x="1271" y="1462" font-weight="500" font-size="12" fill="#55524b">view_observability</text>
+<rect x="1259" y="1500" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1523" font-weight="600" font-size="16" fill="#121211">/admin/observability/workflows</text>
+<text x="1271" y="1542" font-weight="500" font-size="12" fill="#55524b">view_observability_operations</text>
+<rect x="1259" y="1580" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1603" font-weight="600" font-size="16" fill="#121211">/admin/users</text>
+<text x="1271" y="1622" font-weight="500" font-size="12" fill="#55524b">delete_user</text>
+<rect x="1259" y="1660" width="384" height="72" rx="10" fill="#ffffff" stroke="#e4e1da" stroke-width="1"/>
+<text x="1271" y="1683" font-weight="600" font-size="16" fill="#121211">/admin/super</text>
+<text x="1271" y="1702" font-weight="500" font-size="12" fill="#55524b">Superuser</text></svg>

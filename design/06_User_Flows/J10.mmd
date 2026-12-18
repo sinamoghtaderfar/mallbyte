@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB26 · Dashboard"]
+  n1["MB29 · Orders"]
+  n0 -->|Open fulfilment| n1
+  n2["MB30 · Orders detail"]
+  n1 -->|Inspect order| n2
+  n3["MB35 · Returns"]
+  n2 -->|Review returns queue| n3
+  n4["MB36 · Returns detail"]
+  n3 -->|Inspect request| n4

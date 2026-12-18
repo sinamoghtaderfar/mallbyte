@@ -1,0 +1,113 @@
+{
+  "environment": "Local Figma API test double. Checks construction, asset lookup, dimensions and reaction targets. Does not verify native editor rendering or plan limits.",
+  "results": {
+    "preview": {
+      "counts": {
+        "PAGE": 1,
+        "VARIABLE": 111,
+        "PaintStyle": 132,
+        "TextStyle": 13,
+        "EffectStyle": 3,
+        "Frame": 223,
+        "Text": 956,
+        "Component": 168,
+        "NodeFromSvg": 194,
+        "Rectangle": 565,
+        "SET": 12,
+        "INSTANCE": 101
+      },
+      "linkCount": 2,
+      "finish": "Created 5 screens, 88 measured patterns, 76 controls and 2 prototype links. "
+    },
+    "library": {
+      "counts": {
+        "PAGE": 4,
+        "VARIABLE": 111,
+        "PaintStyle": 132,
+        "TextStyle": 13,
+        "EffectStyle": 3,
+        "Frame": 209,
+        "Text": 417,
+        "Component": 101,
+        "NodeFromSvg": 46,
+        "Rectangle": 256,
+        "SET": 12,
+        "INSTANCE": 17
+      },
+      "linkCount": 0,
+      "finish": "Created 0 screens, 21 measured patterns, 76 controls and 0 prototype links. "
+    },
+    "routes": {
+      "counts": {
+        "PAGE": 11,
+        "VARIABLE": 111,
+        "PaintStyle": 132,
+        "TextStyle": 13,
+        "EffectStyle": 3,
+        "Frame": 362,
+        "Text": 9709,
+        "Component": 351,
+        "NodeFromSvg": 1043,
+        "Rectangle": 14751,
+        "SET": 12,
+        "INSTANCE": 521
+      },
+      "linkCount": 0,
+      "finish": "Created 58 screens, 271 measured patterns, 76 controls and 0 prototype links. "
+    },
+    "responsive": {
+      "counts": {
+        "PAGE": 5,
+        "VARIABLE": 111,
+        "PaintStyle": 132,
+        "TextStyle": 13,
+        "EffectStyle": 3,
+        "Frame": 339,
+        "Text": 13039,
+        "Component": 945,
+        "NodeFromSvg": 2569,
+        "Rectangle": 8251,
+        "SET": 12,
+        "INSTANCE": 1680
+      },
+      "linkCount": 0,
+      "finish": "Created 130 screens, 865 measured patterns, 76 controls and 0 prototype links. "
+    },
+    "journeys": {
+      "counts": {
+        "PAGE": 6,
+        "VARIABLE": 111,
+        "PaintStyle": 132,
+        "TextStyle": 13,
+        "EffectStyle": 3,
+        "Frame": 483,
+        "Text": 8243,
+        "Component": 579,
+        "NodeFromSvg": 1178,
+        "Rectangle": 5913,
+        "SET": 12,
+        "INSTANCE": 964
+      },
+      "linkCount": 86,
+      "finish": "Created 80 screens, 499 measured patterns, 76 controls and 86 prototype links. "
+    },
+    "full": {
+      "counts": {
+        "PAGE": 13,
+        "VARIABLE": 111,
+        "PaintStyle": 132,
+        "TextStyle": 13,
+        "EffectStyle": 3,
+        "Frame": 686,
+        "Text": 21651,
+        "Component": 1099,
+        "NodeFromSvg": 3262,
+        "Rectangle": 22486,
+        "SET": 12,
+        "INSTANCE": 2107
+      },
+      "linkCount": 86,
+      "finish": "Created 188 screens, 1019 measured patterns, 76 controls and 86 prototype links. "
+    }
+  }
+}

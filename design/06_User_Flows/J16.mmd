@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB38 · Control center"]
+  n1["MB46 · Observability"]
+  n0 -->|Review health| n1
+  n2["MB46-alerts · Observability · alerts"]
+  n1 -->|Inspect alerts| n2
+  n3["MB47 · Operations workbench"]
+  n2 -->|Triage incident| n3
+  n4["MB47-operations · Operations workbench · operations"]
+  n3 -->|Review operations| n4

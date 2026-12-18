@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB38 · Control center"]
+  n1["MB57 · Users"]
+  n0 -->|Open user management| n1
+  n2["MB57-dialog · Users · dialog"]
+  n1 -->|Inspect user| n2
+  n3["MB56-roles · Super Admin Console · roles"]
+  n2 -->|Review permissions| n3
+  n4["MB56-audit · Super Admin Console · audit"]
+  n3 -->|Review audit history| n4

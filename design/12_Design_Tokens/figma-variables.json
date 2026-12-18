@@ -1,0 +1,668 @@
+[
+  {
+    "name": "Color/background",
+    "type": "COLOR",
+    "Light": "#f7f5f0",
+    "Dark": "#141312"
+  },
+  {
+    "name": "Color/foreground",
+    "type": "COLOR",
+    "Light": "#1c1b19",
+    "Dark": "#f5f1eb"
+  },
+  {
+    "name": "Color/surface",
+    "type": "COLOR",
+    "Light": "#ffffff",
+    "Dark": "#1d1b19"
+  },
+  {
+    "name": "Color/surface-elevated",
+    "type": "COLOR",
+    "Light": "#ffffff",
+    "Dark": "#282420"
+  },
+  {
+    "name": "Color/surface-sunken",
+    "type": "COLOR",
+    "Light": "#f1efea",
+    "Dark": "#23201d"
+  },
+  {
+    "name": "Color/secondary",
+    "type": "COLOR",
+    "Light": "#504c45",
+    "Dark": "#d1c9bf"
+  },
+  {
+    "name": "Color/muted",
+    "type": "COLOR",
+    "Light": "#6b675f",
+    "Dark": "#b8b0a6"
+  },
+  {
+    "name": "Color/border",
+    "type": "COLOR",
+    "Light": "#e4e1da",
+    "Dark": "#403a34"
+  },
+  {
+    "name": "Color/border-strong",
+    "type": "COLOR",
+    "Light": "#cfcbc2",
+    "Dark": "#625a50"
+  },
+  {
+    "name": "Color/control-line",
+    "type": "COLOR",
+    "Light": "#837e75",
+    "Dark": "#898073"
+  },
+  {
+    "name": "Color/ink",
+    "type": "COLOR",
+    "Light": "#121211",
+    "Dark": "#f5f1eb"
+  },
+  {
+    "name": "Color/ink-hover",
+    "type": "COLOR",
+    "Light": "#2a2926",
+    "Dark": "#ded5ca"
+  },
+  {
+    "name": "Color/on-action",
+    "type": "COLOR",
+    "Light": "#ffffff",
+    "Dark": "#201913"
+  },
+  {
+    "name": "Color/brand",
+    "type": "COLOR",
+    "Light": "#c93d0b",
+    "Dark": "#f58a5b"
+  },
+  {
+    "name": "Color/brand-hover",
+    "type": "COLOR",
+    "Light": "#a8340d",
+    "Dark": "#ffac84"
+  },
+  {
+    "name": "Color/brand-soft",
+    "type": "COLOR",
+    "Light": "#fff4ed",
+    "Dark": "#38251c"
+  },
+  {
+    "name": "Color/on-brand",
+    "type": "COLOR",
+    "Light": "#ffffff",
+    "Dark": "#231811"
+  },
+  {
+    "name": "Color/focus",
+    "type": "COLOR",
+    "Light": "#a8340d",
+    "Dark": "#ffa877"
+  },
+  {
+    "name": "Color/success",
+    "type": "COLOR",
+    "Light": "#146340",
+    "Dark": "#8cdaad"
+  },
+  {
+    "name": "Color/warning",
+    "type": "COLOR",
+    "Light": "#7a4800",
+    "Dark": "#f2ca78"
+  },
+  {
+    "name": "Color/danger",
+    "type": "COLOR",
+    "Light": "#a52136",
+    "Dark": "#ffa5b2"
+  },
+  {
+    "name": "Color/info",
+    "type": "COLOR",
+    "Light": "#18567d",
+    "Dark": "#94ceee"
+  },
+  {
+    "name": "Color/success-soft",
+    "type": "COLOR",
+    "Light": "#ecf8f0",
+    "Dark": "#1b3227"
+  },
+  {
+    "name": "Color/warning-soft",
+    "type": "COLOR",
+    "Light": "#fff6de",
+    "Dark": "#352b18"
+  },
+  {
+    "name": "Color/danger-soft",
+    "type": "COLOR",
+    "Light": "#fff1f3",
+    "Dark": "#392329"
+  },
+  {
+    "name": "Color/info-soft",
+    "type": "COLOR",
+    "Light": "#eff7fc",
+    "Dark": "#1c2e38"
+  },
+  {
+    "name": "Color/success-line",
+    "type": "COLOR",
+    "Light": "#a5d7b6",
+    "Dark": "#456851"
+  },
+  {
+    "name": "Color/warning-line",
+    "type": "COLOR",
+    "Light": "#e9cc84",
+    "Dark": "#75613a"
+  },
+  {
+    "name": "Color/danger-line",
+    "type": "COLOR",
+    "Light": "#efc3c9",
+    "Dark": "#81525b"
+  },
+  {
+    "name": "Color/info-line",
+    "type": "COLOR",
+    "Light": "#bbdbea",
+    "Dark": "#46667a"
+  },
+  {
+    "name": "Color/hover",
+    "type": "COLOR",
+    "Light": "#f8f7f4",
+    "Dark": "#302b26"
+  },
+  {
+    "name": "Color/disabled",
+    "type": "COLOR",
+    "Light": "#f1efea",
+    "Dark": "#282521"
+  },
+  {
+    "name": "Color/skeleton",
+    "type": "COLOR",
+    "Light": "#efede8",
+    "Dark": "#2b2622"
+  },
+  {
+    "name": "Color/skeleton-shine",
+    "type": "COLOR",
+    "Light": "#f7f6f2",
+    "Dark": "#3b342e"
+  },
+  {
+    "name": "Color/hero-panel",
+    "type": "COLOR",
+    "Light": "#e9e4da",
+    "Dark": "#302923"
+  },
+  {
+    "name": "Color/hero-type",
+    "type": "COLOR",
+    "Light": "#172031",
+    "Dark": "#f5f1eb"
+  },
+  {
+    "name": "Color/tooltip",
+    "type": "COLOR",
+    "Light": "#ffffff",
+    "Dark": "#302a25"
+  },
+  {
+    "name": "Color/chart-neutral",
+    "type": "COLOR",
+    "Light": "#77736a",
+    "Dark": "#c1b8aa"
+  },
+  {
+    "name": "Color/chart-grid",
+    "type": "COLOR",
+    "Light": "#dedbd4",
+    "Dark": "#514a43"
+  },
+  {
+    "name": "Color/color-slate-50",
+    "type": "COLOR",
+    "Light": "#f8f7f4",
+    "Dark": "#25221f"
+  },
+  {
+    "name": "Color/color-slate-100",
+    "type": "COLOR",
+    "Light": "#f1efea",
+    "Dark": "#302b26"
+  },
+  {
+    "name": "Color/color-slate-200",
+    "type": "COLOR",
+    "Light": "#e4e1da",
+    "Dark": "#453f38"
+  },
+  {
+    "name": "Color/color-slate-300",
+    "type": "COLOR",
+    "Light": "#cfcbc2",
+    "Dark": "#665e54"
+  },
+  {
+    "name": "Color/color-slate-400",
+    "type": "COLOR",
+    "Light": "#8b877e",
+    "Dark": "#a79e92"
+  },
+  {
+    "name": "Color/color-slate-500",
+    "type": "COLOR",
+    "Light": "#6b675f",
+    "Dark": "#b8b0a6"
+  },
+  {
+    "name": "Color/color-slate-600",
+    "type": "COLOR",
+    "Light": "#55524b",
+    "Dark": "#c6beb2"
+  },
+  {
+    "name": "Color/color-slate-700",
+    "type": "COLOR",
+    "Light": "#403e39",
+    "Dark": "#d6cec3"
+  },
+  {
+    "name": "Color/color-slate-800",
+    "type": "COLOR",
+    "Light": "#2a2926",
+    "Dark": "#e4ddd3"
+  },
+  {
+    "name": "Color/color-slate-900",
+    "type": "COLOR",
+    "Light": "#1c1b19",
+    "Dark": "#f0e9df"
+  },
+  {
+    "name": "Color/color-slate-950",
+    "type": "COLOR",
+    "Light": "#121211",
+    "Dark": "#f5f1eb"
+  },
+  {
+    "name": "Color/color-ember-50",
+    "type": "COLOR",
+    "Light": "#fff4ed",
+    "Dark": "#38251c"
+  },
+  {
+    "name": "Color/color-ember-100",
+    "type": "COLOR",
+    "Light": "#ffe6d5",
+    "Dark": "#493022"
+  },
+  {
+    "name": "Color/color-ember-200",
+    "type": "COLOR",
+    "Light": "#fec9aa",
+    "Dark": "#694431"
+  },
+  {
+    "name": "Color/color-ember-300",
+    "type": "COLOR",
+    "Light": "#fda47a",
+    "Dark": "#be8368"
+  },
+  {
+    "name": "Color/color-ember-400",
+    "type": "COLOR",
+    "Light": "#f97b45",
+    "Dark": "#ed946b"
+  },
+  {
+    "name": "Color/color-ember-500",
+    "type": "COLOR",
+    "Light": "#ec5a20",
+    "Dark": "#f58a5b"
+  },
+  {
+    "name": "Color/color-ember-600",
+    "type": "COLOR",
+    "Light": "#c93d0b",
+    "Dark": "#ff9b70"
+  },
+  {
+    "name": "Color/color-ember-700",
+    "type": "COLOR",
+    "Light": "#a8340d",
+    "Dark": "#ffaa84"
+  },
+  {
+    "name": "Color/color-ember-800",
+    "type": "COLOR",
+    "Light": "#872b12",
+    "Dark": "#ffb998"
+  },
+  {
+    "name": "Color/color-ember-900",
+    "type": "COLOR",
+    "Light": "#6e2512",
+    "Dark": "#ffcfb8"
+  },
+  {
+    "name": "Color/color-ember-950",
+    "type": "COLOR",
+    "Light": "#3f1106",
+    "Dark": "#ffe1d2"
+  },
+  {
+    "name": "Color/backdrop",
+    "type": "COLOR",
+    "Light": "#121211",
+    "Dark": "#121211"
+  },
+  {
+    "name": "Color/color-editorial-ink",
+    "type": "COLOR",
+    "Light": "#121211",
+    "Dark": "#121211"
+  },
+  {
+    "name": "Color/color-editorial-detail",
+    "type": "COLOR",
+    "Light": "#cfcbc2",
+    "Dark": "#cfcbc2"
+  },
+  {
+    "name": "Color/color-editorial-muted",
+    "type": "COLOR",
+    "Light": "#aaa59b",
+    "Dark": "#aaa59b"
+  },
+  {
+    "name": "Color/color-editorial-accent",
+    "type": "COLOR",
+    "Light": "#fda47a",
+    "Dark": "#fda47a"
+  },
+  {
+    "name": "space/0",
+    "type": "FLOAT",
+    "Light": 0,
+    "Dark": 0
+  },
+  {
+    "name": "space/2",
+    "type": "FLOAT",
+    "Light": 2,
+    "Dark": 2
+  },
+  {
+    "name": "space/4",
+    "type": "FLOAT",
+    "Light": 4,
+    "Dark": 4
+  },
+  {
+    "name": "space/6",
+    "type": "FLOAT",
+    "Light": 6,
+    "Dark": 6
+  },
+  {
+    "name": "space/8",
+    "type": "FLOAT",
+    "Light": 8,
+    "Dark": 8
+  },
+  {
+    "name": "space/10",
+    "type": "FLOAT",
+    "Light": 10,
+    "Dark": 10
+  },
+  {
+    "name": "space/12",
+    "type": "FLOAT",
+    "Light": 12,
+    "Dark": 12
+  },
+  {
+    "name": "space/14",
+    "type": "FLOAT",
+    "Light": 14,
+    "Dark": 14
+  },
+  {
+    "name": "space/16",
+    "type": "FLOAT",
+    "Light": 16,
+    "Dark": 16
+  },
+  {
+    "name": "space/20",
+    "type": "FLOAT",
+    "Light": 20,
+    "Dark": 20
+  },
+  {
+    "name": "space/24",
+    "type": "FLOAT",
+    "Light": 24,
+    "Dark": 24
+  },
+  {
+    "name": "space/28",
+    "type": "FLOAT",
+    "Light": 28,
+    "Dark": 28
+  },
+  {
+    "name": "space/32",
+    "type": "FLOAT",
+    "Light": 32,
+    "Dark": 32
+  },
+  {
+    "name": "space/36",
+    "type": "FLOAT",
+    "Light": 36,
+    "Dark": 36
+  },
+  {
+    "name": "space/40",
+    "type": "FLOAT",
+    "Light": 40,
+    "Dark": 40
+  },
+  {
+    "name": "space/44",
+    "type": "FLOAT",
+    "Light": 44,
+    "Dark": 44
+  },
+  {
+    "name": "space/48",
+    "type": "FLOAT",
+    "Light": 48,
+    "Dark": 48
+  },
+  {
+    "name": "space/56",
+    "type": "FLOAT",
+    "Light": 56,
+    "Dark": 56
+  },
+  {
+    "name": "space/64",
+    "type": "FLOAT",
+    "Light": 64,
+    "Dark": 64
+  },
+  {
+    "name": "space/80",
+    "type": "FLOAT",
+    "Light": 80,
+    "Dark": 80
+  },
+  {
+    "name": "space/96",
+    "type": "FLOAT",
+    "Light": 96,
+    "Dark": 96
+  },
+  {
+    "name": "radius/4",
+    "type": "FLOAT",
+    "Light": 4,
+    "Dark": 4
+  },
+  {
+    "name": "radius/6",
+    "type": "FLOAT",
+    "Light": 6,
+    "Dark": 6
+  },
+  {
+    "name": "radius/8",
+    "type": "FLOAT",
+    "Light": 8,
+    "Dark": 8
+  },
+  {
+    "name": "radius/10",
+    "type": "FLOAT",
+    "Light": 10,
+    "Dark": 10
+  },
+  {
+    "name": "radius/12",
+    "type": "FLOAT",
+    "Light": 12,
+    "Dark": 12
+  },
+  {
+    "name": "radius/14",
+    "type": "FLOAT",
+    "Light": 14,
+    "Dark": 14
+  },
+  {
+    "name": "radius/16",
+    "type": "FLOAT",
+    "Light": 16,
+    "Dark": 16
+  },
+  {
+    "name": "radius/24",
+    "type": "FLOAT",
+    "Light": 24,
+    "Dark": 24
+  },
+  {
+    "name": "radius/28",
+    "type": "FLOAT",
+    "Light": 28,
+    "Dark": 28
+  },
+  {
+    "name": "radius/9999",
+    "type": "FLOAT",
+    "Light": 9999,
+    "Dark": 9999
+  },
+  {
+    "name": "breakpoint/640",
+    "type": "FLOAT",
+    "Light": 640,
+    "Dark": 640
+  },
+  {
+    "name": "breakpoint/768",
+    "type": "FLOAT",
+    "Light": 768,
+    "Dark": 768
+  },
+  {
+    "name": "breakpoint/1024",
+    "type": "FLOAT",
+    "Light": 1024,
+    "Dark": 1024
+  },
+  {
+    "name": "breakpoint/1280",
+    "type": "FLOAT",
+    "Light": 1280,
+    "Dark": 1280
+  },
+  {
+    "name": "breakpoint/1536",
+    "type": "FLOAT",
+    "Light": 1536,
+    "Dark": 1536
+  },
+  {
+    "name": "container/672",
+    "type": "FLOAT",
+    "Light": 672,
+    "Dark": 672
+  },
+  {
+    "name": "container/1152",
+    "type": "FLOAT",
+    "Light": 1152,
+    "Dark": 1152
+  },
+  {
+    "name": "container/1280",
+    "type": "FLOAT",
+    "Light": 1280,
+    "Dark": 1280
+  },
+  {
+    "name": "container/1408",
+    "type": "FLOAT",
+    "Light": 1408,
+    "Dark": 1408
+  },
+  {
+    "name": "target/36",
+    "type": "FLOAT",
+    "Light": 36,
+    "Dark": 36
+  },
+  {
+    "name": "target/40",
+    "type": "FLOAT",
+    "Light": 40,
+    "Dark": 40
+  },
+  {
+    "name": "target/44",
+    "type": "FLOAT",
+    "Light": 44,
+    "Dark": 44
+  },
+  {
+    "name": "target/48",
+    "type": "FLOAT",
+    "Light": 48,
+    "Dark": 48
+  },
+  {
+    "name": "target/56",
+    "type": "FLOAT",
+    "Light": 56,
+    "Dark": 56
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "source": "58adaeb05dacc14afcb036221efe6a3eee746db3",
+  "asOf": "2026-12-12",
+  "status": "Design files and browser checks complete. Native Figma review outstanding.",
+  "paths": {
+    "data": "01_Figma/Mallbyte.design.json",
+    "inventory": "13_Documentation/screen-inventory.json",
+    "routes": "07_Information_Architecture/route-coverage.csv",
+    "review": "13_Documentation/QA.md"
+  },
+  "counts": {
+    "routes": 58,
+    "referenceViews": 188,
+    "additionalStates": 130,
+    "controls": 76,
+    "measuredMasters": 1019,
+    "wireframes": 71,
+    "journeys": 22,
+    "diagrams": 24,
+    "transitions": 86
+  },
+  "resume": [
+    "Read README and the quality report.",
+    "Open the local plugin preview in a blank Design file.",
+    "Verify the five preview screens and two native links, then check full scope on a suitable plan.",
+    "For a new revision compare the route matrix with localized page entries, refresh changed screen captures and geometry, then retest links and both locale directions."
+  ]
+}

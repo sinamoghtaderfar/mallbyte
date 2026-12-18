@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1981" viewBox="0 0 1440 1981" font-family="Geist,Arial,sans-serif"><rect width="100%" height="100%" fill="#ffffff"/><rect x="0" y="0" width="1440" height="123" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="0" y="122" width="1440" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="23" width="32" height="32" rx="10.666666666666666" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="90" y="49.3" font-weight="600" font-size="21" fill="#252b2f">mallbyte</text>
+<rect x="227.7" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="211.7" y="15" width="633.7" height="48" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="255.7" y="32.28" width="533.7" height="8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="801.4" y="19" width="40" height="40" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="812.9" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="885.4" y="16" width="160.1" height="46" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="896.4" y="30.5" width="17" height="17" rx="5.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="921.4" y="36.48" width="48.1" height="5.3999999999999995" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="977.4" y="33" width="12" height="12" rx="4" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1013.4" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1067.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1113.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<rect x="1157.4" y="29" width="20" height="20" rx="6.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1185.4" y="46" font-weight="500" font-size="14" fill="#252b2f">Cart</text>
+<rect x="1232.9" y="23" width="32" height="32" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="1244.9" y="45" font-weight="600" font-size="12" fill="#252b2f">S</text>
+<text x="1272.9" y="46" font-weight="500" font-size="14" fill="#252b2f">Account</text>
+<rect x="1361" y="30" width="18" height="18" rx="6" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="52" y="103" font-weight="500" font-size="14" fill="#252b2f">Home</text>
+<text x="118.3" y="103" font-weight="500" font-size="14" fill="#252b2f">Products</text>
+<text x="205.2" y="103" font-weight="500" font-size="14" fill="#252b2f">Orders</text>
+<text x="277.5" y="103" font-weight="500" font-size="14" fill="#252b2f">Support</text>
+<text x="358.3" y="103" font-weight="500" font-size="14" fill="#252b2f">FAQ</text>
+<text x="413.1" y="103" font-weight="500" font-size="14" fill="#252b2f">Profile</text>
+<rect x="1133.7" y="78" width="85.2" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1146.7" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1166.7" y="102.3" font-weight="500" font-size="13" fill="#252b2f">Admin</text>
+<rect x="1224.9" y="78" width="94" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1237.9" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1257.9" y="102.3" font-weight="500" font-size="13" fill="#252b2f">Finance</text>
+<rect x="1324.9" y="78" width="75.1" height="36" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="1337.9" y="89" width="14" height="14" rx="4.666666666666667" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="1357.9" y="102.3" font-weight="500" font-size="13" fill="#252b2f">CMS</text>
+<rect x="48" y="155" width="248" height="816" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="49" y="232" width="246" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="69" y="177.76" width="100.9" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="69" y="200.56" width="145.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="253.04" width="85" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="276.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="291.5" font-weight="400" font-size="14" fill="#252b2f">Control center</text>
+<rect x="71" y="312.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="327.5" font-weight="400" font-size="14" fill="#252b2f">Orders</text>
+<rect x="71" y="348.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="363.5" font-weight="400" font-size="14" fill="#252b2f">Returns</text>
+<rect x="71" y="384.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="399.5" font-weight="400" font-size="14" fill="#252b2f">Shipments</text>
+<rect x="71" y="420.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="435.5" font-weight="400" font-size="14" fill="#252b2f">Inventory</text>
+<rect x="71" y="456.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="471.5" font-weight="400" font-size="14" fill="#252b2f">Stock transfers</text>
+<rect x="71" y="492.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="507.5" font-weight="400" font-size="14" fill="#252b2f">Seller offboarding</text>
+<rect x="71" y="528.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="543.5" font-weight="400" font-size="14" fill="#252b2f">Sellers</text>
+<rect x="61" y="555.5" width="222" height="34" rx="8" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="49" y="561.5" width="4" height="24" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="71" y="564.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="579.5" font-weight="500" font-size="14" fill="#252b2f">Product categories</text>
+<rect x="71" y="600.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="615.5" font-weight="400" font-size="14" fill="#252b2f">Support</text>
+<rect x="71" y="647.54" width="58.6" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="671" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="686" font-weight="400" font-size="14" fill="#252b2f">Financial overview</text>
+<rect x="71" y="707" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="722" font-weight="400" font-size="14" fill="#252b2f">Cash-flow analytics</text>
+<rect x="71" y="743" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="758" font-weight="400" font-size="14" fill="#252b2f">Reconciliation</text>
+<rect x="71" y="779" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="794" font-weight="400" font-size="14" fill="#252b2f">Audit monitoring</text>
+<rect x="71" y="826.04" width="71.4" height="4.2" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="71" y="849.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="864.5" font-weight="400" font-size="14" fill="#252b2f">Content &amp; CMS</text>
+<rect x="71" y="885.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="900.5" font-weight="400" font-size="14" fill="#252b2f">Observability</text>
+<rect x="71" y="921.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="936.5" font-weight="400" font-size="14" fill="#252b2f">Ops workflows</text>
+<rect x="71" y="957.5" width="16" height="16" rx="5.333333333333333" fill="#90989c" stroke="none" stroke-width="1"/>
+<text x="97" y="972.5" font-weight="400" font-size="14" fill="#252b2f">User management</text>
+<text x="328" y="185.5" font-weight="400" font-size="22" fill="#252b2f">Product categories</text>
+<rect x="328" y="215" width="222" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="558" y="215" width="83.8" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="577" y="244" font-weight="500" font-size="14" fill="#252b2f">Search</text>
+<rect x="1267.2" y="215" width="124.8" height="44" rx="10" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<text x="1286.2" y="244" font-weight="500" font-size="14" fill="#252b2f">Add category</text>
+<rect x="328" y="279" width="1064" height="1541" rx="10" fill="none" stroke="#9ca1a5" stroke-width="1"/>
+<rect x="329" y="356" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="314.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="316.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="316.12" width="7.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="426.9" y="316.12" width="135" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="296" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="325" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="433" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="391.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="393.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="393.12" width="8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="427" y="393.12" width="97.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="373" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="402" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="510" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="468.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="470.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="470.12" width="7.7" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="426.7" y="470.12" width="98.5" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="450" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="479" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="587" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="545.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="547.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="547.12" width="9.3" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="428.3" y="547.12" width="92.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="527" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="556" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="664" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="622.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="624.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="624.12" width="12.5" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="431.5" y="624.12" width="118.2" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="604" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="633" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="741" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="699.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="701.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="701.12" width="11.4" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="430.3" y="701.12" width="118.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="681" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="710" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="818" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="776.56" width="60.7" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="409.7" y="778.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="415.8" y="778.12" width="16.4" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="435.4" y="778.12" width="81.4" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="758" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="787" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="895" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="853.56" width="161.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="510.5" y="855.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="516.7" y="855.12" width="4.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="835" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="864" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="972" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="930.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="932.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="932.12" width="7.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="460.7" y="932.12" width="135" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="912" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="941" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1049" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1007.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="1009.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="1009.12" width="7.6" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="460.5" y="1009.12" width="97.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="989" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1018" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1126" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1084.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="1086.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="1086.12" width="7.6" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="460.5" y="1086.12" width="98.5" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1066" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1095" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1203" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1161.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="1163.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="1163.12" width="12.7" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="465.6" y="1163.12" width="92.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1143" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1172" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1280" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1238.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="1240.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="1240.12" width="12.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="465.8" y="1240.12" width="118.2" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1220" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1249" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1357" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1315.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="1317.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="1317.12" width="12.4" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="465.3" y="1317.12" width="118.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1297" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1326" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1434" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1392.56" width="94.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="443.5" y="1394.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="449.7" y="1394.12" width="12.7" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="465.6" y="1394.12" width="81.4" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1374" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1403" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1511" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1469.56" width="115.1" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="464.1" y="1471.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="470.2" y="1471.12" width="7.9" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1451" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1480" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1588" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1546.56" width="115.9" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="464.9" y="1548.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="471" y="1548.12" width="6.7" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1528" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1557" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1665" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1623.56" width="107.8" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="456.8" y="1625.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="463" y="1625.12" width="13.3" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1605" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1634" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="329" y="1742" width="1062" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="345" y="1700.56" width="140.5" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="489.5" y="1702.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="495.6" y="1702.12" width="12.8" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1682" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1711" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="345" y="1777.56" width="141.4" height="6.3" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="490.4" y="1779.12" width="6.1" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="496.5" y="1779.12" width="12.4" height="5.1" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<rect x="1319.9" y="1759" width="55.1" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="1334.9" y="1788" font-weight="500" font-size="14" fill="#252b2f">Edit</text>
+<rect x="328" y="1832" width="94" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="347" y="1861" font-weight="500" font-size="14" fill="#252b2f">Previous</text>
+<rect x="430" y="1832" width="68.8" height="44" rx="10" fill="#f1f2f3" stroke="#9ca1a5" stroke-width="1"/>
+<text x="449" y="1861" font-weight="500" font-size="14" fill="#252b2f">Next</text>
+<rect x="0" y="1908" width="1440" height="73" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="0" y="1908" width="1440" height="1" rx="0" fill="#f1f2f3" stroke="none" stroke-width="1"/>
+<rect x="48" y="1942.76" width="225.3" height="4.8" rx="3" fill="#aab0b4" stroke="none" stroke-width="1"/>
+<text x="1236.3" y="1951" font-weight="400" font-size="12" fill="#252b2f">Products</text>
+<text x="1305.4" y="1951" font-weight="400" font-size="12" fill="#252b2f">FAQ</text>
+<text x="1348" y="1951" font-weight="400" font-size="12" fill="#252b2f">Support</text></svg>

@@ -1,0 +1,10 @@
+flowchart TD
+  n0["MB03 · Email sign-in"]
+  n1["MB03-code · Email sign-in · code"]
+  n0 -->|Request email code| n1
+  n2["MB16 · Profile"]
+  n1 -->|Verify demo identity| n2
+  n3["MB08 · Addresses"]
+  n2 -->|Review address book| n3
+  n4["MB11 · Notifications"]
+  n3 -->|Manage notifications| n4
