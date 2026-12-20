@@ -97,7 +97,9 @@ class RefundCashflowEvidenceTests(TestCase):
                 self.assertEqual(cashflow(second_at.date(), second_at.date())["IRR"]["refunded_amount"], "75.00")
                 month = cashflow(*MARCH)["IRR"]
                 self.assertEqual(month["refunded_amount"], "100.00")
-                self.assertEqual(month["refunded_payments_count"], 2)
+                # Two confirmations of one payment: one payment, two events.
+                self.assertEqual(month["refunded_payments_count"], 1)
+                self.assertEqual(month["refund_events_count"], 2)
                 self.assertEqual(month["net_cash_flow"], "0.00")
 
     # 5 and 8
@@ -150,6 +152,7 @@ class RefundCashflowEvidenceTests(TestCase):
                 self.assertEqual(irr["legacy_refunded_amount"], "100.00")
                 self.assertEqual(irr["legacy_refunded_payments_count"], 1)
                 self.assertEqual(irr["refunded_payments_count"], 3)
+                self.assertEqual(irr["refund_events_count"], 3)
                 self.assertEqual(irr["refund_evidence"], "mixed")
                 self.assertEqual(irr["net_cash_flow"], "75.00")
 
@@ -205,7 +208,8 @@ class RefundCashflowEvidenceTests(TestCase):
             irr = cashflow(*MARCH)["IRR"]
         self.assertEqual(irr["refunded_amount"], "100.00")
         self.assertEqual(irr["net_cash_flow"], "0.00")
-        self.assertEqual(irr["refunded_payments_count"], 3)
+        self.assertEqual(irr["refunded_payments_count"], 1)
+        self.assertEqual(irr["refund_events_count"], 3)
         self.assertEqual(Payment.objects.get(pk=payment.pk).status, Payment.StatusChoices.REFUNDED)
 
     # 19
@@ -324,7 +328,7 @@ class RefundEvidenceApiTests(TestCase):
                 self.assertEqual(irr["refunded_amount"], "25.00")
                 self.assertEqual(irr["net_cash_flow"], "75.00")
 
-    def test_payments_export_includes_verified_refunded_amount(self):
+    def test_payments_export_includes_cumulative_confirmed_refund_amount(self):
         self.client.force_authenticate(self.exporter)
         Payment.objects.filter(pk=self.payment.pk).update(created_at=datetime.now(UTC))
         response = self.client.get(reverse("analytics-export"), {"report": "payments", "period": "month"})
@@ -332,7 +336,7 @@ class RefundEvidenceApiTests(TestCase):
         content = b"".join(response.streaming_content) if response.streaming else response.content
         rows = list(csv.reader(io.StringIO(content.decode("utf-8-sig"))))
         headers = rows[0]
-        self.assertEqual(headers[-1], "verified_refunded_amount")
+        self.assertEqual(headers[-2:], ["cumulative_confirmed_refund_amount", "confirmed_refund_cutoff_exclusive_at"])
         row = next(r for r in rows[1:] if r[headers.index("payment_number")] == self.payment.payment_number)
         self.assertEqual(row[headers.index("status")], Payment.StatusChoices.SUCCESS)
-        self.assertEqual(row[headers.index("verified_refunded_amount")], "25.00")
+        self.assertEqual(row[headers.index("cumulative_confirmed_refund_amount")], "25.00")

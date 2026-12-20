@@ -100,7 +100,9 @@ class MultiSellerRefundIntegrityTests(TestCase):
         report = reconciliation_report()
         self.assertEqual(report["total_findings"], 0, report["findings"])
         irr = {r["currency"]: r for r in get_financial_cashflow(start_date=MARCH[0], end_date=MARCH[1])["currencies"]}["IRR"]
-        self.assertEqual((irr["refunded_amount"], irr["refunded_payments_count"]), ("300.00", 3))
+        # Three confirmations fully reverse one payment: one payment, three events.
+        self.assertEqual((irr["refunded_amount"], irr["refunded_payments_count"]), ("300.00", 1))
+        self.assertEqual(irr["refund_events_count"], 3)
         self.assertEqual(irr["legacy_refunded_amount"], "0.00")
 
     # 14

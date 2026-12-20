@@ -1,7 +1,9 @@
 """Validate documented report shapes against actual rendered API responses."""
+import re
 from copy import deepcopy
 
 from django.utils import timezone
+from drf_spectacular.generators import SchemaGenerator
 from jsonschema import Draft4Validator
 from rest_framework.test import APITestCase
 
@@ -23,7 +25,36 @@ def json_schema(schema):
     return {"anyOf": [value, {"type": "null"}]} if schema.get("nullable") else value
 
 
+def strict(schema):
+    """Reject undocumented keys: every documented object lists all of its fields.
+
+    Free-form maps (``additionalProperties`` already set) keep their own rule.
+    """
+    if isinstance(schema, list):
+        return [strict(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    value = {key: strict(item) for key, item in schema.items()}
+    if "properties" in value and "additionalProperties" not in value:
+        value["additionalProperties"] = False
+    return value
+
+
 class FinancialOpenAPIContractTests(APITestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.generated = SchemaGenerator().get_schema(request=None, public=True)
+
+    def generated_response(self, url):
+        """The 200 JSON schema the published OpenAPI document gives for ``url``."""
+        path = url.split("?")[0]
+        for template, operations in self.generated["paths"].items():
+            pattern = template.replace("{id}", "[0-9]+")
+            if re.fullmatch(pattern, path) and "get" in operations:
+                return operations["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        self.fail(f"{path} is not documented in the generated OpenAPI schema")
+
     def setUp(self):
         self.user = User.objects.create_superuser(
             email="schema-financial@example.com", password="StrongPass123!", is_seller=True,
@@ -38,7 +69,11 @@ class FinancialOpenAPIContractTests(APITestCase):
     def assert_contract(self, url, schema):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200, response.data)
-        Draft4Validator(json_schema(deepcopy(schema))).validate(response.json())
+        body = response.json()
+        # The real response must match both the maintained contract and the
+        # generated document, without undocumented fields in either.
+        Draft4Validator(strict(json_schema(deepcopy(schema)))).validate(body)
+        Draft4Validator(strict(json_schema(deepcopy(self.generated_response(url))))).validate(body)
         return response
 
     def test_platform_analytics_responses_match_their_typed_contracts(self):
