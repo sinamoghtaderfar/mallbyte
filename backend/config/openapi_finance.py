@@ -241,8 +241,18 @@ STATEMENT_RESPONSE = _object({
     "notice": TEXT,
 })
 SETTLEMENT_ALERTS_RESPONSE = _object({
-    **dict.fromkeys(("paid_orders_missing_item_snapshots", "legacy_refunded_payments_without_verified_refund", "returns_marked_refunded_without_verified_payment", "approved_returns_waiting_for_confirmed_refund", "confirmed_refund_events"), INTEGER),
+    **dict.fromkeys((
+        "paid_orders_missing_item_snapshots", "legacy_refunded_payments_without_verified_refund",
+        "refunded_payments_with_incomplete_verified_refund", "returns_marked_refunded_without_verified_payment",
+        "approved_returns_waiting_for_confirmed_refund", "returns_awaiting_verified_refund", "confirmed_refund_events",
+    ), INTEGER),
     "seller_balances_below_zero": _array(_object({"seller_id": INTEGER, "currency": TEXT, "balance": MONEY})),
+    "seller_balances_below_zero_count": INTEGER,
+    "seller_balances_below_zero_limit": INTEGER,
+    "seller_balances_below_zero_truncated": BOOLEAN,
+    "returns_awaiting_verified_refund_by_status": _object(
+        dict.fromkeys(("approved", "waiting_for_item", "item_received", "inspecting", "refund_pending"), INTEGER),
+    ),
 })
 READINESS_RESPONSE = _object({
     **dict.fromkeys(("order_items_missing_snapshots", "captured_payments_without_any_seller_sale_ledger", "paid_orders_with_missing_item_allocations"), INTEGER),
