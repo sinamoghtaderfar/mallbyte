@@ -79,14 +79,17 @@ flowchart LR
 flowchart LR
   A["Full payment and confirmation history"] --> B{"Parity and coverage pass?"}
   B -->|No| X["Hold financial batch and report gaps"]
-  B --> C["F02 Payment and F03 Refund"]
-  C --> D["K01 K02 K03 K06 K23 K24"]
+  B -->|Yes| C["F02 Capture and F03 Refund"]
+  B -->|Yes| T["F10 Attempt by creation"]
+  C --> D["K01 K02 K03 K06 K23"]
+  T --> U["K24 as of cut"]
+  U --> E
   D --> E["Executive, Sales and Finance"]
 ```
 
 | Source columns or controlled inputs | Transformation and destination | Release check and correction impact |
 | --- | --- | --- |
-| DD08.id, order_id, status, provider, amount, currency, created_at, paid_at and DD06.total_amount | Keep one attempt per ID. Create separate attempt and capture dates. Qualify success and refunded rows with paid time. Compute AOV using distinct captured order tokens. | Check missing dates, duplicate captures and charge mismatches. Compare period totals and counts with get_financial_cashflow and provider subtotals with get_reporting_financial. |
+| DD08.id, order_id, status, provider, amount, currency, created_at, paid_at and DD06.total_amount | Project F10 by created_at, all states. Project F02 by paid_at only for success and refunded. Mark F10 membership in F02 before filtering dates. Compute AOV using distinct captured order tokens. | Check missing dates, duplicate captures and charge mismatches. Compare period totals and counts with get_financial_cashflow and provider subtotals with get_reporting_financial. |
 | DD09.payment_id, return_request_id, amount, confirmed_at, currency and DD08.id, status, amount, refunded_at | Inspect both histories even with the flag off. Classify via the [refund evidence gate](TRD.md#refund-evidence-gate). Use confirmations only for certified F03. Resolve provider through payment. DD13 and DD14 check approval context. DD26.payment_id and event_type can corroborate an attempt. | Compare the configured branch separately. Reconcile DD11.customer_amount, currency, payment caps and independent controls. Keep the final header as corroboration. Hold incompatible batches and reprocess affected dates. |
 
 ## L03 · Products, merchandise and seller ownership
@@ -121,7 +124,7 @@ flowchart LR
 | Source columns or controlled inputs | Transformation and destination | Release check and correction impact |
 | --- | --- | --- |
 | DD10.commission_rate, commission, merchandise_net, seller_payable and DD11.commission_reversal, seller_reversal | Read recorded commission at capture and positive fee reversal at confirmation. Use gross, discount and recorded rate only to test computation. Compare nonzero seller amounts to postings. | Bound cumulative reversal by allocated fee and credit. Match final residuals on full reversal. Missing fee evidence blocks K10 and K11, including any claim of revenue recognition. |
-| DD12.seller_id, currency, kind, amount, occurred_at, allocation_id, refund_id, source_key with DD18.seller_id, amount, currency, confirmed_at | Verify source identity before stripping it. Map payout posting identity to the confirmation ID upstream. Group signed entries by seller and currency, carrying opening balances. Sum positive closings separately. | Match each confirmation to one negative payout entry. Reconcile seller_balance_rows and review negative balances. A correction can affect every subsequent closing cut. |
+| DD12.seller_id, currency, kind, amount, occurred_at, allocation_id, refund_id, source_key with DD18.seller_id, amount, currency, confirmed_at | Verify source identity before stripping it. Map payout posting identity to the confirmation ID upstream. Group all signed entries by seller and currency before [journal validation](DATA_MODEL.md#journal-validation). Preserve counts, raw sums and exception deltas. Block certification on any missing or unexpected effect. Sum positive closings separately. | Match each confirmation to one negative payout entry. Reconcile seller_balance_rows and review negative balances. A correction can affect every subsequent closing cut. |
 
 ## L05 · Customer activity and cohorts
 
@@ -130,7 +133,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["Approved order accounts"] --> B["Scoped buyer history"]
-  B --> C["F02 Payment and DimBuyer"]
+  B --> C["F02 Capture and DimBuyer"]
   C --> D["K13 K14 K15"]
   D --> E["Customer"]
 ```
@@ -198,7 +201,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["Calendar and validated history"] --> B["Coverage and comparability review"]
-  B --> C["F02 Payment plus future training inputs"]
+  B --> C["F02 Capture plus future training inputs"]
   C --> D["K29 K30 K31"]
   D --> E["Executive and Sales"]
 ```

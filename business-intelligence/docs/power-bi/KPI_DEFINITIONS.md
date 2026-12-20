@@ -18,10 +18,10 @@ Each row inherits the named contract below, including eligible states, period, a
 | --- | --- |
 | O | F01 by DD06.created_at, any current order state including pending, cancelled and refunded. Status is evaluated at cut. No provider, product, seller or inferred order currency filtering. |
 | C | F02 by DD08.paid_at. Only success and refunded with eligible time. Exclude pending, failed and cancelled. A refund never removes the historical capture. Filter currency and provider. |
-| A | F02 by DD08.created_at, all five states. Analyze attempts independently of order status. Filter currency and provider. |
+| A | F10 by DD08.created_at, all five states. Analyze attempts independently of order status. Filter currency and provider. |
 | R | Certified F03 uses DD09.confirmed_at including partials. Resolve provider through payment. Exclude requests, approvals, cancellations and header mirrors. The disabled Django comparator uses the full DD08 amount at refunded_at for refunded status. Keep this diagnostic outside F03. |
 | M | F04 sales from C with complete DD10 snapshots. Reversals from DD11 via DD09.confirmed_at. Require complete refund evidence for net measures. Filter by original seller, product, reporting day and currency. No current ownership reconstruction or cancelled attempts. |
-| J | F05 by DD12.occurred_at. Posted sales positive, refunds and payouts negative. Include only reconciled postings. No pending orders or requested transfers. Seller and currency filters only, plus the designated period or closing date. |
+| J | F05 by DD12.occurred_at. Retain every posting at its stored sign. Compute the raw full-cut control first. Apply the [journal validation](../architecture/DATA_MODEL.md#journal-validation) to the batch before serving any certified metrics. Filter only by seller, currency and the designated period or closing date. |
 | B | Capture history C with approved stable buyer keys. Refunds preserve prior purchase activity. Exclude failed and cancelled attempts. Evaluate prior history across all providers and currencies for the approved population. Do not expose buyer-level filters. |
 | S | F06 at one complete cut. Existing stock positions in active warehouses only. Group by product and warehouse. Orders, returns and cancellations affect this metric only through recorded stock and reservations. |
 | H | F07 by DD19.delivered_at and current shipment status. Use carrier and assigned seller where verified. Payment or refund status is not a shipment filter. |
@@ -96,7 +96,7 @@ Proposed DAX for a model with the aliases below, a single active reporting date 
 Captured :=
 IF (
     HASONEVALUE ( DimCurrency[Code] ),
-    CALCULATE ( SUM ( F02_Payment[Amount] ), F02_Payment[EligibleCapture] = TRUE () )
+    SUM ( F02_Capture[Amount] )
 )
 
 Refunded :=
@@ -111,9 +111,15 @@ IF (
 
 Refund amount ratio :=
 IF ( NOT ISBLANK ( [Captured] ), DIVIDE ( COALESCE ( [Refunded], 0 ), [Captured] ) )
+
+Captured attempt share :=
+DIVIDE (
+    COALESCE ( CALCULATE ( COUNTROWS ( F10_Attempt ), F10_Attempt[CapturedByCut] = TRUE () ), 0 ),
+    COUNTROWS ( F10_Attempt )
+)
 ```
 
-`EligibleCapture` is a proposed Boolean derived from C. `Amount` and `Outflow` are the projected source amounts. `DimCurrency[Code]` is the canonical code. Keep hard errors outside the promoted candidate so that a missing refund batch can never be treated as zero.
+`CapturedByCut` is a proposed Boolean indicating membership in C at the cut, computed before calendar filtering. F10 uses created_at even when an attempt never succeeds. F02 contains only captures by paid_at. F03 uses confirmed_at. `Amount` and `Outflow` retain source precision. `DimCurrency[Code]` is the canonical code. Suppress status filters on K24. Keep hard errors outside the promoted candidate so missing data cannot become zero.
 
 ## Worked reconciliation
 
