@@ -83,6 +83,8 @@ erDiagram
   DIM_CARRIER ||--o{ F07_SHIPMENT : "service"
   DIM_SELLER ||--o{ F07_SHIPMENT : "assigned or unknown"
   DIM_AUDIT_DATE ||--o{ F08_AUDIT : "registered"
+  DIM_OBSERVATION ||--o{ F11_CONTROL : "one cut"
+  DIM_CONTROL ||--o{ F11_CONTROL : "control type"
 ```
 
 ### Filter policy
@@ -111,6 +113,7 @@ P1-lite first exercises F10, F02 and F03 with date, currency and provider dimens
 | F07 · Shipment · P2 | One DD19 shipment ID with optional DD20 seller assignment. | Optional delivery date, seller or unknown, carrier, current shipment status. Delivered shipment count. | Re-read changed records. Verify assignment order and count by shipment, including separate sellers. No join to every order item. |
 | F08 · Audit · P2 | One DD21 run ID, with each retry updating its record. DD22 is a current exception lookup upstream only. | Audit registration date, status, source. Findings per run, completion time and attempt count. | Select latest run by creation time and ID. Check against [audit service](../../../backend/apps/settlements/monitoring.py). No sum across repeated audits. Do not multiply by alert count. |
 | F09 · Movement · P2 | One DD17 movement ID. DD23 provides optional return-restoration evidence. | Recording date, product, warehouse and type. Signed physical delta, separate inbound and outbound units. | Load new IDs with replay and historical checks. Validate sign and before/after. Reconcile physical changes over matched observations when the log is complete. Never count reservations as physical movements. |
+| F11 · Settlement controls · P2 | One approved observation and control code. Compute K32–K36 from DD06–DD10, DD12 and DD13 inside the restricted boundary. | Observation key and control code, nonnegative count. Global scope. No seller keys or report-date links. | Run checks from P1-lite, expose the panel from P2. Replace the complete set on replay. Validate five distinct codes and matching source totals. Never sum across cuts or codes. |
 
 **Why no additional financial facts?** Commission is already recorded at the sale and reversal line grains. Summing a separate fee table alongside F04 would require artificial deduplication. Payout evidence is a control on F05. A later payout-processing workload could justify an independent confirmation star, but that star must never contribute to seller balances. Request and approval amounts represent workflow limits. They do not form cash facts.
 
@@ -140,7 +143,7 @@ Require exactly one entry per nonzero effect and none for zero. Detect reused bu
 | Dimension | Source and business key | History, missing member and use |
 | --- | --- | --- |
 | Date and role copies | Generated Gregorian day, integer YYYYMMDD | Continuous marked dates, year, quarter, month, day, sort key and completion flag. Base UTC until a reporting zone is approved. Use a role copy for audit dates. F10 and F02 each have a mandatory date key. For missing optional dates use a nullable fact FK with an explicit applicability flag, outside the marked calendar. |
-| Observation | Manifest ID and cut instant | One immutable approved inventory observation per cut. Preserve corrections as superseding versions. |
+| Observation | Manifest ID and cut instant | One immutable approved observation for inventory and control counts per cut. Preserve corrections as superseding versions. |
 | Currency | Uppercase authoritative code | One code per financial row. Unknown or mismatched code blocks money. Never bucket invalid currency into an amount total. |
 | Provider and carrier | DD08 provider and DD19 carrier codes | Stable canonical codes with translated display labels. Unknown new codes trigger review. |
 | Seller | Source environment and DD02.user_id | Controlled surrogate. Current profile state is Type 1. Historical ownership comes from DD10. An unknown legacy shipment may use key 0. Never allocate missing seller money to key 0. |
@@ -148,6 +151,7 @@ Require exactly one entry per nonzero effect and none for zero. Detect reused bu
 | Product | DD03.id with DD04 hierarchy and optional DD05 brand flattened | Current labels and categories are Type 1. Keep DD07 item references for checks. Missing brand uses Unknown. Do not route a current seller filter through this dimension. |
 | Warehouse | DD15.id | Current code and type. Freeze eligibility on F06. A later closure must not rewrite earlier observations. |
 | Status and type | Domain-qualified codes from DD06, DD08, DD12, DD17, DD19 and DD21 | Separate small dimensions or controlled fact attributes. Identical spellings across domains do not create a relationship. |
+| Control | K32–K36 code | One row per code in the control dimension. Filter F11 by one approved cut, independent of transaction dates. No control rows joined to audit runs. |
 | Region | Future approved coarse mapping of DD06 | P3 only. Route unresolved to Unknown. Prohibit exposure until mapping quality, minimum group size and differencing controls pass. |
 
 Use positive surrogate integers or approved opaque tokens. Reserve key 0 for allowed unknown descriptive members, never for a missing mandatory relationship. A late optional member can be re-resolved by its protected natural key in a corrected cut. Preserve a deterministic crosswalk between refreshes. Do not assign incremental row indexes to persistent entities in Power Query.
@@ -158,7 +162,7 @@ Use positive surrogate integers or approved opaque tokens. Reserve key 0 for all
 
 - **Additive within one currency and compatible scope** — positive captures, positive refund magnitudes and signed posting changes. **Semi-additive** — stock at one observation, balances at one closing instant and findings on one run. **Non-additive** — distinct buyers, sellers and orders across overlapping groups, rates, retention, averages and growth. Recompute totals from components.
 - **Fan-out fixture** — one order with two lines, a failed and a captured attempt, two partial confirmations and three reversal components must yield one F01, two F10, one F02, two F03 and five F04 rows when fully covered. A repeated extraction changes none of those counts. The fee and journal tie-outs in [KPI catalog](../power-bi/KPI_DEFINITIONS.md) remain independent.
-- **Boundary fixture** — one failed and one pending retry created on 31 January, retry paid 1 February. At the February cut January shows two F10 attempts, K24 of 50% and no F02 capture. February shows one F02 and blank K24 if no new attempts. At the January cut the retry was pending and K24 was zero. A missing paid time on success fails validation.
+- **Boundary fixture** — one failed attempt and one pending retry created on 31 January, retry paid 1 February. At the February cut January shows two F10 attempts, K24 of 50% and no F02 capture. February shows one F02 and blank K24 if no new attempts. At the January cut the retry was pending and K24 was zero. A missing paid time on success fails validation.
 - **Negative cases** — remove one allocation, change an owner, inject an orphan, duplicate a capture, move a refund to another month and replay a payout. The affected control must fail or move only the appropriate period. Verify bidirectional filtering is absent and a seller slice cannot display unfiltered platform totals.
 - **Growth** — forecast volume from attempt count, line count plus refund components, journal entries and observed stocked pairs per retained cut. Measure cardinality before keeping text or event-level detail. Aggregate only after testing distinct counts. Move retained history to dedicated storage when the thresholds in [Technical architecture](TRD.md) are reached.
 - **Processing order** — approve the manifest, resolve dimensions, load eligible events and snapshots, evaluate controls, then process measures and report filters. A failed dependency holds its downstream measures. See [Application flows](../product/APP_FLOW.md) and [Design brief](../product/DESIGN_BRIEF.md) for operator and display behavior.

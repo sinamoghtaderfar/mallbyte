@@ -70,15 +70,15 @@ mallbyte  /  Overview                  Source cut · UTC   Quality
 
 ```text
 Sales  /  Intake and capture                       [Reset] [Back]
-[Dates] [Currency] [Current category] [Current brand]
-[Orders created] [Cancellation rate] [Captured AOV] [Units sold]
-[Creation cohort by day               ] [Top products by units  ]
-[Product | Units | Gross | Discounts | Net merchandise | Scope   ]
+[Dates] [Currency]                  [Category / Brand from P2]
+[Orders created] [Cancellation rate] [Captured AOV] [P2 Units sold]
+[Creation cohort by day               ] [P2 Products by units   ]
+[P2 Product | Units | Gross | Discounts | Net merchandise | Scope]
 ```
 
-- **Measures and dimensions.** K04–K06 cover order and capture cohorts. K07–K09 and K19 use attributed lines, product, current classification and event date. Merchant discounts come from snapshots. No allocation means no merchandise breakdown.
+- **Measures and dimensions.** K04–K06 cover order and capture cohorts. Only at P2, K07–K09 and K19 use attributed lines, product, current classification and event date. Merchant discounts come from snapshots. No allocation means no merchandise breakdown.
 - **Interaction.** Category and brand affect only product visuals. A selected product drills to mix and refund events. Time comparisons K29–K30 require complete periods. Hide unsupported forecast actions.
-- **Acceptance.** A two-seller order counts once. A missing brand appears under Unknown. With no sales, show an empty ranking. Incomplete allocation coverage replaces dependent visuals with an explanation, while validated order counts remain available.
+- **Acceptance.** At P1 show only order and capture visuals, with no product controls or units. A two-seller order counts once. At P2 verify K19. A missing brand appears under Unknown. With no sales, show an empty ranking. Incomplete allocation coverage replaces dependent visuals with an explanation, while validated order counts remain available.
 
 ## Financial dashboard
 
@@ -90,13 +90,16 @@ Finance  /  Cash events   [Flag / evidence / certification] [Source cut] [Audit 
 [Captured] [Refunded] [Net cash flow] [Refund amount ratio]
 [Daily signed change with zero line   ] [Provider breakdown     ]
 [Day | Capture | Refund | Net | Control delta | Review status   ]
+[P2 Controls at cut | Approved backlog | Evidence gaps | Deficits]
 ```
 
-- **Measures and dimensions.** K01–K03 and K23 use cash event dates. Label K24 “Attempts created” and show its outcome as of the cut. Provider and currency filter both facts. The separately scoped ledger view shows K10–K11, K17–K18 and K25 with K27 as a control. Clear provider filters before entering seller balances.
+- **Measures and dimensions.** K01–K03 and K23 use cash event dates. Label K24 “Capture share by attempt creation date” and show its outcome as of the cut. Provider and currency filter both facts. The separately scoped ledger view shows K10–K11, K17–K18 and K25 with K27 as a control. Clear provider filters before entering seller balances.
 - **Interaction.** Drill from a provider to daily controls and from a seller to opening, signed movements and closing. A return case links only to grouped evidence. Include approved commission components separately from platform revenue.
 - **Acceptance.** For a 100 capture and 25 confirmed partial reversal, ledger-on net is 75. A refund-only period has no defined ratio. With the flag off, the same partial may be invisible to Django. Show the discrepancy and withhold financial certification. A failed audit shows its time and outcome even with zero findings.
 
 **First exercise.** Start with three cards, Captured, Refunded and Net cash flow. Use a daily matrix to explain the sign and a separate K24 attempt cohort card to expose date behavior. Show the synthetic label, currency, cut and gate outcome. Add the refund ratio and provider breakdown at full P1. Keep seller and audit panels hidden until P2.
+
+**P2 controls panel.** Show [K32–K36](../power-bi/KPI_DEFINITIONS.md#settlement-controls) with the full cut timestamp. Distinguish approved backlog from refunded cases missing proof. List the three gap counts separately. Label deficits as seller-currency pairs. Show the responsible team and last check, never case identifiers. Daily cash, seller and provider slicers must leave the panel unchanged. If inputs fail, show unavailable with a reason. No green status from an empty sample.
 
 ## Seller performance
 
@@ -105,7 +108,7 @@ Finance  /  Cash events   [Flag / evidence / certification] [Source cut] [Audit 
 ```text
 Seller performance                           Internal scope only
 [Checkout seller] [Event period] [Currency] [Product]
-[Active sellers] [Gross GMV] [Net merchandise] [Net seller credit]
+[Active sellers] [GMV] [Net merchandise] [Net seller credit]
 [Seller comparison by currency         ] [Reversal trend        ]
 [Seller | Gross | Discount | Refund | Net fee | Ledger movement ]
 ```

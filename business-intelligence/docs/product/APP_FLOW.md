@@ -36,6 +36,7 @@ The [demo builder](../../../backend/apps/analytics/marketplace_demo/fixture.py) 
 | Request | Existing guard and path | Consequence for BI |
 | --- | --- | --- |
 | Platform dashboard and financial view | Authentication and `view_platform_analytics` in [analytics views](../../../backend/apps/analytics/views.py) and [financial view](../../../backend/apps/analytics/financial_views.py) | Use the financial response as a comparator with matching filters. Platform access does not confer file access. |
+| [Settlement alerts](../../../backend/apps/settlements/views.py) | IsAuthenticated and CanViewPlatformAnalytics in SettlementAlertsView | Compare all-source controls at a matching cut. Never import response-level seller details or reuse a web session for extraction. |
 | Seller dashboard, time series or products | Authentication and `view_seller_analytics`. [Seller views](../../../backend/apps/analytics/seller_views.py) pass `request.user.pk`. | Neither a supplied seller ID nor an interactive slicer confers ownership. |
 | Direct analytics export | Authentication and `export_analytics` | The [sales exporter](../../../backend/apps/analytics/services/exports.py) includes customer ID and email. Exclude its raw CSV from the Desktop pipeline. |
 | Scheduled reports and generated files | `manage_analytics_schedules` controls scheduling. `manage_analytics_reports` covers generation and generated report access. Download requires a successful report with an available file. | Keep private files out of the BI pipeline. Approval to create a schedule is distinct from report access. |
@@ -101,7 +102,7 @@ flowchart TD
     R --> E
 ```
 
-Only enable pages and drill destinations that have passed their phase gates. Detail destinations are proposed views inside the report. An unavailable capability must have an explanation where users would expect to find it.
+P1-lite opens Finance directly. The diagram shows full navigation. Only enable pages and drill destinations that have passed their phase gates. Detail destinations are proposed views inside the report. An unavailable capability must have an explanation where users would expect to find it.
 
 | Flow | Trigger, actions and outcome | Failure or alternate route |
 | --- | --- | --- |
@@ -112,7 +113,7 @@ Only enable pages and drill destinations that have passed their phase gates. Det
 | BI-FL-05 · Customers | Choose a complete cohort and activity window. Compare distinct purchasing accounts and qualifying repeats. | If prior history is incomplete or a small group could identify a buyer, suppress affected and complementary cells. No customer drill. |
 | BI-FL-06 · Seller performance | Authorized internal reviewer selects a seller surrogate. Inspect merchandise, discounts, reversals and fee effects. Drill to product mix or scoped statement totals. | If allocation ownership is missing, show coverage. Never infer the historical owner from a current product. |
 | BI-FL-07 · Inventory | Select the latest complete observation and active warehouse. Inspect reserved and available units, then signed movement groups if history exists. | A missing observation is unknown. A sale and a release of reservations describe different effects. Verify actionable stock in Mallbyte. |
-| BI-FL-08 · Operational exceptions | Inspect shipment completions, audit result and timestamps. Route unresolved discrepancies to the responsible operator. | An old audit, a running run and a failed run are distinct. Do not copy alert samples or mark issues resolved in BI. |
+| BI-FL-08 · Operational exceptions | Read K32–K36 at one cut. Send approved cases to Returns, evidence gaps to Finance and negative balances to Settlements. Review K26 and K27 separately. | Changing a cash slicer must leave the global controls unchanged. Hold incompatible evidence, report the reason and route correction through BI-FL-11. No raw cases or alert samples. |
 
 **Filter contract.** Carry period, applicable currency and authorized dimension keys into drill-through. Display exclusions in the header. Use a single active date role per measure. A provider selection filters payments and related cash reversals only. Stock cards keep their own as-of timestamp. Disable unrelated cross-highlights. Back restores prior context. Reset clears user selections, preserves authorization and restores the approved cut.
 

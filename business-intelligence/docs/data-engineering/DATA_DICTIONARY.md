@@ -77,13 +77,13 @@
 | Seller profile ID | `id` → `id` | bigint | No | identity | PK | identifier | K | Source row identity for uniqueness and lineage |
 | User | `user` → `user_id` | bigint | No | — | U · FK accounts_user.id CASCADE | identifier | K | Unique operating account used by products and allocations |
 | Status | `status` → `status` | varchar(20) | No | pending | — | `pending`, `approved`, `rejected`, `suspended`, `offboarded` | K | Current lifecycle state, retain offboarded history |
-| Commission rate | `commission_rate` → `commission_rate` | numeric(5, 2) | No | 10.0 | — | percent | K | Current percentage, constrained to 0–100 at allocation, never reprice earlier lines |
+| Commission rate | `commission_rate` → `commission_rate` | numeric(5, 2) | No | 10.0 | — | percent | F | Current percentage, constrained to 0–100 at allocation, never reprice earlier lines |
 | Verified at | `verified_at` → `verified_at` | timestamptz | Yes | — | — | UTC instant | K | Verification time when recorded |
 | Created at | `created_at` → `created_at` | timestamptz | No | insert time | — | UTC instant | K | Profile creation, independent of first capture |
 | Updated at | `updated_at` → `updated_at` | timestamptz | No | save time | — | UTC instant | K | Last profile save, not a version history |
-| Total sales | `total_sales` → `total_sales` | numeric(12, 0) | No | 0 | — | IRR | K | Profile summary excluded from certified sales |
+| Total sales | `total_sales` → `total_sales` | numeric(12, 0) | No | 0 | — | IRR | F | Profile summary excluded from certified sales |
 | Total orders | `total_orders` → `total_orders` | integer | No | 0 | — | count ≥ 0 | K | Profile counter excluded from order counts |
-| Balance | `balance` → `balance` | numeric(12, 0) | No | 0 | — | IRR | K | Profile balance excluded from settlement amounts |
+| Balance | `balance` → `balance` | numeric(12, 0) | No | 0 | — | IRR | F | Profile balance excluded from settlement amounts |
 
 ### DD03 · Catalog item
 
@@ -522,6 +522,8 @@
 | Generated media | `files` → `files` | jsonb | No | list | — | file list | R | Installation integrity only. Exclude paths. |
 | Existing profiles | `reused_stores` → `reused_stores` | jsonb | No | list | — | reuse records | R | Identify pre-existing sellers, changed fields and summary deltas. Reuse does not transfer ownership. |
 | Installation summary | `report` → `report` | jsonb | No | dict | — | run summary | R | Cross-check expected counts and reuse, never derive financial amounts |
+
+DD27–DD29 provide context for scheduling, existing exports and access investigations only. They supply no analytical fact or KPI.
 
 ## Proposed reporting fields
 

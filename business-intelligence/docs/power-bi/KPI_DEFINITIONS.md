@@ -2,7 +2,7 @@
 
 **Approval status.** This is a proposed semantic contract. No Power BI measures exist in this component. **Match** targets an existing Django result. **Derived** uses an explicitly defined analytical calculation. **Gated** requires evidence of coverage or authorization. **Blocked** lacks data or policy and must return unavailable. Phase labels indicate earliest eligibility. Finance owns monetary sign-off, operations owns physical units and the data steward owns disclosure controls.
 
-[Common rules](#common-rules) · [Cash and sales](#cash-and-sales) · [Attribution](#merchandise-and-recognition) · [People and stock](#customers-sellers-and-stock) · [Controls](#controls-and-comparisons) · [Examples](#worked-reconciliation) · [Index and traceability](../../README.md)
+[Common rules](#common-rules) · [Cash and sales](#cash-and-sales) · [Attribution](#merchandise-and-recognition) · [People and stock](#customers-sellers-and-stock) · [Controls](#controls-and-comparisons) · [Settlement alerts](#settlement-controls) · [Examples](#worked-reconciliation) · [Index and traceability](../../README.md)
 
 ## Common rules
 
@@ -89,6 +89,22 @@ For K18 calculate the whole signed balance before applying the positive cap. [Se
 | **K29** · Month-over-month capture growth | P3 · gated. Executive, Sales · identify short-term change | C · K01 for adjacent complete calendar months | Current / previous − 1. Same currency, provider and policy. Non-additive. No rolling 30-day substitution. | 110 following 100 yields 10%. Missing, partial or zero baseline gives blank. Validate both month boundaries. |
 | **K30** · Year-over-year capture growth | P3 · gated. Executive, Sales · assess seasonal change | C · K01 for same completed month one year earlier | Current / prior-year month − 1 under identical scope. Non-additive. Compare calendar months including leap days. | 90 against 100 gives −10%. Fewer than the required complete comparison months suppresses growth. Check leap February. |
 | **K31** · Demand forecast | Future · blocked. Planning via Sales · support replenishment decisions | Candidate F04 captured units and F06 stock observations. No validated demand series or model. | No approved calculation or refresh. Require forecast horizon, stockout censoring rule, seasonality, comparable training history and return policy. | No numeric output before holdout tests, agreed error metric, bias review and comparison to a seasonal naive baseline. |
+
+## Settlement controls
+
+[SettlementAlertsView.get](../../../backend/apps/settlements/views.py) supplies operational comparators. Run all five checks on every complete cut from P1-lite. The proposed P2 Finance panel reads a single F11 observation per code. These are counts, with no currency conversion, amount, order-period, provider or seller slicers. Refresh with the batch. Keep counts independent, never additive across checks or cuts. Missing evidence of query completion gives blank. A complete empty result gives zero. Include all records unless the predicate below restricts them. The API uses the whole database. Compare only identical scope and time.
+
+| ID, owner and control | Source predicate and current API key | Test and action |
+| --- | --- | --- |
+| **K32** · Returns · Approved refund review backlog | Count DD13 cases in `approved` with no DD09 by return_request_id. `approved_returns_waiting_for_confirmed_refund` | One approved case without evidence counts once. A linked partial removes it. Exclude refund_pending and all other states. Any requested resolution can qualify. Review with Returns. This is neither all outstanding cases nor an amount payable. |
+| **K33** · Finance · Refunded cases missing confirmation | Count DD13 cases in `refunded` with no DD09 by return_request_id. `returns_marked_refunded_without_verified_payment` | A paid order alone cannot clear one such case. Block financial certification and investigate. The predicate tests confirmation existence only. |
+| **K34** · Finance · Unverified full reversals | Count DD08 in `refunded` with no DD09 by payment_id. `legacy_refunded_payments_without_verified_refund` | A single partial clears this absence test but cannot validate a full reversal. Hold legacy or inconsistent coverage separately. |
+| **K35** · Finance · Paid orders with snapshot gaps | Count distinct DD06 orders with payment_status `paid` and a null DD07 → DD10 allocation join. `paid_orders_missing_item_snapshots` | Two missing lines give one order. Include a paid header without items under the null join. Refunded headers fall outside this alert. Block gaps and separately validate every capture. |
+| **K36** · Settlements · Negative seller balances | Group every signed DD12.amount by seller_id and currency. Count groups below zero. `seller_balances_below_zero` returns up to 100 groups with balances. | 101 negative pairs give 101 from the complete aggregation. Never use API list length as population. Compare the full [seller_balance_rows](../../../backend/apps/settlements/reconciliation.py) result and investigate deficits without dropping them. |
+
+Compare `confirmed_refund_events` with the full DD09 row count as an additional coverage check. It cannot prove amount completeness. Positive K32 or K36 triggers triage, with financial blocking if the underlying evidence fails. K33–K35 require investigation and prevent financial approval. Restricted diagnostics remain available even if no financial version is published.
+
+**Shipping, tax and returns.** Use K26 for delivered parcel count and K32–K33 for case controls. Reconcile DD06.shipping_cost and tax_amount against DD10.shipping and tax. Track DD11.customer_shipping and customer_tax as reversal components at confirmation. Retain the differences as controls only. Defer recognized shipping revenue, tax liability and shipping margin pending responsibility, remittance, carrier cost and accounting rules. Defer a returned-unit rate until case eligibility, replacement and cancellation exclusions, physical receipt evidence, denominator and cohort maturity are approved. A partial amount or DD23 restock alone cannot establish returned units.
 
 ## Illustrative expressions
 

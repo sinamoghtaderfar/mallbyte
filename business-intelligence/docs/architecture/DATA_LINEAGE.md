@@ -12,7 +12,7 @@
 | [L04](#l04--commission-payouts-and-obligations) | Commission, payouts and obligations | Seller and Finance · K10 K11 K17 K18 K25 |
 | [L05](#l05--customer-activity-and-cohorts) | Customer activity and cohorts | Customer · K13 K14 K15 |
 | [L06](#l06--stock-reservations-and-restoration) | Stock, reservations and restoration | Inventory · K20 K21 |
-| [L07](#l07--shipments-audit-findings-and-operations) | Shipments, audit findings and operations | Inventory and Finance detail · K26 K27 |
+| [L07](#l07--shipments-audit-findings-and-operations) | Shipments, audit findings and operations | Inventory and Finance detail · K26 K27 K32 K33 K34 K35 K36 |
 | [L08](#l08--coarse-geography) | Coarse geography | Sales · K28 |
 | [L09](#l09--period-comparisons-and-future-planning) | Period comparisons and future planning | Executive and Sales · K29 K30 K31 |
 
@@ -170,6 +170,10 @@ flowchart LR
 flowchart LR
   A["Shipment and control runs"] --> B["Separate shipment and audit grains"]
   B --> C["F07 Shipment and F08 Audit"]
+  S["Cases, payments, snapshots and journal"] --> T["Full-cut checks before slicers"]
+  T --> U["F11 controls from P2"]
+  U --> V["K32 K33 K34 K35 K36"]
+  V --> E
   C --> D["K26 K27"]
   D --> E["Inventory and Finance detail"]
 ```
@@ -177,7 +181,9 @@ flowchart LR
 | Source columns or controlled inputs | Transformation and destination | Release check and correction impact |
 | --- | --- | --- |
 | DD19.id, order_id, seller_fulfillment_id, carrier, status, delivered_at with DD20.id, order_id, seller_id | Count delivered shipments on delivery date, keeping legacy unassigned records separate. Resolve only the assigned seller token. | Check order agreement and timestamps. Do not equate shipment count with delivered order count. Reprocess prior delivery date on a later state change. |
-| DD21.id, status, findings_count, created_at, finished_at with DD22.last_run_id, code, is_open | Identify latest registered run. Show outcome and completion. Use alert categories only for permitted grouped checks. DD27 and DD28 describe existing report jobs, DD29 separate administrative evidence. | Do not sum alert history or disclose samples. Unfinished runs or old observations carry a visible warning. BI refresh failures are tracked independently. |
+| DD21.id, status, findings_count, created_at, finished_at with DD22.last_run_id, code, is_open | Identify latest registered run. Show outcome and completion. Use alert categories only for permitted grouped checks. DD27–DD29 explain application context only. | Do not sum alert history or disclose samples. Unfinished runs or old observations carry a visible warning. BI refresh failures are tracked independently. |
+| DD13.id, status and DD08.id, status against DD09.return_request_id and payment_id | Test absence by each respective key. Produce approved backlog K32, refunded case gaps K33 and unverified payment reversals K34. | Compare [settlement controls](../power-bi/KPI_DEFINITIONS.md#settlement-controls) at identical scope. Rebuild the whole observation after late confirmations. |
+| DD06.payment_status, DD07.order_id, DD10.order_item_id and DD12.seller_id, currency, amount | Count distinct paid headers with missing snapshots for K35. Independently count negative signed balance groups for K36. | Recompute both from complete inputs. The API list is capped. Never join these aggregates to DD21 or DD22. |
 
 ## L08 · Coarse geography
 

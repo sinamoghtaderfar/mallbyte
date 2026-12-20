@@ -50,18 +50,20 @@ Each row names the principal dependencies for one product requirement. TR01 expa
 
 DD30 is restricted provenance evidence for TR01, TR06 and FL09 across every synthetic route using the demo seeder. The [batch contract](docs/architecture/TRD.md#batch-contract) also covers independent synthetic scenarios, replay, artifact storage and deletion.
 
+DD27 (schedule), DD28 (generated report) and DD29 (administrative log) are context only. They feed no dashboard measure. Settlement checks run during extraction from P1-lite. Only P2 introduces F11 visuals. The early Finance exercise uses the K01–K03 and K24 subset of BI-FR-003 and BI-FR-008.
+
 | Product requirement | Technical | Flow | Design | Source | Model | Lineage | Measures | Phase |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | BI-FR-001 · Executive overview | TR01 TR02 TR04 TR08 | FL01 FL02 | UX01 | DD06 DD08 DD09 | F01 F02 F03 | L01 L02 | K01 K02 K03 K04 | P1 |
-| BI-FR-002 · Sales analytics | TR01 TR02 TR04 TR05 | FL02 FL03 | UX02 | DD06 DD07 DD08 DD09 DD10 DD11 DD24 DD25 | F01 F02 F04 | L01 L02 L03 | K04 K05 K06 K07 K08 K09 | P1 / P2 |
-| BI-FR-003 · Financial analytics | TR02 TR03 TR04 TR05 TR06 | FL03 FL04 | UX03 | DD08 DD09 DD10 DD11 DD12 DD18 DD21 | F02 F03 F04 F05 F08 | L02 L04 L07 | K01 K02 K03 K10 K11 K12 K27 | P1 / P2 |
+| BI-FR-002 · Sales analytics | TR01 TR02 TR04 TR05 | FL02 FL03 | UX02 | DD06 DD07 DD08 DD09 DD10 DD11 DD24 DD25 | F01 F02 F04 | L01 L02 L03 | K04 K05 K06 K07 K08 K09 K19 | P1 / P2 |
+| BI-FR-003 · Financial analytics | TR02 TR03 TR04 TR05 TR06 TR10 | FL03 FL04 FL08 | UX03 | DD06 DD07 DD08 DD09 DD10 DD11 DD12 DD13 DD18 DD21 | F02 F03 F04 F05 F08 F10 F11 | L02 L04 L07 | K01 K02 K03 K10 K11 K12 K23 K24 K27 K32 K33 K34 K35 K36 | P1-lite / P1 / P2 |
 | BI-FR-004 · Customer analytics | TR03 TR04 TR09 | FL05 | UX05 | DD01 DD06 DD08 | F02 | L05 | K13 K14 K15 | P2 / P3 |
 | BI-FR-005 · Seller performance | TR04 TR05 TR06 | FL06 | UX04 | DD02 DD07 DD08 DD09 DD10 DD11 DD12 | F04 F05 | L03 L04 | K07 K08 K09 K10 K11 K16 K17 K18 | P2 |
 | BI-FR-006 · Product analytics | TR04 TR05 TR08 | FL02 FL06 | UX02 UX04 | DD03 DD04 DD05 DD07 DD08 DD09 DD10 DD11 | F04 | L03 | K07 K09 K19 | P2 |
 | BI-FR-007 · Inventory analytics | TR01 TR04 TR07 TR08 | FL07 | UX06 | DD03 DD15 DD16 DD17 DD23 | F06 F09 | L06 | K20 K21 K22 | P1 / P2 / P3 |
-| BI-FR-008 · Payments and refunds | TR02 TR05 TR06 | FL03 FL04 | UX03 | DD08 DD09 DD11 DD13 DD14 DD26 | F02 F03 F10 | L02 | K01 K02 K23 K24 | P1 |
+| BI-FR-008 · Payments and refunds | TR01 TR02 TR04 TR05 TR06 TR10 | FL03 FL04 | UX03 | DD06 DD07 DD08 DD09 DD10 DD11 DD12 DD13 DD14 DD26 | F02 F03 F10 | L02 | K01 K02 K23 K24 | P1-lite / P1 |
 | BI-FR-009 · Commissions and settlements | TR04 TR05 TR06 | FL04 FL06 | UX03 UX04 | DD08 DD09 DD10 DD11 DD12 DD18 | F04 F05 | L04 | K10 K11 K17 K18 K25 | P2 |
-| BI-FR-010 · Operational analytics | TR06 TR08 TR10 | FL08 | UX03 UX06 | DD19 DD20 DD21 DD22 DD27 DD28 DD29 | F07 F08 | L07 | K26 K27 | P2 |
+| BI-FR-010 · Operational analytics | TR02 TR06 TR08 TR10 | FL03 FL08 | UX03 UX06 | DD06 DD07 DD08 DD09 DD10 DD12 DD13 DD19 DD20 DD21 DD22 | F07 F08 F11 | L07 | K26 K27 K32 K33 K34 K35 K36 | P2 |
 | BI-FR-011 · Geographic analytics | TR03 TR09 | FL02 FL05 | UX02 | DD06 | F01 | L08 | K28 | P3 |
 | BI-FR-012 · Forecasting and advanced analytics | TR02 TR07 TR09 | FL02 FL07 | UX01 UX02 | DD08 DD10 DD16 | F02 F04 F06 | L02 L09 | K29 K30 K31 | P3 |
 

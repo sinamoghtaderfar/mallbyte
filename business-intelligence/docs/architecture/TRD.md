@@ -38,6 +38,27 @@ flowchart LR
 
 Use one extraction contract from isolated development through controlled publishing. Start with a synthetic source. Project and validate near PostgreSQL, then deliver an immutable version to Desktop. There is no write path from the model to orders, payments, stock or Django.
 
+## Refund evidence gate
+
+**Existing behavior.** [get_financial_cashflow](../../../backend/apps/analytics/financial.py) selects DD09 on the enabled branch and fully reversed DD08 payments on the disabled branch. This is a comparator. The [demo fixture](../../../backend/apps/analytics/marketplace_demo/fixture.py) directly builds allocations, posts captures and calls [post_verified_refund](../../../backend/apps/settlements/services.py) without a ledger prerequisite. The partial can leave payment status `success`. A disabled-branch comparison can agree at zero while money was reversed.
+
+**Proposed mandatory checks before filtering a report.**
+
+1. Freeze the source, effective flag, historical setting changes, provenance, scope, currency and cut. Inspect the complete payment lifecycle through that cut, including linked events outside the displayed interval. Require a known start or an independently validated opening history. A date slice with no confirmations proves nothing about coverage.
+2. For every DD08 capture, independently inventory DD09 confirmations and DD11 components, DD10 line snapshots, expected DD12 postings and DD13/DD14 return evidence. Compare all [settlement alert controls](../../../backend/apps/settlements/views.py) and the confirmed event count at the same scope. Check even payments still marked successful. Trace orphans in both directions. Use independent fixture expectations or approved processor and finance controls to prove completeness. No evidence source means unknown coverage.
+3. Require unique events, matched payment and return order, currency, dates, valid allocation ownership, positive amounts, component sums, approval limits, cumulative refund at most the capture and exact full-reversal state. Reconcile nonzero seller effects to the journal. Distinguish an open case from an actual refund. Separate verified open backlog and negative balances from missing evidence. K33–K35 block the batch. Classify each payment, then the whole proposed batch before choosing F03.
+
+| Configuration and observed history | Django comparator | Certification decision |
+| --- | --- | --- |
+| On, complete confirmed evidence | DD09 amount on confirmed_at | Use each confirmation once. A matching fully refunded header corroborates the final event. Never add it. |
+| On, no reversals expected | Empty DD09 | Zero only with positive coverage proof, complete snapshots and journal and no unexplained signals. |
+| Off, no DD09, proven legacy-only or no known reversals | Full DD08 amount on refunded_at for refunded status only | Diagnostic parity only. Legacy headers cannot reconstruct partial amounts, component splits or timing. Hold full financial certification. |
+| Off with any DD09, including partial or fully mirrored events | DD08 may miss or shift outflows | Report count, amount and timing differences by currency. Block even on equal totals. |
+| On with a legacy-only full reversal, or either flag with confirmed and separate legacy-only histories | Enabled skips unmatched headers, disabled can lose partials | Incompatible or mixed. Block the whole financial batch. Never union modes or fall back payment by payment. |
+| Unknown flag, missing history, contradictory state, missing allocations or posting gaps | May still match | Incomplete. Block, preserve reason counts and escalate to Finance. |
+
+Keep parity and evidence results separately in the manifest. A failure prevents promotion of the financial candidate, including downstream seller, growth and cash measures. Retain the last accepted cut labeled with its age. Finance must resolve discrepancies upstream or approve a new independently complete scope, document exclusions, rebuild and rerun both gates. No report filter can clear a failed gate. [Boundary cases](../power-bi/KPI_DEFINITIONS.md#refund-evidence-tests) specify expected outcomes.
+
 ## Technical requirements
 
 | ID | Proposed obligation | Evidence required before use |
@@ -51,7 +72,7 @@ Use one extraction contract from isolated development through controlled publish
 | BI-TR-07 | Observe source load and preserve stock history from the first approved cut. | Record query plans and timings. No invented earlier observations or unsupported transfer totals. |
 | BI-TR-08 | Validate the Desktop model and report before release. | Named measures, exact display tests, accessibility checks and signed release checklist. |
 | BI-TR-09 | Require separate authority for history, new geographic groupings, automated refresh or external access. | Evidence of coverage, privacy approval, cost review and a tested denial path. |
-| BI-TR-10 | Record run health and alert ownership separately from the application's audits. | A failed BI run remains visible even when the last Django audit was clean. |
+| BI-TR-10 | Compute [settlement controls](../power-bi/KPI_DEFINITIONS.md#settlement-controls) on each snapshot, then record run health and alert ownership separately from the application's audits. | A failed BI run remains visible even when the last Django audit was clean. |
 
 ## Processing contract
 
@@ -145,6 +166,8 @@ Audit PUBLIC, default grants, schema creation, temporary object rights, function
 For [ordinary views](https://www.postgresql.org/docs/16/sql-createview.html), base access and underlying RLS policies normally follow the view owner. Table owners normally bypass RLS. Check policies and any bypass paths explicitly. An invoker view would require underlying caller permissions and conflicts with a view-only reader. Use explicit projection and scope predicates with verified owner policies. `security_barrier` can constrain predicate reordering but provides no row policy or tenant identity. Shared extraction credentials cannot establish individual viewer scope.
 
 Require private network allowlists and narrow host authentication rules, rotated SCRAM credentials or approved client certificates, and [verified TLS](https://www.postgresql.org/docs/16/libpq-ssl.html) with `verify-full` for network connections. Proposed isolated starting limits are one concurrent reader connection, 30 seconds per statement, 2 seconds per lock wait, 15 seconds idle in transaction and a 120-second whole-transaction deadline enforced by the extractor. Use [session settings](https://www.postgresql.org/docs/16/runtime-config-client.html) and read-only defaults plus explicit transaction isolation. Timeouts complement grants. Test cancellation, cleanup and safe replay. Reassess limits under measured workload before each promotion.
+
+Run both positive and negative access tests before extraction. Include an unapproved field and a wrong-tenant canary in isolated fixtures. A reader must never see either in its assigned scope.
 
 **Privacy and access.** Minimize before extraction. No email, phone, street, free text, credentials, raw gateway response, bank information, audit payload or private file location. Prefer grouped counts. Where an approved cohort needs linkage, use a stable scoped surrogate maintained upstream with a restricted mapping, deletion policy and retention limit. Treat pseudonymous keys as sensitive. No embedded secret or personal identifier in source control, tooltips, query traces or exported fixtures. Use approved credential storage, device encryption and named access with rotation and revocation tests.
 
