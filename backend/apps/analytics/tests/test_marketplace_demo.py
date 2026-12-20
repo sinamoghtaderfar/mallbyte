@@ -136,6 +136,16 @@ class MarketplaceDemoTests(TestCase):
             ),
         )
         self.assertEqual(reconciliation_report()["total_findings"], 0)
+        # Demo refunds are verified partial confirmations created while the
+        # ledger flag keeps its default; platform cash flow must include them.
+        from apps.analytics.financial import get_financial_cashflow
+
+        with override_settings(SETTLEMENTS_LEDGER_ENABLED=False):
+            cash = get_financial_cashflow(period="all")
+        verified = ConfirmedRefund.objects.aggregate(total=Sum("amount"))["total"]
+        self.assertGreater(verified, 0)
+        self.assertTrue(ConfirmedRefund.objects.filter(payment__status="success").exists())
+        self.assertEqual(sum(Decimal(row["refunded_amount"]) for row in cash["currencies"]), verified)
         seen = set()
         for page in range(1, 6):
             response = self.api.get(reverse("product-list"), {"page_size": 100, "page": page})
