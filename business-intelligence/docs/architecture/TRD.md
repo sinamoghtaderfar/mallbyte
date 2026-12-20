@@ -2,7 +2,7 @@
 
 **Scope** — Proposed architecture for [Product requirements](../product/PRD.md). No technical requirement below is a claim about a deployed BI environment. [Dimensional model](DATA_MODEL.md) owns the fact contracts, [Source dictionary](../data-engineering/DATA_DICTIONARY.md) the physical source fields, [Data lineage](DATA_LINEAGE.md) the transformations and [KPI catalog](../power-bi/KPI_DEFINITIONS.md) the published meaning. See [Index and traceability](../../README.md) for implementation gates.
 
-[Baseline](#existing-system) · [Architecture](#target-architecture) · [Requirements](#technical-requirements) · [Processing](#processing-contract) · [Security](#access-and-connectivity) · [Release](#verification-and-recovery) · [Decisions](#decision-records)
+[Baseline](#existing-system) · [Architecture](#target-architecture) · [Requirements](#technical-requirements) · [Evidence](#refund-evidence-gate) · [Processing](#processing-contract) · [Batch](#batch-contract) · [Security](#access-and-connectivity) · [Release](#verification-and-recovery) · [Decisions](#decision-records)
 
 ## Existing system
 
@@ -36,28 +36,7 @@ flowchart LR
   A -->|Comparable totals| G
 ```
 
-For the first prototype use synthetic inputs under the same schema contract. For a later approved pilot, keep projection and aggregation close to PostgreSQL. Have a separate controlled extraction process produce the immutable batch. Desktop is a consumer. There is no write path from the model to orders, payments, stock or Django.
-
-## Refund evidence gate
-
-**Existing behavior.** [get_financial_cashflow](../../../backend/apps/analytics/financial.py) selects DD09 on the enabled branch and fully reversed DD08 payments on the disabled branch. This is a comparator. The [demo fixture](../../../backend/apps/analytics/marketplace_demo/fixture.py) directly builds allocations, posts captures and calls [post_verified_refund](../../../backend/apps/settlements/services.py) without a ledger prerequisite. The partial can leave payment status `success`. A disabled-branch comparison can agree at zero while money was reversed.
-
-**Proposed mandatory checks before filtering a report.**
-
-1. Freeze the source, effective flag, historical setting changes, provenance, scope, currency and cut. Inspect the complete payment lifecycle through that cut, including linked events outside the displayed interval. Require a known start or an independently validated opening history. A date slice with no confirmations proves nothing about coverage.
-2. For every DD08 capture, independently inventory DD09 confirmations and DD11 components, DD10 line snapshots, expected DD12 postings and DD13/DD14 return evidence. Compare all [settlement alert controls](../../../backend/apps/settlements/views.py) and the confirmed event count at the same scope. Check even payments still marked successful. Trace orphans in both directions. Use independent fixture expectations or approved processor and finance controls to prove completeness. No evidence source means unknown coverage.
-3. Require unique events, matched payment and return order, currency, dates, valid allocation ownership, positive amounts, component sums, approval limits, cumulative refund at most the capture and exact full-reversal state. Reconcile nonzero seller effects to the journal. Distinguish an open case from an actual refund. Classify each payment, then the whole proposed batch before choosing F03.
-
-| Configuration and observed history | Django comparator | Certification decision |
-| --- | --- | --- |
-| On, complete confirmed evidence | DD09 amount on confirmed_at | Use each confirmation once. A matching fully refunded header corroborates the final event. Never add it. |
-| On, no reversals expected | Empty DD09 | Zero only with positive coverage proof, complete snapshots and journal and no unexplained signals. |
-| Off, no DD09, proven legacy-only or no known reversals | Full DD08 amount on refunded_at for refunded status only | Diagnostic parity only. Legacy headers cannot reconstruct partial amounts, component splits or timing. Hold full financial certification. |
-| Off with any DD09, including partial or fully mirrored events | DD08 may miss or shift outflows | Report count, amount and timing differences by currency. Block even on equal totals. |
-| On with a legacy-only full reversal, or either flag with confirmed and separate legacy-only histories | Enabled skips unmatched headers, disabled can lose partials | Incompatible or mixed. Block the whole financial batch. Never union modes or fall back payment by payment. |
-| Unknown flag, missing history, contradictory state, missing allocations or posting gaps | May still match | Incomplete. Block, preserve reason counts and escalate to Finance. |
-
-Keep parity and evidence results separately in the manifest. A failure prevents promotion of the financial candidate, including downstream seller, growth and cash measures. Retain the last accepted cut labeled with its age. Finance must resolve discrepancies upstream or approve a new independently complete scope, document exclusions, rebuild and rerun both gates. No report filter can clear a failed gate. [Boundary cases](../power-bi/KPI_DEFINITIONS.md#refund-evidence-tests) specify expected outcomes.
+Use one extraction contract from isolated development through controlled publishing. Start with a synthetic source. Project and validate near PostgreSQL, then deliver an immutable version to Desktop. There is no write path from the model to orders, payments, stock or Django.
 
 ## Technical requirements
 
@@ -87,13 +66,39 @@ Keep parity and evidence results separately in the manifest. A failure prevents 
 | Read replica | Sustained read contention with acceptable replication delay | Monitor replay lag and consistent cut. It still mirrors sensitive data and does not create historical snapshots. |
 | Analytical database | Historical snapshots, long scans, overlapping refreshes or independent security/retention needs | Move when source latency or lock budgets fail under representative load, read windows cannot fit the cadence, or isolation/history requires it. Record the measured trigger and operating owner first. |
 
+### Batch contract
+
+**Proposed implementation.** A version-controlled Python command using Psycopg 3 would run next to the approved PostgreSQL endpoint. Use one connection and one [REPEATABLE READ](https://www.postgresql.org/docs/16/transaction-iso.html) READ ONLY transaction. Establish the snapshot at the first control query, record database UTC time and snapshot identity together and use that visibility for every view and control. The time is a label, never a substitute for snapshot isolation. Stream ordered projections via [COPY TO STDOUT](https://www.postgresql.org/docs/16/sql-copy.html) to the client. No server file privilege, parallel sessions or separate Desktop reads of mutable tables. Bound elapsed time and abort on contention. Close the transaction before file validation and Desktop work.
+
+**Transport.** Use UTF-8 CSV with a header, comma delimiter, double-quoted text with doubled internal quotes, LF records, decimal point, ISO 8601 UTC timestamps and a reserved null marker `\N`. Reject marker collisions. Declare types and scale in a versioned schema. Parse with explicit locale and null handling. Use stable sort keys and preserve opaque keys as text. CSV is inspectable on synthetic data and requires no columnar writer. Never open untrusted CSV as a spreadsheet. Evaluate Parquet only when measured volume or type conversion costs justify it.
+
+**Storage.** The developer's encrypted local root is outside Git and cloud sync, for example `%LOCALAPPDATA%/MallbyteBI/batches/`. Controlled runs use an approved encrypted volume with separate writer and reader permissions. Keep partial output in `staging/<batch_id>/`. After validation atomically rename on the same volume into `ready/<batch_id>/`. An access-controlled catalog binds the manifest digest and release decision to that ID. Transfer a complete pinned version to Windows over an authenticated private channel and verify it again. Checksums alone cannot authenticate a publisher.
+
+| Required manifest group | Contract |
+| --- | --- |
+| Identity | New UUID batch_id, optional supersedes_id, schema_version, metric and policy versions, source revision, extractor revision, approved environment alias |
+| Time | Snapshot identity, cut_at_utc, extraction start and finish in UTC, reporting zone and half-open event interval. Record full-history coverage separately. |
+| Provenance | Synthetic or operational class, approved scenario revision or source approval ID, ownership check result, effective ledger flag, detected RefundMode and coverage reasons. Reject mixed or unknown. |
+| Files | Allowlisted relative filename, grain, ordered schema reference, byte count, parsed row count, distinct keys, source count, rejects and SHA-256 per file. Reject duplicates, extra files and paths escaping the version. |
+| Reconciliation | Per currency, provider where applicable and day, store expected and observed counts, decimal amounts as strings, deltas, alert counts, fan-out and journal results, Django parity, independent evidence decision and validation status. No raw keys or examples. |
+
+**Replay and disposal.** Keep the committed manifest immutable. A failed read rolls back and invalidates the entire candidate. Reject partial files, schema changes, checksum failures and failed controls before import. Retry delivery using the same verified bytes and ID. A new database read gets a new ID, even for an identical period. Replace by grain, never append a replay. Compare canonical payload digests and control totals independently of run timestamps. Retain the last accepted version for rollback. Proposed local policy deletes rejected payloads within 24 hours and keeps at most two successful synthetic versions for up to seven days. Expire Desktop caches and copies too. If no eligible prior version remains, stop and rebuild. Before controlled use require named ownership, approved expiry for payloads, logs, manifests and backups, legal holds, deletion verification and an exception record.
+
+**Repository responsibilities.** Under [BI](../../README.md), `sql/schemas/` defines reporting contracts, `sql/views/` projections, `sql/validation/` independent controls and `sql/permissions/` reviewed grants. The root ignore policy excludes SQL by default. Review tracking policy before adding future definitions. Reserve `tests/` for automated checks, `data/synthetic/` for reviewed scenario specifications and `power-bi/` for sanitized project definitions. A future extractor belongs in a dedicated component subdirectory. Generated batches, manifests, diagnostics and caches stay outside the checkout. The [component ignore rules](../../.gitignore) provide a second safeguard.
+
 ### Cut, load and replay
 
 1. **Extract.** Use a bounded read-only transaction with a consistent PostgreSQL snapshot for dependent projections on an approved source. Bind an extraction ID to environment, source revision, policy version, ledger setting, timezone, window and cut instant. Use one controlled reader for a multi-table cut. Independent Power Query requests against changing views cannot guarantee that property.
-2. **Transform.** Prefer projection, allocation checks and typed aggregations in reviewed source queries. Use minimal Power Query transformations on already minimized data. Preserve rejected counts and reason codes. Match facts to conformed dimensions before aggregation. Keep control totals independently calculated. For a private synthetic prototype these steps can operate entirely offline.
+2. **Transform.** Prefer projection, allocation checks and typed aggregations in reviewed source queries. Preserve rejection counts and reason codes. Match facts to conformed dimensions before aggregation. Compute independent controls in the same snapshot. For Django parity use a frozen isolated source or a comparator proven to share the cut. Unrelated live HTTP responses cannot prove equivalence.
 3. **Stage.** Write only to an authorized reporting destination. Use an immutable manifest containing batch ID, schema version, source cut, source counts, row counts, currency controls, checksums and status. Separate capture/refund event times from ingestion time. Never append two versions of the same business grain.
 4. **Publish.** Validate all dependent outputs, then promote one version as a unit. Bind every Power Query query to that pinned version. A separate refresh log records start, outcome and completion. A failed candidate leaves the prior approved version in place. A later source correction creates a superseding version with an explanation.
 5. **Increment later.** Start with full replacement for bounded datasets and append only genuine new stock observations. For mutable facts use a reliable modification mark plus a stable ID tie-break, a measured overlap for late arrivals and periodic full key comparison for deletes. Recompute child-affected parents and old periods. A source without a reliable change mark requires a rescan or approved change feed. Advance watermarks only after successful publication. An event timestamp alone loses backdated refunds and edits.
+
+**Synthetic provenance.** The existing [seed_marketplace_demo](../../../backend/apps/analytics/management/commands/seed_marketplace_demo.py) is an optional future input only in a disposable, isolated development environment. Its checks include DEBUG base settings, demo or development designation and an explicit PostgreSQL database match. Require the ledger enabled separately. Prefer a deterministic small scenario with independent expected totals. Never seed a shared database.
+
+Classify at source using environment approval and scenario membership. For the seeder, verify [DD30](../data-engineering/DATA_DICTIONARY.md#dd30--demo-provenance), fingerprint, owned model keys, related rows and reused profiles. A mock provider alone proves neither synthetic nor operational origin. The [fixture](../../../backend/apps/analytics/marketplace_demo/fixture.py) can update reused sellers. Require independently proven synthetic ownership of all dependencies or reject the batch. Missing expected provenance, unclassified overlap or cleanup in progress blocks release. Operational use requires a separate approved source with evidence excluding fixture contamination. Only the approved class, scenario reference and validation outcome leave the boundary.
+
+[Ownership helpers](../../../backend/apps/analytics/marketplace_demo/ownership.py) can backdate created_at, updated_at and applied_at. The builder also backdates movement history. A later installation can fall entirely below an old watermark. Invalidate prior extracts on any seed, reuse, cleanup or fixture revision and run a full replacement, including previously affected periods. Never use as_of or a maximum timestamp as installation evidence.
 
 This is a small extract, transform and load process. If a separate reporting database becomes justified, land minimized rows there first, then transform with versioned SQL and persist dimension history. Keep the same event rules, source keys and reconciliation suite through any migration.
 

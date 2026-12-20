@@ -55,13 +55,13 @@ sequenceDiagram
     participant M as Desktop model
     participant F as Finance reviewer
     O->>S: Pin source, cut, effective flag and contract
-    S->>S: Read one committed cut and minimize fields
-    S->>B: Stage typed facts, dimensions and control totals
+    S->>S: Verify provenance and read one repeatable snapshot
+    S->>B: Stage ordered CSV files and manifest under a new ID
     B->>B: Detect evidence, test coverage and compare Django separately
     alt Source controls fail
         B-->>O: Quarantine batch and retain prior cut
     else Batch passes
-        O->>Q: Pin manifest and refresh candidate
+        O->>Q: Verify digests, pin manifest and refresh candidate
         Q->>B: Read approved batch version
         B-->>Q: Supply only approved columns
         Q->>M: Load dimensions then dependent facts
@@ -76,6 +76,8 @@ sequenceDiagram
 ```
 
 Batches contain canonical codes and typed values. Query dependencies must resolve the same manifest. A refresh click is only an attempt. The last successful source cut changes only after verification and promotion. Record both the source cut and approval time. In the pilot the reviewer may examine evidence with the authorized author on the managed device. No editable report is distributed.
+
+Use the [batch contract](../architecture/TRD.md#batch-contract) for storage, checksums and expiry. Reject a mixed folder, altered CSV or unexpected schema before processing any fact. A retry of the same files keeps its batch ID. A new snapshot replaces the whole candidate.
 
 ## Proposed report navigation
 

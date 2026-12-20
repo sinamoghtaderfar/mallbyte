@@ -1,6 +1,6 @@
 # Source data dictionary
 
-**Source contract at `4fe90a54`.** This is an analytical allowlist review of 253 fields across 29 Django models. It describes expected PostgreSQL storage from ORM metadata and the offline migration graph. Live catalog, row values, constraint installation and environment settings were not inspected. A field listed here may be required for a control yet forbidden in a report.
+**Source contract at `4fe90a54`.** This is an analytical allowlist review of 260 fields across 30 Django models. It describes expected PostgreSQL storage from ORM metadata and the offline migration graph. Live catalog, row values, constraint installation and environment settings were not inspected. A field listed here may be required for a control yet forbidden in a report.
 
 [Reading the entries](#reading-the-entries) · [Entity directory](#entity-directory) · [Derived fields](#proposed-reporting-fields) · [Dimensional model](../architecture/DATA_MODEL.md) · [Data lineage](../architecture/DATA_LINEAGE.md) · [KPI catalog](../power-bi/KPI_DEFINITIONS.md) · [Index and traceability](../../README.md)
 
@@ -51,6 +51,7 @@
 | [DD27](#dd27--existing-report-schedule) | Existing report schedule | `analytics_analyticsreportschedule` | 7 |
 | [DD28](#dd28--existing-generated-report) | Existing generated report | `analytics_analyticsgeneratedreport` | 9 |
 | [DD29](#dd29--administrative-evidence) | Administrative evidence | `rbac_adminlog` | 3 |
+| [DD30](#dd30--demo-provenance) | Demo provenance | `analytics_marketplacedemorun` | 7 |
 
 ### DD01 · Purchasing account
 
@@ -508,6 +509,20 @@
 | Action | `action` → `action` | varchar(50) | No | — | — | `assign_role`, `remove_role`, `approve_seller`, `reject_seller`, `suspend_user`, `activate_user`, `change_permission`, `create_role`, `delete_role`, `delete_user`, `update_role` | R | Recorded administrative operation |
 | Created at | `created_at` → `created_at` | timestamptz | No | insert time | — | UTC instant | R | Action recording time |
 
+### DD30 · Demo provenance
+
+[analytics.MarketplaceDemoRun](../../../backend/apps/analytics/models.py) → `analytics_marketplacedemorun`. Restricted control context only. The [seed command](../../../backend/apps/analytics/management/commands/seed_marketplace_demo.py) uses PK 1 by convention. The table does not enforce a singleton or a unique fingerprint. Validate the [ownership inventory](../../../backend/apps/analytics/marketplace_demo/ownership.py) inside the source boundary. No raw fields enter Desktop.
+
+| Business field | Django → column | PostgreSQL | Null | Default | Keys and deletion | Domain or unit | Class | Meaning and analytical use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Run ID | `id` → `id` | bigint | No | identity | PK | identifier | R | Locate the expected installation record |
+| Fixture specification | `fingerprint` → `fingerprint` | varchar(64) | No | — | — | SHA-256 hex | R | Compare expected seed parameters upstream. This cannot verify row contents. |
+| Scenario reference date | `as_of` → `as_of` | date | No | — | — | local calendar day | R | Anchor for simulated history, independent of extraction time |
+| Created objects | `rows` → `rows` | jsonb | No | dict | — | model label to key list | R | Verify owned rows exist by model and typed PK, including string UUIDs. Empty inventory can indicate incomplete cleanup. |
+| Generated media | `files` → `files` | jsonb | No | list | — | file list | R | Installation integrity only. Exclude paths. |
+| Existing profiles | `reused_stores` → `reused_stores` | jsonb | No | list | — | reuse records | R | Identify pre-existing sellers, changed fields and summary deltas. Reuse does not transfer ownership. |
+| Installation summary | `report` → `report` | jsonb | No | dict | — | run summary | R | Cross-check expected counts and reuse, never derive financial amounts |
+
 ## Proposed reporting fields
 
 These are logical outputs only. No operational field or physical database object is implied. Derived columns have no automatic defaults. A missing required derivation fails the applicable release gate. Model keys and date roles are defined in [Dimensional model](../architecture/DATA_MODEL.md).
@@ -515,6 +530,7 @@ These are logical outputs only. No operational field or physical database object
 | Field | Type and null rule | Derivation and quality rule | Use and class |
 | --- | --- | --- | --- |
 | BatchKey | text, required | One immutable approved manifest per version, distinct from a Celery task ID | Reproducibility · I |
+| ProvenanceClass | controlled text, required | Synthetic, operational, mixed or unknown from approved source checks. Mixed and unknown block promotion. | Batch scope · I |
 | CutAtUTC | aware timestamp, required | Consistent observation time, never the latest row update | Age and quality · I |
 | EventDateKey | integer, required on recognized events | Gregorian YYYYMMDD derived after timezone conversion, matching the date dimension | Event filtering · I |
 | CurrencyKey | controlled text, required for amounts | Uppercase authoritative code with explicit agreement across related sources | Currency partition · F |

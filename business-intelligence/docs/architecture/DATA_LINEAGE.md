@@ -41,7 +41,7 @@ Only the Django sources, operational storage and current application controls ex
 | Boundary | Preserved evidence | Condition for advancing |
 | --- | --- | --- |
 | Source to restricted view | Model revision, allowlist, native keys, event times, mode and control query version | Schema matches, access is approved and keys are unique at the intended grain. |
-| View to batch | Environment, cut, currency totals, counts, rejection reasons and policy version | One consistent snapshot. Validate parent-child ownership before stripping source identifiers. |
+| View to batch | Environment, provenance, cut, currency totals, counts, rejection reasons and policy version | One consistent snapshot. Validate parent-child ownership before stripping source identifiers. |
 | Batch to Power Query | Manifest, typed fields, code domains, checksums and row counts | Pinned version across queries, no unexpected columns or lossy conversions. |
 | Power Query to facts | Stable key mapping, unknown-member counts, event roles and snapshot completeness | Single-direction relationships, no duplicates or hidden orphan suppression. |
 | Facts to measures | Metric version, period boundaries, currency, population and validation fixtures | Totals reproduce exact control amounts and intended exclusions. No merged currencies. |
@@ -53,6 +53,8 @@ Only the Django sources, operational storage and current application controls ex
 - [Financial cash flow](../../../backend/apps/analytics/financial.py), [provider and daily grouping](../../../backend/apps/analytics/financial_reporting.py) and [seller services](../../../backend/apps/analytics/seller_services.py) are comparators. Use comparable populations and timestamps. A fresh API call made later can legitimately disagree with a frozen extract.
 - [Stock and movements](../../../backend/apps/inventory/models.py), [restoration logic](../../../backend/apps/returns/inventory_restoration.py) and [shipment state](../../../backend/apps/shipping/models.py) describe different physical events. [Reconciliation](../../../backend/apps/settlements/reconciliation.py) checks database consistency. It cannot certify bank settlement.
 - [Generated report tasks](../../../backend/apps/analytics/tasks.py) and the [audit recorder](../../../backend/apps/settlements/monitoring.py) have separate clocks. A successful export or audit is never a substitute for BI batch evidence.
+
+**Provenance before L01–L09.** The optional [demo seeder](../../../backend/apps/analytics/management/commands/seed_marketplace_demo.py) records DD30.fingerprint, as_of, rows and reused_stores. Validate the model-key inventory and related ownership upstream against the scenario. Carry only the approved class, scenario revision and check outcome into the [batch manifest](TRD.md#batch-contract). A backdated seed or cleanup invalidates all dependent periods and requires a complete new cut. Never identify synthetic facts by provider alone.
 
 ## L01 · Order intake and cancellation
 

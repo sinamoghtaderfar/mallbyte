@@ -32,6 +32,8 @@ A future approved reader would extract one consistent, minimized cut from Postgr
 
 Each row names the principal dependencies for one product requirement. TR01 expands to BI-TR-01, FL01 to BI-FL-01 and UX01 to BI-UX-01. DD identifies source dictionary entries, F proposed facts, L lineage routes and K KPI contracts. A reference to a blocked KPI records a limitation. The KPI's own gate takes precedence over the domain's earliest phase.
 
+DD30 is restricted provenance evidence for TR01, TR06 and FL09 across every synthetic route using the demo seeder. The [batch contract](docs/architecture/TRD.md#batch-contract) also covers independent synthetic scenarios, replay, artifact storage and deletion.
+
 | Product requirement | Technical | Flow | Design | Source | Model | Lineage | Measures | Phase |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | BI-FR-001 · Executive overview | TR01 TR02 TR04 TR08 | FL01 FL02 | UX01 | DD06 DD08 DD09 | F01 F02 F03 | L01 L02 | K01 K02 K03 K04 | P1 |

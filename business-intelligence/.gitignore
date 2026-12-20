@@ -12,6 +12,19 @@ data/raw/
 data/private/
 data/exports/
 
+# Generated BI extracts, manifests and partial batches
+/data/batches/
+/data/staging/
+/data/synthetic/generated/
+*.csv
+*.csv.gz
+*.parquet
+*.parquet.gz
+manifest.json
+*.manifest.json
+*.sha256
+*.partial
+
 # Python
 __pycache__/
 .venv/
