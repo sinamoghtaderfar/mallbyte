@@ -24,9 +24,25 @@ A future approved reader would extract one consistent, minimized cut from Postgr
 | Phase | Scope | Gate |
 | --- | --- | --- |
 | P0 · Current | Review the eight documents and resolve policy questions. | Named reviewers and explicit authorization for implementation. |
-| P1 · Next | Synthetic fixtures and reconciliation first, then an isolated internal Desktop pilot for orders, payments, refunds and current inventory. | One approved author, deterministic replay, verified controls and no private data exposure. |
+| P1-lite · First P1 exercise | One private Finance report with synthetic ledger-enabled history, restricted views, a verified batch and Desktop Import. | Automated checks, control totals, access tests, timings, version review and local rollback. |
+| P1 · Internal MVP | Extend the same contracts to orders, payments, refunds and current inventory. | All mandatory scenarios, representative performance, recovery and release checks. No external distribution. |
 | P2 · Expansion | Snapshot-backed merchandise, commissions, seller balances, products, purchase cohorts, shipment and audit views. Begin retaining approved observations. | Complete source coverage, privacy approval and operator handoff. |
 | P3 · Conditional | Evaluate mature retention, growth, geography, forecasting, dedicated analytical storage and controlled sharing independently. | Evidence for each decision, including access, cost, history and licensing. |
+
+## P1-lite Quick Start
+
+This is a proposed learning sequence within P1. Each step adds one Power BI concept to the same governed architecture. The repository currently contains specifications only. No database or report setup is implied.
+
+1. **Predict the figures.** Read the [worked example](docs/power-bi/KPI_DEFINITIONS.md#worked-reconciliation) and draw one order with a failure and a captured retry. On paper predict 950 captured, 95 refunded, 855 net IRR and a 50% captured attempt share across the entire scenario. Keep seller payouts outside cash flow.
+2. **Prepare the source after implementation approval.** Use disposable, isolated PostgreSQL, ledger enabled and a known synthetic scenario with independent expected totals. The [demo seeder](../backend/apps/analytics/management/commands/seed_marketplace_demo.py) is optional. Verify ownership and historical coverage. Version the projections and automated tests. Prove the reader can access only approved views.
+3. **Prove one cut.** Extract attempts, captures, confirmations and control totals through the [batch contract](docs/architecture/TRD.md#batch-contract). Inspect counts, hashes, currency totals and both refund gates. Test duplicate joins, a missing confirmation and a retry across midnight. Stop on failure.
+4. **Learn Power Query.** In Desktop choose Get data → Text/CSV → Transform Data. Pin each input to one verified batch folder. Inspect Applied Steps, remove automatic guesses and set opaque keys to text, timestamps to UTC before deriving dates, flags to Boolean and bounded amounts to fixed decimal after precision checks. Compare row counts before and after each transformation. Keep control totals separate from facts.
+5. **Build the star.** In Model view connect unique Date, Currency and Provider dimensions one-to-many to [F10, F02 and F03](docs/architecture/DATA_MODEL.md#fact-contracts). Use active, single-direction relationships from dimensions. Date means created, paid and confirmed respectively. A shared date slicer now selects a different event on each fact without joining payment rows together.
+6. **Create and verify measures individually.** Use New measure with the [illustrative DAX](docs/power-bi/KPI_DEFINITIONS.md#illustrative-expressions), entering each definition with the Desktop equals separator. Sum each cash fact, subtract outflows and divide successful attempts by attempts created. Check a refund-only day for −95 net and a day without attempts for a blank share.
+7. **Build the first [Finance page](docs/product/DESIGN_BRIEF.md#financial-dashboard).** Show the synthetic label, batch cut and currency. Place the three amounts above the daily matrix so each total can be explained. Label K24 by creation date. Compare the matrix against the manifest, change the period and repeat after refresh.
+8. **Prove recovery.** Record query, model and page timings against agreed budgets. Verify that a corrupted copy fails closed and restore the last validated version. Review sanitized versioned definitions, lineage and results before expanding. Keep generated data and local report files private.
+
+Full P1 adds the remaining mandatory reports and release checks. Managed deployment automation, larger history and separate infrastructure follow measurable needs and the [production readiness criteria](docs/product/PRD.md#delivery-and-success).
 
 ## Traceability matrix
 

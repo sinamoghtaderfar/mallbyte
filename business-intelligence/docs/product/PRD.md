@@ -2,7 +2,7 @@
 
 **Product vision** — Give the marketplace owner one place to explain what customers paid, what sellers earned under the operational rules and what inventory is available, with each figure traceable to an approved source.
 
-**Decision requested** — Approve the specification for a read-only internal reporting pilot with explicit financial controls. This specification describes proposed behavior. The [existing application](../../../README.md) is a marketplace engineering laboratory. Neither commercial performance nor access to production data is assumed.
+**Decision requested** — Approve an incremental, production-oriented BI architecture for [Mallbyte](../../../README.md). Begin with one privately reviewed synthetic report. Keep enterprise data integrity, access and operational standards throughout. Neither commercial performance nor access to production data is assumed.
 
 [Business case](#business-case) · [Users](#users-and-decisions) · [Requirements](#dashboard-requirements) · [Quality](#quality-and-privacy) · [Delivery](#delivery-and-success) · [Index and traceability](../../README.md)
 
@@ -38,7 +38,7 @@ External sellers remain on the existing authenticated [seller workspace](../../.
 
 ## Dashboard requirements
 
-Priority describes the first usable outcome in each domain. **Must Have** blocks pilot acceptance. **Should Have** follows once its data gates pass. **Could Have** is optional. **Won't Have** excludes delivery this cycle. Future metrics in a required domain remain unavailable until their own gates pass. See [KPI catalog](../power-bi/KPI_DEFINITIONS.md) and the [cross-document matrix](../../README.md#traceability-matrix).
+Priority describes the first usable outcome in each domain. **Must Have** blocks full P1 acceptance. **Should Have** follows once its data gates pass. **Could Have** is optional. **Won't Have** excludes delivery this cycle. Future metrics in a required domain remain unavailable until their own gates pass. See [KPI catalog](../power-bi/KPI_DEFINITIONS.md) and the [cross-document matrix](../../README.md#traceability-matrix).
 
 | ID | Domain and priority | Required decision | Acceptance example |
 | --- | --- | --- | --- |
@@ -79,9 +79,14 @@ For a supervised pilot, finance, sales, customers and inventory use the same dai
 | Phase | Deliverable and dependencies | Exit evidence |
 | --- | --- | --- |
 | P0 · Definition | These eight specifications. Confirm the ledger setting and history, reporting zone, data classification and named reviewers. | Owners accept the metric choices and authorize only the next phase. |
-| P1 · Internal MVP | Synthetic first. Reconcile orders, attempts, captures, mode-specific refunds and current inventory. Build limited Executive, Sales, Finance and Inventory pages in Desktop only after approval. | All Must Have scenarios pass. Missing allocation features display a reason. No licensed service dependency. |
+| P1-lite · First P1 exercise | Isolated synthetic PostgreSQL, ledger enabled. Build a small set of restricted views, a consistent batch and an Import star model. Validate one Finance page for K01–K03 and K24. | Pass the engineering gates below, including refund, date, replay and fan-out tests. No operational claim or distribution. |
+| P1 · Internal MVP | Extend the same contracts to orders, sales, cash and current stock. Build limited Executive, Sales, Finance and Inventory pages in Desktop only after approval. | All Must Have scenarios pass. Missing allocation features display a reason. No licensed service dependency. |
 | P2 · Controlled expansion | Add validated snapshot-based merchandise, seller, product, customer and operational analysis. Add stock history only from the first reliable observation. | Reconcile every covered seller and test privacy, negative balances and late corrections. Personal access remains restricted. |
 | P3 · Conditional evolution | Evaluate repeat cohorts, geography, comparisons, predictive work, separate storage and controlled sharing independently. | A decision record for each new exposure, historical assumption, recurring cost or service. Forecasting needs a separately approved product scope. |
+
+**Engineering gates from the first exercise.** P1-lite names the sequence of Power BI lessons within P1. Every increment needs reviewed versioned definitions, owner and lineage, least privilege, privacy checks, dimensional relationships, repeatable extraction, automated positive and negative tests, financial reconciliation, measured performance, release evidence and rollback. Use the actual synthetic workload and an isolated promotion target. Every applicable requirement remains in force. A learning milestone cannot waive full P1 acceptance.
+
+Before shared workloads, repeat the gates under representative load and rehearse deployment, revocation and disaster recovery with named operators. P2 introduces managed publish automation and incident routing when authorized. P3 retains the warehouse and sharing options subject to evidence. Never defer security or reconciliation until distribution.
 
 **Proposed release scorecard.** Finance signs off every published currency and zero unexplained variance. Security requires zero unauthorized rows or identifying fields in adversarial fixture tests. Each pilot persona must complete its applicable story and correctly name the date basis and coverage limits. The operator must evidence three successive reproducible cuts and one recovery drill. Record results per release, including failures and blocked tasks. Review after the first five supervised sessions. These proposed targets have no measured baseline yet.
 

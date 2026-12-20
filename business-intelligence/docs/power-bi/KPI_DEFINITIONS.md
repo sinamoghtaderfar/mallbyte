@@ -14,6 +14,8 @@ Each row inherits the named contract below, including eligible states, period, a
 4. **Missing values.** Blank for unknown scope, invalid denominator, suppressed data or incomplete evidence. Use zero only for an observed, validated scope with no qualifying events. Show an empty-state message when no records match. A known currency with refunds alone may have zero captures. Never convert missing timestamps or amounts to zero. Exclude invalid rows from computation, count exceptions and withhold affected certification.
 5. **Filters.** Apply authorization before user filters. A period, provider or currency selection applies only to compatible facts. Show active restrictions. Keep mock data clearly labeled. For parity include the same providers as Django, then apply any explicit exclusion consistently on both sides. A provider label is not evidence that real funds moved.
 
+P1-lite exercises the P1 definitions of K01, K02, K03 and K24 on synthetic data. Coverage controls run before any visual. Keep the same formulas, precision and tests on expansion.
+
 | Code | Source fact, recognition and filters |
 | --- | --- |
 | O | F01 by DD06.created_at, any current order state including pending, cancelled and refunded. Status is evaluated at cut. No provider, product, seller or inferred order currency filtering. |

@@ -97,6 +97,8 @@ Two active role-playing calendars on a single payment fact would let a capture s
 
 Unless specified, **refresh** means replace the validated, bounded batch on each supervised daily review. Keep a single promoted version per grain. P2 and P3 assume prerequisite sign-off. Source IDs refer to the dictionary. Frequencies are design targets.
 
+P1-lite first exercises F10, F02 and F03 with date, currency and provider dimensions. Apply allocation, evidence and journal controls upstream even before F04 and F05 enter the model. The acceptance fixture verifies the line projections without requiring additional dashboard pages.
+
 | Fact and purpose | Natural grain and source mapping | Foreign keys and measures | Refresh and reconciliation |
 | --- | --- | --- | --- |
 | F01 · Order · P1 | One DD06 order ID, current state at cut. DD25 is transition evidence only. | Creation date, latest order state, optional approved P3 region. Count and cancelled flag. Header money stays upstream for checks. | Replace changed headers and re-evaluate earlier creation cohorts. Count against order IDs, compare components with DD07 and DD24. Never count shipments as orders. |

@@ -57,7 +57,7 @@ Use one extraction contract from isolated development through controlled publish
 
 ### OLTP and reporting boundary
 
-**Proposal.** Keep transactional tables unmodified. Reserve a logical `reporting` schema for reviewed, column-limited projections after separate database approval. Proposed contracts such as `reporting.v_capture_v1` and `reporting.v_stock_v1` expose one declared grain each. Use unambiguous aliases, explicit casts, early time restrictions and aggregate each child before joining to a parent. Never expose a broad view and rely on a Power Query column removal for privacy. Keep row-level financial controls in the restricted extraction layer.
+**Proposal.** Keep transactional tables unmodified. Reserve a logical `reporting` schema for reviewed, column-limited projections after separate database approval. Proposed contracts such as `reporting.v_capture_v1` and `reporting.v_stock_v1` expose one declared grain each. Use unambiguous aliases, explicit casts, scope-aware windows that preserve required lifecycle history and aggregate each child before joining to a parent. Never expose a broad view and rely on a Power Query column removal for privacy. Keep row-level financial controls in the restricted extraction layer.
 
 | Option | Suitable use | Decision and cost |
 | --- | --- | --- |
@@ -120,8 +120,8 @@ sequenceDiagram
     participant R as Reporting reader
     participant V as Restricted source
     participant B as Validated batch
-    A->>T: Authenticate device and verify host identity
-    T->>R: Reach approved endpoint only
+    A->>T: Authenticate device to approved delivery channel
+    T->>R: Request approved extraction scope
     R->>V: Read allowed projection at one cut
     V-->>R: Minimized records and controls
     R->>B: Validate candidate in protected storage
@@ -130,7 +130,21 @@ sequenceDiagram
 
 **Development proposal.** For the Windows Desktop and Linux host, first confirm whether PostgreSQL is container-only, managed externally or behind a dedicated reporting endpoint. A host SSH forward to localhost cannot reach an unpublished container by default. Have the administrator approve a reachable private endpoint and a restricted SSH identity. Verify the host key independently, bind a temporary forward to Windows loopback only, restrict its destination, require database TLS with verified server identity and close it after use. Resolve certificate-name mismatches with an approved matching hostname or another private route. Never disable verification, publish a database port or grant Docker control to an analyst. Prefer delivery of a validated batch when direct access cannot satisfy these conditions.
 
-**Proposed role separation.** A non-login owner maintains projections. A restricted extraction identity receives only necessary connection, schema usage and specific read privileges. Deny direct application schema reads, schema creation, role inheritance that widens access, execution of unsafe functions and write privileges. Review effective public and default grants, ownership, view execution identity, role memberships and timeouts. Enforce read-only sessions as defense in depth. Keep administrative refresh privileges separate. Test with the real low-privilege identity against synthetic fixtures.
+### Reporting identities and limits
+
+Proposed PostgreSQL 16 configuration for the synthetic environment and later controlled sources. No grants have been applied.
+
+| Principal | Necessary access | Boundary |
+| --- | --- | --- |
+| Dedicated reporting owner | NOLOGIN, non-superuser, NOBYPASSRLS, owns only reporting schema and approved views. Grant USAGE on required source schemas and SELECT on the specific base columns needed by reviewed projections. | Separate from transactional table owners. Restrict changes to reviewed migrations by an authorized deployment identity. Never grant this role to the reader. |
+| Dedicated extraction login | CONNECT on the named database, USAGE on reporting, SELECT on each approved versioned view individually. Use a fixed trusted search path and qualified names. | Non-superuser, NOBYPASSRLS, no raw table access, writes, CREATE, database or role administration, replication, unsafe function execution or ability to assume stronger roles. |
+| Desktop author | Read the approved minimized batch on a managed device. | No database login, owner rights, embedded credentials or publisher privileges. |
+
+Audit PUBLIC, default grants, schema creation, temporary object rights, function access and transitive memberships. Exclude `pg_read_all_data` and equivalent blanket roles. Avoid future-object grants. Confirm access with the actual reader, including denied base reads, unauthorized views, writes, role changes and wrong-scope rows.
+
+For [ordinary views](https://www.postgresql.org/docs/16/sql-createview.html), base access and underlying RLS policies normally follow the view owner. Table owners normally bypass RLS. Check policies and any bypass paths explicitly. An invoker view would require underlying caller permissions and conflicts with a view-only reader. Use explicit projection and scope predicates with verified owner policies. `security_barrier` can constrain predicate reordering but provides no row policy or tenant identity. Shared extraction credentials cannot establish individual viewer scope.
+
+Require private network allowlists and narrow host authentication rules, rotated SCRAM credentials or approved client certificates, and [verified TLS](https://www.postgresql.org/docs/16/libpq-ssl.html) with `verify-full` for network connections. Proposed isolated starting limits are one concurrent reader connection, 30 seconds per statement, 2 seconds per lock wait, 15 seconds idle in transaction and a 120-second whole-transaction deadline enforced by the extractor. Use [session settings](https://www.postgresql.org/docs/16/runtime-config-client.html) and read-only defaults plus explicit transaction isolation. Timeouts complement grants. Test cancellation, cleanup and safe replay. Reassess limits under measured workload before each promotion.
 
 **Privacy and access.** Minimize before extraction. No email, phone, street, free text, credentials, raw gateway response, bank information, audit payload or private file location. Prefer grouped counts. Where an approved cohort needs linkage, use a stable scoped surrogate maintained upstream with a restricted mapping, deletion policy and retention limit. Treat pseudonymous keys as sensitive. No embedded secret or personal identifier in source control, tooltips, query traces or exported fixtures. Use approved credential storage, device encryption and named access with rotation and revocation tests.
 
@@ -139,6 +153,10 @@ sequenceDiagram
 **Licensing boundary.** Only installed Desktop is assumed. A future service may use an approved private gateway or supported managed connection with a dedicated identity. Verify tenant policy, environment isolation, supported connector, operator, networking, licenses and capacity against [sharing requirements](https://learn.microsoft.com/en-us/power-bi/fundamentals/service-features-license-type) and [refresh guidance](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data). A developer's laptop tunnel is unsuitable for unattended refresh. Service publishing, scheduled refresh, Fabric workloads, embedded access and distribution require independent decisions.
 
 ## Verification and recovery
+
+**P1-lite is the first P1 delivery exercise.** Propose four view contracts for attempt, capture, refund and aggregate controls. Keep allocation, posting and provenance checks inside the controlled source. Use the [batch contract](#batch-contract) unchanged. A manual start and local approval record are sufficient for synthetic operation. Automate schema, authorization, duplicate, coverage, date, conservation and replay checks from the first increment. Record resource usage and fail closed on budget breaches. Version the contract, test suite and release record with the definitions. Rehearse a broken import and a rollback locally. The [first-report guide](../../README.md#p1-lite-quick-start) provides the learning sequence.
+
+Full P1 requires representative performance, recovery, accessibility and access evidence for all required pages. Before any managed release, verify segregated environments, change approval, operational ownership, incident handling, restore drills and distribution controls. Introduce scheduling and managed publication when those environments exist. The checks below apply at the scale of each release.
 
 | Gate | Proposed test and evidence |
 | --- | --- |
@@ -159,5 +177,7 @@ The [application recovery runbook](../../../backend/docs/STAGING_AND_RECOVERY.md
 | BI-ADR-02 | Views first, controlled batch, no separate warehouse in P1 | Lower operating cost, limited history. Reopen on measured OLTP pressure or independent retention needs. |
 | BI-ADR-03 | Separate Django parity from independent refund coverage | Require both gates. Reopen legacy treatment only with approved historical evidence and explicit versioning. |
 | BI-ADR-04 | One approved author and no service dependency | No automated distribution. Reopen after access tests, budget and support ownership are approved. |
+| BI-ADR-05 | F10 attempts and F02 captures share one active calendar across distinct facts | Store narrow extra rows to keep failed attempts and avoid accidental second date filters. Revisit only with measured storage pressure and equivalent tests. |
+| BI-ADR-06 | One snapshot, typed CSV and immutable manifest for each cut | Keep the contract across phases. Revisit transport with measured volume, precision or throughput evidence. |
 
 Outstanding decisions include the real network path, ledger mode across history, business timezone, population exclusions, accounting recognition, suppression thresholds, source workload budget and recovery targets. None can be inferred from a local Desktop installation.

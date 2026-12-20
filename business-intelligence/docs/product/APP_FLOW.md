@@ -44,7 +44,7 @@ The [Celery workflow](../../../backend/apps/analytics/tasks.py) schedules work a
 
 ## Proposed refresh
 
-**BI-FL-09 · Operator run.** The authorized analyst checks the data scope and source manifest, requests a bounded extraction through an approved path and refreshes a private candidate copy. P1 uses manual review. No database changes, transactional calls or scheduler setup are involved.
+**BI-FL-09 · Operator run.** The authorized analyst checks the data scope and source manifest, requests a bounded extraction through an approved path and refreshes a private candidate copy. P1-lite starts with a manually triggered, automatically validated synthetic batch and one private Finance page. P1 retains operator approval. No database changes, transactional calls or scheduler setup are involved.
 
 ```mermaid
 sequenceDiagram
@@ -106,7 +106,7 @@ Only enable pages and drill destinations that have passed their phase gates. Det
 | Flow | Trigger, actions and outcome | Failure or alternate route |
 | --- | --- | --- |
 | BI-FL-01 · Executive | Start with the latest approved cut. Select one currency and inspect capture, refund and net movement. Follow an exception to Finance. | Multiple currencies show separate rows and blank combined amounts. Stale data routes to the operator. |
-| BI-FL-02 · Sales and product | Compare order creation with captured order value on labeled date bases. Drill from current category to product and captured units. | Product filters affect line measures only. Withhold unallocated history. Optional regional groupings stay off until approved. |
+| BI-FL-02 · Sales and product | Compare order creation with captured order value on labeled date bases. From P2 drill from current category to product and captured units. | Product filters affect line measures only. Withhold unallocated history. Optional regional groupings stay off until approved. |
 | BI-FL-03 · Finance | Select a bounded event window and provider. Drill day to event type. Read K24 by creation day and K01 by paid day. Compare the same cut with Django, including a refund-only day. | A mismatch or failed [coverage gate](../architecture/TRD.md#refund-evidence-gate) blocks financial promotion and opens a sanitized exception with batch and reason. No adjustment is posted. |
 | BI-FL-04 · Ledger review | With approved ledger evidence, compare opening balance, sale credits, refund debits, payouts and closing balance by seller and currency. | Keep a negative closing balance visible. Show the unfiltered control total separately. Withhold certified balances for journal mismatches or missing opening history. Escalate eligibility questions to the application. |
 | BI-FL-05 · Customers | Choose a complete cohort and activity window. Compare distinct purchasing accounts and qualifying repeats. | If prior history is incomplete or a small group could identify a buyer, suppress affected and complementary cells. No customer drill. |

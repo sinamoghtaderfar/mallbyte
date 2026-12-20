@@ -82,7 +82,7 @@ Sales  /  Intake and capture                       [Reset] [Back]
 
 ## Financial dashboard
 
-**BI-UX-03 · P1 cash, P2 postings · Finance analyst.** Explain net inflow and reconcile obligations without presenting a profit statement. Use L02, L04 and audit context from L07.
+**BI-UX-03 · P1-lite first exercise, P1 cash, P2 postings · Finance analyst.** Explain net inflow and reconcile obligations without presenting a profit statement. Use L02, L04 and audit context from L07.
 
 ```text
 Finance  /  Cash events   [Flag / evidence / certification] [Source cut] [Audit age]
@@ -95,6 +95,8 @@ Finance  /  Cash events   [Flag / evidence / certification] [Source cut] [Audit 
 - **Measures and dimensions.** K01–K03 and K23 use cash event dates. Label K24 “Attempts created” and show its outcome as of the cut. Provider and currency filter both facts. The separately scoped ledger view shows K10–K11, K17–K18 and K25 with K27 as a control. Clear provider filters before entering seller balances.
 - **Interaction.** Drill from a provider to daily controls and from a seller to opening, signed movements and closing. A return case links only to grouped evidence. Include approved commission components separately from platform revenue.
 - **Acceptance.** For a 100 capture and 25 confirmed partial reversal, ledger-on net is 75. A refund-only period has no defined ratio. With the flag off, the same partial may be invisible to Django. Show the discrepancy and withhold financial certification. A failed audit shows its time and outcome even with zero findings.
+
+**First exercise.** Start with three cards, Captured, Refunded and Net cash flow. Use a daily matrix to explain the sign and a separate K24 attempt cohort card to expose date behavior. Show the synthetic label, currency, cut and gate outcome. Add the refund ratio and provider breakdown at full P1. Keep seller and audit panels hidden until P2.
 
 ## Seller performance
 
