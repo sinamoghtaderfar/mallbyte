@@ -38,12 +38,33 @@ flowchart LR
 
 For the first prototype use synthetic inputs under the same schema contract. For a later approved pilot, keep projection and aggregation close to PostgreSQL. Have a separate controlled extraction process produce the immutable batch. Desktop is a consumer. There is no write path from the model to orders, payments, stock or Django.
 
+## Refund evidence gate
+
+**Existing behavior.** [get_financial_cashflow](../../../backend/apps/analytics/financial.py) selects DD09 on the enabled branch and fully reversed DD08 payments on the disabled branch. This is a comparator. The [demo fixture](../../../backend/apps/analytics/marketplace_demo/fixture.py) directly builds allocations, posts captures and calls [post_verified_refund](../../../backend/apps/settlements/services.py) without a ledger prerequisite. The partial can leave payment status `success`. A disabled-branch comparison can agree at zero while money was reversed.
+
+**Proposed mandatory checks before filtering a report.**
+
+1. Freeze the source, effective flag, historical setting changes, provenance, scope, currency and cut. Inspect the complete payment lifecycle through that cut, including linked events outside the displayed interval. Require a known start or an independently validated opening history. A date slice with no confirmations proves nothing about coverage.
+2. For every DD08 capture, independently inventory DD09 confirmations and DD11 components, DD10 line snapshots, expected DD12 postings and DD13/DD14 return evidence. Compare all [settlement alert controls](../../../backend/apps/settlements/views.py) and the confirmed event count at the same scope. Check even payments still marked successful. Trace orphans in both directions. Use independent fixture expectations or approved processor and finance controls to prove completeness. No evidence source means unknown coverage.
+3. Require unique events, matched payment and return order, currency, dates, valid allocation ownership, positive amounts, component sums, approval limits, cumulative refund at most the capture and exact full-reversal state. Reconcile nonzero seller effects to the journal. Distinguish an open case from an actual refund. Classify each payment, then the whole proposed batch before choosing F03.
+
+| Configuration and observed history | Django comparator | Certification decision |
+| --- | --- | --- |
+| On, complete confirmed evidence | DD09 amount on confirmed_at | Use each confirmation once. A matching fully refunded header corroborates the final event. Never add it. |
+| On, no reversals expected | Empty DD09 | Zero only with positive coverage proof, complete snapshots and journal and no unexplained signals. |
+| Off, no DD09, proven legacy-only or no known reversals | Full DD08 amount on refunded_at for refunded status only | Diagnostic parity only. Legacy headers cannot reconstruct partial amounts, component splits or timing. Hold full financial certification. |
+| Off with any DD09, including partial or fully mirrored events | DD08 may miss or shift outflows | Report count, amount and timing differences by currency. Block even on equal totals. |
+| On with a legacy-only full reversal, or either flag with confirmed and separate legacy-only histories | Enabled skips unmatched headers, disabled can lose partials | Incompatible or mixed. Block the whole financial batch. Never union modes or fall back payment by payment. |
+| Unknown flag, missing history, contradictory state, missing allocations or posting gaps | May still match | Incomplete. Block, preserve reason counts and escalate to Finance. |
+
+Keep parity and evidence results separately in the manifest. A failure prevents promotion of the financial candidate, including downstream seller, growth and cash measures. Retain the last accepted cut labeled with its age. Finance must resolve discrepancies upstream or approve a new independently complete scope, document exclusions, rebuild and rerun both gates. No report filter can clear a failed gate. [Boundary cases](../power-bi/KPI_DEFINITIONS.md#refund-evidence-tests) specify expected outcomes.
+
 ## Technical requirements
 
 | ID | Proposed obligation | Evidence required before use |
 | --- | --- | --- |
 | BI-TR-01 | Restrict extraction to approved columns, a single source and a consistent cut. | A deliberately concurrent update appears wholly before or after a cut. |
-| BI-TR-02 | Pin metric version, event time, timezone, currency and ledger mode. | Financial totals agree at source precision with a matched Django run and daily/provider subtotals. |
+| BI-TR-02 | Pin metric version, event time, timezone and currency. Record the flag and independently classify refund evidence. | Match Django on identical scope, then verify coverage, daily and provider totals at source precision. Both gates must pass. |
 | BI-TR-03 | Enforce private connectivity and least privilege across SQL, files and any future sharing. | Tested denials, group review, revocation record and no exported personal data. |
 | BI-TR-04 | Use dimensions with unique keys, explicit date roles and single-direction filters. | No ambiguous relationship path. Repeated lines cannot multiply a payment. |
 | BI-TR-05 | Require evidence for each seller, refund, commission and payout posting. | Reconcile line splits, journal signs and owner changes using the controls in [Dimensional model](DATA_MODEL.md). |
@@ -131,7 +152,7 @@ The [application recovery runbook](../../../backend/docs/STAGING_AND_RECOVERY.md
 | --- | --- | --- |
 | BI-ADR-01 | Bounded read-only cuts and Import | Accept review-time lag. Reopen when measured freshness needs exceed the agreed window. |
 | BI-ADR-02 | Views first, controlled batch, no separate warehouse in P1 | Lower operating cost, limited history. Reopen on measured OLTP pressure or independent retention needs. |
-| BI-ADR-03 | Mirror the deployed ledger mode for cash, gate allocation metrics | Some charts may be unavailable. Reopen only after finance approves historical treatment and reconciliation. |
+| BI-ADR-03 | Separate Django parity from independent refund coverage | Require both gates. Reopen legacy treatment only with approved historical evidence and explicit versioning. |
 | BI-ADR-04 | One approved author and no service dependency | No automated distribution. Reopen after access tests, budget and support ownership are approved. |
 
 Outstanding decisions include the real network path, ledger mode across history, business timezone, population exclusions, accounting recognition, suppression thresholds, source workload budget and recovery targets. None can be inferred from a local Desktop installation.

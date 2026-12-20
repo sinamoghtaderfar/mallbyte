@@ -186,7 +186,7 @@
 | Paid at | `paid_at` → `paid_at` | timestamptz | Yes | — | — | UTC instant | I | Capture event instant for success and refunded rows |
 | Failed at | `failed_at` → `failed_at` | timestamptz | Yes | — | — | UTC instant | I | Failure time when recorded |
 | Cancelled at | `cancelled_at` → `cancelled_at` | timestamptz | Yes | — | — | UTC instant | I | Attempt cancellation instant |
-| Refunded at | `refunded_at` → `refunded_at` | timestamptz | Yes | — | — | UTC instant | I | Full reversal instant used for ledger-off cash |
+| Refunded at | `refunded_at` → `refunded_at` | timestamptz | Yes | — | — | UTC instant | I | Full reversal instant for disabled-branch comparison only |
 | Updated at | `updated_at` → `updated_at` | timestamptz | No | save time | — | UTC instant | I | Last payment save for replay planning |
 
 ### DD09 · Confirmed customer refund
@@ -200,14 +200,14 @@
 | Return request | `return_request` → `return_request_id` | bigint | No | — | FK returns_returnrequest.id PROTECT | identifier | K | Related return case, verify same order |
 | Currency | `currency` → `currency` | varchar(10) | No | — | — | currency code | F | Refund currency, require agreement with capture |
 | Amount | `amount` → `amount` | numeric(18, 2) | No | — | — | row currency | F | Confirmed outflow across merchandise, shipping and tax |
-| Confirmed at | `confirmed_at` → `confirmed_at` | timestamptz | No | — | — | UTC instant | F | Economic reversal time when ledger is enabled |
+| Confirmed at | `confirmed_at` → `confirmed_at` | timestamptz | No | — | — | UTC instant | F | Confirmation time, inspect even with the ledger disabled |
 | Created at | `created_at` → `created_at` | timestamptz | No | insert time | — | UTC instant | F | Recorded time for late-arrival detection |
 | Gateway reference | `gateway_reference` → `gateway_reference` | varchar(255) | No | — | — | text | R | Restricted processor evidence, uniqueness check only |
 | Idempotency key | `idempotency_key` → `idempotency_key` | varchar(160) | No | — | U | text | R | Restricted replay control, never project value |
 
 ### DD10 · Checkout financial snapshot
 
-[settlements.ItemAllocation](../../../backend/apps/settlements/models.py) → `settlements_itemallocation`. One protected allocation per order item when the feature is enabled. Match quantity and gross to the checkout line. Discount, shipping and tax splits must sum to their respective headers. Do not count uncaptured snapshots.
+[settlements.ItemAllocation](../../../backend/apps/settlements/models.py) → `settlements_itemallocation`. One protected allocation per order item where populated, including direct fixture calls. Match quantity and gross to the checkout line. Discount, shipping and tax splits must sum to their respective headers. Do not count uncaptured snapshots.
 
 | Business field | Django → column | PostgreSQL | Null | Default | Keys and deletion | Domain or unit | Class | Meaning and analytical use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -520,7 +520,9 @@ These are logical outputs only. No operational field or physical database object
 | CurrencyKey | controlled text, required for amounts | Uppercase authoritative code with explicit agreement across related sources | Currency partition · F |
 | AccountKey | opaque text, nullable only outside cohort analysis | Approved identity mapping with a deletion policy, never a raw account identifier | Distinct customers · K |
 | SellerKey | surrogate, required on attributed rows | Resolve DD10 or DD12 seller account against DD02.user_id. Never substitute profile ID. | Checkout scope · K |
-| RefundMode | controlled text, required | One of ledger-on or ledger-off from the approved environment manifest | Release guard · F |
+| LedgerEnabled | Boolean, required | Effective Django configuration at the cut, recorded separately from history | Comparator selection · F |
+| RefundMode | controlled text, required | Confirmed, verified empty, legacy-only, mixed or incomplete from the [coverage gate](../architecture/TRD.md#refund-evidence-gate) | Observed evidence · F |
+| FinancialGate | controlled text, required | Pass only with complete compatible evidence and exact parity. Preserve both outcomes and reason counts. | Promotion guard · F |
 | AttributionState | controlled text, required | Complete, missing or rejected, based on line and capture conservation | Suppress incomplete claims · F |
 | AvailableUnits | integer, required for observed positions | DD16.quantity less DD16.reserved_quantity, require a nonnegative result | Stock planning · I |
 | RegionGroup | reviewed code, optional P3 | Map restricted DD06 fields upstream and remove raw location. Unknown unless reliable. | Aggregate geography · K |

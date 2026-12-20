@@ -77,7 +77,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["Payment and confirmation evidence"] --> B["Mode and event selection"]
+  A["Full payment and confirmation history"] --> B{"Parity and coverage pass?"}
+  B -->|No| X["Hold financial batch and report gaps"]
   B --> C["F02 Payment and F03 Refund"]
   C --> D["K01 K02 K03 K06 K23 K24"]
   D --> E["Executive, Sales and Finance"]
@@ -86,7 +87,7 @@ flowchart LR
 | Source columns or controlled inputs | Transformation and destination | Release check and correction impact |
 | --- | --- | --- |
 | DD08.id, order_id, status, provider, amount, currency, created_at, paid_at and DD06.total_amount | Keep one attempt per ID. Create separate attempt and capture dates. Qualify success and refunded rows with paid time. Compute AOV using distinct captured order tokens. | Check missing dates, duplicate captures and charge mismatches. Compare period totals and counts with get_financial_cashflow and provider subtotals with get_reporting_financial. |
-| DD09.payment_id, return_request_id, amount, confirmed_at, currency or DD08.id, status, amount, refunded_at | Ledger on uses confirmation ID and timestamp. Ledger off uses fully refunded payment ID and time. Resolve provider once via payment. DD13 and DD14 check approval context upstream only. DD26.payment_id and event_type can corroborate an attempt without increasing transaction count. | Reconcile confirmation amounts against DD11.customer_amount, currency and payment caps. Reprocess event dates and affected owner partitions. Missing mode suspends the cash release. |
+| DD09.payment_id, return_request_id, amount, confirmed_at, currency and DD08.id, status, amount, refunded_at | Inspect both histories even with the flag off. Classify via the [refund evidence gate](TRD.md#refund-evidence-gate). Use confirmations only for certified F03. Resolve provider through payment. DD13 and DD14 check approval context. DD26.payment_id and event_type can corroborate an attempt. | Compare the configured branch separately. Reconcile DD11.customer_amount, currency, payment caps and independent controls. Keep the final header as corroboration. Hold incompatible batches and reprocess affected dates. |
 
 ## L03 · Products, merchandise and seller ownership
 

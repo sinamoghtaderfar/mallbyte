@@ -27,6 +27,8 @@ flowchart LR
 2. [Payment.mark_success](../../../backend/apps/payments/models.py) validates a pending payment and its order, checks reservation expiry and records the sale. Retries are distinct attempts. Failure alone does not release a reservation. The [expiry task](../../../backend/apps/orders/tasks.py) and cancellation have separate responsibilities.
 3. [Seller fulfilment](../../../backend/apps/orders/fulfillment_workflows.py) and [shipment state](../../../backend/apps/shipping/models.py) can progress separately across sellers. A return request is a case. Confirmation, status transition and [restocking](../../../backend/apps/returns/inventory_restoration.py) each require their own evidence.
 4. [Posting services](../../../backend/apps/settlements/services.py) record confirmed facts. A partial refund can leave a payment successful. When cumulative verified refunds equal the payment, the service marks the payment and order refunded. The final state is not an additional refund.
+
+The [demo builder](../../../backend/apps/analytics/marketplace_demo/fixture.py) also calls posting services directly. Always test actual evidence before interpreting the deployed reporting branch.
 5. The [admin workspace](../../../frontend/src/features/insights/components/admin-analytics.tsx) and [seller workspace](../../../frontend/src/features/insights/components/seller-analytics.tsx) consume application APIs. Django also supports separate CSV and scheduled reports. No step above depends on Power BI.
 
 ### Existing report and authorization paths
@@ -52,10 +54,10 @@ sequenceDiagram
     participant Q as Power Query
     participant M as Desktop model
     participant F as Finance reviewer
-    O->>S: Select environment, window, mode and contract
+    O->>S: Pin source, cut, effective flag and contract
     S->>S: Read one committed cut and minimize fields
     S->>B: Stage typed facts, dimensions and control totals
-    B->>B: Validate scope, keys, amounts and coverage
+    B->>B: Detect evidence, test coverage and compare Django separately
     alt Source controls fail
         B-->>O: Quarantine batch and retain prior cut
     else Batch passes
@@ -103,7 +105,7 @@ Only enable pages and drill destinations that have passed their phase gates. Det
 | --- | --- | --- |
 | BI-FL-01 · Executive | Start with the latest approved cut. Select one currency and inspect capture, refund and net movement. Follow an exception to Finance. | Multiple currencies show separate rows and blank combined amounts. Stale data routes to the operator. |
 | BI-FL-02 · Sales and product | Compare order creation with captured order value on labeled date bases. Drill from current category to product and captured units. | Product filters affect line measures only. Withhold unallocated history. Optional regional groupings stay off until approved. |
-| BI-FL-03 · Finance | Select a bounded event window and provider. Drill day to event type. Compare the same cut with Django, including a refund-only day. | A mismatch opens a sanitized exception with batch and reason. No adjustment is posted. |
+| BI-FL-03 · Finance | Select a bounded event window and provider. Drill day to event type. Compare the same cut with Django, including a refund-only day. | A mismatch or failed [coverage gate](../architecture/TRD.md#refund-evidence-gate) blocks financial promotion and opens a sanitized exception with batch and reason. No adjustment is posted. |
 | BI-FL-04 · Ledger review | With approved ledger evidence, compare opening balance, sale credits, refund debits, payouts and closing balance by seller and currency. | Keep a negative closing balance visible. Stop if opening history is missing. Escalate eligibility questions to the application. |
 | BI-FL-05 · Customers | Choose a complete cohort and activity window. Compare distinct purchasing accounts and qualifying repeats. | If prior history is incomplete or a small group could identify a buyer, suppress affected and complementary cells. No customer drill. |
 | BI-FL-06 · Seller performance | Authorized internal reviewer selects a seller surrogate. Inspect merchandise, discounts, reversals and fee effects. Drill to product mix or scoped statement totals. | If allocation ownership is missing, show coverage. Never infer the historical owner from a current product. |

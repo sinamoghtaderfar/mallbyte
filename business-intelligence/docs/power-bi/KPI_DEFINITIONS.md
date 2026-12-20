@@ -19,7 +19,7 @@ Each row inherits the named contract below, including eligible states, period, a
 | O | F01 by DD06.created_at, any current order state including pending, cancelled and refunded. Status is evaluated at cut. No provider, product, seller or inferred order currency filtering. |
 | C | F02 by DD08.paid_at. Only success and refunded with eligible time. Exclude pending, failed and cancelled. A refund never removes the historical capture. Filter currency and provider. |
 | A | F02 by DD08.created_at, all five states. Analyze attempts independently of order status. Filter currency and provider. |
-| R | F03 by DD09.confirmed_at with ledger on, including partial confirmations. With ledger off use only DD08.status refunded and DD08.refunded_at for the whole amount. No pending cases, mere approvals or cancellations. Attribute provider through the payment. Do not mix modes. |
+| R | Certified F03 uses DD09.confirmed_at including partials. Resolve provider through payment. Exclude requests, approvals, cancellations and header mirrors. The disabled Django comparator uses the full DD08 amount at refunded_at for refunded status. Keep this diagnostic outside F03. |
 | M | F04 sales from C with complete DD10 snapshots. Reversals from DD11 via DD09.confirmed_at. Require complete refund evidence for net measures. Filter by original seller, product, reporting day and currency. No current ownership reconstruction or cancelled attempts. |
 | J | F05 by DD12.occurred_at. Posted sales positive, refunds and payouts negative. Include only reconciled postings. No pending orders or requested transfers. Seller and currency filters only, plus the designated period or closing date. |
 | B | Capture history C with approved stable buyer keys. Refunds preserve prior purchase activity. Exclude failed and cancelled attempts. Evaluate prior history across all providers and currencies for the approved population. Do not expose buyer-level filters. |
@@ -32,7 +32,7 @@ Each row inherits the named contract below, including eligible states, period, a
 | ID and measure | Status and audience | Contract and inputs | Proposed expression and aggregation | Acceptance and tie-out |
 | --- | --- | --- | --- | --- |
 | **K01** · Captured amount | P1 · match. Executive, Finance · explain processed inflow | C · DD08.amount, status, paid_at, currency | SUM amount across eligible attempts. Additive. | 100 paid yesterday then refunded today remains 100 yesterday. Match service captured_amount. |
-| **K02** · Refunded amount | P1 · match. Executive, Finance · quantify customer outflow | R · DD09.amount, confirmed_at or DD08.amount, refunded_at | SUM positive reversal amounts in exactly one mode. Additive. | 25 and 75 confirmed on separate dates produce 100 total, never 200. Compare refunded_amount and event count. |
+| **K02** · Refunded amount | P1 · match. Executive, Finance · quantify customer outflow | R · DD09.amount, confirmed_at | SUM approved confirmation amounts once per event after the evidence gate. Additive. | 25 and 75 confirmed on separate dates produce 100 total, never 200. Compare refunded_amount and event count. |
 | **K03** · Net cash flow | P1 · match. Executive, Finance · explain the change after refunds | C + R · K01, K02 | K01 − K02 per currency and event window. Additive, signed. No payout subtraction. | No captures and 25 refunded gives −25 in an observed currency. Match net_cash_flow. |
 | **K04** · Total orders created | P1 · derived. Executive, Sales · see intake independent of collection | O · DD06.id, created_at | COUNT DISTINCT order keys. Include all created orders. Non-additive across overlapping filters. | Three items and two attempts on one order give 1. Match distinct source IDs. |
 | **K05** · Cancellation rate | P1 · derived. Sales · measure attrition in an intake cohort | O · DD06.status, created_at, cancelled_at | COUNT of currently cancelled orders in cohort / K04. As-of ratio, cancellations remain in denominator. | Two cancellations from ten created give 20%. A later cancellation restates its original cohort. Compare grouped statuses. |
@@ -131,4 +131,22 @@ Synthetic ledger-on example in IRR. One failed attempt precedes one captured pay
 
 **Next period.** A verified return on A reverses 90 merchandise and 5 shipping. Cash outflow is 95. Commission reversal is 9. Seller debit is 81. With no capture that day, net cash flow is −95 and K23 is blank. Across both periods K03 is 855, K09 is 810, K11 is 81 and K17 is 729. A separately confirmed payout of 200 to A reduces its 405 balance to 205. B still has 324. K18 therefore equals 529, assuming no other postings. K03 does not change.
 
-**Boundary tests.** In ledger-off mode a successful payment with no full reversal contributes no refund. If fully refunded on day three it contributes the entire 950 on that date. In ledger-on mode the confirmed events alone supply the reversal total. A second currency must display on another row, even if numeric amounts match. For a refund with no merchandise component, expect no commission or seller reversal. For two tiny partial lines, compare recorded rounding and final residuals against [posting rules](../../../backend/apps/settlements/services.py).
+## Refund evidence tests
+
+Proposed fixtures use one 100 capture unless stated. Evaluate [both gates](../architecture/TRD.md#refund-evidence-gate) before K01–K03 or any dependent financial output. A blocked candidate returns no certified value. Report counts and amount differences in restricted diagnostics.
+
+| Flag | Observed lifecycle at cut | Django outflow | Expected result |
+| --- | --- | ---: | --- |
+| On | Independent zero expectation, complete capture evidence | 0 | Pass, net 100 |
+| On | Successful payment with confirmed 25 on day two | 25 | Pass, net 75 |
+| On | 25 then 75, matching full header on day three | 100 | Pass, daily outflows 25 and 75, two events |
+| On | Full reversal header only | 0 | Block missing confirmation |
+| Off | No observed reversal | 0 | Parity only, no financial sign-off |
+| Off | Legacy full header only | 100 | Parity only, unknown partial history |
+| Off | Successful payment with confirmed 25 | 0 | Block omitted 25 even if a flag-based model matches Django |
+| Off | Confirmed 25 then 75 plus full header | 100 | Block incompatible evidence even when totals agree |
+| Either | One confirmed partial and a separate legacy-only 100 reversal | On 25, off 100 | Block mixed history, no combined 125 claim |
+| Either | Missing dates, mismatched currency, missing components, excess refund, unverified refunded case or absent independent controls | Variable | Block incomplete coverage |
+| Unknown | Any | Unknown | Hold until configuration and history are verified |
+
+Repeat with a second currency, a replayed event key and a cut between confirmations. Separate currency rows, reject duplicates and derive state at the actual cut. For shipping-only refunds expect zero commission and seller reversals. Compare rounding residuals on the final line with [posting rules](../../../backend/apps/settlements/services.py).

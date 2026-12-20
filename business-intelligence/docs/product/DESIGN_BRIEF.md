@@ -85,7 +85,7 @@ Sales  /  Intake and capture                       [Reset] [Back]
 **BI-UX-03 · P1 cash, P2 postings · Finance analyst.** Explain net inflow and reconcile obligations without presenting a profit statement. Use L02, L04 and audit context from L07.
 
 ```text
-Finance  /  Cash events   [Ledger mode] [Source cut] [Audit age]
+Finance  /  Cash events   [Flag / evidence / certification] [Source cut] [Audit age]
 [Event period] [Currency] [Provider]       [Cash | Seller ledger]
 [Captured] [Refunded] [Net cash flow] [Refund amount ratio]
 [Daily signed change with zero line   ] [Provider breakdown     ]
@@ -94,7 +94,7 @@ Finance  /  Cash events   [Ledger mode] [Source cut] [Audit age]
 
 - **Measures and dimensions.** K01–K03 and K23–K24 by financial event, attempt date where labeled, provider and currency. The separately scoped ledger view shows K10–K11, K17–K18 and K25 with K27 as a control. Clear provider filters before entering seller balances.
 - **Interaction.** Drill from a provider to daily controls and from a seller to opening, signed movements and closing. A return case links only to grouped evidence. Include approved commission components separately from platform revenue.
-- **Acceptance.** For a 100 capture and 25 confirmed partial reversal, ledger-on net is 75. A refund-only period has no defined ratio. If the mode is unknown, withhold cash certification. A failed audit shows its time and outcome even with zero findings.
+- **Acceptance.** For a 100 capture and 25 confirmed partial reversal, ledger-on net is 75. A refund-only period has no defined ratio. With the flag off, the same partial may be invisible to Django. Show the discrepancy and withhold financial certification. A failed audit shows its time and outcome even with zero findings.
 
 ## Seller performance
 

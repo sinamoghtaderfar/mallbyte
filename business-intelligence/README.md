@@ -66,4 +66,4 @@ The following gates apply across the linked domain rows. Follow their DD, F, L a
 | BI-NFR-007 · Recovery | Every approved cut | TR06 TR10 FL11 | UX08 UX12 · P1 onward |
 | BI-NFR-008 · Distribution | All audiences | TR03 TR09 FL10 | UX12 · before any sharing |
 
-**First implementation review.** Confirm the deployment's ledger history, timezone, private connectivity, buyer population, accounting definitions, retention and data access. Start with the [synthetic reconciliation case](docs/power-bi/KPI_DEFINITIONS.md#worked-reconciliation) and prove the same order cannot be counted twice. No paid Microsoft service or external distribution is a prerequisite for that work.
+**First implementation review.** Verify the effective flag and independently confirm [historical refund coverage](docs/architecture/TRD.md#refund-evidence-gate), timezone, private connectivity, buyer population, accounting definitions, retention and data access. Start with the [synthetic reconciliation case](docs/power-bi/KPI_DEFINITIONS.md#worked-reconciliation) and prove the same order cannot be counted twice. No paid Microsoft service or external distribution is a prerequisite for that work.
