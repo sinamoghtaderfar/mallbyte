@@ -57,7 +57,7 @@ P1-lite exercises the P1 definitions of K01, K02, K03 and K24 on synthetic data.
 
 **Naming policy.** K07 describes marketplace volume. K08 is discounted merchandise before returns. K09 is net sales of merchandise. K11 measures operational commission after recorded reversals. K17 is a seller credit movement. None establishes Mallbyte profit, recognized platform revenue or a seller's accounting revenue. Do not sum these layers. If the business defines “gross sales” as pre-discount value, present K07 once and retire the ambiguous heading.
 
-[Seller reporting](../../../backend/apps/analytics/seller_services.py) has a legacy fallback for lines without a snapshot using current ownership, gross line totals, zero discount and a full reversal on payment refund. Compare on matched snapshot coverage first. Disclose the excluded legacy portion separately. Missing allocation evidence cannot be assigned to today's owner. A ledger-off installation with no snapshots can still publish K01–K06 under its verified cash contract.
+[Seller reporting](../../../backend/apps/analytics/seller_services.py) has a legacy fallback for lines without a snapshot using current ownership, gross line totals, zero discount and a full reversal on payment refund. Compare on matched snapshot coverage first. Disclose the excluded legacy portion separately. Missing allocation evidence cannot be assigned to today's owner. With the flag off and no snapshots, K04 and K05 remain available. K01–K03 and K06 may appear only as labeled diagnostic parity under the refund evidence gate, without financial certification.
 
 ## Customers, sellers and stock
 
