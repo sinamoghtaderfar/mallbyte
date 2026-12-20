@@ -1,5 +1,7 @@
 # Analytics report correctness and delivery
 
+> **Note (20 December 2026).** Cash-flow refunds and the payments export follow verified refund evidence; see [refund evidence reporting](REFUND_EVIDENCE_REPORTING.md).
+>
 > **Historical backend change record.** The application now installs the minute dispatcher during initialization. Report functions are split into modules. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
 
 Scheduled/export-now reports now resolve every advertised period explicitly in the active Django time zone. `yesterday`, `last_7_days` and `last_30_days` include completed calendar days; `this_month` includes the current partial month; `previous_month` uses the completed prior calendar month. `all` ends at the report creation instant. Retries use that creation instant, so a retry after midnight cannot silently change the data window. Unknown periods are rejected rather than exporting all historical data.

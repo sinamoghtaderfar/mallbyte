@@ -1,5 +1,7 @@
 # Return and refund integrity
 
+> **Note (20 December 2026).** Financial reporting no longer depends on `SETTLEMENTS_LEDGER_ENABLED`; see [refund evidence reporting](REFUND_EVIDENCE_REPORTING.md).
+>
 > **Historical backend change record.** The return and payment models now validate changes against transition tables. Refund evidence and restocking remain separate. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
 
 This change is stacked on `fix/p0-private-media` (#25), because it extends that
