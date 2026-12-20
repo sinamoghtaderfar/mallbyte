@@ -14,7 +14,7 @@ from django.db.models import (
     Sum,
     Value,
 )
-from django.db.models.functions import Cast, Concat
+from django.db.models.functions import Cast, Coalesce, Concat, Upper
 from django.utils import timezone
 
 from apps.orders.models import Order, OrderItem
@@ -51,29 +51,60 @@ def _sum_subquery(queryset, grouping_field, amount_field):
     )
 
 
+def confirmed_refunds_with_consistent_linkage():
+    """Confirmations that agree with their payment and return.
+
+    Same currency as the payment, return request of the payment's order, and a
+    captured payment. post_verified_refund enforces all three, so a
+    confirmation outside this set comes from a direct write, restore or import.
+    """
+    return ConfirmedRefund.objects.annotate(
+        evidence_currency=Upper("currency"),
+        payment_currency=Upper("payment__currency"),
+    ).filter(
+        evidence_currency=F("payment_currency"),
+        return_request__order_id=F("payment__order_id"),
+        payment__status__in=CAPTURED,
+    )
+
+
+def confirmed_refunds_with_inconsistent_linkage():
+    return ConfirmedRefund.objects.exclude(
+        pk__in=confirmed_refunds_with_consistent_linkage().values("pk"),
+    )
+
+
 def payments_with_verified_refund_total():
-    """Payments annotated with the sum of their verified refund confirmations."""
+    """Payments annotated with the sum of their consistent verified confirmations.
+
+    Confirmations in another currency or linked to another order are never
+    compared with the payment amount; they are reported separately.
+    """
     totals = (
-        ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"))
+        confirmed_refunds_with_consistent_linkage()
+        .filter(payment_id=OuterRef("pk"))
         .order_by()
         .values("payment_id")
         .annotate(total=Sum("amount"))
         .values("total")[:1]
     )
     return Payment.objects.annotate(
-        verified_refund_total=Subquery(totals, output_field=MONEY),
+        verified_refund_total=Coalesce(Subquery(totals, output_field=MONEY), Value(ZERO), output_field=MONEY),
+        has_confirmed_refund=Exists(ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"))),
     )
 
 
 def refunded_payments_with_incomplete_verified_refund():
-    """Refunded headers whose verified confirmations cover only part of the payment.
+    """Refunded headers whose consistent confirmations cover only part of the payment.
 
     The header asserts a full reversal, but only the confirmed amount is
     evidenced. Reports must use the confirmed amount and flag the remainder.
+    Headers with no confirmation at all are legacy reversals, reported
+    separately.
     """
     return payments_with_verified_refund_total().filter(
         status=Payment.StatusChoices.REFUNDED,
-        verified_refund_total__isnull=False,
+        has_confirmed_refund=True,
         verified_refund_total__lt=F("amount"),
     )
 
@@ -256,6 +287,10 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
     # 14. Verified refunds above the captured payment amount.
     over_refunded_payments = payments_with_verified_refunds_exceeding_capture()
 
+    # 15. Confirmations in another currency, for another order's return, or
+    # on a payment that was never captured.
+    inconsistent_refund_links = confirmed_refunds_with_inconsistent_linkage()
+
     if seller_id is not None:
         items = OrderItem.objects.filter(Q(financial_allocation__seller_id=seller_id) |
                                          Q(financial_allocation=None, product__seller_id=seller_id))
@@ -278,6 +313,9 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         unverified_returns = unverified_returns.filter(pk__in=seller_returns.values("pk"))
         incomplete_refund_evidence = incomplete_refund_evidence.filter(order_id__in=orders)
         over_refunded_payments = over_refunded_payments.filter(order_id__in=orders)
+        inconsistent_refund_links = inconsistent_refund_links.filter(
+            Q(payment__order_id__in=orders) | Q(return_request__order_id__in=orders)
+        )
 
     def group_sample(queryset):
         return {
@@ -340,6 +378,10 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         ),
         "verified_refunds_exceed_captured_amount": _sample(
             over_refunded_payments,
+            sample_limit,
+        ),
+        "confirmed_refunds_with_inconsistent_linkage": _sample(
+            inconsistent_refund_links,
             sample_limit,
         ),
     }

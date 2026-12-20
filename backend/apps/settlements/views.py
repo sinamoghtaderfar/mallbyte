@@ -13,7 +13,11 @@ from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
 
 from .models import ConfirmedRefund, SellerLedgerEntry
-from .reconciliation import MONEY, refunded_payments_with_incomplete_verified_refund
+from .reconciliation import (
+    MONEY,
+    confirmed_refunds_with_consistent_linkage,
+    refunded_payments_with_incomplete_verified_refund,
+)
 
 NEGATIVE_BALANCE_DETAIL_LIMIT = 100
 
@@ -39,9 +43,10 @@ def negative_seller_balances():
 
 
 def returns_awaiting_verified_refund():
-    """Approved returns whose verified confirmations are below the approved amount."""
+    """Approved returns whose consistent verified confirmations are below the approved amount."""
     confirmed = (
-        ConfirmedRefund.objects.filter(return_request_id=OuterRef("pk"))
+        confirmed_refunds_with_consistent_linkage()
+        .filter(return_request_id=OuterRef("pk"))
         .order_by()
         .values("return_request_id")
         .annotate(total=Sum("amount"))

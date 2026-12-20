@@ -10,6 +10,7 @@ from django.utils import timezone
 from apps.payments.models import Payment
 from apps.settlements.models import ConfirmedRefund
 from apps.settlements.reconciliation import (
+    confirmed_refunds_with_inconsistent_linkage,
     payments_with_verified_refunds_exceeding_capture,
     refunded_payments_with_incomplete_verified_refund,
 )
@@ -225,6 +226,7 @@ def get_financial_data_quality():
 
     incomplete_verified_reversals = refunded_payments_with_incomplete_verified_refund().count()
     refunds_exceeding_capture = payments_with_verified_refunds_exceeding_capture().count()
+    inconsistent_refund_links = confirmed_refunds_with_inconsistent_linkage().count()
 
     has_warnings = any(
         (
@@ -235,6 +237,7 @@ def get_financial_data_quality():
             unverified_full_reversals,
             incomplete_verified_reversals,
             refunds_exceeding_capture,
+            inconsistent_refund_links,
         )
     )
 
@@ -250,6 +253,10 @@ def get_financial_data_quality():
         # payment. Only the verified amount is reported; the rest is unknown.
         "refunded_payments_with_incomplete_verified_refund": (incomplete_verified_reversals),
         "payments_with_verified_refunds_exceeding_capture": (refunds_exceeding_capture),
+        # Confirmations whose currency, order or payment state contradicts the
+        # payment. They stay in cash flow as recorded and are never used to
+        # prove that a payment or return is covered.
+        "confirmed_refunds_with_inconsistent_linkage": inconsistent_refund_links,
         "scope": "all_time",
     }
 
