@@ -3,11 +3,16 @@ from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
-from django.db.models import Count, F, Sum
+from django.db.models import Count, Exists, F, OuterRef, Sum
 from django.db.models.functions import Upper
 from django.utils import timezone
 
 from apps.payments.models import Payment
+from apps.settlements.models import ConfirmedRefund
+from apps.settlements.reconciliation import (
+    payments_with_verified_refunds_exceeding_capture,
+    refunded_payments_with_incomplete_verified_refund,
+)
 
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -20,6 +25,13 @@ CAPTURED_STATUSES = (
     Payment.StatusChoices.SUCCESS,
     Payment.StatusChoices.REFUNDED,
 )
+
+
+# Refund evidence classes reported per currency.
+REFUND_EVIDENCE_NONE = "none"
+REFUND_EVIDENCE_VERIFIED = "verified"
+REFUND_EVIDENCE_LEGACY = "legacy"
+REFUND_EVIDENCE_MIXED = "mixed"
 
 
 def format_money(value):
@@ -137,6 +149,50 @@ def aggregate_currency_events(queryset):
     )
 
 
+def legacy_full_reversals():
+    """Refunded payments whose reversal exists only on the payment header.
+
+    These predate verified refund evidence. Each is recognised once, for the
+    full payment amount, on ``refunded_at``. A payment with any confirmed
+    refund is never treated as a legacy reversal, so its evidence counts once.
+    """
+    return Payment.objects.filter(
+        status=Payment.StatusChoices.REFUNDED,
+    ).exclude(
+        Exists(ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"))),
+    )
+
+
+def refund_event_sources(window):
+    """Return (verified confirmations, legacy full reversals) inside ``window``.
+
+    Refund recognition follows the evidence stored in the database, never the
+    current SETTLEMENTS_LEDGER_ENABLED value: that flag controls whether new
+    evidence is produced, and recorded history must not change when it flips.
+    """
+    verified = filter_event_window(
+        ConfirmedRefund.objects.all(),
+        field_name="confirmed_at",
+        window=window,
+    )
+    legacy = filter_event_window(
+        legacy_full_reversals(),
+        field_name="refunded_at",
+        window=window,
+    )
+    return verified, legacy
+
+
+def classify_refund_evidence(*, verified_count, legacy_count):
+    if verified_count and legacy_count:
+        return REFUND_EVIDENCE_MIXED
+    if legacy_count:
+        return REFUND_EVIDENCE_LEGACY
+    if verified_count:
+        return REFUND_EVIDENCE_VERIFIED
+    return REFUND_EVIDENCE_NONE
+
+
 def get_financial_data_quality():
     completed = Payment.objects.filter(
         status__in=CAPTURED_STATUSES,
@@ -165,12 +221,20 @@ def get_financial_data_quality():
         .count()
     )
 
+    unverified_full_reversals = legacy_full_reversals().count()
+
+    incomplete_verified_reversals = refunded_payments_with_incomplete_verified_refund().count()
+    refunds_exceeding_capture = payments_with_verified_refunds_exceeding_capture().count()
+
     has_warnings = any(
         (
             missing_paid_at,
             missing_refunded_at,
             mismatched_payment_amounts,
             multiple_captured_order_count,
+            unverified_full_reversals,
+            incomplete_verified_reversals,
+            refunds_exceeding_capture,
         )
     )
 
@@ -180,6 +244,12 @@ def get_financial_data_quality():
         "refunded_payments_without_refunded_at": (missing_refunded_at),
         "payment_order_amount_mismatches": (mismatched_payment_amounts),
         "orders_with_multiple_captured_payments": (multiple_captured_order_count),
+        # Full reversals recorded only on the payment header (legacy evidence).
+        "refunded_payments_without_verified_refund": unverified_full_reversals,
+        # Refunded headers whose verified confirmations cover less than the
+        # payment. Only the verified amount is reported; the rest is unknown.
+        "refunded_payments_with_incomplete_verified_refund": (incomplete_verified_reversals),
+        "payments_with_verified_refunds_exceeding_capture": (refunds_exceeding_capture),
         "scope": "all_time",
     }
 
@@ -207,66 +277,62 @@ def get_financial_cashflow(
         window=window,
     )
 
-    # A refund is recognized as a cash outflow on refunded_at.
-    # Status REFUNDED is treated as a full-payment reversal.
-    if getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
-        from apps.settlements.models import ConfirmedRefund
-        refunded_payments = filter_event_window(
-            ConfirmedRefund.objects.all(),
-            field_name="confirmed_at",
-            window=window,
-        )
-    else:
-        refunded_payments = Payment.objects.filter(
-            status=Payment.StatusChoices.REFUNDED,
-        )
-        refunded_payments = filter_event_window(
-            refunded_payments,
-            field_name="refunded_at",
-            window=window,
-        )
+    # Refunds are cash outflows on their evidence date: each verified
+    # confirmation once on confirmed_at (partials included), plus legacy
+    # full reversals that have no confirmation, on refunded_at.
+    verified_refunds, legacy_refunds = refund_event_sources(window)
 
     buckets = {}
 
     def get_bucket(currency):
         if currency not in buckets:
             buckets[currency] = {
-                "currency": currency,
                 "captured": ZERO,
-                "refunded": ZERO,
+                "verified": ZERO,
+                "legacy": ZERO,
                 "captured_count": 0,
-                "refunded_count": 0,
+                "verified_count": 0,
+                "legacy_count": 0,
             }
 
         return buckets[currency]
 
-    for row in aggregate_currency_events(captured_payments):
-        bucket = get_bucket(row["currency_code"])
+    for kind, queryset in (
+        ("captured", captured_payments),
+        ("verified", verified_refunds),
+        ("legacy", legacy_refunds),
+    ):
+        for row in aggregate_currency_events(queryset):
+            bucket = get_bucket(row["currency_code"])
 
-        bucket["captured"] = row["total"] or ZERO
-        bucket["captured_count"] = row["count"]
-
-    for row in aggregate_currency_events(refunded_payments):
-        bucket = get_bucket(row["currency_code"])
-
-        bucket["refunded"] = row["total"] or ZERO
-        bucket["refunded_count"] = row["count"]
+            bucket[kind] = row["total"] or ZERO
+            bucket[f"{kind}_count"] = row["count"]
 
     currencies = []
 
     for currency in sorted(buckets):
         bucket = buckets[currency]
 
-        net_cash_flow = bucket["captured"] - bucket["refunded"]
+        refunded = bucket["verified"] + bucket["legacy"]
+        net_cash_flow = bucket["captured"] - refunded
 
         currencies.append(
             {
                 "currency": currency,
                 "captured_amount": format_money(bucket["captured"]),
-                "refunded_amount": format_money(bucket["refunded"]),
+                "refunded_amount": format_money(refunded),
                 "net_cash_flow": format_money(net_cash_flow),
                 "captured_payments_count": (bucket["captured_count"]),
-                "refunded_payments_count": (bucket["refunded_count"]),
+                # Refund events: verified confirmations plus legacy reversals.
+                "refunded_payments_count": (bucket["verified_count"] + bucket["legacy_count"]),
+                "verified_refunded_amount": format_money(bucket["verified"]),
+                "verified_refund_events_count": bucket["verified_count"],
+                "legacy_refunded_amount": format_money(bucket["legacy"]),
+                "legacy_refunded_payments_count": bucket["legacy_count"],
+                "refund_evidence": classify_refund_evidence(
+                    verified_count=bucket["verified_count"],
+                    legacy_count=bucket["legacy_count"],
+                ),
             }
         )
 
@@ -283,9 +349,15 @@ def get_financial_cashflow(
         "accounting_notes": {
             "metric_type": "cash_flow",
             "capture_date_field": "paid_at",
-            "refund_date_field": "refunded_at",
+            "refund_date_field": "confirmed_refund.confirmed_at",
+            "legacy_refund_date_field": "payment.refunded_at",
+            "refund_evidence_policy": "verified_confirmations_plus_unconfirmed_legacy_full_reversals",
+            "legacy_refunds_verified": False,
             "full_refunds_supported": True,
-            "partial_refunds_supported": bool(getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False)),
+            "partial_refunds_supported": True,
+            # Controls whether new settlement evidence is produced. It does
+            # not change how already recorded evidence is reported.
+            "settlement_ledger_enabled": bool(getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False)),
             "platform_profit_calculated": False,
             "tax_and_fee_adjustments_included": False,
         },

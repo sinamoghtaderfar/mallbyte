@@ -3,7 +3,6 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
 
-from django.conf import settings
 from django.db.models import Count, F, Sum
 from django.db.models.functions import TruncDate, Upper
 from django.utils import timezone
@@ -14,37 +13,14 @@ from apps.analytics.financial import (
     filter_event_window,
     format_money,
     get_financial_cashflow,
+    refund_event_sources,
 )
 from apps.payments.models import Payment
 
 ZERO = Decimal("0")
 
 
-def _grouped_events(
-    window,
-    *,
-    field_name,
-    statuses,
-    dimension,
-):
-    if field_name == "refunded_at" and getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
-        from apps.settlements.models import ConfirmedRefund
-        queryset = filter_event_window(
-            ConfirmedRefund.objects.all(),
-            field_name="confirmed_at",
-            window=window,
-        )
-        event_field = "confirmed_at"
-        provider_field = "payment__provider"
-    else:
-        queryset = filter_event_window(
-            Payment.objects.filter(status__in=statuses),
-            field_name=field_name,
-            window=window,
-        )
-        event_field = field_name
-        provider_field = "provider"
-
+def _grouped_events(queryset, *, event_field, provider_field, dimension):
     group_expression = (
         TruncDate(
             event_field,
@@ -69,26 +45,31 @@ def _grouped_events(
 
 
 def _build_grouped_cashflow(window, dimension):
+    """Group the canonical cash-flow events by date or provider.
+
+    Uses the same evidence sources as get_financial_cashflow so every series
+    point and provider row reconciles with the currency totals.
+    """
     buckets = {}
 
-    events = (
-        (
-            "captured",
-            "paid_at",
-            CAPTURED_STATUSES,
-        ),
-        (
-            "refunded",
-            "refunded_at",
-            (Payment.StatusChoices.REFUNDED,),
-        ),
+    verified_refunds, legacy_refunds = refund_event_sources(window)
+    captured_payments = filter_event_window(
+        Payment.objects.filter(status__in=CAPTURED_STATUSES),
+        field_name="paid_at",
+        window=window,
     )
 
-    for kind, field, statuses in events:
+    events = (
+        ("captured", captured_payments, "paid_at", "provider"),
+        ("refunded", verified_refunds, "confirmed_at", "payment__provider"),
+        ("refunded", legacy_refunds, "refunded_at", "provider"),
+    )
+
+    for kind, queryset, event_field, provider_field in events:
         rows = _grouped_events(
-            window,
-            field_name=field,
-            statuses=statuses,
+            queryset,
+            event_field=event_field,
+            provider_field=provider_field,
             dimension=dimension,
         )
 

@@ -1,6 +1,6 @@
 """CSV export builders for analytics reports."""
 
-from django.db.models import Sum
+from django.db.models import DecimalField, OuterRef, Subquery, Sum
 
 from apps.analytics.services.common import filter_by_date_range, get_date_range, get_scheduled_report_date_range, money
 from apps.common.exports import safe_spreadsheet_value
@@ -9,6 +9,7 @@ from apps.payments.models import Payment
 from apps.products.models import Product
 from apps.returns.models import ReturnRequest
 from apps.reviews.models import ProductReview
+from apps.settlements.models import ConfirmedRefund
 from apps.support.models import SupportTicket
 
 
@@ -157,10 +158,24 @@ def build_orders_export(start_at, end_at):
 
 
 def build_payments_export(start_at, end_at):
+    # Verified refunds can be partial while the payment stays `success`, so
+    # the export carries the confirmed amount next to the header status.
+    verified_refunds = (
+        ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"))
+        .order_by()
+        .values("payment_id")
+        .annotate(total=Sum("amount"))
+        .values("total")[:1]
+    )
     payments = Payment.objects.select_related(
         "order",
         "user",
-    ).all()
+    ).annotate(
+        verified_refunded_amount=Subquery(
+            verified_refunds,
+            output_field=DecimalField(max_digits=24, decimal_places=2),
+        ),
+    )
 
     payments = filter_by_date_range(
         payments,
@@ -185,6 +200,7 @@ def build_payments_export(start_at, end_at):
         "cancelled_at",
         "refunded_at",
         "created_at",
+        "verified_refunded_amount",
     ]
 
     rows = [
@@ -204,6 +220,7 @@ def build_payments_export(start_at, end_at):
             payment.cancelled_at.isoformat() if payment.cancelled_at else "",
             payment.refunded_at.isoformat() if payment.refunded_at else "",
             payment.created_at.isoformat(),
+            money(payment.verified_refunded_amount),
         ]
         for payment in payments.order_by("-created_at")
     ]

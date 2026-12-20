@@ -54,17 +54,29 @@ CASH_VALUES = {
     "captured_amount": MONEY, "refunded_amount": MONEY, "net_cash_flow": MONEY,
     "captured_payments_count": INTEGER, "refunded_payments_count": INTEGER,
 }
+REFUND_EVIDENCE = {"type": "string", "enum": ["none", "verified", "legacy", "mixed"]}
+CURRENCY_CASH_VALUES = {
+    **CASH_VALUES,
+    "verified_refunded_amount": MONEY, "verified_refund_events_count": INTEGER,
+    "legacy_refunded_amount": MONEY, "legacy_refunded_payments_count": INTEGER,
+    "refund_evidence": REFUND_EVIDENCE,
+}
 FINANCIAL_RESPONSE = _object({
     "metric_contract_version": INTEGER,
     "filters": FINANCIAL_FILTERS,
-    "currencies": _array(_object({"currency": TEXT, **CASH_VALUES})),
+    "currencies": _array(_object({"currency": TEXT, **CURRENCY_CASH_VALUES})),
     "data_quality": _object({
         "has_warnings": BOOLEAN, "completed_payments_without_paid_at": INTEGER,
         "refunded_payments_without_refunded_at": INTEGER, "payment_order_amount_mismatches": INTEGER,
-        "orders_with_multiple_captured_payments": INTEGER, "scope": TEXT,
+        "orders_with_multiple_captured_payments": INTEGER,
+        "refunded_payments_without_verified_refund": INTEGER,
+        "refunded_payments_with_incomplete_verified_refund": INTEGER,
+        "payments_with_verified_refunds_exceeding_capture": INTEGER, "scope": TEXT,
     }),
     "accounting_notes": _object({
         "metric_type": TEXT, "capture_date_field": TEXT, "refund_date_field": TEXT,
+        "legacy_refund_date_field": TEXT, "refund_evidence_policy": TEXT,
+        "legacy_refunds_verified": BOOLEAN, "settlement_ledger_enabled": BOOLEAN,
         "full_refunds_supported": BOOLEAN, "partial_refunds_supported": BOOLEAN,
         "platform_profit_calculated": BOOLEAN, "tax_and_fee_adjustments_included": BOOLEAN,
     }),

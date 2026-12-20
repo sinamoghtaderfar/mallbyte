@@ -51,6 +51,39 @@ def _sum_subquery(queryset, grouping_field, amount_field):
     )
 
 
+def payments_with_verified_refund_total():
+    """Payments annotated with the sum of their verified refund confirmations."""
+    totals = (
+        ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"))
+        .order_by()
+        .values("payment_id")
+        .annotate(total=Sum("amount"))
+        .values("total")[:1]
+    )
+    return Payment.objects.annotate(
+        verified_refund_total=Subquery(totals, output_field=MONEY),
+    )
+
+
+def refunded_payments_with_incomplete_verified_refund():
+    """Refunded headers whose verified confirmations cover only part of the payment.
+
+    The header asserts a full reversal, but only the confirmed amount is
+    evidenced. Reports must use the confirmed amount and flag the remainder.
+    """
+    return payments_with_verified_refund_total().filter(
+        status=Payment.StatusChoices.REFUNDED,
+        verified_refund_total__isnull=False,
+        verified_refund_total__lt=F("amount"),
+    )
+
+
+def payments_with_verified_refunds_exceeding_capture():
+    return payments_with_verified_refund_total().filter(
+        verified_refund_total__gt=F("amount"),
+    )
+
+
 def _sample(queryset, limit):
     return {
         "count": queryset.count(),
@@ -217,6 +250,12 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         confirmed_financial_refunds__isnull=True,
     )
 
+    # 13. Refunded payment header with only partial verified evidence.
+    incomplete_refund_evidence = refunded_payments_with_incomplete_verified_refund()
+
+    # 14. Verified refunds above the captured payment amount.
+    over_refunded_payments = payments_with_verified_refunds_exceeding_capture()
+
     if seller_id is not None:
         items = OrderItem.objects.filter(Q(financial_allocation__seller_id=seller_id) |
                                          Q(financial_allocation=None, product__seller_id=seller_id))
@@ -237,6 +276,8 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         captured_amount_mismatches = captured_amount_mismatches.filter(order_id__in=orders)
         unverified_legacy_refunds = unverified_legacy_refunds.filter(order_id__in=orders)
         unverified_returns = unverified_returns.filter(pk__in=seller_returns.values("pk"))
+        incomplete_refund_evidence = incomplete_refund_evidence.filter(order_id__in=orders)
+        over_refunded_payments = over_refunded_payments.filter(order_id__in=orders)
 
     def group_sample(queryset):
         return {
@@ -291,6 +332,14 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         ),
         "return_refunded_without_verified_evidence": _sample(
             unverified_returns,
+            sample_limit,
+        ),
+        "refunded_payment_incomplete_verified_evidence": _sample(
+            incomplete_refund_evidence,
+            sample_limit,
+        ),
+        "verified_refunds_exceed_captured_amount": _sample(
+            over_refunded_payments,
             sample_limit,
         ),
     }
