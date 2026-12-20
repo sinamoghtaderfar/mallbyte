@@ -138,16 +138,70 @@ def filter_event_window(
     return queryset
 
 
-def aggregate_currency_events(queryset):
+def aggregate_currency_events(queryset, *, payment_field="id"):
+    """Per-currency amount, event count and distinct payment count.
+
+    ``payment_field`` names the payment of each event: ``id`` for payments,
+    ``payment_id`` for confirmed refunds.
+    """
     return (
         queryset.annotate(currency_code=Upper("currency"))
         .values("currency_code")
         .annotate(
             total=Sum("amount"),
             count=Count("id"),
+            payments=Count(payment_field, distinct=True),
         )
         .order_by("currency_code")
     )
+
+
+# Event sources of one cash-flow row: (kind, payment field of each event).
+CASH_FLOW_KINDS = (
+    ("captured", "id"),
+    ("verified", "payment_id"),
+    ("legacy", "id"),
+)
+
+
+def empty_cash_flow_bucket():
+    return {kind: {"amount": ZERO, "events": 0, "payments": 0} for kind, _field in CASH_FLOW_KINDS}
+
+
+def add_cash_flow_events(bucket, kind, row):
+    bucket[kind]["amount"] += row["total"] or ZERO
+    bucket[kind]["events"] += row["count"]
+    bucket[kind]["payments"] += row["payments"]
+
+
+def cash_flow_values(bucket):
+    """Formatted values of one currency, date or provider row.
+
+    Payment counts are distinct within the row only: a payment refunded on two
+    days is one payment in each daily row and one payment in the month, so
+    payment counts are not additive across rows. Amounts and event counts are.
+    Verified and legacy payments never overlap: a legacy reversal is a
+    refunded payment without any confirmation.
+    """
+    captured, verified, legacy = (bucket[kind] for kind, _field in CASH_FLOW_KINDS)
+    refunded = verified["amount"] + legacy["amount"]
+    return {
+        "captured_amount": format_money(captured["amount"]),
+        "refunded_amount": format_money(refunded),
+        "net_cash_flow": format_money(captured["amount"] - refunded),
+        "captured_payments_count": captured["events"],
+        "refunded_payments_count": verified["payments"] + legacy["payments"],
+        "refund_events_count": verified["events"] + legacy["events"],
+        "verified_refunded_amount": format_money(verified["amount"]),
+        "verified_refund_events_count": verified["events"],
+        "verified_refunded_payments_count": verified["payments"],
+        "legacy_refunded_amount": format_money(legacy["amount"]),
+        "legacy_refunded_payments_count": legacy["payments"],
+        "refund_evidence": classify_refund_evidence(
+            verified_count=verified["events"],
+            legacy_count=legacy["events"],
+        ),
+    }
 
 
 def legacy_full_reversals():
@@ -290,58 +344,21 @@ def get_financial_cashflow(
     verified_refunds, legacy_refunds = refund_event_sources(window)
 
     buckets = {}
+    sources = {
+        "captured": captured_payments,
+        "verified": verified_refunds,
+        "legacy": legacy_refunds,
+    }
 
-    def get_bucket(currency):
-        if currency not in buckets:
-            buckets[currency] = {
-                "captured": ZERO,
-                "verified": ZERO,
-                "legacy": ZERO,
-                "captured_count": 0,
-                "verified_count": 0,
-                "legacy_count": 0,
-            }
+    for kind, payment_field in CASH_FLOW_KINDS:
+        for row in aggregate_currency_events(sources[kind], payment_field=payment_field):
+            bucket = buckets.setdefault(row["currency_code"], empty_cash_flow_bucket())
+            add_cash_flow_events(bucket, kind, row)
 
-        return buckets[currency]
-
-    for kind, queryset in (
-        ("captured", captured_payments),
-        ("verified", verified_refunds),
-        ("legacy", legacy_refunds),
-    ):
-        for row in aggregate_currency_events(queryset):
-            bucket = get_bucket(row["currency_code"])
-
-            bucket[kind] = row["total"] or ZERO
-            bucket[f"{kind}_count"] = row["count"]
-
-    currencies = []
-
-    for currency in sorted(buckets):
-        bucket = buckets[currency]
-
-        refunded = bucket["verified"] + bucket["legacy"]
-        net_cash_flow = bucket["captured"] - refunded
-
-        currencies.append(
-            {
-                "currency": currency,
-                "captured_amount": format_money(bucket["captured"]),
-                "refunded_amount": format_money(refunded),
-                "net_cash_flow": format_money(net_cash_flow),
-                "captured_payments_count": (bucket["captured_count"]),
-                # Refund events: verified confirmations plus legacy reversals.
-                "refunded_payments_count": (bucket["verified_count"] + bucket["legacy_count"]),
-                "verified_refunded_amount": format_money(bucket["verified"]),
-                "verified_refund_events_count": bucket["verified_count"],
-                "legacy_refunded_amount": format_money(bucket["legacy"]),
-                "legacy_refunded_payments_count": bucket["legacy_count"],
-                "refund_evidence": classify_refund_evidence(
-                    verified_count=bucket["verified_count"],
-                    legacy_count=bucket["legacy_count"],
-                ),
-            }
-        )
+    currencies = [
+        {"currency": currency, **cash_flow_values(buckets[currency])}
+        for currency in sorted(buckets)
+    ]
 
     return {
         "metric_contract_version": 1,

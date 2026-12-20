@@ -1,7 +1,6 @@
 """Currency-safe financial reporting for analytics endpoints."""
 
 from datetime import datetime, timedelta
-from decimal import Decimal
 
 from django.db.models import Count, F, Sum
 from django.db.models.functions import TruncDate, Upper
@@ -9,18 +8,19 @@ from django.utils import timezone
 
 from apps.analytics.financial import (
     CAPTURED_STATUSES,
+    CASH_FLOW_KINDS,
     FinancialWindow,
+    add_cash_flow_events,
+    cash_flow_values,
+    empty_cash_flow_bucket,
     filter_event_window,
-    format_money,
     get_financial_cashflow,
     refund_event_sources,
 )
 from apps.payments.models import Payment
 
-ZERO = Decimal("0")
 
-
-def _grouped_events(queryset, *, event_field, provider_field, dimension):
+def _grouped_events(queryset, *, event_field, provider_field, payment_field, dimension):
     group_expression = (
         TruncDate(
             event_field,
@@ -37,8 +37,9 @@ def _grouped_events(queryset, *, event_field, provider_field, dimension):
         )
         .values("currency_code", "group_value")
         .annotate(
-            amount=Sum("amount"),
+            total=Sum("amount"),
             count=Count("id"),
+            payments=Count(payment_field, distinct=True),
         )
         .order_by("currency_code", "group_value")
     )
@@ -59,61 +60,32 @@ def _build_grouped_cashflow(window, dimension):
         window=window,
     )
 
-    events = (
-        ("captured", captured_payments, "paid_at", "provider"),
-        ("refunded", verified_refunds, "confirmed_at", "payment__provider"),
-        ("refunded", legacy_refunds, "refunded_at", "provider"),
-    )
+    sources = {
+        "captured": (captured_payments, "paid_at", "provider"),
+        "verified": (verified_refunds, "confirmed_at", "payment__provider"),
+        "legacy": (legacy_refunds, "refunded_at", "provider"),
+    }
 
-    for kind, queryset, event_field, provider_field in events:
+    for kind, payment_field in CASH_FLOW_KINDS:
+        queryset, event_field, provider_field = sources[kind]
         rows = _grouped_events(
             queryset,
             event_field=event_field,
             provider_field=provider_field,
+            payment_field=payment_field,
             dimension=dimension,
         )
 
         for row in rows:
-            key = (
-                row["group_value"],
-                row["currency_code"],
-            )
-
-            bucket = buckets.setdefault(
-                key,
-                {
-                    "captured": ZERO,
-                    "refunded": ZERO,
-                    "captured_count": 0,
-                    "refunded_count": 0,
-                },
-            )
-
-            bucket[kind] += row["amount"] or ZERO
-            bucket[f"{kind}_count"] += row["count"]
+            key = (row["group_value"], row["currency_code"])
+            bucket = buckets.setdefault(key, empty_cash_flow_bucket())
+            add_cash_flow_events(bucket, kind, row)
 
     return buckets
 
 
 def _formatted_bucket(bucket):
-    bucket = bucket or {}
-
-    captured = bucket.get("captured", ZERO)
-    refunded = bucket.get("refunded", ZERO)
-
-    return {
-        "captured_amount": format_money(captured),
-        "refunded_amount": format_money(refunded),
-        "net_cash_flow": format_money(captured - refunded),
-        "captured_payments_count": bucket.get(
-            "captured_count",
-            0,
-        ),
-        "refunded_payments_count": bucket.get(
-            "refunded_count",
-            0,
-        ),
-    }
+    return cash_flow_values(bucket or empty_cash_flow_bucket())
 
 
 def _build_daily_series(window, currencies):
