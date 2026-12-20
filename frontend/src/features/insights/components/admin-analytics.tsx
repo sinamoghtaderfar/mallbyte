@@ -18,6 +18,7 @@ import { getAdminInsights } from "../api";
 import { downloadChartCsv } from "../finance-utils";
 import type { Period } from "../types";
 import { FinancialNav } from "./financial-nav";
+import { FinancialDiagnostics, RefundEvidencePanel } from "./refund-evidence";
 import {
   CHART_COLORS, DashboardSkeleton, FinancialAreaChart, PeriodPicker, RefreshButton, Toolbar, useMoney, usePeriodLabel,
 } from "./insight-kit";
@@ -157,8 +158,8 @@ export function AdminAnalytics() {
             </Card>
           </div>
 
-          {data.dashboard.financial.data_quality?.has_warnings &&
-            <Notice tone="warning" title={t("admin.dataQuality.title")}>{t("admin.dataQuality.body")}</Notice>}
+          {bucket && <RefundEvidencePanel bucket={bucket} />}
+          {data.dashboard.financial.data_quality && <FinancialDiagnostics quality={data.dashboard.financial.data_quality} />}
           <Notice tone="info">{t("admin.notice")}</Notice>
           <div className="flex flex-wrap gap-2">
             <Link href="/admin/monitoring" className={buttonStyles()}>{t("admin.links.monitoring")}</Link>

@@ -23,7 +23,10 @@
     "captured_payment_order_amount_mismatch": "Captured payment order amount mismatch",
     "legacy_refunded_payment_without_evidence": "Legacy refunded payment without evidence",
     "return_refunded_without_verified_evidence": "Return refunded without verified evidence",
-    "negative_seller_balance": "Negative seller balance"
+    "negative_seller_balance": "Negative seller balance",
+    "refunded_payment_incomplete_verified_evidence": "Refunded payment with incomplete verified evidence",
+    "verified_refunds_exceed_captured_amount": "Verified refunds exceed captured amount",
+    "confirmed_refunds_with_inconsistent_linkage": "Confirmed refund with inconsistent linkage"
   },
   "ledgerKinds": {
     "sale": "Sale",

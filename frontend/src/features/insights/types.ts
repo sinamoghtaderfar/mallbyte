@@ -1,13 +1,31 @@
 /** Types mirror mallbyte-api's existing analytics and monitoring contracts. */
 export type Period = "today" | "week" | "month" | "year";
 
+/** How the refunds of one row are evidenced: verified confirmations, legacy header-only reversals, both or none. */
+export type RefundEvidence = "none" | "verified" | "legacy" | "mixed";
+
+/**
+ * One currency, day or provider row. Amounts and event counts add up across rows; payment
+ * counts are distinct within the row only (a payment refunded on two days is one payment per day
+ * and one payment for the period).
+ */
 export type CashflowBucket = {
   currency: string;
   captured_amount: string;
   refunded_amount: string;
   net_cash_flow: string;
   captured_payments_count: number;
+  /** Distinct payments with refund evidence in this row. */
   refunded_payments_count: number;
+  /** Verified confirmations plus legacy reversals in this row. */
+  refund_events_count: number;
+  verified_refunded_amount: string;
+  verified_refund_events_count: number;
+  verified_refunded_payments_count: number;
+  /** Full reversals recorded only on the payment header, without verified evidence. */
+  legacy_refunded_amount: string;
+  legacy_refunded_payments_count: number;
+  refund_evidence: RefundEvidence;
 };
 
 export type FinancialSeries = {
@@ -15,13 +33,28 @@ export type FinancialSeries = {
   points: Array<Omit<CashflowBucket, "currency"> & { date: string }>;
 };
 
+/** All-time operational diagnostics; not an independent financial certification. */
+export type FinancialDataQuality = {
+  has_warnings: boolean;
+  scope: string;
+  completed_payments_without_paid_at: number;
+  refunded_payments_without_refunded_at: number;
+  payment_order_amount_mismatches: number;
+  orders_with_multiple_captured_payments: number;
+  refunded_payments_without_verified_refund: number;
+  refunded_payments_with_incomplete_verified_refund: number;
+  payments_with_verified_refunds_exceeding_capture: number;
+  confirmed_refunds_with_inconsistent_linkage: number;
+};
+
 export type FinancialReport = {
   metric_contract_version: number;
-  data_quality?: { has_warnings: boolean; scope?: string };
+  data_quality: FinancialDataQuality;
   currencies: CashflowBucket[];
   series?: FinancialSeries[];
   accounting_notes: {
     metric_type: string;
+    legacy_refunds_verified: boolean;
     partial_refunds_supported?: boolean;
     platform_profit_calculated?: boolean;
   };

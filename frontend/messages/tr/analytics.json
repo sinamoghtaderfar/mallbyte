@@ -58,11 +58,42 @@
       "emptyTitle": "Nakit akışı olayı yok",
       "emptyDescription": "Bu dönemde tahsilat veya iade yapılmadı."
     },
+    "evidence": {
+      "title": "İade kanıtı",
+      "description": "Bu dönemdeki {currency} iadelerinin nasıl kanıtlandığı.",
+      "class": {
+        "none": "İade yok",
+        "verified": "Doğrulanmış",
+        "legacy": "Eski, doğrulanmamış",
+        "mixed": "Karışık kanıt"
+      },
+      "classHint": {
+        "none": "Bu dönemde iade kaydedilmedi.",
+        "verified": "Bu dönemdeki her iadenin doğrulanmış bir ödeme sağlayıcısı onayı var.",
+        "legacy": "Bu dönemdeki iadeler yalnızca ödeme kaydında işaretlenmiş, doğrulanmış sağlayıcı kanıtı olmayan tam iadelerdir.",
+        "mixed": "Bu dönem doğrulanmış onayları ve doğrulanmış kanıtı olmayan eski iadeleri birlikte içerir."
+      },
+      "verified": "Doğrulanmış iadeler",
+      "verifiedDetail": "{events, plural, one {# onay} other {# onay}} · {payments, plural, one {# ödeme} other {# ödeme}}",
+      "legacy": "Eski, doğrulanmamış iadeler",
+      "legacyDetail": "{payments, plural, one {# ödeme} other {# ödeme}}, ödeme tutarının tamamıyla sayılır",
+      "events": "İade olayları",
+      "eventsDetail": "Her onay ve her eski iade; günlük olayların toplamı bu sayıya eşittir.",
+      "payments": "İade edilen ödemeler",
+      "paymentsDetail": "Bu dönemdeki farklı ödemeler. Birkaç gün iade edilen bir ödeme burada bir kez sayılır; bu nedenle günlük sayıların toplamı daha yüksek olabilir."
+    },
     "dataQuality": {
       "title": "Veri kalitesi uyarıları",
-      "body": "Finansal veri kalitesi kontrolleri olası eksik olay tarihleri, yinelenen tahsilatlar veya sipariş uyuşmazlıkları buldu. Bu rakamları kullanmadan önce dahili mutabakat raporunu inceleyin."
+      "body": "Finansal veri kalitesi kontrolleri olası eksik olay tarihleri, yinelenen tahsilatlar veya sipariş uyuşmazlıkları buldu. Bu rakamları kullanmadan önce dahili mutabakat raporunu inceleyin.",
+      "refund": {
+        "refunded_payments_without_verified_refund": "{count, plural, one {# iade edilmiş ödemenin} other {# iade edilmiş ödemenin}} doğrulanmış iade kanıtı yok; bunlar eski, doğrulanmamış iadeler olarak raporlanır.",
+        "refunded_payments_with_incomplete_verified_refund": "{count, plural, one {# iade edilmiş ödemenin} other {# iade edilmiş ödemenin}} tutarın yalnızca bir kısmı için doğrulanmış kanıtı var; yalnızca onaylanan kısım raporlanır.",
+        "payments_with_verified_refunds_exceeding_capture": "{count, plural, one {# ödemenin} other {# ödemenin}} onaylanmış iadeleri tahsil edilen tutarı aşıyor.",
+        "confirmed_refunds_with_inconsistent_linkage": "{count, plural, one {# onaylanmış iade} other {# onaylanmış iade}} ödemesinin para birimi, siparişi veya durumuyla çelişiyor; bunlar bir ödemenin ya da iadenin geri ödendiğinin kanıtı sayılmaz."
+      },
+      "scope": "Bunlar platformun kendi kayıtlarından tüm zamanlara ait operasyonel teşhislerdir; finansal sonuçların bağımsız bir onayı değildir. Bu rakamlara güvenmeden önce mutabakat raporunu inceleyin."
     },
-    "notice": "Bu görünüm, arka ucun finansal nakit akışı sözleşmesini kullanır. Değerler para birimine göre gruplanır; platform kârı, satıcıya ödeme aktarımı veya bağımsız banka mutabakatı değildir.",
+    "notice": "Bu görünüm, arka ucun finansal nakit akışı sözleşmesini kullanır. Değerler para birimine göre gruplanır; platform kârı, satıcıya ödeme aktarımı veya bağımsız banka mutabakatı değildir. Kanıt sınıfları ve teşhisler platformun kendi kayıtlarını açıklar; finansal sonuçları onaylamaz.",
     "links": {
       "monitoring": "Finansal izleme",
       "reconciliation": "Mutabakat ve bakiyeler"

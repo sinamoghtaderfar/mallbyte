@@ -58,11 +58,42 @@
       "emptyTitle": "No cash-flow events",
       "emptyDescription": "Nothing was captured or refunded in this period."
     },
+    "evidence": {
+      "title": "Refund evidence",
+      "description": "How {currency} refunds in this period are evidenced.",
+      "class": {
+        "none": "No refunds",
+        "verified": "Verified",
+        "legacy": "Legacy, unverified",
+        "mixed": "Mixed evidence"
+      },
+      "classHint": {
+        "none": "No refund was recognized in this period.",
+        "verified": "Every refund in this period has a verified processor confirmation.",
+        "legacy": "Refunds in this period are full reversals recorded only on the payment, without verified processor evidence.",
+        "mixed": "This period combines verified confirmations with legacy reversals that have no verified evidence."
+      },
+      "verified": "Verified refunds",
+      "verifiedDetail": "{events, plural, one {# confirmation} other {# confirmations}} · {payments, plural, one {# payment} other {# payments}}",
+      "legacy": "Legacy unverified reversals",
+      "legacyDetail": "{payments, plural, one {# payment} other {# payments}}, counted at the full payment amount",
+      "events": "Refund events",
+      "eventsDetail": "Each confirmation and each legacy reversal; daily events add up to this total.",
+      "payments": "Refunded payments",
+      "paymentsDetail": "Distinct payments in this period. A payment refunded on several days counts once here, so daily counts can add up to more."
+    },
     "dataQuality": {
       "title": "Data quality warnings",
-      "body": "Financial data quality checks found possible missing event dates, duplicate captures or order mismatches. Review the internal reconciliation report before using these figures."
+      "body": "Financial data quality checks found possible missing event dates, duplicate captures or order mismatches. Review the internal reconciliation report before using these figures.",
+      "refund": {
+        "refunded_payments_without_verified_refund": "{count, plural, one {# refunded payment has} other {# refunded payments have}} no verified refund evidence; they are reported as legacy unverified reversals.",
+        "refunded_payments_with_incomplete_verified_refund": "{count, plural, one {# refunded payment has} other {# refunded payments have}} verified evidence for only part of the amount; only the confirmed part is reported.",
+        "payments_with_verified_refunds_exceeding_capture": "{count, plural, one {# payment has} other {# payments have}} confirmed refunds above the captured amount.",
+        "confirmed_refunds_with_inconsistent_linkage": "{count, plural, one {# confirmed refund contradicts} other {# confirmed refunds contradict}} the currency, order or status of its payment; they are not accepted as proof that a payment or return was refunded."
+      },
+      "scope": "All-time operational diagnostics from the platform's own records. They are not an independent certification of financial results; review the reconciliation report before relying on these figures."
     },
-    "notice": "This view uses the Backend's financial cash-flow contract. Values are grouped by currency and are not platform profit, seller payout, or independent bank reconciliation.",
+    "notice": "This view uses the Backend's financial cash-flow contract. Values are grouped by currency and are not platform profit, seller payout, or independent bank reconciliation. Evidence classes and diagnostics describe the platform's own records; they do not certify financial results.",
     "links": {
       "monitoring": "Financial monitoring",
       "reconciliation": "Reconciliation and balances"

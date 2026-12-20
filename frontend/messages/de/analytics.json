@@ -58,11 +58,42 @@
       "emptyTitle": "Keine Cashflow-Ereignisse",
       "emptyDescription": "In diesem Zeitraum wurde nichts erfasst oder erstattet."
     },
+    "evidence": {
+      "title": "Erstattungsnachweise",
+      "description": "Wie die Erstattungen in {currency} in diesem Zeitraum nachgewiesen sind.",
+      "class": {
+        "none": "Keine Erstattungen",
+        "verified": "Verifiziert",
+        "legacy": "Alt, nicht verifiziert",
+        "mixed": "Gemischte Nachweise"
+      },
+      "classHint": {
+        "none": "In diesem Zeitraum wurde keine Erstattung erfasst.",
+        "verified": "Jede Erstattung in diesem Zeitraum hat eine verifizierte Bestätigung des Zahlungsanbieters.",
+        "legacy": "Die Erstattungen in diesem Zeitraum sind vollständige Rückbuchungen, die nur an der Zahlung vermerkt sind, ohne verifizierten Nachweis des Zahlungsanbieters.",
+        "mixed": "Dieser Zeitraum enthält verifizierte Bestätigungen und alte Rückbuchungen ohne verifizierten Nachweis."
+      },
+      "verified": "Verifizierte Erstattungen",
+      "verifiedDetail": "{events, plural, one {# Bestätigung} other {# Bestätigungen}} · {payments, plural, one {# Zahlung} other {# Zahlungen}}",
+      "legacy": "Alte, nicht verifizierte Rückbuchungen",
+      "legacyDetail": "{payments, plural, one {# Zahlung} other {# Zahlungen}}, mit dem vollen Zahlungsbetrag gezählt",
+      "events": "Erstattungsereignisse",
+      "eventsDetail": "Jede Bestätigung und jede alte Rückbuchung; die täglichen Ereignisse ergeben zusammen diese Summe.",
+      "payments": "Erstattete Zahlungen",
+      "paymentsDetail": "Unterschiedliche Zahlungen in diesem Zeitraum. Eine an mehreren Tagen erstattete Zahlung zählt hier einmal, daher können die Tageswerte zusammen mehr ergeben."
+    },
     "dataQuality": {
       "title": "Warnungen zur Datenqualität",
-      "body": "Die Prüfungen der Finanzdatenqualität haben mögliche fehlende Ereignisdaten, doppelte Erfassungen oder Bestellabweichungen gefunden. Prüfen Sie den internen Abgleichsbericht, bevor Sie diese Zahlen verwenden."
+      "body": "Die Prüfungen der Finanzdatenqualität haben mögliche fehlende Ereignisdaten, doppelte Erfassungen oder Bestellabweichungen gefunden. Prüfen Sie den internen Abgleichsbericht, bevor Sie diese Zahlen verwenden.",
+      "refund": {
+        "refunded_payments_without_verified_refund": "{count, plural, one {# erstattete Zahlung hat} other {# erstattete Zahlungen haben}} keinen verifizierten Erstattungsnachweis; sie werden als alte, nicht verifizierte Rückbuchungen ausgewiesen.",
+        "refunded_payments_with_incomplete_verified_refund": "{count, plural, one {# erstattete Zahlung hat} other {# erstattete Zahlungen haben}} nur für einen Teil des Betrags einen verifizierten Nachweis; ausgewiesen wird nur der bestätigte Teil.",
+        "payments_with_verified_refunds_exceeding_capture": "{count, plural, one {# Zahlung hat} other {# Zahlungen haben}} bestätigte Erstattungen über dem erfassten Betrag.",
+        "confirmed_refunds_with_inconsistent_linkage": "{count, plural, one {# bestätigte Erstattung widerspricht} other {# bestätigte Erstattungen widersprechen}} der Währung, Bestellung oder dem Status ihrer Zahlung; sie gelten nicht als Nachweis, dass eine Zahlung oder Rücksendung erstattet wurde."
+      },
+      "scope": "Betriebliche Diagnosen über den gesamten Zeitraum aus den eigenen Daten der Plattform. Sie sind keine unabhängige Zertifizierung von Finanzergebnissen; prüfen Sie den Abgleichsbericht, bevor Sie sich auf diese Zahlen stützen."
     },
-    "notice": "Diese Ansicht nutzt den Cashflow-Vertrag des Backends. Die Werte sind nach Währung gruppiert und stellen weder Plattformgewinn noch Verkäuferauszahlung oder einen unabhängigen Bankabgleich dar.",
+    "notice": "Diese Ansicht nutzt den Cashflow-Vertrag des Backends. Die Werte sind nach Währung gruppiert und stellen weder Plattformgewinn noch Verkäuferauszahlung oder einen unabhängigen Bankabgleich dar. Nachweisklassen und Diagnosen beschreiben die eigenen Daten der Plattform; sie zertifizieren keine Finanzergebnisse.",
     "links": {
       "monitoring": "Finanzüberwachung",
       "reconciliation": "Abgleich und Salden"

@@ -45,7 +45,34 @@ const supportTicket = {
   ],
 };
 
+// One currency with mixed refund evidence and every refund diagnostic raised,
+// so the evidence panel and the named warnings render at full length.
+const cashflowRow = {
+  captured_amount: "125400000.00", refunded_amount: "18750000.00", net_cash_flow: "106650000.00",
+  captured_payments_count: 412, refunded_payments_count: 37, refund_events_count: 52,
+  verified_refunded_amount: "12250000.00", verified_refund_events_count: 46, verified_refunded_payments_count: 31,
+  legacy_refunded_amount: "6500000.00", legacy_refunded_payments_count: 6, refund_evidence: "mixed",
+};
+const financialReport = {
+  metric_contract_version: 1,
+  filters: { period: "month", start_at: EARLIER, end_exclusive_at: NOW, timezone: "UTC" },
+  currencies: [{ currency: "IRR", ...cashflowRow }],
+  series: [{ currency: "IRR", points: [
+    { date: "2026-11-16", ...cashflowRow },
+    { date: "2026-11-17", ...cashflowRow, refund_evidence: "verified", legacy_refunded_amount: "0.00", legacy_refunded_payments_count: 0 },
+  ] }],
+  data_quality: {
+    has_warnings: true, scope: "all_time", completed_payments_without_paid_at: 0, refunded_payments_without_refunded_at: 0,
+    payment_order_amount_mismatches: 1, orders_with_multiple_captured_payments: 0,
+    refunded_payments_without_verified_refund: 6, refunded_payments_with_incomplete_verified_refund: 2,
+    payments_with_verified_refunds_exceeding_capture: 1, confirmed_refunds_with_inconsistent_linkage: 1,
+  },
+  accounting_notes: { metric_type: "cash_flow", legacy_refunds_verified: false, partial_refunds_supported: true },
+};
+
 const fixtures: Record<string, unknown> = {
+  "/api/analytics/dashboard/": { orders: { total_orders: 5821 }, products: {}, customers: {}, financial: financialReport },
+  "/api/analytics/timeseries/": { financial: financialReport },
   "/api/content/navigation/": [],
   "/api/orders/cart/": { id: 1, user: 7, items: [], total_items: 0, subtotal: "0" },
   "/api/notifications/unread-count/": { unread_count: 2 },
@@ -130,6 +157,8 @@ const screens = [
   { name: "shipment-detail", path: "/admin/shipments/5", user: admin, heading: "SHP-20261117-4F2A" },
   { name: "support", path: "/support", user: customer, heading: "Customer support" },
   { name: "notifications", path: "/notifications", user: customer, heading: "Notifications" },
+  { name: "analytics", path: "/admin/analytics", user: admin, heading: "Analytics overview", section: "Refund evidence" },
+  { name: "analytics-fa", path: "/fa/admin/analytics", user: admin, heading: "نمای کلی تحلیل‌ها", section: "مدارک بازپرداخت", rtl: true },
 ] as const;
 
 const viewports = [
@@ -145,6 +174,10 @@ for (const screen of screens) {
       await mockApi(page, screen.user);
       await page.goto(screen.path);
       await expect(page.getByRole("heading", { level: 1, name: screen.heading })).toBeVisible();
+      if ("section" in screen) {
+        await expect(page.getByRole("heading", { level: 2, name: screen.section })).toBeVisible();
+      }
+      if ("rtl" in screen) await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       if (screen.name === "support") {
         await page.getByRole("button", { name: /Parcel shows delivered/ }).click();
         await expect(page.getByRole("heading", { name: "Parcel shows delivered but has not arrived" })).toBeVisible();
