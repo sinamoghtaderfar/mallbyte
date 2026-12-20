@@ -50,28 +50,29 @@ FINANCIAL_FILTERS = _object({
     "period": TEXT, "start_at": NULLABLE_DATETIME,
     "end_exclusive_at": DATETIME, "timezone": TEXT,
 })
+REFUND_EVIDENCE = {"type": "string", "enum": ["none", "verified", "legacy", "mixed"]}
+# One shape for currency, daily and provider rows. Payment counts are distinct
+# within a row and are not additive across rows; amounts and event counts are.
 CASH_VALUES = {
     "captured_amount": MONEY, "refunded_amount": MONEY, "net_cash_flow": MONEY,
-    "captured_payments_count": INTEGER, "refunded_payments_count": INTEGER,
-}
-REFUND_EVIDENCE = {"type": "string", "enum": ["none", "verified", "legacy", "mixed"]}
-CURRENCY_CASH_VALUES = {
-    **CASH_VALUES,
+    "captured_payments_count": INTEGER, "refunded_payments_count": INTEGER, "refund_events_count": INTEGER,
     "verified_refunded_amount": MONEY, "verified_refund_events_count": INTEGER,
+    "verified_refunded_payments_count": INTEGER,
     "legacy_refunded_amount": MONEY, "legacy_refunded_payments_count": INTEGER,
     "refund_evidence": REFUND_EVIDENCE,
 }
 FINANCIAL_RESPONSE = _object({
     "metric_contract_version": INTEGER,
     "filters": FINANCIAL_FILTERS,
-    "currencies": _array(_object({"currency": TEXT, **CURRENCY_CASH_VALUES})),
+    "currencies": _array(_object({"currency": TEXT, **CASH_VALUES})),
     "data_quality": _object({
         "has_warnings": BOOLEAN, "completed_payments_without_paid_at": INTEGER,
         "refunded_payments_without_refunded_at": INTEGER, "payment_order_amount_mismatches": INTEGER,
         "orders_with_multiple_captured_payments": INTEGER,
         "refunded_payments_without_verified_refund": INTEGER,
         "refunded_payments_with_incomplete_verified_refund": INTEGER,
-        "payments_with_verified_refunds_exceeding_capture": INTEGER, "scope": TEXT,
+        "payments_with_verified_refunds_exceeding_capture": INTEGER,
+        "confirmed_refunds_with_inconsistent_linkage": INTEGER, "scope": TEXT,
     }),
     "accounting_notes": _object({
         "metric_type": TEXT, "capture_date_field": TEXT, "refund_date_field": TEXT,
@@ -229,6 +230,8 @@ RECONCILIATION_RESPONSE = _object({
             "sale_credit_snapshot_mismatch", "refund_total_allocation_mismatch", "refund_missing_or_incorrect_seller_debit",
             "payout_missing_or_incorrect_seller_debit", "captured_payment_order_amount_mismatch",
             "legacy_refunded_payment_without_evidence", "return_refunded_without_verified_evidence",
+            "refunded_payment_incomplete_verified_evidence", "verified_refunds_exceed_captured_amount",
+            "confirmed_refunds_with_inconsistent_linkage",
         ), SAMPLE_FINDING),
         "duplicate_sale_credits_per_allocation": GROUP_FINDING, "negative_seller_balance": NEGATIVE_FINDING,
     }),
