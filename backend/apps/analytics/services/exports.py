@@ -1,6 +1,9 @@
 """CSV export builders for analytics reports."""
 
+from datetime import timedelta
+
 from django.db.models import DecimalField, OuterRef, Subquery, Sum
+from django.utils import timezone
 
 from apps.analytics.services.common import filter_by_date_range, get_date_range, get_scheduled_report_date_range, money
 from apps.common.exports import safe_spreadsheet_value
@@ -9,7 +12,7 @@ from apps.payments.models import Payment
 from apps.products.models import Product
 from apps.returns.models import ReturnRequest
 from apps.reviews.models import ProductReview
-from apps.settlements.models import ConfirmedRefund
+from apps.settlements.reconciliation import confirmed_refunds_with_consistent_linkage
 from apps.support.models import SupportTicket
 
 
@@ -31,7 +34,7 @@ def build_csv_export_data(*, report, period="month", start_date=None, end_date=N
         return build_orders_export(start_at, end_at)
 
     if report == "payments":
-        return build_payments_export(start_at, end_at)
+        return build_payments_export(start_at, end_at, refund_cutoff=payments_refund_cutoff(end_at, at=at))
 
     if report == "products":
         return build_products_export()
@@ -50,6 +53,19 @@ def build_csv_export_data(*, report, period="month", start_date=None, end_date=N
         "headers": [],
         "rows": [],
     }
+
+
+def payments_refund_cutoff(end_at, *, at=None):
+    """Exclusive cutoff for cumulative refund evidence in a payments export.
+
+    The cohort range ends inclusively at ``end_at`` (the last instant of a
+    calendar range, or the moment a rolling range was resolved), so the
+    exclusive cutoff is the next instant. An open-ended export uses the
+    generation instant, captured once.
+    """
+    if end_at is not None:
+        return end_at + timedelta(microseconds=1)
+    return at or timezone.now()
 
 
 def build_sales_export(start_at, end_at):
@@ -157,11 +173,18 @@ def build_orders_export(start_at, end_at):
     }
 
 
-def build_payments_export(start_at, end_at):
-    # Verified refunds can be partial while the payment stays `success`, so
-    # the export carries the confirmed amount next to the header status.
-    verified_refunds = (
-        ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"))
+def build_payments_export(start_at, end_at, *, refund_cutoff):
+    """Payments created in the range, with their refund evidence up to a cutoff.
+
+    Rows remain a payment creation cohort. ``cumulative_confirmed_refund_amount``
+    is the total of consistent verified confirmations of each payment with
+    ``confirmed_at`` before ``refund_cutoff`` (exclusive), whenever they were
+    confirmed relative to the cohort range. It is not refund cash flow of the
+    period, and late or backdated confirmations can change a rerun.
+    """
+    confirmed_before_cutoff = (
+        confirmed_refunds_with_consistent_linkage()
+        .filter(payment_id=OuterRef("pk"), confirmed_at__lt=refund_cutoff)
         .order_by()
         .values("payment_id")
         .annotate(total=Sum("amount"))
@@ -171,11 +194,12 @@ def build_payments_export(start_at, end_at):
         "order",
         "user",
     ).annotate(
-        verified_refunded_amount=Subquery(
-            verified_refunds,
+        cumulative_confirmed_refund_amount=Subquery(
+            confirmed_before_cutoff,
             output_field=DecimalField(max_digits=24, decimal_places=2),
         ),
     )
+    cutoff_value = refund_cutoff.isoformat()
 
     payments = filter_by_date_range(
         payments,
@@ -200,7 +224,8 @@ def build_payments_export(start_at, end_at):
         "cancelled_at",
         "refunded_at",
         "created_at",
-        "verified_refunded_amount",
+        "cumulative_confirmed_refund_amount",
+        "confirmed_refund_cutoff_exclusive_at",
     ]
 
     rows = [
@@ -220,7 +245,8 @@ def build_payments_export(start_at, end_at):
             payment.cancelled_at.isoformat() if payment.cancelled_at else "",
             payment.refunded_at.isoformat() if payment.refunded_at else "",
             payment.created_at.isoformat(),
-            money(payment.verified_refunded_amount),
+            money(payment.cumulative_confirmed_refund_amount),
+            cutoff_value,
         ]
         for payment in payments.order_by("-created_at")
     ]
