@@ -12,7 +12,7 @@ from rest_framework.test import APITestCase, APITransactionTestCase
 from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.returns.services import create_return_request, mark_return_refunded
 from apps.returns.tests import test_returns_flow as flow
-from apps.returns.tests.helpers import record_verified_return_evidence
+from apps.returns.tests.helpers import arrange_received_claim, record_verified_return_evidence
 from apps.settlements.models import ItemAllocation
 
 
@@ -78,9 +78,7 @@ class ReturnRefundIntegrityTests(APITestCase):
     def test_ledger_flag_cannot_bypass_verified_refund_evidence(self):
         claim = self.claim()
         # Arrange a received claim directly (skips the approval workflow under test elsewhere).
-        ReturnRequest.objects.filter(pk=claim.pk).update(
-            status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
-        claim.refresh_from_db()
+        arrange_received_claim(claim)
         self.client.force_authenticate(self.admin_user)
         result = self.client.post(reverse("return-request-mark-refunded", args=[claim.pk]), {}, format="json")
         self.assertEqual(result.status_code, 400, result.data)
@@ -91,9 +89,7 @@ class ReturnRefundIntegrityTests(APITestCase):
     def test_verified_evidence_allows_refund_completion_with_ledger_disabled(self):
         claim = self.claim()
         # Arrange a received claim directly (skips the approval workflow under test elsewhere).
-        ReturnRequest.objects.filter(pk=claim.pk).update(
-            status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
-        claim.refresh_from_db()
+        arrange_received_claim(claim)
         ReturnItem.objects.filter(return_request=claim).update(approved_refund_amount=claim.total_requested_amount)
         record_verified_return_evidence(claim)
         result = mark_return_refunded(return_request=claim, user=self.admin_user)
@@ -122,9 +118,7 @@ class ReturnRefundIntegrityTests(APITestCase):
     def test_refund_completion_replay_has_one_history_event(self):
         claim = self.claim()
         # Arrange a received claim directly (skips the approval workflow under test elsewhere).
-        ReturnRequest.objects.filter(pk=claim.pk).update(
-            status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
-        claim.refresh_from_db()
+        arrange_received_claim(claim)
         ReturnItem.objects.filter(return_request=claim).update(approved_refund_amount=claim.total_requested_amount)
         record_verified_return_evidence(claim)
         first = mark_return_refunded(return_request=claim, user=self.admin_user)

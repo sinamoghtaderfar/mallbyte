@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Seller
 from apps.payments.models import Payment
+from apps.returns.models import ReturnRequest, ReturnStatusHistory
 from apps.settlements.models import ItemAllocation
 from apps.settlements.services import build_order_allocations, post_captured_payment, post_verified_refund
 
@@ -44,3 +45,21 @@ def record_verified_return_evidence(claim):
         idempotency_key=f"verified-test-refund-{claim.pk}",
         lines=lines, confirmed_at=timezone.now(),
     )
+
+
+def arrange_received_claim(claim):
+    """Move a submitted claim to ITEM_RECEIVED with the history the services write.
+
+    Skips the approval and receipt workflows tested elsewhere, but keeps the
+    status history complete: refund evidence is judged against the return
+    status recorded when the confirmation was written.
+    """
+    ReturnRequest.objects.filter(pk=claim.pk).update(
+        status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
+    for old, new in (
+        (ReturnRequest.Status.SUBMITTED, ReturnRequest.Status.APPROVED),
+        (ReturnRequest.Status.APPROVED, ReturnRequest.Status.ITEM_RECEIVED),
+    ):
+        ReturnStatusHistory.objects.create(return_request=claim, old_status=old, new_status=new)
+    claim.refresh_from_db()
+    return claim

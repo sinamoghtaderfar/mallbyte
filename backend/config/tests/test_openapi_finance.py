@@ -116,7 +116,7 @@ class FinancialOpenAPIContractTests(APITestCase):
 
     def test_populated_refund_evidence_findings_match_contracts(self):
         """Invalid and incomplete evidence fill every new key; the documents must still match."""
-        from apps.returns.models import ReturnRequest
+        from apps.returns.models import ReturnRequest, ReturnStatusHistory
         from apps.settlements.reconciliation import reconciliation_report
         from apps.settlements.tests.refund_evidence_helpers import RefundEvidenceBuilder
 
@@ -135,6 +135,9 @@ class FinancialOpenAPIContractTests(APITestCase):
         )
         b.historical_confirmation(payment, received, [], confirmed_at=paid_at + timedelta(hours=3), key="bare", amount="5", currency="USD")
         ReturnRequest.objects.filter(pk=received.pk).update(status=ReturnRequest.Status.REFUNDED)
+        ReturnStatusHistory.objects.create(
+            return_request=received, old_status=ReturnRequest.Status.ITEM_RECEIVED, new_status=ReturnRequest.Status.REFUNDED,
+        )
         findings = reconciliation_report()["findings"]
         self.assertEqual(findings["invalid_confirmed_refund_evidence"]["count"], 2)
         self.assertEqual(findings["invalid_confirmed_refund_evidence"]["reasons"]["return_not_eligible"], 1)

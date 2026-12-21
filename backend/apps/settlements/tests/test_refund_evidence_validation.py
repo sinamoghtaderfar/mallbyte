@@ -94,12 +94,20 @@ class RefundEvidenceValidationTests(TestCase):
         self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
 
     def test_valid_refund_stays_valid_after_terminal_return_transitions(self):
+        # REFUNDED follows ITEM_RECEIVED in the transition table. CLOSED has no
+        # inbound transition, so no recorded lifecycle can reach it (third review).
+        from apps.returns.models import ReturnStatusHistory
+
         request = self.approve((self.item_a, 100))
         refund = self.b.refund(self.payment, request, [(self.item_a, 100, 0, 0)], confirmed_at=LATER, key="full")
-        for terminal in (ReturnRequest.Status.REFUNDED, ReturnRequest.Status.CLOSED):
-            ReturnRequest.objects.filter(pk=request.pk).update(status=terminal)
-            self.assertEqual(refund_evidence_reasons(refund), [], terminal)
+        ReturnRequest.objects.filter(pk=request.pk).update(status=ReturnRequest.Status.REFUNDED)
+        ReturnStatusHistory.objects.create(
+            return_request=request, old_status=ReturnRequest.Status.ITEM_RECEIVED, new_status=ReturnRequest.Status.REFUNDED,
+        )
+        self.assertEqual(refund_evidence_reasons(refund), [])
         self.assertEqual(self.valid_total(), Decimal("100"))
+        ReturnRequest.objects.filter(pk=request.pk).update(status=ReturnRequest.Status.CLOSED)
+        self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
 
     # Amount limits ----------------------------------------------------------
 
