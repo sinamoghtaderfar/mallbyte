@@ -53,7 +53,7 @@ def _build_grouped_cashflow(window, dimension):
     """
     buckets = {}
 
-    verified_refunds, legacy_refunds = refund_event_sources(window)
+    verified_refunds, legacy_refunds, invalid_refunds = refund_event_sources(window)
     captured_payments = filter_event_window(
         Payment.objects.filter(status__in=CAPTURED_STATUSES),
         field_name="paid_at",
@@ -64,6 +64,7 @@ def _build_grouped_cashflow(window, dimension):
         "captured": (captured_payments, "paid_at", "provider"),
         "verified": (verified_refunds, "confirmed_at", "payment__provider"),
         "legacy": (legacy_refunds, "refunded_at", "provider"),
+        "invalid": (invalid_refunds, "confirmed_at", "payment__provider"),
     }
 
     for kind, payment_field in CASH_FLOW_KINDS:

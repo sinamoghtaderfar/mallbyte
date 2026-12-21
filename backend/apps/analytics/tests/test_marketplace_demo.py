@@ -146,6 +146,12 @@ class MarketplaceDemoTests(TestCase):
         self.assertGreater(verified, 0)
         self.assertTrue(ConfirmedRefund.objects.filter(payment__status="success").exists())
         self.assertEqual(sum(Decimal(row["refunded_amount"]) for row in cash["currencies"]), verified)
+        # Every synthetic confirmation passes evidence validation, so none is lost as invalid.
+        from apps.settlements.refund_evidence import invalid_refund_evidence_summary
+
+        self.assertEqual(invalid_refund_evidence_summary()["count"], 0)
+        self.assertTrue(all(row["invalid_refund_events_count"] == 0 for row in cash["currencies"]))
+        self.assertEqual({row["refund_evidence"] for row in cash["currencies"]} - {"none"}, {"verified"})
         seen = set()
         for page in range(1, 6):
             response = self.api.get(reverse("product-list"), {"page_size": 100, "page": page})

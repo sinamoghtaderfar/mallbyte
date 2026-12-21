@@ -10,9 +10,13 @@ from django.utils import timezone
 from apps.payments.models import Payment
 from apps.settlements.models import ConfirmedRefund
 from apps.settlements.reconciliation import (
-    confirmed_refunds_with_inconsistent_linkage,
     payments_with_verified_refunds_exceeding_capture,
     refunded_payments_with_incomplete_verified_refund,
+)
+from apps.settlements.refund_evidence import (
+    invalid_confirmed_refunds,
+    invalid_refund_evidence_summary,
+    valid_confirmed_refunds,
 )
 
 ZERO = Decimal("0.00")
@@ -28,11 +32,19 @@ CAPTURED_STATUSES = (
 )
 
 
-# Refund evidence classes reported per currency.
+# Version of the platform cash-flow contract (currency rows, series points and
+# provider rows). 2: refunded_payments_count counts distinct payments for
+# every evidence source, and invalid evidence is reported apart.
+FINANCIAL_METRIC_CONTRACT_VERSION = 2
+
+# Refund evidence classes reported per currency, date or provider row.
 REFUND_EVIDENCE_NONE = "none"
 REFUND_EVIDENCE_VERIFIED = "verified"
 REFUND_EVIDENCE_LEGACY = "legacy"
 REFUND_EVIDENCE_MIXED = "mixed"
+# The row has invalid confirmations: its refunded amount is not complete
+# evidence of what was refunded, whatever else it contains.
+REFUND_EVIDENCE_INVALID = "invalid"
 
 
 def format_money(value):
@@ -161,6 +173,7 @@ CASH_FLOW_KINDS = (
     ("captured", "id"),
     ("verified", "payment_id"),
     ("legacy", "id"),
+    ("invalid", "payment_id"),
 )
 
 
@@ -181,9 +194,12 @@ def cash_flow_values(bucket):
     days is one payment in each daily row and one payment in the month, so
     payment counts are not additive across rows. Amounts and event counts are.
     Verified and legacy payments never overlap: a legacy reversal is a
-    refunded payment without any confirmation.
+    refunded payment without any confirmation. Invalid confirmations are not
+    part of refunded or net amounts; their recorded values are reported in
+    the ``invalid_*`` diagnostic fields, and a payment can have both valid
+    and invalid confirmations.
     """
-    captured, verified, legacy = (bucket[kind] for kind, _field in CASH_FLOW_KINDS)
+    captured, verified, legacy, invalid = (bucket[kind] for kind, _field in CASH_FLOW_KINDS)
     refunded = verified["amount"] + legacy["amount"]
     return {
         "captured_amount": format_money(captured["amount"]),
@@ -197,9 +213,13 @@ def cash_flow_values(bucket):
         "verified_refunded_payments_count": verified["payments"],
         "legacy_refunded_amount": format_money(legacy["amount"]),
         "legacy_refunded_payments_count": legacy["payments"],
+        "invalid_refund_evidence_amount": format_money(invalid["amount"]),
+        "invalid_refund_events_count": invalid["events"],
+        "invalid_refund_payments_count": invalid["payments"],
         "refund_evidence": classify_refund_evidence(
             verified_count=verified["events"],
             legacy_count=legacy["events"],
+            invalid_count=invalid["events"],
         ),
     }
 
@@ -219,13 +239,15 @@ def legacy_full_reversals():
 
 
 def refund_event_sources(window):
-    """Return (verified confirmations, legacy full reversals) inside ``window``.
+    """Return (valid confirmations, legacy full reversals, invalid confirmations) in ``window``.
 
     Refund recognition follows the evidence stored in the database, never the
     current SETTLEMENTS_LEDGER_ENABLED value: that flag controls whether new
     evidence is produced, and recorded history must not change when it flips.
+    Validity comes from apps.settlements.refund_evidence, shared with
+    reconciliation, settlement alerts, returns and exports.
     """
-    verified = filter_event_window(
+    in_window = filter_event_window(
         ConfirmedRefund.objects.all(),
         field_name="confirmed_at",
         window=window,
@@ -235,10 +257,12 @@ def refund_event_sources(window):
         field_name="refunded_at",
         window=window,
     )
-    return verified, legacy
+    return valid_confirmed_refunds(in_window), legacy, invalid_confirmed_refunds(in_window)
 
 
-def classify_refund_evidence(*, verified_count, legacy_count):
+def classify_refund_evidence(*, verified_count, legacy_count, invalid_count=0):
+    if invalid_count:
+        return REFUND_EVIDENCE_INVALID
     if verified_count and legacy_count:
         return REFUND_EVIDENCE_MIXED
     if legacy_count:
@@ -280,7 +304,7 @@ def get_financial_data_quality():
 
     incomplete_verified_reversals = refunded_payments_with_incomplete_verified_refund().count()
     refunds_exceeding_capture = payments_with_verified_refunds_exceeding_capture().count()
-    inconsistent_refund_links = confirmed_refunds_with_inconsistent_linkage().count()
+    invalid_evidence = invalid_refund_evidence_summary()
 
     has_warnings = any(
         (
@@ -291,7 +315,7 @@ def get_financial_data_quality():
             unverified_full_reversals,
             incomplete_verified_reversals,
             refunds_exceeding_capture,
-            inconsistent_refund_links,
+            invalid_evidence["count"],
         )
     )
 
@@ -307,10 +331,11 @@ def get_financial_data_quality():
         # payment. Only the verified amount is reported; the rest is unknown.
         "refunded_payments_with_incomplete_verified_refund": (incomplete_verified_reversals),
         "payments_with_verified_refunds_exceeding_capture": (refunds_exceeding_capture),
-        # Confirmations whose currency, order or payment state contradicts the
-        # payment. They stay in cash flow as recorded and are never used to
-        # prove that a payment or return is covered.
-        "confirmed_refunds_with_inconsistent_linkage": inconsistent_refund_links,
+        # Confirmations that break an evidence invariant, with per-reason
+        # counts (one confirmation can have several reasons). They are
+        # reported in the invalid_* fields of each row, never as refunds.
+        "invalid_confirmed_refund_evidence": invalid_evidence["count"],
+        "invalid_refund_evidence_reasons": invalid_evidence["reasons"],
         "scope": "all_time",
     }
 
@@ -341,13 +366,14 @@ def get_financial_cashflow(
     # Refunds are cash outflows on their evidence date: each verified
     # confirmation once on confirmed_at (partials included), plus legacy
     # full reversals that have no confirmation, on refunded_at.
-    verified_refunds, legacy_refunds = refund_event_sources(window)
+    verified_refunds, legacy_refunds, invalid_refunds = refund_event_sources(window)
 
     buckets = {}
     sources = {
         "captured": captured_payments,
         "verified": verified_refunds,
         "legacy": legacy_refunds,
+        "invalid": invalid_refunds,
     }
 
     for kind, payment_field in CASH_FLOW_KINDS:
@@ -361,7 +387,7 @@ def get_financial_cashflow(
     ]
 
     return {
-        "metric_contract_version": 1,
+        "metric_contract_version": FINANCIAL_METRIC_CONTRACT_VERSION,
         "filters": {
             "period": window.period,
             "timezone": (timezone.get_current_timezone_name()),
@@ -375,8 +401,12 @@ def get_financial_cashflow(
             "capture_date_field": "paid_at",
             "refund_date_field": "confirmed_refund.confirmed_at",
             "legacy_refund_date_field": "payment.refunded_at",
-            "refund_evidence_policy": "verified_confirmations_plus_unconfirmed_legacy_full_reversals",
+            "refund_evidence_policy": "valid_confirmations_plus_unconfirmed_legacy_full_reversals",
             "legacy_refunds_verified": False,
+            # Valid means internally consistent database evidence. It is not
+            # bank, processor or accounting certification.
+            "refund_evidence_validation": "database_consistency_checks",
+            "independently_certified": False,
             "full_refunds_supported": True,
             "partial_refunds_supported": True,
             # Controls whether new settlement evidence is produced. It does
