@@ -84,7 +84,7 @@ Evidence classes:
 | `confirmed_before_capture` | `confirmed_at` is before the payment's `paid_at` |
 | `currency_mismatch` | The confirmation or one of its item allocations is in another currency than the payment |
 | `order_mismatch` | The return belongs to another order than the payment |
-| `return_not_eligible` | The return is `draft`, `submitted`, `under_review`, `rejected` or `cancelled`: approval never happened or was refused |
+| `return_not_eligible` | When the record was written the return was not in a status in which `post_verified_refund` writes (`approved`, `item_received`, `inspecting`, `refund_pending`), or its current status cannot follow that status through `ReturnRequest.STATUS_TRANSITIONS` (see [return lifecycle](#return-lifecycle-at-write-time)). Unknown statuses, `closed` and `replaced` are never eligible |
 | `exceeds_captured_amount` | The confirmation, or all confirmations of the payment in its currency together, exceed the captured amount |
 | `exceeds_approved_return_amount` | Confirmations of the return exceed its approved amount, or allocations for one return item exceed that item's approved amount |
 | `missing_allocations` | The confirmation has no item allocation |
@@ -93,16 +93,41 @@ Evidence classes:
 | `allocation_outside_order` | An allocation belongs to an item of another order |
 | `allocation_outside_return` | An allocation belongs to an item that is not part of the return |
 | `allocation_exceeds_charged_component` | Refunded merchandise, shipping or tax of an item, over all confirmations, exceeds what was charged for it |
-| `seller_reversal_mismatch` | A reversal is negative; a line without merchandise reverses seller credit or commission; reversals of an item exceed its seller credit or commission, or leave a remainder after all merchandise is refunded; a seller reversal has no matching seller ledger debit (seller, currency, amount); or a refund ledger debit has no matching allocation |
+| `seller_reversal_mismatch` | A line's seller or commission reversal differs from the [canonical reversal rule](#seller-and-commission-reversals) applied to the lines recorded before it; a reversal is negative; a line without merchandise reverses seller credit or commission; reversals of an item exceed its seller credit or commission, or leave a remainder after all merchandise is refunded; a seller reversal has no matching seller ledger debit (seller, currency, amount); or a refund ledger debit has no matching allocation |
 
 Rules that are deliberately not stricter:
 
-- A confirmation stays valid when its return later reaches `refunded`, `closed` or `replaced`. Those states follow approval, and the transition table has no edge from an approved state back to `rejected` or `cancelled`.
+- A confirmation stays valid when its return later moves along the transition table, for example `approved` → `waiting_for_item` → `item_received` → `refunded`. Only the status at write time and the reachability of the current status matter.
 - Cumulative limits sum every recorded confirmation in the payment's currency, valid or not. When a set exceeds a limit, every member is invalid, because the records alone cannot show which one is wrong. Confirmations in another currency are invalid on their own and are never summed with the payment.
-- Per-line proportional reversal rounding is not re-derived; the cumulative limits above bound it.
 - Duplicate references, duplicate allocation lines and duplicate ledger debits are prevented by database constraints (`unique_verified_refund_reference`, `unique_refund_allocation_item`, unique `idempotency_key` and ledger `source_key`).
 
 Every check is an SQL expression; one query classifies a whole queryset, and the summary is one query whatever the number of records.
+
+### Return lifecycle at write time
+
+`post_verified_refund` writes a new confirmation only while the return is `approved`, `item_received`, `inspecting` or `refund_pending` ([`REFUND_WRITE_RETURN_STATUSES`](../apps/settlements/services.py)). A return can move on afterwards: `approved` → `waiting_for_item` is a valid transition, so the current status alone cannot tell a legitimate refund written while `approved` from a record written while `waiting_for_item`, which the write path refuses.
+
+The validator therefore establishes the status at the moment the confirmation row was written (`ConfirmedRefund.created_at`, not the processor's `confirmed_at`) from [`ReturnStatusHistory`](../apps/returns/models.py), which every return service writes in the same transaction as the status change. It assumes the status changes only where history records a change, and accepts a status only when the records agree:
+
+| History around the write | Status at the write |
+| --- | --- |
+| No rows at all | The current status |
+| Rows only after the write | The `old_status` of the first later row |
+| Rows only before the write | The `new_status` of the last earlier row, if it equals the current status |
+| Rows before and after | The `new_status` of the last earlier row, if it equals the `old_status` of the first later row |
+| Any other combination | None: an unrecorded change happened at an unknown time |
+
+A row at the same instant as the write counts as before it. Rows that only add a note (`old_status` equal to `new_status`) do not break the chain.
+
+The confirmation is eligible when that status is a write status **and** the current status is reachable from it in `ReturnRequest.STATUS_TRANSITIONS` (itself included). The allowed pairs are derived from the transition table at import time (`ELIGIBLE_RETURN_LIFECYCLES`), so a table change updates the validator. Nothing is inferred beyond the recorded history and status: a return that is `refunded` today without a history row, or whose history contradicts itself around the write, cannot show that it was eligible, and its confirmations are invalid until reconciled. `closed` and `replaced` have no inbound transition (ARCH-007), so no recorded lifecycle reaches them.
+
+### Seller and commission reversals
+
+[`refund_line_reversals`](../apps/settlements/services.py) is the canonical rule, used by `post_verified_refund`: reversal is proportional to refunded merchandise, never to shipping or tax, rounded half up to the cent and capped at what remains; the line that exhausts the item's merchandise takes the exact remainder. The validator re-derives each recorded line from the lines recorded before it on the same item allocation (in insertion order) and requires both the seller debit and the commission reversal to match to the cent. The rounding test uses multiplication only (`r - 0.005 ≤ A × m ÷ N < r + 0.005` rearranged), so it does not depend on division precision.
+
+Example: merchandise 100, commission 10, seller payable 90, partial refund of 40. The rule gives 36 and 4. A record with 30 and 3 and a matching −30 seller ledger debit is invalid: the ledger copies the wrong line, so it proves nothing. A later line is judged against the recorded earlier lines, as the write path would compute it, so one wrong line does not invalidate correct later ones; the wrong line itself stays invalid and is reported.
+
+The class is per confirmation. A seller-side reason makes the whole confirmation invalid, including its customer cash amount, and the amount appears only in the invalid diagnostics. There is no separate "customer refund valid, seller settlement invalid" class: the reason code (`seller_reversal_mismatch` versus the cash-side reasons) shows which side failed, and both sides must be corrected through a reviewed reconciliation before the amount counts. Valid evidence never implies that seller statements or payouts are correct; settlement controls remain separate.
 
 ## Payments CSV refund columns
 
@@ -155,7 +180,7 @@ The admin analytics page shows a refund evidence panel for the selected currency
 
 No database migration, backfill or data change is required. API consumers follow [the version 2 migration](#contract-version-2-and-migration-from-version-1). Reported refunds change where evidence was previously omitted (partial confirmations with the flag off, legacy full reversals with the flag on) and where recorded confirmations fail validation. Investigate any new `has_warnings` result or `invalid` row instead of suppressing it; correct invalid records through a reviewed reconciliation, never by editing history to fit.
 
-Regression coverage: [`test_refund_evidence_validation.py`](../apps/settlements/tests/test_refund_evidence_validation.py), [`test_refund_evidence_reporting_v2.py`](../apps/analytics/tests/test_refund_evidence_reporting_v2.py), [`test_refund_evidence_reconciliation.py`](../apps/analytics/tests/test_refund_evidence_reconciliation.py), [`test_refund_count_and_export_contract.py`](../apps/analytics/tests/test_refund_count_and_export_contract.py), [`test_financial_reconciliation_integrity.py`](../apps/settlements/tests/test_financial_reconciliation_integrity.py), [`test_refund_evidence_linkage.py`](../apps/settlements/tests/test_refund_evidence_linkage.py), the demo dataset assertion in [`test_marketplace_demo.py`](../apps/analytics/tests/test_marketplace_demo.py) and the frontend [`refund-evidence.test.tsx`](../../frontend/src/features/insights/components/__tests__/refund-evidence.test.tsx).
+Regression coverage: [`test_refund_evidence_validation.py`](../apps/settlements/tests/test_refund_evidence_validation.py), [`test_refund_evidence_lifecycle_and_reversals.py`](../apps/settlements/tests/test_refund_evidence_lifecycle_and_reversals.py), [`test_refund_evidence_reporting_v2.py`](../apps/analytics/tests/test_refund_evidence_reporting_v2.py), [`test_refund_evidence_reconciliation.py`](../apps/analytics/tests/test_refund_evidence_reconciliation.py), [`test_refund_count_and_export_contract.py`](../apps/analytics/tests/test_refund_count_and_export_contract.py), [`test_financial_reconciliation_integrity.py`](../apps/settlements/tests/test_financial_reconciliation_integrity.py), [`test_refund_evidence_linkage.py`](../apps/settlements/tests/test_refund_evidence_linkage.py), the demo dataset assertion in [`test_marketplace_demo.py`](../apps/analytics/tests/test_marketplace_demo.py) and the frontend [`refund-evidence.test.tsx`](../../frontend/src/features/insights/components/__tests__/refund-evidence.test.tsx).
 
 ## Remaining limitations
 
@@ -164,3 +189,5 @@ Regression coverage: [`test_refund_evidence_validation.py`](../apps/settlements/
 - Legacy reversals cannot reveal partial amounts, components or timing. They remain unverified until trusted evidence is reconciled.
 - Validation compares records with each other, not with processor or bank statements. A fabricated record that satisfies every invariant is valid evidence; only external reconciliation can detect it.
 - A captured payment whose valid confirmations cover the full amount but whose header is still `success` is not flagged; `post_verified_refund` updates the header in the same transaction, so this state needs a direct write.
+- Lifecycle eligibility depends on `ReturnStatusHistory` and on `created_at` timestamps. A restore or import that rewrites `created_at`, or status changes made outside the return services without a history row, can make legitimate confirmations invalid (fail closed). They are reported with `return_not_eligible`; correct them through a reviewed reconciliation. Synthetic generators must keep the same order: the [marketplace demo](../apps/analytics/marketplace_demo/fixture.py) writes each confirmation at its synthetic confirmation time and marks the return refunded afterwards.
+- Report consistency: the financial reporting endpoints run several queries under PostgreSQL's default READ COMMITTED isolation, so a report built while confirmations are being written can mix states between its queries (for example totals and data-quality counts). This predates this change and is not addressed here. Consistent extraction remains a BI requirement: one REPEATABLE READ, READ ONLY snapshot for every projection and control ([TRD extraction](../../business-intelligence/docs/architecture/TRD.md)).
