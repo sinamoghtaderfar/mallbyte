@@ -1,8 +1,33 @@
 /** Types mirror mallbyte-api's existing analytics and monitoring contracts. */
 export type Period = "today" | "week" | "month" | "year";
 
-/** How the refunds of one row are evidenced: verified confirmations, legacy header-only reversals, both or none. */
-export type RefundEvidence = "none" | "verified" | "legacy" | "mixed";
+/**
+ * How the refunds of one row are evidenced: valid verified confirmations, legacy header-only
+ * reversals, both or none. `invalid` takes precedence: the row has confirmations that failed
+ * evidence validation, so its refunded and net amounts are incomplete.
+ */
+export type RefundEvidence = "none" | "verified" | "legacy" | "mixed" | "invalid";
+
+/** Stable reason codes of `apps.settlements.refund_evidence`, in backend order. */
+export const REFUND_EVIDENCE_REASONS = [
+  "payment_not_captured",
+  "confirmed_before_capture",
+  "currency_mismatch",
+  "order_mismatch",
+  "return_not_eligible",
+  "exceeds_captured_amount",
+  "exceeds_approved_return_amount",
+  "missing_allocations",
+  "allocation_total_mismatch",
+  "allocation_component_mismatch",
+  "allocation_outside_order",
+  "allocation_outside_return",
+  "allocation_exceeds_charged_component",
+  "seller_reversal_mismatch",
+] as const;
+export type RefundEvidenceReason = (typeof REFUND_EVIDENCE_REASONS)[number];
+/** Confirmations per reason; one confirmation can have several reasons. */
+export type RefundEvidenceReasonCounts = Record<RefundEvidenceReason, number>;
 
 /**
  * One currency, day or provider row. Amounts and event counts add up across rows; payment
@@ -17,7 +42,7 @@ export type CashflowBucket = {
   captured_payments_count: number;
   /** Distinct payments with refund evidence in this row. */
   refunded_payments_count: number;
-  /** Verified confirmations plus legacy reversals in this row. */
+  /** Valid verified confirmations plus legacy reversals in this row. */
   refund_events_count: number;
   verified_refunded_amount: string;
   verified_refund_events_count: number;
@@ -25,6 +50,10 @@ export type CashflowBucket = {
   /** Full reversals recorded only on the payment header, without verified evidence. */
   legacy_refunded_amount: string;
   legacy_refunded_payments_count: number;
+  /** Recorded amount of confirmations that failed validation; diagnostic, never part of refunded or net amounts. */
+  invalid_refund_evidence_amount: string;
+  invalid_refund_events_count: number;
+  invalid_refund_payments_count: number;
   refund_evidence: RefundEvidence;
 };
 
@@ -44,17 +73,21 @@ export type FinancialDataQuality = {
   refunded_payments_without_verified_refund: number;
   refunded_payments_with_incomplete_verified_refund: number;
   payments_with_verified_refunds_exceeding_capture: number;
-  confirmed_refunds_with_inconsistent_linkage: number;
+  invalid_confirmed_refund_evidence: number;
+  invalid_refund_evidence_reasons: RefundEvidenceReasonCounts;
 };
 
 export type FinancialReport = {
-  metric_contract_version: number;
+  /** Platform cash-flow contract; 2 since refund counts became distinct payments for every evidence source. */
+  metric_contract_version: 2;
   data_quality: FinancialDataQuality;
   currencies: CashflowBucket[];
   series?: FinancialSeries[];
   accounting_notes: {
     metric_type: string;
     legacy_refunds_verified: boolean;
+    /** Database consistency checks only; never bank, processor or accounting certification. */
+    independently_certified?: false;
     partial_refunds_supported?: boolean;
     platform_profit_calculated?: boolean;
   };

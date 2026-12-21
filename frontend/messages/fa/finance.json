@@ -26,7 +26,8 @@
     "negative_seller_balance": "ماندهٔ منفی فروشنده",
     "refunded_payment_incomplete_verified_evidence": "پرداخت بازپرداخت‌شده با مدرک تأییدشدهٔ ناقص",
     "verified_refunds_exceed_captured_amount": "بازپرداخت‌های تأییدشده بیش از مبلغ دریافت‌شده",
-    "confirmed_refunds_with_inconsistent_linkage": "بازپرداخت تأییدشده با پیوند ناسازگار"
+    "invalid_confirmed_refund_evidence": "بازپرداخت‌های تأییدشده با مدرک نامعتبر",
+    "return_refunded_with_incomplete_verified_evidence": "مرجوعی بازپرداخت‌شده با مدرک تأییدشدهٔ ناقص"
   },
   "ledgerKinds": {
     "sale": "فروش",

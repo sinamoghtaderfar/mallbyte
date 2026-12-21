@@ -26,7 +26,8 @@
     "negative_seller_balance": "Negatif satıcı bakiyesi",
     "refunded_payment_incomplete_verified_evidence": "Doğrulanmış kanıtı eksik iade edilmiş ödeme",
     "verified_refunds_exceed_captured_amount": "Doğrulanmış iadeler tahsil edilen tutarı aşıyor",
-    "confirmed_refunds_with_inconsistent_linkage": "Bağlantısı tutarsız onaylanmış iade"
+    "invalid_confirmed_refund_evidence": "Kanıt doğrulamasından geçemeyen onaylı iadeler",
+    "return_refunded_with_incomplete_verified_evidence": "Doğrulanmış kanıtı eksik, iade edilmiş talep"
   },
   "ledgerKinds": {
     "sale": "Satış",

@@ -26,7 +26,8 @@
     "negative_seller_balance": "Negativer Verkäufersaldo",
     "refunded_payment_incomplete_verified_evidence": "Erstattete Zahlung mit unvollständigem verifiziertem Nachweis",
     "verified_refunds_exceed_captured_amount": "Verifizierte Erstattungen übersteigen den erfassten Betrag",
-    "confirmed_refunds_with_inconsistent_linkage": "Bestätigte Erstattung mit widersprüchlicher Verknüpfung"
+    "invalid_confirmed_refund_evidence": "Bestätigte Erstattungen ohne gültigen Nachweis",
+    "return_refunded_with_incomplete_verified_evidence": "Erstattete Rücksendung mit unvollständigem verifiziertem Nachweis"
   },
   "ledgerKinds": {
     "sale": "Verkauf",
