@@ -1,6 +1,7 @@
 """Validate documented report shapes against actual rendered API responses."""
 import re
 from copy import deepcopy
+from datetime import timedelta
 
 from django.utils import timezone
 from drf_spectacular.generators import SchemaGenerator
@@ -112,6 +113,44 @@ class FinancialOpenAPIContractTests(APITestCase):
         ):
             with self.subTest(endpoint=endpoint):
                 self.assert_contract(f"/api/settlements/{endpoint}", schema)
+
+    def test_populated_refund_evidence_findings_match_contracts(self):
+        """Invalid and incomplete evidence fill every new key; the documents must still match."""
+        from apps.returns.models import ReturnRequest
+        from apps.settlements.reconciliation import reconciliation_report
+        from apps.settlements.tests.refund_evidence_helpers import RefundEvidenceBuilder
+
+        b = RefundEvidenceBuilder()
+        product = b.product(b.seller(), price=100)
+        order, (item,) = b.order([(product, 100)])
+        paid_at = timezone.now() - timedelta(days=2)
+        payment = b.capture(order, paid_at=paid_at)
+        # Approved 50, valid evidence 40: marking it refunded contradicts the evidence.
+        received = b.approved_return(order, [(item, 50)], status=ReturnRequest.Status.ITEM_RECEIVED)
+        b.refund(payment, received, [(item, 40, 0, 0)], confirmed_at=paid_at + timedelta(hours=1), key="ok")
+        rejected = b.approved_return(order, [(item, 30)], status=ReturnRequest.Status.REJECTED)
+        b.historical_confirmation(
+            payment, rejected, [(item.financial_allocation, 30, 0, 0, 27, 3)],
+            confirmed_at=paid_at + timedelta(hours=2), key="rejected",
+        )
+        b.historical_confirmation(payment, received, [], confirmed_at=paid_at + timedelta(hours=3), key="bare", amount="5", currency="USD")
+        ReturnRequest.objects.filter(pk=received.pk).update(status=ReturnRequest.Status.REFUNDED)
+        findings = reconciliation_report()["findings"]
+        self.assertEqual(findings["invalid_confirmed_refund_evidence"]["count"], 2)
+        self.assertEqual(findings["invalid_confirmed_refund_evidence"]["reasons"]["return_not_eligible"], 1)
+        self.assertEqual(findings["return_refunded_with_incomplete_verified_evidence"]["count"], 1)
+        for url, schema in (
+            ("/api/settlements/admin/reconciliation/", contracts.RECONCILIATION_RESPONSE),
+            ("/api/settlements/admin/alerts/", contracts.SETTLEMENT_ALERTS_RESPONSE),
+            ("/api/analytics/financial/?period=all", contracts.FINANCIAL_RESPONSE),
+            ("/api/analytics/timeseries/?period=month", contracts.TIMESERIES_RESPONSE),
+            ("/api/analytics/breakdown/?period=month", contracts.BREAKDOWN_RESPONSE),
+        ):
+            with self.subTest(url=url):
+                body = self.assert_contract(url, schema).json()
+                if url.startswith("/api/analytics/financial/"):
+                    self.assertEqual(body["metric_contract_version"], 2)
+                    self.assertIn("invalid", {row["refund_evidence"] for row in body["currencies"]})
 
     def test_running_audit_detail_and_paged_alerts_match_contracts(self):
         run = FinancialAuditRun.objects.create(run_key="manual:schema", source="manual")
