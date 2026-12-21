@@ -29,8 +29,8 @@ def percent_change(current, previous):
     return str(change.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
-def get_date_range(*, period="month", start_date=None, end_date=None):
-    now = timezone.now()
+def get_date_range(*, period="month", start_date=None, end_date=None, at=None):
+    now = at or timezone.now()
     current_timezone = timezone.get_current_timezone()
 
     if start_date and end_date:

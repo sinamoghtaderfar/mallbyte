@@ -22,7 +22,6 @@ from apps.payments.models import Payment
 from apps.rbac.models import Role
 from apps.rbac.utils import assign_role
 from apps.returns.models import ReturnRequest
-from apps.settlements.models import ConfirmedRefund
 from apps.settlements.tests.refund_evidence_helpers import RefundEvidenceBuilder
 
 MARCH = (date(2026, 3, 1), date(2026, 3, 31))
@@ -260,28 +259,31 @@ class RefundCashflowEvidenceTests(TestCase):
     def test_incomplete_or_excessive_verified_evidence_is_flagged_and_never_invented(self):
         order, item, payment = self.paid_order()
         request = self.b.approved_return(order, [(item, 25)])
+        allocation = item.financial_allocation
         # Contradictory history: the header claims a full reversal, but only
-        # 25 of 100 has verified evidence.
-        ConfirmedRefund.objects.create(
-            payment=payment, return_request=request, gateway_reference="inc-1",
-            idempotency_key="inc-1", currency="IRR", amount=Decimal("25"),
-            confirmed_at=PAID_AT + timedelta(days=1),
+        # 25 of 100 has (otherwise complete) verified evidence.
+        self.b.historical_confirmation(
+            payment, request, [(allocation, 25, 0, 0, Decimal("22.50"), Decimal("2.50"))],
+            confirmed_at=PAID_AT + timedelta(days=1), key="inc-1",
         )
         Payment.objects.filter(pk=payment.pk).update(
             status=Payment.StatusChoices.REFUNDED, refunded_at=PAID_AT + timedelta(days=1),
         )
         over_order, over_item, over_payment = self.paid_order()
         over_request = self.b.approved_return(over_order, [(over_item, 100)])
-        for index, amount in enumerate(("60", "60"), start=1):
-            ConfirmedRefund.objects.create(
-                payment=over_payment, return_request=over_request,
-                gateway_reference=f"over-{index}", idempotency_key=f"over-{index}",
-                currency="IRR", amount=Decimal(amount), confirmed_at=PAID_AT + timedelta(days=1),
+        for index in (1, 2):
+            self.b.historical_confirmation(
+                over_payment, over_request, [(over_item.financial_allocation, 60, 0, 0, 54, 6)],
+                confirmed_at=PAID_AT + timedelta(days=1), key=f"over-{index}",
             )
         report = get_financial_cashflow(start_date=MARCH[0], end_date=MARCH[1])
         irr = currencies(report)["IRR"]
-        self.assertEqual(irr["refunded_amount"], "145.00")
+        # Only the valid 25 is a refund. 60 + 60 against a 100 capture cannot
+        # both be right, so neither counts; the 120 stays visible as invalid.
+        self.assertEqual(irr["refunded_amount"], "25.00")
         self.assertEqual(irr["legacy_refunded_amount"], "0.00")
+        self.assertEqual(irr["invalid_refund_evidence_amount"], "120.00")
+        self.assertEqual(irr["refund_evidence"], "invalid")
         quality = report["data_quality"]
         self.assertEqual(quality["refunded_payments_with_incomplete_verified_refund"], 1)
         self.assertEqual(quality["payments_with_verified_refunds_exceeding_capture"], 1)
@@ -336,7 +338,7 @@ class RefundEvidenceApiTests(TestCase):
         content = b"".join(response.streaming_content) if response.streaming else response.content
         rows = list(csv.reader(io.StringIO(content.decode("utf-8-sig"))))
         headers = rows[0]
-        self.assertEqual(headers[-2:], ["cumulative_confirmed_refund_amount", "confirmed_refund_cutoff_exclusive_at"])
+        self.assertEqual(headers[-3:], ["cumulative_confirmed_refund_amount", "confirmed_refund_cutoff_exclusive_at", "invalid_refund_evidence_events"])
         row = next(r for r in rows[1:] if r[headers.index("payment_number")] == self.payment.payment_number)
         self.assertEqual(row[headers.index("status")], Payment.StatusChoices.SUCCESS)
         self.assertEqual(row[headers.index("cumulative_confirmed_refund_amount")], "25.00")

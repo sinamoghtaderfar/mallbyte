@@ -36,7 +36,7 @@ LEGACY_PAYMENT_HEADERS = [
     "amount", "currency", "gateway_reference", "failure_reason", "paid_at", "failed_at",
     "cancelled_at", "refunded_at", "created_at",
 ]
-REFUND_COLUMNS = ["cumulative_confirmed_refund_amount", "confirmed_refund_cutoff_exclusive_at"]
+REFUND_COLUMNS = ["cumulative_confirmed_refund_amount", "confirmed_refund_cutoff_exclusive_at", "invalid_refund_evidence_events"]
 
 
 def report(**extra):
@@ -203,6 +203,8 @@ class PaymentsExportRefundCutoffTests(RefundCountBase):
         )
         _headers, rows = self.export()
         self.assertEqual(rows[payment.payment_number]["cumulative_confirmed_refund_amount"], "25.00")
+        # The USD record is invalid evidence for an IRR payment and is reported as such.
+        self.assertEqual(rows[payment.payment_number]["invalid_refund_evidence_events"], 1)
 
     def test_payment_without_confirmations_reports_zero(self):
         _order, _item, payment = self.paid()
