@@ -13,6 +13,7 @@ from apps.orders.models import Order, OrderItem
 from apps.payments.models import Payment
 from apps.products.models import Category, Product
 from apps.returns.models import ReturnItem, ReturnRequest
+from apps.settlements.models import ConfirmedRefund, RefundAllocation, SellerLedgerEntry
 from apps.settlements.services import (
     build_order_allocations,
     post_captured_payment,
@@ -118,6 +119,44 @@ class RefundEvidenceBuilder:
                 status=ReturnItem.ItemStatus.APPROVED,
             )
         return request
+
+    def historical_confirmation(self, payment, request, lines, *, confirmed_at, key,
+                                currency=None, amount=None, ledger=True):
+        """Write a confirmation directly, as a restore, import or manual fix would.
+
+        It bypasses post_verified_refund on purpose, so the record can break
+        invariants that the write path enforces. lines: [(allocation,
+        merchandise, shipping, tax, seller_reversal, commission_reversal)].
+        A positive seller reversal also writes the matching ledger debit
+        unless ``ledger`` is False.
+        """
+        lines = [
+            (allocation, *(Decimal(str(value)) for value in values))
+            for allocation, *values in lines
+        ]
+        if amount is None:
+            amount = sum(m + s + t for _a, m, s, t, _sr, _cr in lines)
+        refund = ConfirmedRefund.objects.create(
+            payment=payment, return_request=request,
+            currency=currency or payment.currency, amount=Decimal(str(amount)),
+            gateway_reference=f"{self.prefix}-{key}", idempotency_key=f"{self.prefix}-{key}",
+            confirmed_at=confirmed_at,
+        )
+        for allocation, merchandise, shipping, tax, seller_reversal, commission_reversal in lines:
+            RefundAllocation.objects.create(
+                refund=refund, allocation=allocation,
+                customer_amount=merchandise + shipping + tax,
+                customer_merchandise=merchandise, customer_shipping=shipping, customer_tax=tax,
+                seller_reversal=seller_reversal, commission_reversal=commission_reversal,
+            )
+            if ledger and seller_reversal:
+                SellerLedgerEntry.objects.create(
+                    seller_id=allocation.seller_id, currency=allocation.currency,
+                    kind=SellerLedgerEntry.Kind.REFUND, amount=-seller_reversal,
+                    source_key=f"refund:{refund.pk}:{allocation.pk}", allocation=allocation,
+                    refund=refund, occurred_at=confirmed_at,
+                )
+        return refund
 
     def refund(self, payment, request, lines, *, confirmed_at, key, currency=None):
         """lines: [(order_item, merchandise, shipping, tax)]."""
