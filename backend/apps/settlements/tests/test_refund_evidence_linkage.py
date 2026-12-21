@@ -23,7 +23,7 @@ from apps.settlements.tests.refund_evidence_helpers import RefundEvidenceBuilder
 from apps.settlements.views import returns_awaiting_verified_refund
 
 PAID_AT = datetime(2026, 3, 10, 10, 0, tzinfo=UTC)
-FINDING = "confirmed_refunds_with_inconsistent_linkage"
+FINDING = "invalid_confirmed_refund_evidence"
 
 
 class RefundEvidenceLinkageTests(TestCase):

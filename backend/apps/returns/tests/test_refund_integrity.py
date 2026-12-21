@@ -125,6 +125,7 @@ class ReturnRefundIntegrityTests(APITestCase):
         ReturnRequest.objects.filter(pk=claim.pk).update(
             status=ReturnRequest.Status.ITEM_RECEIVED, total_approved_amount=claim.total_requested_amount)
         claim.refresh_from_db()
+        ReturnItem.objects.filter(return_request=claim).update(approved_refund_amount=claim.total_requested_amount)
         record_verified_return_evidence(claim)
         first = mark_return_refunded(return_request=claim, user=self.admin_user)
         second = mark_return_refunded(return_request=claim, user=self.admin_user)

@@ -1,7 +1,7 @@
 import csv
 from decimal import Decimal
 
-from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
+from django.db.models import Count, F, OuterRef, Sum
 from django.http import StreamingHttpResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -14,10 +14,10 @@ from apps.returns.models import ReturnRequest
 
 from .models import ConfirmedRefund, SellerLedgerEntry
 from .reconciliation import (
-    MONEY,
-    confirmed_refunds_with_consistent_linkage,
     refunded_payments_with_incomplete_verified_refund,
+    returns_refunded_with_incomplete_verified_evidence,
 )
+from .refund_evidence import invalid_refund_evidence_summary, money_sum, valid_refund_ids
 
 NEGATIVE_BALANCE_DETAIL_LIMIT = 100
 
@@ -43,22 +43,21 @@ def negative_seller_balances():
 
 
 def returns_awaiting_verified_refund():
-    """Approved returns whose consistent verified confirmations are below the approved amount."""
-    confirmed = (
-        confirmed_refunds_with_consistent_linkage()
-        .filter(return_request_id=OuterRef("pk"))
-        .order_by()
-        .values("return_request_id")
-        .annotate(total=Sum("amount"))
-        .values("total")[:1]
-    )
+    """Approved returns whose valid verified confirmations are below the approved amount.
+
+    Invalid confirmations (apps.settlements.refund_evidence) never reduce it.
+    """
     return (
         ReturnRequest.objects.filter(
             status__in=REFUND_BACKLOG_STATUSES,
             total_approved_amount__gt=0,
         )
-        .annotate(verified_total=Subquery(confirmed, output_field=MONEY))
-        .filter(Q(verified_total__isnull=True) | Q(verified_total__lt=F("total_approved_amount")))
+        .annotate(verified_total=money_sum(
+            ConfirmedRefund.objects.filter(return_request_id=OuterRef("pk"), pk__in=valid_refund_ids()),
+            "return_request_id",
+            "amount",
+        ))
+        .filter(verified_total__lt=F("total_approved_amount"))
     )
 
 
@@ -176,5 +175,11 @@ class SettlementAlertsView(APIView):
             "returns_awaiting_verified_refund_by_status": {
                 status.value: backlog_by_status.get(status, 0) for status in REFUND_BACKLOG_STATUSES
             },
+            "returns_refunded_with_incomplete_verified_evidence": (
+                returns_refunded_with_incomplete_verified_evidence().count()
+            ),
             "confirmed_refund_events": ConfirmedRefund.objects.count(),
+            # Recorded confirmations that break an evidence invariant; they
+            # are excluded from every verified total above.
+            "invalid_confirmed_refund_events": invalid_refund_evidence_summary()["count"],
         })
