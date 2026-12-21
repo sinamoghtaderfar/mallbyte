@@ -22,9 +22,11 @@ Evidence classes, from weakest to strongest:
 Return eligibility is judged at the moment the confirmation row was written
 (``created_at``), when post_verified_refund checked it. The status at that
 moment is the one ``ReturnStatusHistory`` attests (see
-``_return_status_when_written``); history that contradicts itself around the
-write attests nothing. The confirmation is eligible only if that status is one
-post_verified_refund writes in and the return's current status is reachable
+``_return_status_when_written``). Missing history fails closed: the current
+status is never taken as the status at the write, and history that
+contradicts itself around the write attests nothing. The confirmation is
+eligible only if that status is one post_verified_refund writes in and the
+return's current status is reachable
 from it through ``ReturnRequest.STATUS_TRANSITIONS``. Unknown statuses, and
 statuses no transition enters (CLOSED, REPLACED), are never eligible.
 
@@ -226,18 +228,17 @@ def _return_status_history_around_write():
 def _return_status_when_written():
     """Status the recorded history attests at the write, or '' when it cannot.
 
-    Status is assumed to change only where history records a change. With no
-    rows at all that leaves the current status; with rows only after the write,
-    the origin of the first change. Otherwise the last status before the write
-    must agree with the origin of the next change, or with the current status
-    when no change follows. A disagreement means an unrecorded change at an
-    unknown time, so nothing is attested.
+    Only a history row at or before the write attests a status: its
+    ``new_status``, provided it agrees with the origin of the next recorded
+    change, or with the current status when no change follows. Without a row
+    before the write nothing is attested; the current status, or the origin of
+    a later change, says nothing about the status when the record was written.
+    A disagreement means an unrecorded change at an unknown time.
     """
     status = ReturnStatusHistory._meta.get_field("new_status")
     # Origin of the next recorded change, or the current status if none follows.
     next_origin = Coalesce(F("evidence_status_after_write"), F("return_request__status"), output_field=status)
     return Case(
-        When(evidence_status_before_write__isnull=True, then=next_origin),
         When(evidence_status_before_write=next_origin, then=F("evidence_status_before_write")),
         default=Value(""),
         output_field=status,
