@@ -19,48 +19,112 @@ The flag gates the *production* of evidence: checkout snapshots ([`orders/serial
 
 | Evidence | Recognised as | Date |
 | --- | --- | --- |
-| Each `ConfirmedRefund` (partial or full) | Its confirmed amount, once | `confirmed_at` |
+| Each valid `ConfirmedRefund` (partial or full) | Its confirmed amount, once | `confirmed_at` |
+| Each invalid `ConfirmedRefund` (see [evidence validation](#evidence-validation)) | Not a refund; its recorded amount is reported in diagnostic fields | `confirmed_at` |
 | `Payment.status = refunded` with **no** `ConfirmedRefund` | Legacy full reversal of the payment amount, labelled unverified | `refunded_at` |
 | `Payment.status = refunded` **with** confirmations | Confirmations only; the header is corroboration and is never added | — |
 
 A refund is therefore never counted twice, and no amount is inferred: when a refunded header has confirmations covering only part of the payment, only the confirmed amount is reported and the payment is flagged.
 
-## Response contract (additive)
+## Response contract (version 2)
 
-Every currency row of the financial response (`/api/analytics/financial/` and the `financial` block of the dashboard, time-series and breakdown endpoints), every daily `series` point and every `by_provider` row has the same fields. `refunded_amount` is the sum of verified and legacy outflows.
+Every currency row of the financial response (`/api/analytics/financial/` and the `financial` block of the dashboard, time-series and breakdown endpoints), every daily `series` point and every `by_provider` row has the same fields. `refunded_amount` is the sum of valid verified and legacy outflows; `net_cash_flow` is `captured_amount` minus `refunded_amount`.
 
 | Field | Meaning | Additive across rows |
 | --- | --- | --- |
-| `refunded_payments_count` | Distinct payments with qualifying refund evidence in the row: payments with a confirmation in the row plus legacy reversals in the row | No |
-| `refund_events_count` | Confirmations plus legacy reversals in the row | Yes |
-| `verified_refunded_amount`, `verified_refund_events_count`, `verified_refunded_payments_count` | Confirmed refunds in the row: amount, confirmations and distinct payments | Amount and events yes, payments no |
+| `refunded_payments_count` | Distinct payments with qualifying refund evidence in the row: payments with a valid confirmation in the row plus legacy reversals in the row | No |
+| `refund_events_count` | Valid confirmations plus legacy reversals in the row | Yes |
+| `verified_refunded_amount`, `verified_refund_events_count`, `verified_refunded_payments_count` | Valid confirmed refunds in the row: amount, confirmations and distinct payments | Amount and events yes, payments no |
 | `legacy_refunded_amount`, `legacy_refunded_payments_count` | Unconfirmed full reversals in the row; one event per payment | Yes |
-| `refund_evidence` | `none`, `verified`, `legacy` or `mixed` for the row | — |
+| `invalid_refund_evidence_amount`, `invalid_refund_events_count`, `invalid_refund_payments_count` | Diagnostic: recorded amount, confirmations and distinct payments of invalid confirmations in the row. Never part of `refunded_amount` or `net_cash_flow` | Amount and events yes, payments no |
+| `refund_evidence` | `invalid` when the row has any invalid confirmation; otherwise `none`, `verified`, `legacy` or `mixed` | — |
 
-A payment never appears in both the verified and the legacy set, because a legacy reversal is a refunded payment without any confirmation. So `refunded_payments_count = verified_refunded_payments_count + legacy_refunded_payments_count` and `refund_events_count = verified_refund_events_count + legacy_refunded_payments_count` in every row.
+A payment never appears in both the verified and the legacy set, because a legacy reversal is a refunded payment without any confirmation. So `refunded_payments_count = verified_refunded_payments_count + legacy_refunded_payments_count` and `refund_events_count = verified_refund_events_count + legacy_refunded_payments_count` in every row. A payment can have both valid and invalid confirmations, so `invalid_refund_payments_count` can overlap `verified_refunded_payments_count`.
+
+A row of class `invalid` is incomplete: its refunded and net amounts cover only valid and legacy evidence, and nothing is substituted for the invalid records. Do not use such a row as a reliable financial result until the records are reconciled.
 
 Distinct payment counts are scoped to their row. A payment refunded by confirmations on two days is one payment in each daily point and one payment for the month. Daily or provider payment counts therefore cannot be summed to the period count; sum `refund_events_count` or the amounts instead.
 
-### Count semantics and contract version
+### Contract version 2 and migration from version 1
 
-`refunded_payments_count` already existed in version 1. With the ledger flag off it counted distinct refunded payments; with the flag on it counted confirmation rows, so one payment with two partial refunds was reported as two payments. The first revision of this change kept the event meaning for both flag values. The field now has the meaning its name and the default configuration always gave it, for both flag values, and the event count has its own field. No field was removed or retyped and every addition is optional for existing clients, so `metric_contract_version` stays 1. A client that relied on the flag-on event count should read `refund_events_count`.
+`metric_contract_version` is `2` for the platform cash-flow responses listed above. The seller analytics contract (`apps.analytics.seller_services`) and the reconciliation report version are separate and unchanged.
 
-`data_quality` (all-time) adds `refunded_payments_without_verified_refund`, `refunded_payments_with_incomplete_verified_refund`, `payments_with_verified_refunds_exceeding_capture` and `confirmed_refunds_with_inconsistent_linkage`; each sets `has_warnings`. `accounting_notes` now reports `refund_date_field = confirmed_refund.confirmed_at`, `legacy_refund_date_field = payment.refunded_at`, `legacy_refunds_verified = false`, `partial_refunds_supported = true` and the effective `settlement_ledger_enabled`. Daily series and provider rows use the same sources and reconcile with the currency totals.
+| Field | Version 1 | Version 2 |
+| --- | --- | --- |
+| `refunded_payments_count` | Ledger flag off: distinct refunded payments. Flag on: confirmation rows, so one payment with two partial refunds counted 2 | Distinct payments with valid or legacy refund evidence in the row, for both flag values. Not additive across rows |
+| `refund_events_count` | Absent | Valid confirmations plus legacy reversals. Additive |
+| `refunded_amount`, `net_cash_flow` | Flag-dependent source (see [Problem](#problem)) | Valid confirmations plus legacy reversals; invalid confirmations excluded |
+| `verified_*`, `legacy_*`, `invalid_*`, `refund_evidence` | Absent | As in the table above |
+| `data_quality` refund keys | Absent | See below |
 
-### Evidence linkage
+Migration for consumers:
 
-[`post_verified_refund`](../apps/settlements/services.py) rejects a confirmation in another currency than its payment, for a return of another order, or on a payment that is not captured. Such a row can still arrive through a direct write, restore or import. [`confirmed_refunds_with_consistent_linkage`](../apps/settlements/reconciliation.py) defines the consistent set. Only consistent confirmations are compared with a payment amount (incomplete and excessive evidence), with an approved return amount (refund backlog) or summed into the payments CSV. Inconsistent rows are counted by `confirmed_refunds_with_inconsistent_linkage` and the reconciliation finding of the same name. Cash flow still reports them in their recorded currency, because they are recorded events; the warning is raised instead of silently dropping or re-assigning them. A refunded header whose only confirmations are inconsistent is reported as incomplete evidence, not as a legacy reversal, so its amount is never counted twice.
+- A client that read `refunded_payments_count` as an event count with the ledger enabled must read `refund_events_count`.
+- A client that sums `refunded_payments_count` over days or providers must stop; sum `refund_events_count` or the amounts.
+- A client that stored version 1 values must not compare them directly with version 2 values for the same period: `refunded_amount` and both counts can differ where partial confirmations, legacy reversals or invalid evidence exist.
+- Check `metric_contract_version` and treat an unknown version as incompatible. The version number signals the change; it does not make version 1 consumers compatible. No field was removed or retyped, so a client that ignores unknown keys keeps parsing the response, but the meaning of the fields above changed.
+
+`data_quality` (all-time) reports `refunded_payments_without_verified_refund`, `refunded_payments_with_incomplete_verified_refund`, `payments_with_verified_refunds_exceeding_capture`, `invalid_confirmed_refund_evidence` and `invalid_refund_evidence_reasons` (count per reason; one confirmation can have several). Each nonzero count sets `has_warnings`. `accounting_notes` reports `refund_date_field = confirmed_refund.confirmed_at`, `legacy_refund_date_field = payment.refunded_at`, `legacy_refunds_verified = false`, `refund_evidence_validation = database_consistency_checks`, `independently_certified = false`, `partial_refunds_supported = true` and the effective `settlement_ledger_enabled`. Daily series and provider rows use the same sources and reconcile with the currency totals.
+
+## Evidence validation
+
+[`post_verified_refund`](../apps/settlements/services.py) is the only writer of `ConfirmedRefund` and checks the payment, return, amounts, item allocations and seller reversals before it writes. A record can still arrive through a direct write, restore, import or manual correction. [`apps/settlements/refund_evidence.py`](../apps/settlements/refund_evidence.py) re-checks the same invariants on read and is the single definition used by cash flow, daily series, provider rows, data quality, the reconciliation report, settlement alerts, `mark_return_refunded` and the payments CSV.
+
+Evidence classes:
+
+1. **Recorded event**: any `ConfirmedRefund` row or refunded payment header.
+2. **Valid evidence**: a confirmation with no reason below.
+3. **Invalid evidence**: a confirmation with at least one reason. It is reported in diagnostic fields and never proves that a payment or return was refunded.
+4. **Legacy reversal**: a refunded payment header without any confirmation. Unverified.
+5. **Certified result**: not produced by the platform. Valid evidence is a database consistency result, not bank, processor or accounting certification. The BI evidence gate is planned for the BI implementation phase and is not implemented by this module.
+
+| Reason | Invariant broken |
+| --- | --- |
+| `payment_not_captured` | The payment is not `success` or `refunded`, or has no `paid_at` |
+| `confirmed_before_capture` | `confirmed_at` is before the payment's `paid_at` |
+| `currency_mismatch` | The confirmation or one of its item allocations is in another currency than the payment |
+| `order_mismatch` | The return belongs to another order than the payment |
+| `return_not_eligible` | The return is `draft`, `submitted`, `under_review`, `rejected` or `cancelled`: approval never happened or was refused |
+| `exceeds_captured_amount` | The confirmation, or all confirmations of the payment in its currency together, exceed the captured amount |
+| `exceeds_approved_return_amount` | Confirmations of the return exceed its approved amount, or allocations for one return item exceed that item's approved amount |
+| `missing_allocations` | The confirmation has no item allocation |
+| `allocation_total_mismatch` | Item allocations do not add up to the confirmed amount |
+| `allocation_component_mismatch` | An allocation's amount differs from merchandise plus shipping plus tax, or a component is negative |
+| `allocation_outside_order` | An allocation belongs to an item of another order |
+| `allocation_outside_return` | An allocation belongs to an item that is not part of the return |
+| `allocation_exceeds_charged_component` | Refunded merchandise, shipping or tax of an item, over all confirmations, exceeds what was charged for it |
+| `seller_reversal_mismatch` | A reversal is negative; a line without merchandise reverses seller credit or commission; reversals of an item exceed its seller credit or commission, or leave a remainder after all merchandise is refunded; a seller reversal has no matching seller ledger debit (seller, currency, amount); or a refund ledger debit has no matching allocation |
+
+Rules that are deliberately not stricter:
+
+- A confirmation stays valid when its return later reaches `refunded`, `closed` or `replaced`. Those states follow approval, and the transition table has no edge from an approved state back to `rejected` or `cancelled`.
+- Cumulative limits sum every recorded confirmation in the payment's currency, valid or not. When a set exceeds a limit, every member is invalid, because the records alone cannot show which one is wrong. Confirmations in another currency are invalid on their own and are never summed with the payment.
+- Per-line proportional reversal rounding is not re-derived; the cumulative limits above bound it.
+- Duplicate references, duplicate allocation lines and duplicate ledger debits are prevented by database constraints (`unique_verified_refund_reference`, `unique_refund_allocation_item`, unique `idempotency_key` and ledger `source_key`).
+
+Every check is an SQL expression; one query classifies a whole queryset, and the summary is one query whatever the number of records.
 
 ## Payments CSV refund columns
 
-The payments export (live and scheduled) keeps its existing columns in their existing order and its payment creation cohort: rows are payments with `created_at` inside the export range. Two columns are appended:
+The payments export (live and scheduled) keeps its existing columns in their existing order and its payment creation cohort: rows are payments with `created_at` inside the export range. Three columns are appended:
 
 | Column | Meaning |
 | --- | --- |
-| `cumulative_confirmed_refund_amount` | Sum of consistent confirmations of the payment with `confirmed_at` strictly before the cutoff, whether they fall before, inside or after the cohort range |
+| `cumulative_confirmed_refund_amount` | Sum of valid confirmations of the payment with `confirmed_at` strictly before the cutoff, whether they fall before, inside or after the cohort range |
 | `confirmed_refund_cutoff_exclusive_at` | The exclusive cutoff, the same for every row of the file |
+| `invalid_refund_evidence_events` | Diagnostic: confirmations of the payment before the cutoff that failed validation. When it is not zero, the amount column is not complete evidence for that payment |
 
-Recognition date: `confirmed_at`. Grain: one row per payment. Cutoff: the instant after the inclusive end of the cohort range. For a calendar range or scheduled period that is the next local midnight; for a rolling range it is the instant after the range was resolved; for a scheduled `all` export it is the instant after the report's creation time; for a live `all` export it is the generation time. A confirmation exactly at the cutoff is excluded.
+Recognition date: `confirmed_at`. Grain: one row per payment. Every export captures one generation instant. The cohort ends inclusively at `end_at` and the cutoff is `end_at` plus one microsecond, so a payment created at `end_at` and a confirmation at `end_at` are both included, and a confirmation at the cutoff is excluded.
+
+| Export | Cohort `created_at` | Exclusive cutoff |
+| --- | --- | --- |
+| Custom date range | From local midnight of the first day to the last instant of the last day | Next local midnight |
+| Rolling (`today`, `week`, `month`, `year`) | From the range start to the generation instant | Generation instant + 1 µs |
+| Live `all` | Up to the generation instant | Generation instant + 1 µs |
+| Scheduled calendar periods | Local calendar boundaries derived from the report's creation time | Instant after the period end |
+| Scheduled `all` | Up to the report's creation time | Creation time + 1 µs |
+
+Before this revision a live `all` export had no cohort end and used the generation time itself as the cutoff, so payments created while the file was built could appear without their refunds, and a confirmation at the generation instant was excluded.
 
 The column is a per-payment cumulative balance, not refund cash flow of the selected period: a refund confirmed after the cohort range but before the cutoff is included, and a refund of a payment created before the range is in no row. Use the financial cash-flow endpoints for period outflows. A rerun with the same cutoff can still differ when confirmations are created later with an earlier `confirmed_at`, or when records are restored or imported, so the file is reproducible only for an unchanged source.
 
@@ -73,24 +137,30 @@ The column is a per-payment cumulative balance, not refund cash flow of the sele
 | `seller_balances_below_zero_count` | All negative seller/currency groups |
 | `seller_balances_below_zero_limit`, `seller_balances_below_zero_truncated` | Detail rows are capped at 100; the list is now ordered most negative first |
 | `returns_awaiting_verified_refund`, `returns_awaiting_verified_refund_by_status` | Returns in `approved`, `waiting_for_item`, `item_received`, `inspecting` or `refund_pending` whose confirmations are below the approved amount |
-| `refunded_payments_with_incomplete_verified_refund` | Refunded headers with partial confirmed evidence |
+| `refunded_payments_with_incomplete_verified_refund` | Refunded headers with partial valid evidence |
+| `returns_refunded_with_incomplete_verified_evidence` | Returns marked refunded that have confirmations, but whose valid confirmations differ from the approved amount |
+| `invalid_confirmed_refund_events` | Recorded confirmations that failed validation |
 
-`approved_returns_waiting_for_confirmed_refund` keeps its documented narrow meaning: status `approved` and no linked confirmation. It does not include received items awaiting refund, which is the state `mark_return_refunded` acts on; use the complete backlog for that. `refund_pending` currently has no inbound transition and is included only so rows in that state are not missed.
+The backlog counts only valid confirmations, so invalid evidence never clears it, and [`mark_return_refunded`](../apps/returns/services.py) requires valid evidence equal to the approved amount.
 
-The [reconciliation report](../apps/settlements/reconciliation.py) and persisted financial audits add `refunded_payment_incomplete_verified_evidence`, `verified_refunds_exceed_captured_amount` and `confirmed_refunds_with_inconsistent_linkage`. All three are part of the documented OpenAPI response. The finance contract tests in [`test_openapi_finance.py`](../config/tests/test_openapi_finance.py) validate real responses against both the maintained contracts and the generated OpenAPI document and reject undocumented keys, so a new response field must be documented in the same change.
+`approved_returns_waiting_for_confirmed_refund` keeps its documented narrow meaning: status `approved` and no linked confirmation of any validity. It does not include received items awaiting refund, which is the state `mark_return_refunded` acts on; use the complete backlog for that. `refund_pending` currently has no inbound transition and is included only so rows in that state are not missed.
+
+The [reconciliation report](../apps/settlements/reconciliation.py) and persisted financial audits add `refunded_payment_incomplete_verified_evidence`, `verified_refunds_exceed_captured_amount`, `invalid_confirmed_refund_evidence` (with a `reasons` object of per-reason counts) and `return_refunded_with_incomplete_verified_evidence`. `verified_refunds_exceed_captured_amount` compares recorded confirmations in the payment's currency with the capture, because exceeding the capture is itself a reason that invalidates them. All four are part of the documented OpenAPI response. The finance contract tests in [`test_openapi_finance.py`](../config/tests/test_openapi_finance.py) validate real responses against both the maintained contracts and the generated OpenAPI document and reject undocumented keys, so a new response field must be documented in the same change.
 
 ## Admin analytics screen
 
-The admin analytics page shows a refund evidence panel for the selected currency: the evidence class, verified and legacy amounts, refund events and distinct refunded payments. The data-quality notice names each refund diagnostic with its count. Both are labelled as operational diagnostics from the platform's records, not certified financial results.
+The admin analytics page shows a refund evidence panel for the selected currency: the evidence class, verified and legacy amounts, refund events and distinct refunded payments, and, when present, the invalid evidence row with its recorded amount marked as not counted. The data-quality notice names each refund diagnostic with its count and lists the invalid evidence reasons that occur. The finance reconciliation screen shows the same reasons on the invalid evidence finding. Both screens label these as operational diagnostics from the platform's records, not certified financial results.
 
 ## Compatibility and operations
 
-No migration, backfill or data change is required. Clients that ignore unknown keys are unaffected. Reported refunds change only where evidence was previously omitted: partial confirmations with the flag off and legacy full reversals with the flag on. Investigate any new `has_warnings` result instead of suppressing it.
+No database migration, backfill or data change is required. API consumers follow [the version 2 migration](#contract-version-2-and-migration-from-version-1). Reported refunds change where evidence was previously omitted (partial confirmations with the flag off, legacy full reversals with the flag on) and where recorded confirmations fail validation. Investigate any new `has_warnings` result or `invalid` row instead of suppressing it; correct invalid records through a reviewed reconciliation, never by editing history to fit.
 
-Regression coverage: [`test_refund_evidence_reconciliation.py`](../apps/analytics/tests/test_refund_evidence_reconciliation.py), [`test_refund_count_and_export_contract.py`](../apps/analytics/tests/test_refund_count_and_export_contract.py), [`test_financial_reconciliation_integrity.py`](../apps/settlements/tests/test_financial_reconciliation_integrity.py), [`test_refund_evidence_linkage.py`](../apps/settlements/tests/test_refund_evidence_linkage.py), the demo dataset assertion in [`test_marketplace_demo.py`](../apps/analytics/tests/test_marketplace_demo.py) and the frontend [`refund-evidence.test.tsx`](../../frontend/src/features/insights/components/__tests__/refund-evidence.test.tsx).
+Regression coverage: [`test_refund_evidence_validation.py`](../apps/settlements/tests/test_refund_evidence_validation.py), [`test_refund_evidence_reporting_v2.py`](../apps/analytics/tests/test_refund_evidence_reporting_v2.py), [`test_refund_evidence_reconciliation.py`](../apps/analytics/tests/test_refund_evidence_reconciliation.py), [`test_refund_count_and_export_contract.py`](../apps/analytics/tests/test_refund_count_and_export_contract.py), [`test_financial_reconciliation_integrity.py`](../apps/settlements/tests/test_financial_reconciliation_integrity.py), [`test_refund_evidence_linkage.py`](../apps/settlements/tests/test_refund_evidence_linkage.py), the demo dataset assertion in [`test_marketplace_demo.py`](../apps/analytics/tests/test_marketplace_demo.py) and the frontend [`refund-evidence.test.tsx`](../../frontend/src/features/insights/components/__tests__/refund-evidence.test.tsx).
 
 ## Remaining limitations
 
 - The payment summary in [`services/summaries.py`](../apps/analytics/services/summaries.py) remains a status summary of payments created in the window; its `refunded_amount` is the amount of payments currently in status `refunded`, not a cash outflow.
 - Seller analytics still uses current product ownership for legacy order items without snapshots (documented in its `accounting_notes`). If a product's owner changed, the new owner would see the earlier owner's unsnapshotted sales. No current code path changes `Product.seller`; this is tracked as a separate security remediation, not part of this change. A snapshotted order whose payment was refunded without confirmations would show no seller refund; no current code path produces that state, and the reconciliation report flags the header.
 - Legacy reversals cannot reveal partial amounts, components or timing. They remain unverified until trusted evidence is reconciled.
+- Validation compares records with each other, not with processor or bank statements. A fabricated record that satisfies every invariant is valid evidence; only external reconciliation can detect it.
+- A captured payment whose valid confirmations cover the full amount but whose header is still `success` is not flagged; `post_verified_refund` updates the header in the same transaction, so this state needs a direct write.
