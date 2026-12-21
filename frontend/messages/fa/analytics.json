@@ -102,7 +102,7 @@
         "confirmed_before_capture": "پیش از دریافت پرداخت تأیید شده است",
         "currency_mismatch": "ارز با ارز پرداخت متفاوت است",
         "order_mismatch": "مرجوعی متعلق به سفارش دیگری است",
-        "return_not_eligible": "مرجوعی هرگز تأیید نشده یا رد یا لغو شده است",
+        "return_not_eligible": "مرجوعی هنگام ثبت بازپرداخت در وضعیت قابل بازپرداخت نبود",
         "exceeds_captured_amount": "بازپرداخت‌ها از مبلغ دریافت‌شده بیشترند",
         "exceeds_approved_return_amount": "بازپرداخت‌ها از مبلغ تأییدشدهٔ مرجوعی بیشترند",
         "missing_allocations": "بدون تخصیص به کالا",

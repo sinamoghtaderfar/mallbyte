@@ -102,7 +102,7 @@
         "confirmed_before_capture": "Vor dem Einzug der Zahlung bestätigt",
         "currency_mismatch": "Währung weicht von der Zahlung ab",
         "order_mismatch": "Rücksendung gehört zu einer anderen Bestellung",
-        "return_not_eligible": "Rücksendung wurde nie genehmigt oder wurde abgelehnt bzw. storniert",
+        "return_not_eligible": "Rücksendung war bei Erfassung der Erstattung nicht in einem erstattungsfähigen Status",
         "exceeds_captured_amount": "Erstattungen übersteigen den eingezogenen Betrag",
         "exceeds_approved_return_amount": "Erstattungen übersteigen den genehmigten Rücksendebetrag",
         "missing_allocations": "Keine Artikelzuordnung",

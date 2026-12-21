@@ -102,7 +102,7 @@
         "confirmed_before_capture": "Confirmed before the payment was captured",
         "currency_mismatch": "Currency differs from the payment",
         "order_mismatch": "Return belongs to another order",
-        "return_not_eligible": "Return was never approved, or was rejected or cancelled",
+        "return_not_eligible": "Return was not in a refundable status when the refund was recorded",
         "exceeds_captured_amount": "Refunds exceed the captured amount",
         "exceeds_approved_return_amount": "Refunds exceed the approved return amount",
         "missing_allocations": "No item allocation",

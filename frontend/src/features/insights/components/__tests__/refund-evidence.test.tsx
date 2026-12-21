@@ -144,7 +144,7 @@ describe("financial diagnostics", () => {
     expect(within(notice).getByText("Reasons (one confirmation can have several)")).toBeInTheDocument();
     const items = within(notice).getAllByRole("listitem").map((item) => item.textContent);
     expect(items).toContain("Currency differs from the payment: 1");
-    expect(items).toContain("Return was never approved, or was rejected or cancelled: 2");
+    expect(items).toContain("Return was not in a refundable status when the refund was recorded: 2");
     expect(items).toContain("Seller or commission reversal is inconsistent: 1");
     expect(within(notice).queryByText(/No item allocation/)).not.toBeInTheDocument();
   });

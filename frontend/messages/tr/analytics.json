@@ -102,7 +102,7 @@
         "confirmed_before_capture": "Ödeme tahsil edilmeden önce onaylandı",
         "currency_mismatch": "Para birimi ödemeden farklı",
         "order_mismatch": "İade talebi başka bir siparişe ait",
-        "return_not_eligible": "İade talebi hiç onaylanmadı, reddedildi veya iptal edildi",
+        "return_not_eligible": "İade talebi, geri ödeme kaydedildiğinde geri ödenebilir bir durumda değildi",
         "exceeds_captured_amount": "İadeler tahsil edilen tutarı aşıyor",
         "exceeds_approved_return_amount": "İadeler onaylanan iade tutarını aşıyor",
         "missing_allocations": "Ürün dağılımı yok",
