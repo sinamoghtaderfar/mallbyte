@@ -17,6 +17,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.utils import timezone
 
 from apps.returns.models import ReturnRequest, ReturnStatusHistory
 from apps.settlements.models import ConfirmedRefund, RefundAllocation, SellerLedgerEntry
@@ -45,8 +46,8 @@ class Fixture(TestCase):
         self.alloc_b = self.item_b.financial_allocation
         self.payment = self.b.capture(self.order, paid_at=PAID_AT)
 
-    def approve(self, *item_amounts, status=Status.ITEM_RECEIVED):
-        return self.b.approved_return(self.order, list(item_amounts), status=status)
+    def approve(self, *item_amounts, status=Status.ITEM_RECEIVED, history=True):
+        return self.b.approved_return(self.order, list(item_amounts), status=status, history=history)
 
     def forge(self, request, lines, key, **kwargs):
         kwargs.setdefault("confirmed_at", LATER)
@@ -178,23 +179,6 @@ class ReturnLifecycleEligibilityTests(Fixture):
         self.assertEqual((refund_evidence_reasons(partial), refund_evidence_reasons(rest)), ([], []))
         self.assertEqual(self.valid_total(), Decimal("100"))
 
-    def test_record_without_any_history_is_judged_by_its_current_status(self):
-        # Returns created before status history existed carry no rows; an
-        # eligible current status is the only, and sufficient, evidence.
-        for status in (Status.APPROVED, Status.ITEM_RECEIVED, Status.INSPECTING, Status.REFUND_PENDING):
-            with self.subTest(status=status):
-                request = self.approve((self.item_b, 50), status=status)
-                refund = self.forge(request, [(self.alloc_b, 10, 0, 0, 9, 1)], f"nohist-{status}")
-                try:
-                    self.assertEqual(refund_evidence_reasons(refund), [])
-                finally:
-                    self.discard(refund)
-
-    def test_refunded_return_without_history_cannot_prove_eligibility(self):
-        request = self.approve((self.item_a, 100), status=Status.REFUNDED)
-        refund = self.forge(request, [(self.alloc_a, 100, 0, 0, 90, 10)], "refunded-nohist")
-        self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
-
     # Controls ---------------------------------------------------------------
 
     def test_ineligible_confirmation_does_not_clear_the_backlog_or_close_the_return(self):
@@ -212,6 +196,80 @@ class ReturnLifecycleEligibilityTests(Fixture):
         summary = invalid_refund_evidence_summary()
         self.assertEqual((summary["count"], summary["reasons"]["return_not_eligible"]), (1, 1))
         self.assertEqual(summary["amount_by_currency"], {"IRR": "100.00"})
+
+
+class MissingReturnHistoryTests(Fixture):
+    """Fifth revision: a return without recorded history cannot prove eligibility.
+
+    ReturnStatusHistory exists since the first returns migration and every
+    return service writes it, so no application workflow leaves a refundable
+    return without history. The current status is not evidence of the status
+    when a confirmation was written.
+    """
+
+    def test_missing_history_with_an_eligible_current_status_is_invalid(self):
+        for status in (Status.APPROVED, Status.ITEM_RECEIVED, Status.INSPECTING, Status.REFUND_PENDING):
+            with self.subTest(status=status):
+                request = self.approve((self.item_b, 50), status=status, history=False)
+                refund = self.forge(request, [(self.alloc_b, 10, 0, 0, 9, 1)], f"nohist-{status}")
+                try:
+                    self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
+                finally:
+                    self.discard(refund)
+
+    def test_missing_history_on_terminal_returns_is_invalid(self):
+        for status in (Status.REFUNDED, Status.CLOSED):
+            with self.subTest(status=status):
+                request = self.approve((self.item_a, 100), status=status, history=False)
+                refund = self.forge(request, [(self.alloc_a, 100, 0, 0, 90, 10)], f"terminal-{status}")
+                try:
+                    self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
+                finally:
+                    self.discard(refund)
+
+    def test_written_while_waiting_then_moved_to_received_without_history_is_invalid_everywhere(self):
+        # Review scenario: no history, a consistent confirmation written while
+        # WAITING_FOR_ITEM, then a direct change to ITEM_RECEIVED.
+        from apps.analytics.financial import get_financial_cashflow
+        from apps.analytics.services.exports import build_csv_export_data
+        from apps.returns.services import mark_return_refunded
+
+        from .test_refund_evidence_validation import _returns_manager
+
+        request = self.approve((self.item_a, 100), status=Status.WAITING_FOR_ITEM, history=False)
+        refund = self.forge(request, [(self.alloc_a, 100, 0, 0, 90, 10)], "waiting-nohist")
+        ReturnRequest.objects.filter(pk=request.pk).update(status=Status.ITEM_RECEIVED)
+
+        self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
+        self.assertEqual(self.valid_total(), Decimal("0"))
+        irr = next(row for row in get_financial_cashflow(period="all")["currencies"] if row["currency"] == "IRR")
+        self.assertEqual((irr["refunded_amount"], irr["invalid_refund_evidence_amount"]), ("0.00", "100.00"))
+        export = build_csv_export_data(report="payments", period="all", scheduled=True, at=timezone.now() + timedelta(days=1))
+        row = dict(zip(export["headers"], next(r for r in export["rows"] if r[0] == self.payment.payment_number), strict=True))
+        self.assertEqual((row["cumulative_confirmed_refund_amount"], row["invalid_refund_evidence_events"]), ("0.00", 1))
+        self.assertIn(request.pk, returns_awaiting_verified_refund().values_list("pk", flat=True))
+        with self.assertRaises(ValidationError):
+            mark_return_refunded(return_request=request, user=_returns_manager(self.b.seller()))
+        self.assertEqual(ReturnRequest.objects.get(pk=request.pk).status, Status.ITEM_RECEIVED)
+
+    def test_history_recorded_only_after_the_write_does_not_prove_eligibility(self):
+        # The write path checks the locked current status, so it accepts a
+        # return created outside the services. The record is kept and reported
+        # invalid; nothing is discarded or reconstructed.
+        request = self.approve((self.item_a, 100), status=Status.APPROVED, history=False)
+        refund = self.b.refund(self.payment, request, [(self.item_a, 40, 0, 0)], confirmed_at=LATER, key="write-nohist")
+        self.transition(request, Status.ITEM_RECEIVED)
+        self.assertEqual(refund_evidence_reasons(refund), ["return_not_eligible"])
+        self.assertTrue(ConfirmedRefund.objects.filter(pk=refund.pk).exists())
+        self.assertEqual(invalid_refund_evidence_summary()["amount_by_currency"], {"IRR": "40.00"})
+
+    def test_recorded_history_keeps_the_same_refund_valid(self):
+        # Same refund and later transition, with the history the services write.
+        request = self.approve((self.item_a, 100), status=Status.APPROVED)
+        refund = self.b.refund(self.payment, request, [(self.item_a, 40, 0, 0)], confirmed_at=LATER, key="write-hist")
+        self.transition(request, Status.ITEM_RECEIVED)
+        self.assertEqual(refund_evidence_reasons(refund), [])
+        self.assertEqual(self.valid_total(), Decimal("40"))
 
 
 class ProportionalReversalTests(Fixture):

@@ -12,7 +12,7 @@ from apps.accounts.models import Seller, User
 from apps.orders.models import Order, OrderItem
 from apps.payments.models import Payment
 from apps.products.models import Category, Product
-from apps.returns.models import ReturnItem, ReturnRequest
+from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.settlements.models import ConfirmedRefund, RefundAllocation, SellerLedgerEntry
 from apps.settlements.services import (
     build_order_allocations,
@@ -21,6 +21,28 @@ from apps.settlements.services import (
 )
 
 _sequence = count(1)
+
+_S = ReturnRequest.Status
+# Status history the return services write on the way to each status
+# (create_return_request, approve, reject, cancel, ship back, receive, refund).
+_WORKFLOW_HISTORY = {
+    _S.DRAFT: [("", _S.DRAFT)],
+    _S.SUBMITTED: [("", _S.SUBMITTED)],
+    _S.UNDER_REVIEW: [("", _S.SUBMITTED), (_S.SUBMITTED, _S.UNDER_REVIEW)],
+    _S.REJECTED: [("", _S.SUBMITTED), (_S.SUBMITTED, _S.REJECTED)],
+    _S.CANCELLED: [("", _S.SUBMITTED), (_S.SUBMITTED, _S.CANCELLED)],
+    _S.APPROVED: [("", _S.SUBMITTED), (_S.SUBMITTED, _S.APPROVED)],
+    _S.WAITING_FOR_ITEM: [("", _S.SUBMITTED), (_S.SUBMITTED, _S.APPROVED), (_S.APPROVED, _S.WAITING_FOR_ITEM)],
+    _S.ITEM_RECEIVED: [("", _S.SUBMITTED), (_S.SUBMITTED, _S.APPROVED), (_S.APPROVED, _S.ITEM_RECEIVED)],
+    _S.REFUNDED: [
+        ("", _S.SUBMITTED), (_S.SUBMITTED, _S.APPROVED), (_S.APPROVED, _S.ITEM_RECEIVED), (_S.ITEM_RECEIVED, _S.REFUNDED),
+    ],
+}
+
+
+def workflow_history(status):
+    """History rows ending at ``status``; statuses no service enters are a direct change from APPROVED."""
+    return _WORKFLOW_HISTORY.get(status, [("", _S.SUBMITTED), (_S.SUBMITTED, _S.APPROVED), (_S.APPROVED, status)])
 
 
 class RefundEvidenceBuilder:
@@ -103,8 +125,12 @@ class RefundEvidenceBuilder:
             gateway_reference=f"{self.prefix}-legacy-{order.pk}",
         )
 
-    def approved_return(self, order, item_amounts, *, status=ReturnRequest.Status.APPROVED):
-        """item_amounts: [(order_item, approved_amount)]."""
+    def approved_return(self, order, item_amounts, *, status=ReturnRequest.Status.APPROVED, history=True):
+        """item_amounts: [(order_item, approved_amount)].
+
+        Records the status history the return services write (``history=False``
+        builds a return whose lifecycle was never recorded).
+        """
         total = sum(Decimal(str(amount)) for _item, amount in item_amounts)
         request = ReturnRequest.objects.create(
             customer=self.customer, order=order, status=status,
@@ -118,6 +144,9 @@ class RefundEvidenceBuilder:
                 requested_refund_amount=amount, approved_refund_amount=amount,
                 status=ReturnItem.ItemStatus.APPROVED,
             )
+        if history:
+            for old, new in workflow_history(status):
+                ReturnStatusHistory.objects.create(return_request=request, old_status=old, new_status=new)
         return request
 
     def historical_confirmation(self, payment, request, lines, *, confirmed_at, key,
