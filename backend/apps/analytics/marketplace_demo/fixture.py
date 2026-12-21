@@ -477,7 +477,7 @@ class Fixture:
             request_number=f"{order.order_number}-R",
             customer=order.user,
             order=order,
-            status="refund_pending",
+            status="item_received",
             reason="damaged",
             requested_resolution="refund",
             refund_method="original_payment",
@@ -498,6 +498,18 @@ class Fixture:
             requested_refund_amount=amount,
             approved_refund_amount=amount,
         )
+        # The status history the return services write on this path; refund
+        # evidence is judged by the status recorded when it was written.
+        for minutes, (old, new) in enumerate(
+            (("", "submitted"), ("submitted", "approved"), ("approved", "item_received"))
+        ):
+            self.create(
+                ReturnStatusHistory,
+                at + timedelta(minutes=10 * minutes),
+                return_request=ret,
+                old_status=old,
+                new_status=new,
+            )
         key = f"{order.order_number}-refund"
         confirmed = at + timedelta(hours=1)
         refund = self.inv.own(
@@ -527,7 +539,7 @@ class Fixture:
             ReturnStatusHistory,
             refunded,
             return_request=ret,
-            old_status="refund_pending",
+            old_status="item_received",
             new_status="refunded",
         )
         return line.seller_reversal
