@@ -29,7 +29,7 @@ from apps.rbac.utils import has_permission
 from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.reviews.models import ProductReview
 from apps.reviews.services import update_product_review_stats
-from apps.settlements.models import ConfirmedPayout, FinancialAuditRun, SellerLedgerEntry
+from apps.settlements.models import ConfirmedPayout, ConfirmedRefund, FinancialAuditRun, SellerLedgerEntry
 from apps.settlements.reconciliation import reconciliation_report
 from apps.settlements.services import (
     build_order_allocations,
@@ -514,12 +514,18 @@ class Fixture:
         )
         line = self.inv.own(refund.items.get())
         self.inv.own(SellerLedgerEntry.objects.get(refund=refund))
+        # Keep the synthetic timeline ordered like a live one: the confirmation
+        # is written when it is confirmed, and the return is marked refunded
+        # afterwards. Refund evidence is judged by the return status at the
+        # write, so the posting time must not be the wall clock of seeding.
+        ConfirmedRefund.objects.filter(pk=refund.pk).update(created_at=confirmed)
+        refunded = confirmed + timedelta(minutes=5)
         ReturnRequest.objects.filter(pk=ret.pk).update(
-            status="refunded", closed_at=confirmed, updated_at=confirmed
+            status="refunded", closed_at=refunded, updated_at=refunded
         )
         self.create(
             ReturnStatusHistory,
-            confirmed,
+            refunded,
             return_request=ret,
             old_status="refund_pending",
             new_status="refunded",
