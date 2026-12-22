@@ -111,7 +111,7 @@ class PaymentNotificationTests(APITestCase):
 
         self.order_item = OrderItem.objects.create(
             order=self.order,
-            product=self.product,
+            product=self.product, checkout_seller_id=self.product.seller_id,
             warehouse=self.warehouse,
             quantity=1,
             unit_price=Decimal("100000"),

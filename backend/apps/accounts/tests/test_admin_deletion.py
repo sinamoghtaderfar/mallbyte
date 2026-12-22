@@ -148,6 +148,21 @@ class AccountLifecycleTests(APITestCase):
         UserRole.objects.filter(user=self.operator, role=self.role).delete()
         self.assertEqual(remove(self.delegate, self.customer).status_code, 401)
 
+    def test_checkout_owner_alone_prevents_retirement_as_a_customer(self):
+        from apps.orders.models import OrderItem
+        from apps.products.models import Category, Product
+
+        buyer = User.objects.create_user(email="buyer-two@example.invalid")
+        product = Product.objects.create(
+            seller=self.customer, category=Category.objects.create(name="Sale"),
+            name="Sale", sku="TRANSFER", price=10,
+        )
+        order = Order.objects.create(user=buyer, subtotal=10)
+        OrderItem.objects.create(order=order, product=product, checkout_seller=self.customer, quantity=1, unit_price=10)
+        Product.objects.filter(pk=product.pk).update(seller=buyer)
+        self.assertEqual(remove(self.root, self.customer).status_code, 409)
+        self.assertTrue(User.objects.filter(pk=self.customer.pk).exists())
+
     def test_seller_records_trigger_offboarding_even_after_flag_is_cleared(self):
         Seller.objects.create(user=self.customer, store_name="Synthetic seller")
         self.assertEqual(remove(self.root, self.customer).status_code, 409)

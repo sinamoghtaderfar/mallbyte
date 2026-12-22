@@ -1,9 +1,14 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
+from django.db.models.deletion import ProtectedError
 from rest_framework import status
+from rest_framework.exceptions import NotFound
 from rest_framework.test import APITestCase
 
+from apps.accounts.models import Seller
+from apps.orders.fulfillment_workflows import update_seller_fulfillment
 from apps.orders.models import (
     Order,
     OrderItem,
@@ -32,6 +37,8 @@ class SellerOrderAPITests(APITestCase):
             is_seller=True,
         )
 
+        for seller in (self.seller, self.other_seller):
+            Seller.objects.create(user=seller, store_name=f"Store {seller.pk}", status="approved")
         self.category = Category.objects.create(
             name="Electronics",
             slug="electronics",
@@ -90,7 +97,7 @@ class SellerOrderAPITests(APITestCase):
 
         OrderItem.objects.create(
             order=order,
-            product=self.seller_product,
+            product=self.seller_product, checkout_seller_id=self.seller_product.seller_id,
             product_name=self.seller_product.name,
             product_sku=self.seller_product.sku,
             quantity=1,
@@ -99,7 +106,7 @@ class SellerOrderAPITests(APITestCase):
         )
         OrderItem.objects.create(
             order=order,
-            product=self.other_product,
+            product=self.other_product, checkout_seller_id=self.other_product.seller_id,
             product_name=self.other_product.name,
             product_sku=self.other_product.sku,
             quantity=1,
@@ -126,7 +133,7 @@ class SellerOrderAPITests(APITestCase):
         )
         OrderItem.objects.create(
             order=other_order,
-            product=self.other_product,
+            product=self.other_product, checkout_seller_id=self.other_product.seller_id,
             product_name=self.other_product.name,
             product_sku=self.other_product.sku,
             quantity=1,
@@ -318,6 +325,7 @@ class SellerOrderAPITests(APITestCase):
             is_seller=True,
         )
 
+        Seller.objects.create(user=seller_without_items, store_name="Empty", status="approved")
         self.client.force_authenticate(user=seller_without_items)
 
         response = self.client.get(f"/api/orders/orders/{order.id}/seller-detail/")
@@ -367,3 +375,59 @@ class SellerOrderAPITests(APITestCase):
             other_fulfillment.status,
             Order.StatusChoices.PAID,
         )
+
+    def test_successor_cannot_read_private_fields_or_mutate_fulfillment(self):
+        order = self.create_order()
+        successor = User.objects.create_user(email="new-owner@example.com", is_seller=True)
+        Seller.objects.create(user=successor, store_name="Successor", status="approved")
+        Product.objects.filter(pk=self.seller_product.pk).update(seller=successor, is_active=False)
+        OrderStatusHistory.objects.create(order=order, new_status="paid", note="Other seller secret")
+        url = f"/api/orders/orders/{order.pk}/"
+        self.client.force_authenticate(successor)
+        self.assertEqual(self.client.get("/api/orders/orders/seller/").data["count"], 0)
+        for endpoint in ("", "seller-detail/"):
+            response = self.client.get(url + endpoint)
+            self.assertEqual(response.status_code, 404)
+            self.assertNotIn(order.receiver_phone, str(response.data))
+        change = {"status": "processing"}
+        self.assertEqual(self.client.post(url + "seller-status/", change).status_code, 404)
+        with self.assertRaises(NotFound):
+            update_seller_fulfillment(order_id=order.pk, seller=successor, data=change)
+        order.refresh_from_db()
+        self.assertEqual(order.status, "paid")
+        self.assertFalse(order.seller_fulfillments.exists())
+        self.assertEqual(order.status_history.count(), 1)
+        self.client.force_authenticate(self.seller)
+        result = self.client.get(url + "seller-detail/")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual([i["product"] for i in result.data["items"]], [self.seller_product.pk])
+        self.assertEqual(result.data["status_history"], [])
+        self.assertEqual(result.data["customer_note"], "")
+        self.assertNotIn("Other seller secret", str(result.data))
+        with self.assertRaises(ProtectedError):
+            self.seller_product.delete()
+
+    def test_snapshot_is_immutable_and_permissions_are_live(self):
+        order = self.create_order()
+        item = order.items.get(product=self.seller_product)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            OrderItem.objects.filter(pk=item.pk).update(checkout_seller=self.other_seller)
+        item.refresh_from_db()
+        self.assertEqual(item.checkout_seller_id, self.seller.pk)
+        self.client.force_authenticate(self.seller)
+        for state in ("suspended", "offboarded"):
+            Seller.objects.filter(user=self.seller).update(status=state)
+            self.assertEqual(self.client.get("/api/orders/orders/seller/").status_code, 403)
+        Seller.objects.filter(user=self.seller).update(status="approved")
+        for flags in ({"is_active": False}, {"is_active": True, "is_deleted": True}):
+            User.objects.filter(pk=self.seller.pk).update(**flags)
+            self.assertEqual(self.client.get("/api/orders/orders/seller/").status_code, 403)
+
+    def test_merging_catalog_owners_does_not_merge_order_lines(self):
+        order = self.create_order()
+        Product.objects.filter(pk=self.seller_product.pk).update(seller=self.other_seller)
+        self.client.force_authenticate(self.other_seller)
+        result = self.client.get(f"/api/orders/orders/{order.pk}/seller-detail/")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual([i["product"] for i in result.data["items"]], [self.other_product.pk])
+        self.assertEqual(Decimal(str(result.data["seller_total_amount"])), 2000)

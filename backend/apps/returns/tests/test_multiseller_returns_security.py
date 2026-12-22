@@ -1,11 +1,14 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.http import HttpResponse
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from apps.accounts.models import Seller
 from apps.orders.models import Order, OrderItem, SellerOrderFulfillment
 from apps.products.models import Category, Product
 from apps.returns.models import (
@@ -46,6 +49,8 @@ class MultiSellerReturnsSecurityTests(APITestCase):
             email="returns-multiseller-admin@example.com",
             phone="+989300001006", password="TestPassword123!",
         )
+        for seller in (self.first_seller, self.second_seller, self.unrelated_seller):
+            Seller.objects.create(user=seller, store_name=f"Store {seller.pk}", status="approved")
         category = Category.objects.create(
             name="Multiseller returns", slug="multiseller-returns",
         )
@@ -67,11 +72,11 @@ class MultiSellerReturnsSecurityTests(APITestCase):
             address="Returns test street", postal_code="1234567890",
         )
         self.first_item = OrderItem.objects.create(
-            order=self.order, product=first_product,
+            order=self.order, product=first_product, checkout_seller_id=first_product.seller_id,
             quantity=1, unit_price=Decimal("100"),
         )
         self.second_item = OrderItem.objects.create(
-            order=self.order, product=second_product,
+            order=self.order, product=second_product, checkout_seller_id=second_product.seller_id,
             quantity=1, unit_price=Decimal("200"),
         )
         self.first_fulfillment = SellerOrderFulfillment.objects.create(
@@ -304,3 +309,20 @@ class MultiSellerReturnsSecurityTests(APITestCase):
         response = self.client.post(reverse("return-request-mark-refunded", args=[self.claim.pk]),
                                     {}, format="json")
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_transfer_never_grants_line_attachment_or_seller_refund_data(self):
+        Product.objects.filter(pk=self.first_item.product_id).update(seller=self.second_seller)
+        attachment = ReturnAttachment.objects.get(return_item=self.claim_a, uploaded_by=self.buyer)
+        url = reverse("return-attachment-download", args=[attachment.pk])
+        self.client.force_authenticate(self.second_seller)
+        with patch("apps.returns.private_media_views.private_download", return_value=HttpResponse()) as read:
+            self.assertEqual(self.client.get(url).status_code, 404)
+            read.assert_not_called()
+            self.client.force_authenticate(self.first_seller)
+            self.assertEqual(self.client.get(url).status_code, 200)
+            read.assert_called_once()
+        self.client.force_authenticate(self.second_seller)
+        detail = self.client.get(reverse("return-request-seller-detail", args=[self.claim.pk]))
+        self.assertEqual([item["id"] for item in detail.data["items"]], [self.claim_b.pk])
+        self.assertEqual(detail.data["total_requested_amount"], "200.00")
+        self.assertNotIn(attachment.caption, str(detail.data))

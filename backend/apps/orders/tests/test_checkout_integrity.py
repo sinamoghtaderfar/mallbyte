@@ -9,7 +9,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import close_old_connections, connection, transaction
+from django.db import OperationalError, close_old_connections, connection, transaction
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase, APITransactionTestCase
@@ -49,6 +49,18 @@ class CheckoutIntegrityTests(APITestCase):
 
     def checkout(self, **changes):
         return self.client.post("/api/orders/orders/checkout/", {**self.payload, **changes}, format="json")
+
+    @override_settings(SETTLEMENTS_LEDGER_ENABLED=False)
+    def test_checkout_owner_without_ledger_survives_transfer_and_replay(self):
+        first = self.checkout(idempotency_key="frozen-owner-key")
+        self.assertEqual(first.status_code, 201, first.data)
+        Product.objects.filter(pk=self.product.pk).update(seller=self.buyer, is_active=False)
+        replay = self.checkout(idempotency_key="frozen-owner-key")
+        self.assertEqual(replay.status_code, 201, replay.data)
+        self.assertEqual(replay.data["items"][0]["seller_id"], self.seller.pk)
+        line = Order.objects.get(pk=first.data["id"]).items.get()
+        self.assertFalse(hasattr(line, "financial_allocation"))
+        self.assertEqual(line.checkout_seller_id, self.seller.pk)
 
     def test_idempotent_replay_returns_one_order_and_one_reservation(self):
         first = self.checkout(idempotency_key="checkout-key-001")
@@ -219,3 +231,35 @@ class CheckoutConcurrencyTests(APITransactionTestCase):
         self.stock.refresh_from_db()
         self.assertEqual(self.stock.quantity, 11)
         self.assertEqual(self.stock.reserved_quantity, 2)
+
+    @override_settings(SETTLEMENTS_LEDGER_ENABLED=True)
+    def test_owner_transfer_waits_for_checkout_and_cannot_reassign_evidence(self):
+        successor = get_user_model().objects.create_user(email="next@example.com", is_seller=True)
+        Seller.objects.create(user=successor, store_name="Next store", status="approved")
+
+        def try_transfer():
+            close_old_connections()
+            try:
+                with transaction.atomic():
+                    with connection.cursor() as cursor:
+                        cursor.execute("SET LOCAL lock_timeout = '400ms'")
+                    Product.objects.filter(pk=self.product.pk).update(seller=successor)
+            except OperationalError as error:
+                return getattr(error.__cause__, "sqlstate", None) or error.__cause__.pgcode
+            finally:
+                close_old_connections()
+
+        def during_checkout():
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                self.assertEqual(pool.submit(try_transfer).result(timeout=6), "55P03")
+            return Decimal("0")
+
+        with patch("apps.orders.serializers.shipping_charge", side_effect=during_checkout):
+            result = self.client.post("/api/orders/orders/checkout/", self.payload, format="json")
+        self.assertEqual(result.status_code, 201, result.data)
+        self.assertEqual(Product.objects.filter(pk=self.product.pk).update(seller=successor), 1)
+        order = Order.objects.get(pk=result.data["id"])
+        line = order.items.get()
+        self.assertEqual(line.checkout_seller_id, self.seller.pk)
+        self.assertEqual(line.financial_allocation.seller_id, self.seller.pk)
+        self.assertEqual(order.seller_fulfillments.get().seller_id, self.seller.pk)

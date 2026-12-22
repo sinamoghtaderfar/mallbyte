@@ -46,7 +46,7 @@ class FinancialSnapshotAnalyticsTests(APITestCase):
             province="Tehran", city="Tehran", address="Test", postal_code="1234567890",
         )
         self.item = OrderItem.objects.create(
-            order=self.order, product=self.product, quantity=1, unit_price=Decimal("100"),
+            order=self.order, product=self.product, checkout_seller_id=self.product.seller_id, quantity=1, unit_price=Decimal("100"),
             product_name="Original Product", product_sku="SNAP-SKU",
         )
         self.allocation = build_order_allocations(self.order)[0]
