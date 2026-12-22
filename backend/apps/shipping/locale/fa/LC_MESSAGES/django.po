@@ -33,6 +33,11 @@ msgstr "فقط مرسوله‌های در انتظار را می‌توان «آ
 
 #: apps/shipping/models.py
 #: apps/shipping/serializers.py
+msgid "Order item ownership needs review."
+msgstr "مالکیت قلم سفارش باید بررسی شود."
+
+#: apps/shipping/models.py
+#: apps/shipping/serializers.py
 msgid "Shipment cannot be delivered from this status."
 msgstr "مرسوله در این وضعیت قابل تحویل نیست."
 

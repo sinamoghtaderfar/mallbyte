@@ -158,6 +158,10 @@ msgid "Order already contains financial snapshots; snapshots are immutable."
 msgstr "Sipariş zaten finansal anlık görüntüler içeriyor; anlık görüntüler değiştirilemez."
 
 #: apps/settlements/services.py
+msgid "Order item ownership needs review."
+msgstr "Sipariş kaleminin hangi satıcıya ait olduğu incelenmelidir."
+
+#: apps/settlements/services.py
 msgid "Order snapshot currency differs from payment currency."
 msgstr "Sipariş anlık görüntüsünün para birimi ödeme para biriminden farklı."
 
@@ -252,6 +256,10 @@ msgstr "Satıcı onaylanmadı"
 #: apps/settlements/demo_gateway.py
 msgid "Seller is not approved."
 msgstr "Satıcı onaylanmadı."
+
+#: apps/settlements/ownership.py
+msgid "Statement unavailable."
+msgstr "Hesap ekstresi kullanılamıyor."
 
 #: apps/settlements/services.py
 msgid "This return is already refunded."

@@ -158,6 +158,10 @@ msgid "Order already contains financial snapshots; snapshots are immutable."
 msgstr "سفارش از قبل تصویر مالی دارد؛ تصویرهای مالی تغییرناپذیرند."
 
 #: apps/settlements/services.py
+msgid "Order item ownership needs review."
+msgstr "مالکیت قلم سفارش باید بررسی شود."
+
+#: apps/settlements/services.py
 msgid "Order snapshot currency differs from payment currency."
 msgstr "ارز تصویر مالی سفارش با ارز پرداخت متفاوت است."
 
@@ -252,6 +256,10 @@ msgstr "فروشنده تأیید نشده است"
 #: apps/settlements/demo_gateway.py
 msgid "Seller is not approved."
 msgstr "فروشنده تأیید نشده است."
+
+#: apps/settlements/ownership.py
+msgid "Statement unavailable."
+msgstr "صورتحساب در دسترس نیست."
 
 #: apps/settlements/services.py
 msgid "This return is already refunded."

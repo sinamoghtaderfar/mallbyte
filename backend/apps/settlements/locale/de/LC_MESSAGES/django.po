@@ -158,6 +158,10 @@ msgid "Order already contains financial snapshots; snapshots are immutable."
 msgstr "Die Bestellung enthält bereits Finanz-Snapshots. Snapshots sind unveränderlich."
 
 #: apps/settlements/services.py
+msgid "Order item ownership needs review."
+msgstr "Die Zuordnung der Bestellposition zum Verkäufer muss geprüft werden."
+
+#: apps/settlements/services.py
 msgid "Order snapshot currency differs from payment currency."
 msgstr "Die Währung des Bestell-Snapshots weicht von der Zahlungswährung ab."
 
@@ -252,6 +256,10 @@ msgstr "Der Verkäufer wurde nicht genehmigt"
 #: apps/settlements/demo_gateway.py
 msgid "Seller is not approved."
 msgstr "Der Verkäufer wurde nicht genehmigt."
+
+#: apps/settlements/ownership.py
+msgid "Statement unavailable."
+msgstr "Die Abrechnung ist nicht verfügbar."
 
 #: apps/settlements/services.py
 msgid "This return is already refunded."

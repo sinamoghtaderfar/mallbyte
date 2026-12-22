@@ -1,6 +1,7 @@
 """Disclosure controls. Never change ledger history or platform balances."""
 from django.db.models import CharField, F, Q, Value
 from django.db.models.functions import Cast, Concat
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import APIException
 
 from apps.orders.ownership import seller_items
@@ -9,7 +10,7 @@ from apps.settlements.models import ConfirmedPayout, SellerLedgerEntry
 
 class StatementUnavailable(APIException):
     status_code = 409
-    default_detail = "Statement unavailable."
+    default_detail = _("Statement unavailable.")
     default_code = "statement_unavailable"
 
 

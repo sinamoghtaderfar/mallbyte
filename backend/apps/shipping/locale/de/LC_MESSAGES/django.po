@@ -33,6 +33,11 @@ msgstr "Nur ausstehende Sendungen können als versandbereit markiert werden."
 
 #: apps/shipping/models.py
 #: apps/shipping/serializers.py
+msgid "Order item ownership needs review."
+msgstr "Die Zuordnung der Bestellposition zum Verkäufer muss geprüft werden."
+
+#: apps/shipping/models.py
+#: apps/shipping/serializers.py
 msgid "Shipment cannot be delivered from this status."
 msgstr "Die Sendung kann aus diesem Status nicht als zugestellt markiert werden."
 
