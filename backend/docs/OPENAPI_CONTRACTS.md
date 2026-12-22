@@ -53,3 +53,7 @@ generation warnings or errors.
 When merging additional API endpoints or role-dependent response fields,
 run schema validation on that complete tree and add their explicit metadata;
 zero generator warnings alone do not prove every conditional response branch.
+
+## Historical seller access
+
+See [ownership rules and API compatibility](HISTORICAL_SELLER_OWNERSHIP.md#endpoint-and-service-boundaries). Account and order item references on public reviews, and seller IDs on buyer order items, can be null. Seller order detail returns an empty global history and a blank order note. Finance schemas include seller coverage, generic HTTP 409 for unavailable ledger views, and the platform-only ownership finding. Personal exit summaries omit reviewer diagnostics.

@@ -48,3 +48,7 @@ profile and inserting the application. Concurrent applications by one user retur
 one success and one HTTP 400. Store name/slug uniqueness races between different
 users return a sanitized validation error; other database integrity failures are
 not mislabeled as validation errors.
+
+## Transaction history
+
+[Seller access](HISTORICAL_SELLER_OWNERSHIP.md) requires live account eligibility and attributable order items. Permission to edit a listing cannot grant access to past buyers. Checkout evidence alone can require seller offboarding even when the seller flag, profile and catalog associations are gone.

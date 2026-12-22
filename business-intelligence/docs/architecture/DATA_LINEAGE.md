@@ -108,7 +108,7 @@ flowchart LR
 
 | Source columns or controlled inputs | Transformation and destination | Release check and correction impact |
 | --- | --- | --- |
-| DD07.product_id, product_sku, quantity, total_price with DD10.order_item_id, seller_id, currency, gross, discount, merchandise_net and DD08.paid_at | Qualify one capture before joining snapshots. Group by DD10 seller account and original product. Resolve reviewed labels with DD03.category_id and brand_id, DD04.parent_id and DD05.id. Keep current classification distinct from sale evidence. | Check snapshot completeness, recorded quantities and subtotal sums. DD02.user_id must match the checkout account, independent of DD03.seller_id. Compare to the covered seller service population. |
+| DD07.checkout_seller_id, product_id, product_sku, quantity, total_price with DD10.order_item_id, seller_id, currency, gross, discount, merchandise_net and DD08.paid_at | Qualify one capture before joining snapshots. Require DD10 for financial attribution. Reject conflicts with DD07.checkout_seller_id or linked DD12 seller. Group by original seller and product. Resolve reviewed labels with DD03.category_id and brand_id, DD04.parent_id and DD05.id. Keep current classification distinct from sale evidence. | Check snapshot completeness, recorded quantities and subtotal sums. DD02.user_id must match the checkout account, independent of DD03.seller_id. Compare to the covered seller service population. |
 | DD11.allocation_id, refund_id, customer_merchandise with DD09.confirmed_at and DD10.seller_id | Carry the original seller and product into a separate reversal event. Subtract only merchandise from discounted sales. Keep refunded shipping and tax in financial controls. | A partial amount carries no inferred unit count. Missing snapshots suspend complete seller rankings. Never join a new owner to a historical refund. |
 
 ## L04 · Commission, payouts and obligations
@@ -224,7 +224,7 @@ flowchart LR
 | Change | First check | Affected outputs and correction |
 | --- | --- | --- |
 | Payment status, event clock or ledger flag | Compare DD08 and DD09 eligibility on both versions. | Invalidate L02 and dependents L03–L05 and L09. Reconcile a complete version before promotion. Never silently splice two modes. |
-| Seller transfer or new snapshot evidence | Compare original owner and line key in DD10. | Keep historical owners. Rebuild L03 and L04 only for verified corrections. Re-evaluate distribution entitlements separately. |
+| Seller transfer or new snapshot evidence | Compare DD07 and DD10 line ownership and linked DD12 postings. Quarantine contradictions. | Keep historical owners. Rebuild L03 and L04 only for verified corrections. Re-evaluate distribution entitlements separately. |
 | New movement code or warehouse closure | Compare signs, scope and observation cut. | Hold affected L06 series. Preserve frozen old eligibility. Never invent missing cuts. |
 | New credential-bearing or sensitive column | Reject the view shape and inspect the allowlist. | Deny refresh and distribution until the field is excluded. Treat any already exposed copy as a privacy incident. |
 | Status or timestamp disappears | Compare Django model, migration state, typed query and active relationships. | Version the contract. Disable dependent visuals and test old and new fixtures. No silent null substitution. |

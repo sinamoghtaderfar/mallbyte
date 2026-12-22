@@ -143,6 +143,7 @@ erDiagram
     USER ||--o{ ORDER : "PROTECT"
     ORDER ||--o{ ORDER_ITEM : "CASCADE"
     PRODUCT ||--o{ ORDER_ITEM : "PROTECT"
+    USER |o--o{ ORDER_ITEM : "checkout_seller PROTECT"
     WAREHOUSE |o--o{ ORDER_ITEM : "PROTECT"
     ORDER ||--o{ SELLER_ORDER_FULFILLMENT : "CASCADE"
     USER ||--o{ SELLER_ORDER_FULFILLMENT : "seller PROTECT"
@@ -164,6 +165,7 @@ erDiagram
         datetime reservation_expires_at
     }
     ORDER_ITEM {
+        bigint checkout_seller_id FK "immutable, nullable for legacy rows"
         string product_name "snapshot"
         string product_sku "snapshot"
         int quantity

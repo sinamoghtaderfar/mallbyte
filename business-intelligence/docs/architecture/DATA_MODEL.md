@@ -146,7 +146,7 @@ Require exactly one entry per nonzero effect and none for zero. Detect reused bu
 | Observation | Manifest ID and cut instant | One immutable approved observation for inventory and control counts per cut. Preserve corrections as superseding versions. |
 | Currency | Uppercase authoritative code | One code per financial row. Unknown or mismatched code blocks money. Never bucket invalid currency into an amount total. |
 | Provider and carrier | DD08 provider and DD19 carrier codes | Stable canonical codes with translated display labels. Unknown new codes trigger review. |
-| Seller | Source environment and DD02.user_id | Controlled surrogate. Current profile state is Type 1. Historical ownership comes from DD10. An unknown legacy shipment may use key 0. Never allocate missing seller money to key 0. |
+| Seller | Source environment and DD02.user_id | Controlled surrogate. Current profile state is Type 1. For merchandise, require DD10 and consistency with DD07.checkout_seller_id when present and linked DD12. Never allocate a seller from current catalog data. An unknown legacy shipment may use key 0. Never allocate missing seller money to key 0. |
 | Buyer | Approved account mapping from DD01 through DD06 | P2 only. Pseudonymous key without contact or identity fields. Suppress cohorts if identity continuity is broken. Remove the dimension from distribution copies. |
 | Product | DD03.id with DD04 hierarchy and optional DD05 brand flattened | Current labels and categories are Type 1. Keep DD07 item references for checks. Missing brand uses Unknown. Do not route a current seller filter through this dimension. |
 | Warehouse | DD15.id | Current code and type. Freeze eligibility on F06. A later closure must not rewrite earlier observations. |
