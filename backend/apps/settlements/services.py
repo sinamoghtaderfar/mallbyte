@@ -17,6 +17,7 @@ from django.utils.translation import gettext as _
 
 from apps.accounts.models import Seller, User
 from apps.orders.models import Order, OrderItem, OrderStatusHistory
+from apps.orders.ownership import historical_items
 from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
 
@@ -77,7 +78,7 @@ def build_order_allocations(order, *, currency="IRR"):
     Never reconstruct snapshots from CURRENT product ownership later.
     """
     order = Order.objects.select_for_update().get(pk=order.pk)
-    items = list(OrderItem.objects.filter(order_id=order.pk).select_related("product").order_by("pk"))
+    items = list(OrderItem.objects.filter(order_id=order.pk).order_by("pk"))
     if not items:
         raise ValidationError(_("Cannot create financial allocations for an empty order."))
     if ItemAllocation.objects.filter(order_item__order_id=order.pk).exists():
@@ -92,14 +93,16 @@ def build_order_allocations(order, *, currency="IRR"):
     discounts = allocate(order.discount_amount, weights)
     shipping = allocate(order.shipping_cost, weights)
     taxes = allocate(order.tax_amount, weights)
-    seller_ids = {i.product.seller_id for i in items}
+    seller_ids = {i.checkout_seller_id for i in items}
+    if None in seller_ids:
+        raise ValidationError(_("Order item ownership needs review."))
     profiles = Seller.objects.filter(user_id__in=seller_ids)
     rate_by_seller = {p.user_id: p.commission_rate for p in profiles}
     if set(rate_by_seller) != seller_ids:
         raise ValidationError(_("Every seller must have a commission profile at checkout."))
     created = []
     for idx, item in enumerate(items):
-        seller_id = item.product.seller_id
+        seller_id = item.checkout_seller_id
         rate = Decimal(str(rate_by_seller[seller_id]))
         if rate < 0 or rate > 100:
             raise ValidationError(_("Commission rate must be between 0 and 100."))
@@ -127,6 +130,8 @@ def post_captured_payment(payment):
     if payment.status not in (Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED) or not payment.paid_at:
         raise ValidationError(_("Capture has not been verified or paid_at is missing."))
     allocations = list(ItemAllocation.objects.filter(order_item__order_id=order.pk).order_by("pk"))
+    if historical_items().filter(order_id=order.pk, historical_seller_id=None).exists():
+        raise ValidationError(_("Order item ownership needs review."))
     if len(allocations) != order.items.count():
         raise ValidationError(_("Missing order-item financial snapshots; review historical order manually."))
     if money(payment.amount) != money(order.total_amount):
@@ -260,6 +265,8 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
     }
     if set(existing_items) != {x["order_item_id"] for x in lines} or not set(existing_items).issubset(return_items):
         raise ValidationError(_("Refund item does not belong to this approved return."))
+    if historical_items().filter(pk__in=existing_items, historical_seller_id=None).exists():
+        raise ValidationError(_("Order item ownership needs review."))
     # If status already REFUNDED, only exactly one existing verified refund may
     # be retried with the same idempotency key (handled above).
     if request.status == ReturnRequest.Status.REFUNDED:
@@ -267,6 +274,7 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
     for a in existing_items.values():
         if a.seller_payable and not SellerLedgerEntry.objects.filter(
             source_key=f"capture:{payment_id}:{a.pk}", kind=SellerLedgerEntry.Kind.SALE,
+            seller_id=a.seller_id, allocation=a,
         ).exists():
             raise ValidationError(_("Unposted seller capture. Reconcile order before refund."))
     sellers = sorted({a.seller_id for a in existing_items.values()})
@@ -349,6 +357,11 @@ def post_confirmed_payout(*, seller_id, currency, amount, external_reference, id
         if replay.seller_id != seller_id or replay.currency != currency.upper() or replay.amount != amount or replay.external_reference != external_reference:
             raise ValidationError(_("Conflicting payout idempotency key."))
         return replay
+    from apps.settlements.ownership import attributable_entries
+    if SellerLedgerEntry.objects.filter(seller_id=seller_id, currency=currency.upper()).exclude(
+        pk__in=attributable_entries(seller_id).values("pk")
+    ).exists():
+        raise ValidationError(_("Order item ownership needs review."))
     if ConfirmedPayout.objects.filter(external_reference=external_reference).exists():
         raise ValidationError(_("Duplicate external payout reference."))
     if getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):

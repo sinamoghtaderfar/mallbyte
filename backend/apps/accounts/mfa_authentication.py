@@ -74,7 +74,11 @@ class BearerTransactionMiddleware:
                     transaction.set_rollback(True)
         else:
             response = self.get_response(request)
-        if request.path.startswith(("/api/auth/", "/api/rbac/")):
+        if request.path.startswith((
+            "/api/auth/", "/api/rbac/", "/api/analytics/seller/", "/api/settlements/seller/",
+            "/api/orders/orders/", "/api/returns/", "/api/shipping/", "/api/payments/",
+            "/api/support/", "/api/reviews/",
+        )):
             response["Cache-Control"] = "private, no-store"
         return response
 

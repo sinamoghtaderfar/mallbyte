@@ -22,6 +22,7 @@ from apps.orders.models import (
     OrderStatusHistory,
     SellerOrderFulfillment,
 )
+from apps.orders.ownership import historical_items, seller_items
 from apps.orders.services import create_order_notification
 from apps.products.models import Product
 from apps.products.querysets import product_image_urls, product_images_prefetch
@@ -240,7 +241,7 @@ class OrderItemSerializer(ProductLineImages, serializers.ModelSerializer):
     """
 
     product_id = serializers.IntegerField(source="product.id", read_only=True)
-    seller_id = serializers.IntegerField(source="product.seller_id", read_only=True)
+    seller_id = serializers.IntegerField(source="historical_seller_id", allow_null=True, read_only=True)
     warehouse_name = serializers.ReadOnlyField(source="warehouse.name")
 
     class Meta:
@@ -342,7 +343,7 @@ class OrderDetailSerializer(serializers.ModelSerializer):
     """
 
     def to_representation(self, instance):
-        items = OrderItem.objects.select_related("product", "warehouse").prefetch_related(
+        items = historical_items().select_related("product", "warehouse").prefetch_related(
             product_images_prefetch("product__", include_fallbacks=True),
         )
         prefetch_related_objects([instance], Prefetch("items", queryset=items))
@@ -458,7 +459,7 @@ class SellerFulfillmentStatusMixin:
         cache = self.context.setdefault("_seller_item_cache", {})
         key = (obj.pk, request.user.pk)
         if key not in cache:
-            cache[key] = list(obj.items.select_related("product").filter(product__seller_id=request.user.pk))
+            cache[key] = list(seller_items(request.user.pk).filter(order_id=obj.pk))
         return cache[key]
 
     def get_seller_status(self, obj):
@@ -530,7 +531,17 @@ class SellerOrderDetailSerializer(
     """Order details, exposing only the current seller's order items."""
 
     items = serializers.SerializerMethodField()
-    status_history = OrderStatusHistorySerializer(many=True, read_only=True)
+    # Order-wide free text and history can identify other sellers and staff.
+    status_history = serializers.SerializerMethodField()
+    customer_note = serializers.SerializerMethodField()
+
+    @staticmethod
+    def get_status_history(obj) -> list:
+        return []
+
+    @staticmethod
+    def get_customer_note(obj) -> str:
+        return ""
 
     status_display = serializers.CharField(
         source="get_status_display",
@@ -784,6 +795,7 @@ class CheckoutSerializer(serializers.Serializer):
                     stock = self._reserve_from_first_available_stock(item.product, item.quantity, user)
                     OrderItem.objects.create(
                         order=order, product=item.product, warehouse=stock.warehouse,
+                        checkout_seller_id=item.product.seller_id,
                         product_name=item.product.name, product_sku=item.product.sku,
                         quantity=item.quantity, unit_price=item.unit_price,
                         total_price=item.total_price,

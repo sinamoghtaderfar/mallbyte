@@ -16,6 +16,7 @@ from apps.orders.models import (
     SellerOrderFulfillment,
     SellerOrderFulfillmentHistory,
 )
+from apps.orders.ownership import order_seller_ids
 
 
 class Payment(StatusTransitionMixin, models.Model):
@@ -269,11 +270,7 @@ class Payment(StatusTransitionMixin, models.Model):
                 post_captured_payment(payment)
 
             # Record independent fulfillment for each seller in this order.
-            seller_ids = order.items.values_list(
-                "product__seller_id", flat=True
-            ).distinct()
-
-            for seller_id in seller_ids:
+            for seller_id in sorted(order_seller_ids(order) - {None}):
                 (
                     fulfillment,
                     _created,

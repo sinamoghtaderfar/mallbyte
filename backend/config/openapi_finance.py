@@ -202,6 +202,7 @@ SELLER_RESPONSE = _object({
     "metric_contract_version": INTEGER, "scope": _object({"type": TEXT, "seller_id": INTEGER}),
     "filters": FINANCIAL_FILTERS, "currencies": _array(_object({"currency": TEXT, **SELLER_VALUES})),
     "accounting_notes": _object({
+        "financial_coverage": {"type": "string", "enum": ["allocated", "limited", "unavailable"]},
         **dict.fromkeys(("metric_type", "recognition", "seller_ownership_source", "legacy_records_note", "refunded_units_note"), TEXT),
         **dict.fromkeys(("discounts_shipping_tax_included", "checkout_discounts_in_net", "partial_refunds_supported", "seller_payout_or_profit"), BOOLEAN),
     }),
@@ -234,7 +235,7 @@ RECONCILIATION_RESPONSE = _object({
     "total_findings": INTEGER, "sample_limit_per_check": INTEGER,
     "findings": _object({
         **dict.fromkeys((
-            "captured_items_missing_snapshot", "order_snapshot_total_mismatch", "captured_allocations_missing_sale_credit",
+            "unresolved_item_ownership", "captured_items_missing_snapshot", "order_snapshot_total_mismatch", "captured_allocations_missing_sale_credit",
             "sale_credit_snapshot_mismatch", "refund_total_allocation_mismatch", "refund_missing_or_incorrect_seller_debit",
             "payout_missing_or_incorrect_seller_debit", "captured_payment_order_amount_mismatch",
             "legacy_refunded_payment_without_evidence", "return_refunded_without_verified_evidence",
@@ -329,10 +330,13 @@ _view_extension("AnalyticsDownloadContract", "apps.analytics.views.AnalyticsGene
 
 _get("BalanceContract", "apps.settlements.reconciliation_views.BalanceView", BALANCE_RESPONSE, BalanceQuerySerializer)
 _get("ReconciliationContract", "apps.settlements.reconciliation_views.ReconciliationView", RECONCILIATION_RESPONSE, ReportQuerySerializer)
-_get("SellerStatementContract", "apps.settlements.views.SellerStatementView", STATEMENT_RESPONSE)
+UNAVAILABLE = {409: _object({"detail": TEXT})}
+_get("SellerStatementContract", "apps.settlements.views.SellerStatementView", STATEMENT_RESPONSE,
+     responses={200: STATEMENT_RESPONSE, **UNAVAILABLE})
 _get("SettlementAlertsContract", "apps.settlements.views.SettlementAlertsView", SETTLEMENT_ALERTS_RESPONSE)
 _get("ReadinessContract", "apps.settlements.payout_views.SettlementReadinessView", READINESS_RESPONSE)
-_get("PayoutEligibilityContract", "apps.settlements.payout_views.SellerPayoutEligibilityView", PAYOUT_RESPONSE, PayoutEligibilityQuerySerializer)
+_get("PayoutEligibilityContract", "apps.settlements.payout_views.SellerPayoutEligibilityView", PAYOUT_RESPONSE, PayoutEligibilityQuerySerializer,
+     responses={200: PAYOUT_RESPONSE, **UNAVAILABLE})
 _get("FinancialAuditRunsContract", "apps.settlements.monitoring_views.FinancialAuditRunsView", _page(AUDIT_RUN), PageQuery,
      operation_id="api_settlements_admin_monitoring_runs_list")
 _get("FinancialAuditRunContract", "apps.settlements.monitoring_views.FinancialAuditRunDetailView", AUDIT_RUN_DETAIL)
@@ -352,5 +356,8 @@ for _name, _target, _query in (
     ("SellerStatementExportContract", "apps.settlements.views.SellerStatementCSVView", None),
 ):
     _view_extension(_name, _target, get={
-        "parameters": [_query] if _query else [], "responses": {(200, "text/csv"): OpenApiTypes.BINARY},
+        "parameters": [_query] if _query else [], "responses": {
+            (200, "text/csv"): OpenApiTypes.BINARY,
+            **(UNAVAILABLE if _name == "SellerStatementExportContract" else {}),
+        },
     })

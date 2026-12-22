@@ -14,6 +14,7 @@ from apps.orders.models import (
     SellerOrderFulfillment,
     SellerOrderFulfillmentHistory,
 )
+from apps.orders.ownership import order_seller_ids
 
 
 class Shipment(StatusTransitionMixin, models.Model):
@@ -164,9 +165,9 @@ class Shipment(StatusTransitionMixin, models.Model):
             order = Order.objects.select_for_update().get(pk=order.pk)
             cls._ensure_paid_order(order)
 
-            seller_ids = sorted(
-                order.items.values_list("product__seller_id", flat=True).distinct()
-            )
+            seller_ids = order_seller_ids(order)
+            if None in seller_ids:
+                raise ValidationError(_("Order item ownership needs review."))
             seller_id = getattr(seller, "pk", seller)
             fulfillment = None
 
@@ -176,7 +177,7 @@ class Shipment(StatusTransitionMixin, models.Model):
                         raise ValidationError(
                             _("Choose a seller for this multi-seller order.")
                         )
-                    seller_id = seller_ids[0]
+                    seller_id = next(iter(seller_ids))
                 if seller_id not in seller_ids:
                     raise ValidationError(_("This seller has no items in the order."))
                 (
@@ -238,6 +239,11 @@ class Shipment(StatusTransitionMixin, models.Model):
         fulfillment = SellerOrderFulfillment.objects.select_for_update().get(
             pk=shipment.seller_fulfillment_id
         )
+        if (
+            fulfillment.order_id != shipment.order_id
+            or fulfillment.seller_id not in order_seller_ids(shipment.order)
+        ):
+            raise ValidationError(_("Order item ownership needs review."))
         if fulfillment.status == new_status:
             return
         old_status = fulfillment.status

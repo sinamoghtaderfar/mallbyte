@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.orders.models import Order, SellerOrderFulfillment
+from apps.orders.ownership import order_seller_ids
 from apps.rbac.commerce import can_manage
 from apps.shipping.models import Shipment, ShipmentEvent
 
@@ -65,7 +66,7 @@ class EligibleShipmentOrderSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def _seller_ids(obj):
-        return list(dict.fromkeys(item.product.seller_id for item in obj.items.all()))
+        return list(dict.fromkeys(item.historical_seller_id for item in obj.items.all()))
 
     def get_requires_seller_selection(self, obj):
         return len(self._seller_ids(obj)) > 1
@@ -88,7 +89,9 @@ class EligibleShipmentOrderSerializer(serializers.ModelSerializer):
         statuses = {fulfillment.seller_id: fulfillment.status for fulfillment in obj.seller_fulfillments.all()}
         sellers = {}
         for item in obj.items.all():
-            seller = item.product.seller
+            if item.historical_seller_id is None:
+                return []
+            seller = item.checkout_seller or item.financial_allocation.seller
             if seller.pk in sellers or seller.pk in already_assigned:
                 continue
             fulfillment_status = statuses.get(seller.pk, Order.StatusChoices.PAID)
@@ -254,9 +257,9 @@ class ShipmentCreateSerializer(serializers.Serializer):
     def validate(self, attrs):
         order = attrs["order"]
         seller_id = attrs.get("seller")
-        seller_ids = set(
-            order.items.values_list("product__seller_id", flat=True).distinct()
-        )
+        seller_ids = order_seller_ids(order)
+        if None in seller_ids:
+            raise serializers.ValidationError({"order": _("Order item ownership needs review.")})
         active_shipments = Shipment.objects.filter(order=order).exclude(
             status__in=ACTIVE_SHIPMENT_EXCLUDED_STATUSES
         )

@@ -438,6 +438,16 @@ class OrderItem(models.Model):
         related_name="order_items",
     )
 
+    # Captured under the checkout product lock, even when the ledger is off.
+    # Older writers leave NULL. Never infer this value in save() or on reads.
+    checkout_seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        editable=False,
+        related_name="+",
+    )
+
     # Optional warehouse reference.
     # Checkout records the warehouse that supplied the reservation.
     warehouse = models.ForeignKey(

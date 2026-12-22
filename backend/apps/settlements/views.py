@@ -13,6 +13,7 @@ from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
 
 from .models import ConfirmedRefund, SellerLedgerEntry
+from .ownership import checked_statement_entries
 from .reconciliation import (
     refunded_payments_with_incomplete_verified_refund,
     returns_refunded_with_incomplete_verified_evidence,
@@ -70,7 +71,8 @@ def _safe_csv(value):
 
 def statement(seller_id):
     """No user/client-supplied seller_id is used by API callers."""
-    rows = (SellerLedgerEntry.objects.filter(seller_id=seller_id)
+    entries = checked_statement_entries(seller_id)
+    rows = (entries
             .values("currency", "kind")
             .annotate(amount=Sum("amount"), count=Count("id"))
             .order_by("currency", "kind"))
@@ -83,7 +85,7 @@ def statement(seller_id):
     totals = []
     for c in currencies.values():
         totals.append({key: (str(v.quantize(Decimal("0.01"))) if isinstance(v, Decimal) else v) for key, v in c.items()})
-    recent = list(SellerLedgerEntry.objects.filter(seller_id=seller_id)
+    recent = list(entries
                   .order_by("-occurred_at", "-pk")
                   .values("kind", "currency", "amount", "occurred_at")[:100])
     for e in recent:
@@ -112,7 +114,7 @@ class SellerStatementCSVView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
 
     def get(self, request):
-        queryset = (SellerLedgerEntry.objects.filter(seller_id=request.user.pk)
+        queryset = (checked_statement_entries(request.user.pk)
                     .order_by("occurred_at", "pk")
                     .values_list("occurred_at", "kind", "currency", "amount"))
         writer = csv.writer(_CSVBuffer())
@@ -123,6 +125,7 @@ class SellerStatementCSVView(APIView):
                 yield writer.writerow([_safe_csv(v) for v in item])
 
         response = StreamingHttpResponse(rows(), content_type="text/csv; charset=utf-8")
+        response["Cache-Control"] = "private, no-store"
         response["Content-Disposition"] = 'attachment; filename="seller_statement.csv"'
         return response
 

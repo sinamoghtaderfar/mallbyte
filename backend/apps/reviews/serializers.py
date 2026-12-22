@@ -5,10 +5,12 @@ from rest_framework import serializers
 from apps.orders.models import Order, OrderItem
 from apps.reviews.models import ProductReview
 from apps.reviews.notifications import create_review_notification
+from apps.reviews.permissions import can_moderate_reviews
 from apps.reviews.services import update_product_review_stats
 
 
 class ProductReviewSerializer(serializers.ModelSerializer):
+    customer = serializers.IntegerField(source="customer_id", allow_null=True, read_only=True)
     customer_display = serializers.CharField(
         source="customer.full_name", read_only=True
     )
@@ -58,6 +60,20 @@ class ProductReviewSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = getattr(self.context.get("request"), "user", None)
+        if user and user.is_authenticated and user.pk == instance.customer_id:
+            return data
+        # The same serializer serves public reviews and moderation. Resolve
+        # privileges once per serializer, including when many=True.
+        if not hasattr(self, "_moderator"):
+            self._moderator = can_moderate_reviews(user)
+        if not self._moderator:
+            data.update(order_item=None, customer=None, customer_display="",
+                        approved_by=None, approved_by_display=None)
+        return data
 
     def validate(self, attrs):
         request = self.context.get("request")

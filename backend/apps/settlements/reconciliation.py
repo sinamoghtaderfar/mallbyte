@@ -17,6 +17,7 @@ from django.db.models.functions import Cast, Concat, Upper
 from django.utils import timezone
 
 from apps.orders.models import Order, OrderItem
+from apps.orders.ownership import historical_items, seller_items
 from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
 from apps.settlements.models import (
@@ -298,11 +299,16 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
     # 16. Refunded returns whose valid evidence differs from the approved amount.
     incomplete_refunded_returns = returns_refunded_with_incomplete_verified_evidence()
 
+    unresolved = historical_items().filter(historical_seller_id=None)
     if seller_id is not None:
-        items = OrderItem.objects.filter(Q(financial_allocation__seller_id=seller_id) |
-                                         Q(financial_allocation=None, product__seller_id=seller_id))
+        # Reviewer-only blockers can include contradictory line claims. Never
+        # attribute a wholly unknown line to a store, even for reconciliation.
+        unresolved = unresolved.filter(
+            Q(checkout_seller_id=seller_id) | Q(financial_allocation__seller_id=seller_id)
+        )
+        items = seller_items(seller_id)
         orders = items.values("order_id")
-        missing_snapshots = missing_snapshots.filter(product__seller_id=seller_id)
+        missing_snapshots = missing_snapshots.filter(pk__in=items.values("pk"))
         bad_order_totals = bad_order_totals.filter(pk__in=orders)
         missing_sales = missing_sales.filter(seller_id=seller_id)
         duplicate_sales = duplicate_sales.filter(allocation__seller_id=seller_id)
@@ -337,6 +343,7 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         }
 
     findings = {
+        "unresolved_item_ownership": _sample(unresolved, sample_limit),
         "captured_items_missing_snapshot": _sample(
             missing_snapshots,
             sample_limit,

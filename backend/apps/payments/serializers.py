@@ -176,6 +176,13 @@ class PaymentCreateSerializer(serializers.Serializer):
         default=Payment.ProviderChoices.MOCK,
     )
 
+    def get_fields(self):
+        fields = super().get_fields()
+        user = getattr(self.context.get("request"), "user", None)
+        if not user or not user.is_authenticated or not can_manage(user, "payments"):
+            fields["order"].queryset = Order.objects.filter(user_id=getattr(user, "pk", None))
+        return fields
+
     def validate_order(self, order):
         request = self.context["request"]
         user = request.user
