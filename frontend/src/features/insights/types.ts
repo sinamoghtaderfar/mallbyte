@@ -125,10 +125,12 @@ export type SellerDashboardResponse = {
     partial_refunds_supported: boolean;
     seller_payout_or_profit: boolean;
     seller_ownership_source: string;
+    legacy_records_note: string;
+    financial_coverage: "allocated" | "limited" | "unavailable";
   };
 };
 
-export type SellerSeriesResponse = {
+export type SellerSeriesResponse = Pick<SellerDashboardResponse, "scope" | "accounting_notes"> & {
   series: Array<{
     currency: string;
     points: Array<SellerCurrencyMetrics & { date: string }>;
@@ -144,7 +146,7 @@ export type SellerTopProduct = {
   units_sold: number;
 };
 
-export type SellerProductsResponse = {
+export type SellerProductsResponse = Pick<SellerDashboardResponse, "scope" | "accounting_notes"> & {
   products_by_currency: Array<{
     currency: string;
     products: SellerTopProduct[];

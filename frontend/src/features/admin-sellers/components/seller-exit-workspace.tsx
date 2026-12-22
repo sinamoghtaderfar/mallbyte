@@ -32,9 +32,9 @@ type Detail = Summary & {
   next_review?: string;
   can_reapply?: boolean;
   user_id?: number;
-  operational: Record<string, number>;
+  operational?: Record<string, number>;
   financial?: Record<string, number>;
-  finance_current: boolean;
+  finance_current?: boolean;
   operations_reviewed: boolean;
   actions: string[];
   reason?: string;
@@ -324,13 +324,13 @@ function Workspace({ personal }: { personal: boolean }) {
               stage: stageLabel(row.stage),
               date: format.date(row.updated_at),
             })}
-            <span className="block text-sm text-muted">
+            {row.open_fulfillments !== undefined && <span className="block text-sm text-muted">
               {t("rowReviews", {
-                count: row.open_fulfillments ?? 0,
+                count: row.open_fulfillments,
                 operations: row.operations_reviewed ? "reviewed" : "pending",
                 finance: row.finance_reviewed ? "reviewed" : "pending",
               })}
-            </span>
+            </span>}
           </button>
         ))}
         <Pagination
@@ -441,11 +441,11 @@ function Workspace({ personal }: { personal: boolean }) {
               state: detail.operations_reviewed ? "recorded" : "required",
             })}
           </p>
-          <p>
+          {detail.finance_current !== undefined && <p>
             {t("financeReview", {
               state: detail.finance_current ? "current" : "required",
             })}
-          </p>
+          </p>}
           <p className="text-sm text-muted">
             {t("outsideChecks", {
               items: format.list(detail.unsupported.map(unsupportedLabel)),

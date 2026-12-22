@@ -12,6 +12,7 @@
     "monitoring": "Prüfprotokoll-Überwachung"
   },
   "findings": {
+    "unresolved_item_ownership": "Positionen mit fehlender oder widersprüchlicher Verkäuferzuordnung",
     "captured_items_missing_snapshot": "Erfasste Positionen ohne Snapshot",
     "order_snapshot_total_mismatch": "Abweichende Bestellsumme im Snapshot",
     "captured_allocations_missing_sale_credit": "Erfasste Zuordnungen ohne Verkaufsgutschrift",

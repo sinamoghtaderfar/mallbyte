@@ -153,17 +153,18 @@
       "title": "Top-selling products",
       "description": "Ranked by gross merchandise value.",
       "line": "<code>{sku}</code> · {count, plural, one {# unit} other {# units}}",
-      "emptyTitle": "No sales in this period",
-      "emptyDescription": "Try a longer period, or check that your products are published."
+      "emptyTitle": "No attributable sales to display",
+      "emptyDescription": "Try another reporting period."
     },
-    "partialRefunds": "This backend does not report verified partial refunds in seller merchandise analytics. The figures may be incomplete until the financial API hardening is merged and deployed.",
     "howToRead": {
       "title": "How to read these figures",
-      "body": "Seller metrics use checkout ownership snapshots where available, with legacy fallback for older orders. Net merchandise accounts for checkout discounts and verified merchandise refunds, but is NOT profit or seller payout. For confirmed ledger balances and eligibility, use the finance page."
+      "body": "This report includes only items with consistent historical seller records. It may omit older transactions. Amounts describe merchandise. See your statement for ledger balances."
     },
     "links": {
       "statement": "View financial statement",
       "manageProducts": "Manage products"
-    }
+    },
+    "limited": "Only sales with a recorded seller are shown. Some lines lack discount and refund allocations. Net sales, refund totals and the chart export are unavailable.",
+    "unavailable": "No attributable sales or refunds are available for this period. Missing data does not establish zero sales."
   }
 }
