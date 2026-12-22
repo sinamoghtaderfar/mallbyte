@@ -159,7 +159,7 @@ class FinancialReportingIntegrationTests(APITestCase):
             )
             self.assertEqual(
                 data["metric_contract_version"],
-                1,
+                2,
             )
             self.assertEqual(
                 data["filters"],

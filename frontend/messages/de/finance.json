@@ -23,7 +23,11 @@
     "captured_payment_order_amount_mismatch": "Erfasste Zahlung weicht vom Bestellbetrag ab",
     "legacy_refunded_payment_without_evidence": "Ältere erstattete Zahlung ohne Nachweis",
     "return_refunded_without_verified_evidence": "Erstattete Rücksendung ohne bestätigten Nachweis",
-    "negative_seller_balance": "Negativer Verkäufersaldo"
+    "negative_seller_balance": "Negativer Verkäufersaldo",
+    "refunded_payment_incomplete_verified_evidence": "Erstattete Zahlung mit unvollständigem verifiziertem Nachweis",
+    "verified_refunds_exceed_captured_amount": "Verifizierte Erstattungen übersteigen den erfassten Betrag",
+    "invalid_confirmed_refund_evidence": "Bestätigte Erstattungen ohne gültigen Nachweis",
+    "return_refunded_with_incomplete_verified_evidence": "Erstattete Rücksendung mit unvollständigem verifiziertem Nachweis"
   },
   "ledgerKinds": {
     "sale": "Verkauf",

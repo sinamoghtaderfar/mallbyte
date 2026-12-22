@@ -23,7 +23,11 @@
     "captured_payment_order_amount_mismatch": "Tahsil edilen ödeme ile sipariş tutarı uyuşmazlığı",
     "legacy_refunded_payment_without_evidence": "Kanıtı olmayan eski iade edilmiş ödeme",
     "return_refunded_without_verified_evidence": "Doğrulanmış kanıt olmadan ücreti iade edilen iade talebi",
-    "negative_seller_balance": "Negatif satıcı bakiyesi"
+    "negative_seller_balance": "Negatif satıcı bakiyesi",
+    "refunded_payment_incomplete_verified_evidence": "Doğrulanmış kanıtı eksik iade edilmiş ödeme",
+    "verified_refunds_exceed_captured_amount": "Doğrulanmış iadeler tahsil edilen tutarı aşıyor",
+    "invalid_confirmed_refund_evidence": "Kanıt doğrulamasından geçemeyen onaylı iadeler",
+    "return_refunded_with_incomplete_verified_evidence": "Doğrulanmış kanıtı eksik, iade edilmiş talep"
   },
   "ledgerKinds": {
     "sale": "Satış",

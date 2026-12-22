@@ -29,7 +29,7 @@ from apps.rbac.utils import has_permission
 from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.reviews.models import ProductReview
 from apps.reviews.services import update_product_review_stats
-from apps.settlements.models import ConfirmedPayout, FinancialAuditRun, SellerLedgerEntry
+from apps.settlements.models import ConfirmedPayout, ConfirmedRefund, FinancialAuditRun, SellerLedgerEntry
 from apps.settlements.reconciliation import reconciliation_report
 from apps.settlements.services import (
     build_order_allocations,
@@ -477,7 +477,7 @@ class Fixture:
             request_number=f"{order.order_number}-R",
             customer=order.user,
             order=order,
-            status="refund_pending",
+            status="item_received",
             reason="damaged",
             requested_resolution="refund",
             refund_method="original_payment",
@@ -498,6 +498,18 @@ class Fixture:
             requested_refund_amount=amount,
             approved_refund_amount=amount,
         )
+        # The status history the return services write on this path; refund
+        # evidence is judged by the status recorded when it was written.
+        for minutes, (old, new) in enumerate(
+            (("", "submitted"), ("submitted", "approved"), ("approved", "item_received"))
+        ):
+            self.create(
+                ReturnStatusHistory,
+                at + timedelta(minutes=10 * minutes),
+                return_request=ret,
+                old_status=old,
+                new_status=new,
+            )
         key = f"{order.order_number}-refund"
         confirmed = at + timedelta(hours=1)
         refund = self.inv.own(
@@ -514,14 +526,20 @@ class Fixture:
         )
         line = self.inv.own(refund.items.get())
         self.inv.own(SellerLedgerEntry.objects.get(refund=refund))
+        # Keep the synthetic timeline ordered like a live one: the confirmation
+        # is written when it is confirmed, and the return is marked refunded
+        # afterwards. Refund evidence is judged by the return status at the
+        # write, so the posting time must not be the wall clock of seeding.
+        ConfirmedRefund.objects.filter(pk=refund.pk).update(created_at=confirmed)
+        refunded = confirmed + timedelta(minutes=5)
         ReturnRequest.objects.filter(pk=ret.pk).update(
-            status="refunded", closed_at=confirmed, updated_at=confirmed
+            status="refunded", closed_at=refunded, updated_at=refunded
         )
         self.create(
             ReturnStatusHistory,
-            confirmed,
+            refunded,
             return_request=ret,
-            old_status="refund_pending",
+            old_status="item_received",
             new_status="refunded",
         )
         return line.seller_reversal

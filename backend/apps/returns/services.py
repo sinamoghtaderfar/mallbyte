@@ -452,14 +452,14 @@ def mark_return_refunded(*, return_request, user, note=""):
     ]:
         raise ValidationError(_("This return request cannot be marked as refunded."))
 
-    from apps.settlements.models import ConfirmedRefund
+    from apps.settlements.refund_evidence import valid_confirmed_refunds
 
     if return_request.total_approved_amount <= 0:
         raise ValidationError(_("A zero-value return cannot be recorded as a monetary refund."))
-    verified = ConfirmedRefund.objects.filter(
-        return_request_id=return_request.pk,
-        payment__order_id=return_request.order_id,
-        payment__status__in=["success", "refunded"],
+    # Only valid evidence counts: a confirmation in another currency, for
+    # another order or with contradictory allocations proves nothing.
+    verified = valid_confirmed_refunds(
+        return_request.confirmed_financial_refunds.all(),
     ).aggregate(amount=Sum("amount"))["amount"] or Decimal("0")
     if verified != return_request.total_approved_amount:
         raise ValidationError(_("The approved return amount must match verified refund evidence."))

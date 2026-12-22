@@ -58,11 +58,63 @@
       "emptyTitle": "No cash-flow events",
       "emptyDescription": "Nothing was captured or refunded in this period."
     },
+    "evidence": {
+      "title": "Refund evidence",
+      "description": "How {currency} refunds in this period are evidenced.",
+      "class": {
+        "none": "No refunds",
+        "verified": "Verified",
+        "legacy": "Legacy, unverified",
+        "mixed": "Mixed evidence",
+        "invalid": "Invalid evidence"
+      },
+      "classHint": {
+        "none": "No refund was recognized in this period.",
+        "verified": "Every refund in this period has a verified processor confirmation.",
+        "legacy": "Refunds in this period are full reversals recorded only on the payment, without verified processor evidence.",
+        "mixed": "This period combines verified confirmations with legacy reversals that have no verified evidence.",
+        "invalid": "Some confirmations in this period failed evidence validation. They are not counted as refunds, so the refunded and net amounts are incomplete until those records are reconciled."
+      },
+      "verified": "Verified refunds",
+      "verifiedDetail": "{events, plural, one {# confirmation} other {# confirmations}} · {payments, plural, one {# payment} other {# payments}}",
+      "legacy": "Legacy unverified reversals",
+      "legacyDetail": "{payments, plural, one {# payment} other {# payments}}, counted at the full payment amount",
+      "events": "Refund events",
+      "eventsDetail": "Each confirmation and each legacy reversal; daily events add up to this total.",
+      "payments": "Refunded payments",
+      "paymentsDetail": "Distinct payments in this period. A payment refunded on several days counts once here, so daily counts can add up to more.",
+      "invalid": "Invalid evidence (not counted)",
+      "invalidDetail": "{events, plural, one {# confirmation} other {# confirmations}} · {payments, plural, one {# payment} other {# payments}}; recorded amount, for investigation only"
+    },
     "dataQuality": {
       "title": "Data quality warnings",
-      "body": "Financial data quality checks found possible missing event dates, duplicate captures or order mismatches. Review the internal reconciliation report before using these figures."
+      "body": "Financial data quality checks found possible missing event dates, duplicate captures or order mismatches. Review the internal reconciliation report before using these figures.",
+      "refund": {
+        "refunded_payments_without_verified_refund": "{count, plural, one {# refunded payment has} other {# refunded payments have}} no verified refund evidence; they are reported as legacy unverified reversals.",
+        "refunded_payments_with_incomplete_verified_refund": "{count, plural, one {# refunded payment has} other {# refunded payments have}} verified evidence for only part of the amount; only the confirmed part is reported.",
+        "payments_with_verified_refunds_exceeding_capture": "{count, plural, one {# payment has} other {# payments have}} confirmed refunds above the captured amount.",
+        "invalid_confirmed_refund_evidence": "{count, plural, one {# confirmed refund fails} other {# confirmed refunds fail}} evidence validation; they are excluded from verified totals and are not accepted as proof that a payment or return was refunded."
+      },
+      "scope": "All-time operational diagnostics from the platform's own records. They are not an independent certification of financial results; review the reconciliation report before relying on these figures.",
+      "reasonsLabel": "Reasons (one confirmation can have several)",
+      "reason": {
+        "payment_not_captured": "Payment was never captured",
+        "confirmed_before_capture": "Confirmed before the payment was captured",
+        "currency_mismatch": "Currency differs from the payment",
+        "order_mismatch": "Return belongs to another order",
+        "return_not_eligible": "Return was not in a refundable status when the refund was recorded",
+        "exceeds_captured_amount": "Refunds exceed the captured amount",
+        "exceeds_approved_return_amount": "Refunds exceed the approved return amount",
+        "missing_allocations": "No item allocation",
+        "allocation_total_mismatch": "Item allocations do not add up to the refund",
+        "allocation_component_mismatch": "Item amount differs from its merchandise, shipping and tax",
+        "allocation_outside_order": "Item belongs to another order",
+        "allocation_outside_return": "Item is not part of the return",
+        "allocation_exceeds_charged_component": "Merchandise, shipping or tax above the amount charged",
+        "seller_reversal_mismatch": "Seller or commission reversal is inconsistent"
+      }
     },
-    "notice": "This view uses the Backend's financial cash-flow contract. Values are grouped by currency and are not platform profit, seller payout, or independent bank reconciliation.",
+    "notice": "This view uses the Backend's financial cash-flow contract. Values are grouped by currency and are not platform profit, seller payout, or independent bank reconciliation. Evidence classes and diagnostics describe the platform's own records; they do not certify financial results.",
     "links": {
       "monitoring": "Financial monitoring",
       "reconciliation": "Reconciliation and balances"

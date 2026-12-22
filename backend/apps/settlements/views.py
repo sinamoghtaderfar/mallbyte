@@ -1,7 +1,7 @@
 import csv
 from decimal import Decimal
 
-from django.db.models import Count, Sum
+from django.db.models import Count, F, OuterRef, Sum
 from django.http import StreamingHttpResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -13,6 +13,52 @@ from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
 
 from .models import ConfirmedRefund, SellerLedgerEntry
+from .reconciliation import (
+    refunded_payments_with_incomplete_verified_refund,
+    returns_refunded_with_incomplete_verified_evidence,
+)
+from .refund_evidence import invalid_refund_evidence_summary, money_sum, valid_refund_ids
+
+NEGATIVE_BALANCE_DETAIL_LIMIT = 100
+
+# Approved return states from which a verified refund can still be confirmed
+# (see post_verified_refund). Kept in workflow order for the response.
+REFUND_BACKLOG_STATUSES = (
+    ReturnRequest.Status.APPROVED,
+    ReturnRequest.Status.WAITING_FOR_ITEM,
+    ReturnRequest.Status.ITEM_RECEIVED,
+    ReturnRequest.Status.INSPECTING,
+    ReturnRequest.Status.REFUND_PENDING,
+)
+
+
+def negative_seller_balances():
+    """Every seller/currency group below zero, most negative first."""
+    return (
+        SellerLedgerEntry.objects.values("seller_id", "currency")
+        .annotate(balance=Sum("amount"))
+        .filter(balance__lt=0)
+        .order_by("balance", "seller_id", "currency")
+    )
+
+
+def returns_awaiting_verified_refund():
+    """Approved returns whose valid verified confirmations are below the approved amount.
+
+    Invalid confirmations (apps.settlements.refund_evidence) never reduce it.
+    """
+    return (
+        ReturnRequest.objects.filter(
+            status__in=REFUND_BACKLOG_STATUSES,
+            total_approved_amount__gt=0,
+        )
+        .annotate(verified_total=money_sum(
+            ConfirmedRefund.objects.filter(return_request_id=OuterRef("pk"), pk__in=valid_refund_ids()),
+            "return_request_id",
+            "amount",
+        ))
+        .filter(verified_total__lt=F("total_approved_amount"))
+    )
 
 
 def _safe_csv(value):
@@ -90,17 +136,23 @@ class SettlementAlertsView(APIView):
             payment_status=Order.PaymentStatusChoices.PAID,
             items__financial_allocation__isnull=True,
         ).distinct().count()
-        negative_sellers = list(
-            SellerLedgerEntry.objects.values("seller_id", "currency")
-            .annotate(balance=Sum("amount")).filter(balance__lt=0)
-            .values("seller_id", "currency", "balance")[:100]
+        negative_groups = negative_seller_balances()
+        negative_total = negative_groups.count()
+        negative_sellers = list(negative_groups[:NEGATIVE_BALANCE_DETAIL_LIMIT])
+        backlog = returns_awaiting_verified_refund()
+        backlog_by_status = dict(
+            backlog.order_by().values("status").annotate(n=Count("pk")).values_list("status", "n")
         )
         return Response({
             "paid_orders_missing_item_snapshots": paid_unallocated,
+            # Detail rows are capped; the count covers every affected group.
             "seller_balances_below_zero": [
                 {"seller_id": r["seller_id"], "currency": r["currency"], "balance": str(r["balance"])}
                 for r in negative_sellers
             ],
+            "seller_balances_below_zero_count": negative_total,
+            "seller_balances_below_zero_limit": NEGATIVE_BALANCE_DETAIL_LIMIT,
+            "seller_balances_below_zero_truncated": negative_total > len(negative_sellers),
             "legacy_refunded_payments_without_verified_refund": Payment.objects.filter(
                 status=Payment.StatusChoices.REFUNDED,
                 settlement_refunds__isnull=True,
@@ -109,9 +161,25 @@ class SettlementAlertsView(APIView):
                 status=ReturnRequest.Status.REFUNDED,
                 confirmed_financial_refunds__isnull=True,
             ).count(),
+            "refunded_payments_with_incomplete_verified_refund": (
+                refunded_payments_with_incomplete_verified_refund().count()
+            ),
+            # Narrow contract (K32): `approved` with no linked confirmation.
             "approved_returns_waiting_for_confirmed_refund": ReturnRequest.objects.filter(
                 status=ReturnRequest.Status.APPROVED,
                 confirmed_financial_refunds__isnull=True,
             ).count(),
+            # Complete backlog: every refundable approved state whose verified
+            # confirmations are still below the approved amount.
+            "returns_awaiting_verified_refund": sum(backlog_by_status.values()),
+            "returns_awaiting_verified_refund_by_status": {
+                status.value: backlog_by_status.get(status, 0) for status in REFUND_BACKLOG_STATUSES
+            },
+            "returns_refunded_with_incomplete_verified_evidence": (
+                returns_refunded_with_incomplete_verified_evidence().count()
+            ),
             "confirmed_refund_events": ConfirmedRefund.objects.count(),
+            # Recorded confirmations that break an evidence invariant; they
+            # are excluded from every verified total above.
+            "invalid_confirmed_refund_events": invalid_refund_evidence_summary()["count"],
         })

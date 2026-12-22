@@ -95,7 +95,7 @@ Finance  /  Cash events   [Flag / evidence / certification] [Source cut] [Audit 
 
 - **Measures and dimensions.** K01–K03 and K23 use cash event dates. Label K24 “Capture share by attempt creation date” and show its outcome as of the cut. Provider and currency filter both facts. The separately scoped ledger view shows K10–K11, K17–K18 and K25 with K27 as a control. Clear provider filters before entering seller balances.
 - **Interaction.** Drill from a provider to daily controls and from a seller to opening, signed movements and closing. A return case links only to grouped evidence. Include approved commission components separately from platform revenue.
-- **Acceptance.** For a 100 capture and 25 confirmed partial reversal, ledger-on net is 75. A refund-only period has no defined ratio. With the flag off, the same partial may be invisible to Django. Show the discrepancy and withhold financial certification. A failed audit shows its time and outcome even with zero findings.
+- **Acceptance.** For a 100 capture and 25 confirmed partial reversal, ledger-on net is 75. A refund-only period has no defined ratio. Django reports the same partial with the flag off. Flag-off coverage still withholds financial certification under the evidence gate. A failed audit shows its time and outcome even with zero findings.
 
 **First exercise.** Start with three cards, Captured, Refunded and Net cash flow. Use a daily matrix to explain the sign and a separate K24 attempt cohort card to expose date behavior. Show the synthetic label, currency, cut and gate outcome. Add the refund ratio and provider breakdown at full P1. Keep seller and audit panels hidden until P2.
 

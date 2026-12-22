@@ -58,11 +58,63 @@
       "emptyTitle": "Nakit akışı olayı yok",
       "emptyDescription": "Bu dönemde tahsilat veya iade yapılmadı."
     },
+    "evidence": {
+      "title": "İade kanıtı",
+      "description": "Bu dönemdeki {currency} iadelerinin nasıl kanıtlandığı.",
+      "class": {
+        "none": "İade yok",
+        "verified": "Doğrulanmış",
+        "legacy": "Eski, doğrulanmamış",
+        "mixed": "Karışık kanıt",
+        "invalid": "Geçersiz kanıt"
+      },
+      "classHint": {
+        "none": "Bu dönemde iade kaydedilmedi.",
+        "verified": "Bu dönemdeki her iadenin doğrulanmış bir ödeme sağlayıcısı onayı var.",
+        "legacy": "Bu dönemdeki iadeler yalnızca ödeme kaydında işaretlenmiş, doğrulanmış sağlayıcı kanıtı olmayan tam iadelerdir.",
+        "mixed": "Bu dönem doğrulanmış onayları ve doğrulanmış kanıtı olmayan eski iadeleri birlikte içerir.",
+        "invalid": "Bu dönemdeki bazı onaylar kanıt doğrulamasından geçemedi. İade olarak sayılmazlar; bu nedenle iade edilen ve net tutarlar, bu kayıtların mutabakatı yapılana kadar eksiktir."
+      },
+      "verified": "Doğrulanmış iadeler",
+      "verifiedDetail": "{events, plural, one {# onay} other {# onay}} · {payments, plural, one {# ödeme} other {# ödeme}}",
+      "legacy": "Eski, doğrulanmamış iadeler",
+      "legacyDetail": "{payments, plural, one {# ödeme} other {# ödeme}}, ödeme tutarının tamamıyla sayılır",
+      "events": "İade olayları",
+      "eventsDetail": "Her onay ve her eski iade; günlük olayların toplamı bu sayıya eşittir.",
+      "payments": "İade edilen ödemeler",
+      "paymentsDetail": "Bu dönemdeki farklı ödemeler. Birkaç gün iade edilen bir ödeme burada bir kez sayılır; bu nedenle günlük sayıların toplamı daha yüksek olabilir.",
+      "invalid": "Geçersiz kanıt (sayılmadı)",
+      "invalidDetail": "{events, plural, one {# onay} other {# onay}} · {payments, plural, one {# ödeme} other {# ödeme}}; kayıtlı tutar, yalnızca inceleme için"
+    },
     "dataQuality": {
       "title": "Veri kalitesi uyarıları",
-      "body": "Finansal veri kalitesi kontrolleri olası eksik olay tarihleri, yinelenen tahsilatlar veya sipariş uyuşmazlıkları buldu. Bu rakamları kullanmadan önce dahili mutabakat raporunu inceleyin."
+      "body": "Finansal veri kalitesi kontrolleri olası eksik olay tarihleri, yinelenen tahsilatlar veya sipariş uyuşmazlıkları buldu. Bu rakamları kullanmadan önce dahili mutabakat raporunu inceleyin.",
+      "refund": {
+        "refunded_payments_without_verified_refund": "{count, plural, one {# iade edilmiş ödemenin} other {# iade edilmiş ödemenin}} doğrulanmış iade kanıtı yok; bunlar eski, doğrulanmamış iadeler olarak raporlanır.",
+        "refunded_payments_with_incomplete_verified_refund": "{count, plural, one {# iade edilmiş ödemenin} other {# iade edilmiş ödemenin}} tutarın yalnızca bir kısmı için doğrulanmış kanıtı var; yalnızca onaylanan kısım raporlanır.",
+        "payments_with_verified_refunds_exceeding_capture": "{count, plural, one {# ödemenin} other {# ödemenin}} onaylanmış iadeleri tahsil edilen tutarı aşıyor.",
+        "invalid_confirmed_refund_evidence": "{count, plural, one {# onaylı iade} other {# onaylı iade}} kanıt doğrulamasından geçemedi; doğrulanmış toplamlardan çıkarılır ve bir ödemenin ya da iade talebinin iade edildiğine kanıt olarak kabul edilmez."
+      },
+      "scope": "Bunlar platformun kendi kayıtlarından tüm zamanlara ait operasyonel teşhislerdir; finansal sonuçların bağımsız bir onayı değildir. Bu rakamlara güvenmeden önce mutabakat raporunu inceleyin.",
+      "reasonsLabel": "Nedenler (bir onayın birden fazla nedeni olabilir)",
+      "reason": {
+        "payment_not_captured": "Ödeme hiç tahsil edilmedi",
+        "confirmed_before_capture": "Ödeme tahsil edilmeden önce onaylandı",
+        "currency_mismatch": "Para birimi ödemeden farklı",
+        "order_mismatch": "İade talebi başka bir siparişe ait",
+        "return_not_eligible": "İade talebi, geri ödeme kaydedildiğinde geri ödenebilir bir durumda değildi",
+        "exceeds_captured_amount": "İadeler tahsil edilen tutarı aşıyor",
+        "exceeds_approved_return_amount": "İadeler onaylanan iade tutarını aşıyor",
+        "missing_allocations": "Ürün dağılımı yok",
+        "allocation_total_mismatch": "Ürün dağılımlarının toplamı iade tutarına eşit değil",
+        "allocation_component_mismatch": "Ürün tutarı mal, kargo ve vergi toplamından farklı",
+        "allocation_outside_order": "Ürün başka bir siparişe ait",
+        "allocation_outside_return": "Ürün iade talebinde yok",
+        "allocation_exceeds_charged_component": "Mal, kargo veya vergi tahsil edilen tutarın üzerinde",
+        "seller_reversal_mismatch": "Satıcı veya komisyon geri kaydı tutarsız"
+      }
     },
-    "notice": "Bu görünüm, arka ucun finansal nakit akışı sözleşmesini kullanır. Değerler para birimine göre gruplanır; platform kârı, satıcıya ödeme aktarımı veya bağımsız banka mutabakatı değildir.",
+    "notice": "Bu görünüm, arka ucun finansal nakit akışı sözleşmesini kullanır. Değerler para birimine göre gruplanır; platform kârı, satıcıya ödeme aktarımı veya bağımsız banka mutabakatı değildir. Kanıt sınıfları ve teşhisler platformun kendi kayıtlarını açıklar; finansal sonuçları onaylamaz.",
     "links": {
       "monitoring": "Finansal izleme",
       "reconciliation": "Mutabakat ve bakiyeler"

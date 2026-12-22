@@ -1,3 +1,5 @@
+import type { RefundEvidenceReasonCounts } from "@/features/insights/types";
+
 export type SellerLedgerCurrency = {
   currency: string;
   sales: string;
@@ -36,6 +38,8 @@ export type ReconciliationFinding = {
   sample_ids?: number[];
   sample_allocation_ids?: number[];
   samples?: Array<{seller_id: number; currency: string; balance: string}>;
+  /** Per-reason counts; only on `invalid_confirmed_refund_evidence`. */
+  reasons?: Partial<RefundEvidenceReasonCounts>;
 };
 
 export type ReconciliationReport = {

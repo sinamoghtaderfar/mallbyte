@@ -17,10 +17,11 @@ from apps.notifications.models import Notification
 from apps.orders.models import Cart, CartItem, Order, SellerOrderFulfillment
 from apps.payments.models import Payment, PaymentEvent
 from apps.products.models import Category, Product
-from apps.returns.models import ReturnItem, ReturnRequest
+from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.settlements.models import ConfirmedPayout, ConfirmedRefund, ItemAllocation, SellerLedgerEntry
 from apps.settlements.services import seller_balance
 from apps.settlements.settlement_policy import payout_eligibility
+from apps.settlements.tests.refund_evidence_helpers import workflow_history
 
 CAPTURE_SECRET = "capture-bridge-secret-integration-tests-unique-a"
 REFUND_SECRET = "refund-bridge-secret-integration-tests-unique-b"
@@ -105,6 +106,9 @@ class FinancialIntegrationTests(APITestCase):
             requested_refund_amount=Decimal(amount), approved_refund_amount=Decimal(amount),
             status=ReturnItem.ItemStatus.APPROVED,
         )
+        # The status history the return services write on the way to status_value.
+        for old_status, new_status in workflow_history(status_value):
+            ReturnStatusHistory.objects.create(return_request=ret, old_status=old_status, new_status=new_status)
         return ret, item
 
     def test_checkout_snapshot_and_mock_payment_post_exactly_once(self):

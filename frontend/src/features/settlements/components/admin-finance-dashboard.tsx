@@ -15,6 +15,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { FinancialNav } from "@/features/insights/components/financial-nav";
 import { RefreshButton, useMoney } from "@/features/insights/components/insight-kit";
+import { InvalidEvidenceReasons } from "@/features/insights/components/refund-evidence";
 import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import {
@@ -174,6 +175,7 @@ export function AdminFinanceDashboard() {
                       {samples.length > 0 && <p className="mt-1.5 font-mono text-xs break-all text-muted">
                         {t.rich("admin.reconciliation.sampleIds", { ids: samples.join(", "), code: (chunks) => <Ltr>{chunks}</Ltr> })}
                       </p>}
+                      {finding.reasons && <div className="text-muted"><InvalidEvidenceReasons reasons={finding.reasons} /></div>}
                     </li>
                   );
                 })}

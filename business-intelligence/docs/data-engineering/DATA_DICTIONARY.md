@@ -187,7 +187,7 @@
 | Paid at | `paid_at` → `paid_at` | timestamptz | Yes | — | — | UTC instant | I | Capture event instant for success and refunded rows |
 | Failed at | `failed_at` → `failed_at` | timestamptz | Yes | — | — | UTC instant | I | Failure time when recorded |
 | Cancelled at | `cancelled_at` → `cancelled_at` | timestamptz | Yes | — | — | UTC instant | I | Attempt cancellation instant |
-| Refunded at | `refunded_at` → `refunded_at` | timestamptz | Yes | — | — | UTC instant | I | Full reversal instant for disabled-branch comparison only |
+| Refunded at | `refunded_at` → `refunded_at` | timestamptz | Yes | — | — | UTC instant | I | Full reversal instant. Django uses it only for legacy reversals without DD09 |
 | Updated at | `updated_at` → `updated_at` | timestamptz | No | save time | — | UTC instant | I | Last payment save for replay planning |
 
 ### DD09 · Confirmed customer refund

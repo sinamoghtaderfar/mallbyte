@@ -23,7 +23,11 @@
     "captured_payment_order_amount_mismatch": "مغایرت مبلغ پرداخت دریافت‌شده با سفارش",
     "legacy_refunded_payment_without_evidence": "پرداخت بازپرداخت‌شدهٔ قدیمی بدون مدرک",
     "return_refunded_without_verified_evidence": "مرجوعی بازپرداخت‌شده بدون مدرک تأییدشده",
-    "negative_seller_balance": "ماندهٔ منفی فروشنده"
+    "negative_seller_balance": "ماندهٔ منفی فروشنده",
+    "refunded_payment_incomplete_verified_evidence": "پرداخت بازپرداخت‌شده با مدرک تأییدشدهٔ ناقص",
+    "verified_refunds_exceed_captured_amount": "بازپرداخت‌های تأییدشده بیش از مبلغ دریافت‌شده",
+    "invalid_confirmed_refund_evidence": "بازپرداخت‌های تأییدشده با مدرک نامعتبر",
+    "return_refunded_with_incomplete_verified_evidence": "مرجوعی بازپرداخت‌شده با مدرک تأییدشدهٔ ناقص"
   },
   "ledgerKinds": {
     "sale": "فروش",

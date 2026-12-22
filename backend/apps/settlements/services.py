@@ -32,6 +32,17 @@ CENT = Decimal("0.01")
 ZERO = Decimal("0.00")
 
 
+# Return statuses in which post_verified_refund writes a new confirmation.
+# REFUNDED passes the approval check only to reach the replay and "already
+# refunded" handling below; it never receives a new record.
+REFUND_WRITE_RETURN_STATUSES = (
+    ReturnRequest.Status.APPROVED,
+    ReturnRequest.Status.ITEM_RECEIVED,
+    ReturnRequest.Status.INSPECTING,
+    ReturnRequest.Status.REFUND_PENDING,
+)
+
+
 def money(value):
     return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
 
@@ -145,6 +156,29 @@ def seller_balance(seller_id, currency):
     )
 
 
+def refund_line_reversals(allocation, merchandise, *, prior_merchandise=ZERO,
+                          prior_seller_reversal=ZERO, prior_commission_reversal=ZERO):
+    """Seller debit and commission reversal of one refund line: the canonical rule.
+
+    Reversal is proportional to merchandise consideration, never to shipping or
+    tax, rounded half up to the cent and capped at what is left. The refund that
+    exhausts the merchandise takes the remainder, so rounding never drifts.
+    ``apps.settlements.refund_evidence`` re-checks recorded lines against this
+    same rule in SQL; change both together.
+    """
+    merchandise = money(merchandise)
+    remaining_seller = money(allocation.seller_payable - money(prior_seller_reversal))
+    remaining_commission = money(allocation.commission - money(prior_commission_reversal))
+    if allocation.merchandise_net == 0:
+        return ZERO, ZERO
+    if money(prior_merchandise) + merchandise == allocation.merchandise_net:
+        return remaining_seller, remaining_commission
+    return (
+        min(money(allocation.seller_payable * merchandise / allocation.merchandise_net), remaining_seller),
+        min(money(allocation.commission * merchandise / allocation.merchandise_net), remaining_commission),
+    )
+
+
 def _refund_replay_matches(existing, payment_id, return_request_id, amount,
                            gateway_reference, currency, lines):
     if (existing.payment_id != payment_id or
@@ -207,13 +241,7 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         raise ValidationError(_("Only captured payments can be refunded."))
     if payment.status == Payment.StatusChoices.REFUNDED and not ConfirmedRefund.objects.filter(payment_id=payment_id).exists():
         raise ValidationError(_("Legacy refunded payment requires manual reconciliation."))
-    if request.status not in (
-        ReturnRequest.Status.APPROVED,
-        ReturnRequest.Status.ITEM_RECEIVED,
-        ReturnRequest.Status.INSPECTING,
-        ReturnRequest.Status.REFUND_PENDING,
-        ReturnRequest.Status.REFUNDED,
-    ):
+    if request.status not in (*REFUND_WRITE_RETURN_STATUSES, ReturnRequest.Status.REFUNDED):
         raise ValidationError(_("Return request has not been approved."))
     if currency.upper() != payment.currency.upper():
         raise ValidationError(_("Refund currency differs from payment currency."))
@@ -261,20 +289,12 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         used_on_return = money(prior.filter(refund__return_request_id=return_request_id).aggregate(v=Sum("customer_amount"))["v"] or ZERO)
         if used_on_return + merch + ship + tax > requested:
             raise ValidationError(_("Refund exceeds approved return-item amount."))
-        # Reversal is proportional to merchandise consideration, never to shipping/tax.
-        # Last refund of all merchandise uses remaining credit to prevent rounding drift.
-        old_reversed = money(prior.aggregate(v=Sum("seller_reversal"))["v"] or ZERO)
-        old_commission = money(prior.aggregate(v=Sum("commission_reversal"))["v"] or ZERO)
-        if a.merchandise_net == 0:
-            seller_debit, commission_reversal = ZERO, ZERO
-        elif used_merch + merch == a.merchandise_net:
-            seller_debit = money(a.seller_payable - old_reversed)
-            commission_reversal = money(a.commission - old_commission)
-        else:
-            seller_debit = money(a.seller_payable * merch / a.merchandise_net)
-            commission_reversal = money(a.commission * merch / a.merchandise_net)
-            seller_debit = min(seller_debit, money(a.seller_payable - old_reversed))
-            commission_reversal = min(commission_reversal, money(a.commission - old_commission))
+        seller_debit, commission_reversal = refund_line_reversals(
+            a, merch,
+            prior_merchandise=used_merch,
+            prior_seller_reversal=prior.aggregate(v=Sum("seller_reversal"))["v"] or ZERO,
+            prior_commission_reversal=prior.aggregate(v=Sum("commission_reversal"))["v"] or ZERO,
+        )
         refund_lines.append((a, merch, ship, tax, seller_debit, commission_reversal))
     refund = ConfirmedRefund.objects.create(
         payment=payment, return_request=request, gateway_reference=gateway_reference,

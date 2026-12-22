@@ -25,6 +25,7 @@ from apps.analytics.serializers import (
 from apps.settlements.monitoring_views import PageQuery, RunInput
 from apps.settlements.payout_views import PayoutEligibilityQuerySerializer
 from apps.settlements.reconciliation_views import BalanceQuerySerializer, ReportQuerySerializer
+from apps.settlements.refund_evidence import REFUND_EVIDENCE_REASONS
 
 
 def _object(properties):
@@ -50,21 +51,41 @@ FINANCIAL_FILTERS = _object({
     "period": TEXT, "start_at": NULLABLE_DATETIME,
     "end_exclusive_at": DATETIME, "timezone": TEXT,
 })
+# "invalid" takes precedence: the row has confirmations that failed validation.
+REFUND_EVIDENCE = {"type": "string", "enum": ["none", "verified", "legacy", "mixed", "invalid"]}
+REFUND_EVIDENCE_REASON_COUNTS = _object(dict.fromkeys(REFUND_EVIDENCE_REASONS, INTEGER))
+# One shape for currency, daily and provider rows. Payment counts are distinct
+# within a row and are not additive across rows; amounts and event counts are.
+# invalid_* fields are recorded values of failed evidence, never refunds.
 CASH_VALUES = {
     "captured_amount": MONEY, "refunded_amount": MONEY, "net_cash_flow": MONEY,
-    "captured_payments_count": INTEGER, "refunded_payments_count": INTEGER,
+    "captured_payments_count": INTEGER, "refunded_payments_count": INTEGER, "refund_events_count": INTEGER,
+    "verified_refunded_amount": MONEY, "verified_refund_events_count": INTEGER,
+    "verified_refunded_payments_count": INTEGER,
+    "legacy_refunded_amount": MONEY, "legacy_refunded_payments_count": INTEGER,
+    "invalid_refund_evidence_amount": MONEY, "invalid_refund_events_count": INTEGER,
+    "invalid_refund_payments_count": INTEGER,
+    "refund_evidence": REFUND_EVIDENCE,
 }
 FINANCIAL_RESPONSE = _object({
-    "metric_contract_version": INTEGER,
+    "metric_contract_version": {"type": "integer", "enum": [2]},
     "filters": FINANCIAL_FILTERS,
     "currencies": _array(_object({"currency": TEXT, **CASH_VALUES})),
     "data_quality": _object({
         "has_warnings": BOOLEAN, "completed_payments_without_paid_at": INTEGER,
         "refunded_payments_without_refunded_at": INTEGER, "payment_order_amount_mismatches": INTEGER,
-        "orders_with_multiple_captured_payments": INTEGER, "scope": TEXT,
+        "orders_with_multiple_captured_payments": INTEGER,
+        "refunded_payments_without_verified_refund": INTEGER,
+        "refunded_payments_with_incomplete_verified_refund": INTEGER,
+        "payments_with_verified_refunds_exceeding_capture": INTEGER,
+        "invalid_confirmed_refund_evidence": INTEGER,
+        "invalid_refund_evidence_reasons": REFUND_EVIDENCE_REASON_COUNTS, "scope": TEXT,
     }),
     "accounting_notes": _object({
         "metric_type": TEXT, "capture_date_field": TEXT, "refund_date_field": TEXT,
+        "legacy_refund_date_field": TEXT, "refund_evidence_policy": TEXT,
+        "legacy_refunds_verified": BOOLEAN, "settlement_ledger_enabled": BOOLEAN,
+        "refund_evidence_validation": TEXT, "independently_certified": BOOLEAN,
         "full_refunds_supported": BOOLEAN, "partial_refunds_supported": BOOLEAN,
         "platform_profit_calculated": BOOLEAN, "tax_and_fee_adjustments_included": BOOLEAN,
     }),
@@ -217,7 +238,12 @@ RECONCILIATION_RESPONSE = _object({
             "sale_credit_snapshot_mismatch", "refund_total_allocation_mismatch", "refund_missing_or_incorrect_seller_debit",
             "payout_missing_or_incorrect_seller_debit", "captured_payment_order_amount_mismatch",
             "legacy_refunded_payment_without_evidence", "return_refunded_without_verified_evidence",
+            "refunded_payment_incomplete_verified_evidence", "verified_refunds_exceed_captured_amount",
+            "return_refunded_with_incomplete_verified_evidence",
         ), SAMPLE_FINDING),
+        "invalid_confirmed_refund_evidence": _object({
+            "count": INTEGER, "sample_ids": _array(INTEGER), "reasons": REFUND_EVIDENCE_REASON_COUNTS,
+        }),
         "duplicate_sale_credits_per_allocation": GROUP_FINDING, "negative_seller_balance": NEGATIVE_FINDING,
     }),
     "notes": _array(TEXT),
@@ -229,8 +255,19 @@ STATEMENT_RESPONSE = _object({
     "notice": TEXT,
 })
 SETTLEMENT_ALERTS_RESPONSE = _object({
-    **dict.fromkeys(("paid_orders_missing_item_snapshots", "legacy_refunded_payments_without_verified_refund", "returns_marked_refunded_without_verified_payment", "approved_returns_waiting_for_confirmed_refund", "confirmed_refund_events"), INTEGER),
+    **dict.fromkeys((
+        "paid_orders_missing_item_snapshots", "legacy_refunded_payments_without_verified_refund",
+        "refunded_payments_with_incomplete_verified_refund", "returns_marked_refunded_without_verified_payment",
+        "approved_returns_waiting_for_confirmed_refund", "returns_awaiting_verified_refund", "confirmed_refund_events",
+        "returns_refunded_with_incomplete_verified_evidence", "invalid_confirmed_refund_events",
+    ), INTEGER),
     "seller_balances_below_zero": _array(_object({"seller_id": INTEGER, "currency": TEXT, "balance": MONEY})),
+    "seller_balances_below_zero_count": INTEGER,
+    "seller_balances_below_zero_limit": INTEGER,
+    "seller_balances_below_zero_truncated": BOOLEAN,
+    "returns_awaiting_verified_refund_by_status": _object(
+        dict.fromkeys(("approved", "waiting_for_item", "item_received", "inspecting", "refund_pending"), INTEGER),
+    ),
 })
 READINESS_RESPONSE = _object({
     **dict.fromkeys(("order_items_missing_snapshots", "captured_payments_without_any_seller_sale_ledger", "paid_orders_with_missing_item_allocations"), INTEGER),

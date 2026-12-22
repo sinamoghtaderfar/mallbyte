@@ -1,6 +1,10 @@
 """CSV export builders for analytics reports."""
 
-from django.db.models import Sum
+from datetime import timedelta
+
+from django.db.models import Count, IntegerField, OuterRef, Subquery, Sum
+from django.db.models.functions import Coalesce
+from django.utils import timezone
 
 from apps.analytics.services.common import filter_by_date_range, get_date_range, get_scheduled_report_date_range, money
 from apps.common.exports import safe_spreadsheet_value
@@ -9,6 +13,8 @@ from apps.payments.models import Payment
 from apps.products.models import Product
 from apps.returns.models import ReturnRequest
 from apps.reviews.models import ProductReview
+from apps.settlements.models import ConfirmedRefund
+from apps.settlements.refund_evidence import money_sum, valid_refund_ids
 from apps.support.models import SupportTicket
 
 
@@ -18,10 +24,14 @@ def safe_csv_value(value):
 
 
 def build_csv_export_data(*, report, period="month", start_date=None, end_date=None, scheduled=False, at=None):
+    # One generation instant per export. Rolling ranges end at it, scheduled
+    # reports derive their calendar boundaries from it, and the payments
+    # export also bounds an all-time cohort and its refund evidence with it.
+    generated_at = at or timezone.now()
     if scheduled:
-        start_at, end_at = get_scheduled_report_date_range(period, at=at)
+        start_at, end_at = get_scheduled_report_date_range(period, at=generated_at)
     else:
-        start_at, end_at = get_date_range(period=period, start_date=start_date, end_date=end_date)
+        start_at, end_at = get_date_range(period=period, start_date=start_date, end_date=end_date, at=generated_at)
 
     if report == "sales":
         return build_sales_export(start_at, end_at)
@@ -30,7 +40,10 @@ def build_csv_export_data(*, report, period="month", start_date=None, end_date=N
         return build_orders_export(start_at, end_at)
 
     if report == "payments":
-        return build_payments_export(start_at, end_at)
+        # An all-time payments export is a snapshot as of generation, so its
+        # cohort ends there too; other reports keep their open end.
+        end_at = end_at or generated_at
+        return build_payments_export(start_at, end_at, refund_cutoff=payments_refund_cutoff(end_at))
 
     if report == "products":
         return build_products_export()
@@ -49,6 +62,17 @@ def build_csv_export_data(*, report, period="month", start_date=None, end_date=N
         "headers": [],
         "rows": [],
     }
+
+
+def payments_refund_cutoff(end_at):
+    """Exclusive cutoff for cumulative refund evidence in a payments export.
+
+    The cohort range ends inclusively at ``end_at`` (the last instant of a
+    calendar range, or the generation instant of a rolling or all-time
+    export), so the exclusive cutoff is the next instant: a confirmation at
+    exactly ``end_at`` is included, like a payment created at ``end_at``.
+    """
+    return end_at + timedelta(microseconds=1)
 
 
 def build_sales_export(start_at, end_at):
@@ -156,11 +180,36 @@ def build_orders_export(start_at, end_at):
     }
 
 
-def build_payments_export(start_at, end_at):
+def build_payments_export(start_at, end_at, *, refund_cutoff):
+    """Payments created in the range, with their refund evidence up to a cutoff.
+
+    Rows remain a payment creation cohort. ``cumulative_confirmed_refund_amount``
+    is the total of valid verified confirmations of each payment with
+    ``confirmed_at`` before ``refund_cutoff`` (exclusive), whenever they were
+    confirmed relative to the cohort range. It is not refund cash flow of the
+    period, and late or backdated confirmations can change a rerun.
+    ``invalid_refund_evidence_events`` counts confirmations before the cutoff
+    that failed validation (apps.settlements.refund_evidence); when it is not
+    zero the validated amount is not complete evidence for that payment.
+    """
+    before_cutoff = ConfirmedRefund.objects.filter(payment_id=OuterRef("pk"), confirmed_at__lt=refund_cutoff)
     payments = Payment.objects.select_related(
         "order",
         "user",
-    ).all()
+    ).annotate(
+        cumulative_confirmed_refund_amount=money_sum(
+            before_cutoff.filter(pk__in=valid_refund_ids()), "payment_id", "amount",
+        ),
+        invalid_refund_evidence_events=Coalesce(
+            Subquery(
+                before_cutoff.exclude(pk__in=valid_refund_ids()).order_by().values("payment_id")
+                .annotate(n=Count("pk")).values("n")[:1],
+                output_field=IntegerField(),
+            ),
+            0,
+        ),
+    )
+    cutoff_value = refund_cutoff.isoformat()
 
     payments = filter_by_date_range(
         payments,
@@ -185,6 +234,9 @@ def build_payments_export(start_at, end_at):
         "cancelled_at",
         "refunded_at",
         "created_at",
+        "cumulative_confirmed_refund_amount",
+        "confirmed_refund_cutoff_exclusive_at",
+        "invalid_refund_evidence_events",
     ]
 
     rows = [
@@ -204,6 +256,9 @@ def build_payments_export(start_at, end_at):
             payment.cancelled_at.isoformat() if payment.cancelled_at else "",
             payment.refunded_at.isoformat() if payment.refunded_at else "",
             payment.created_at.isoformat(),
+            money(payment.cumulative_confirmed_refund_amount),
+            cutoff_value,
+            payment.invalid_refund_evidence_events,
         ]
         for payment in payments.order_by("-created_at")
     ]
