@@ -1,5 +1,7 @@
 # Runtime security maintenance
 
+**23 December 2026.** The backend pins [sqlparse 0.6.1](https://pypi.org/project/sqlparse/0.6.1/), the final upstream release. It fixes [GHSA-xmww-55xg-h3vc](https://github.com/advisories/GHSA-xmww-55xg-h3vc) in PHP snippet generation. Django 5.2.20 requires sqlparse 0.3.1 or later. No PHP generation path was found in the application. Track Django compatibility and any future advisories given the end of upstream maintenance. The strict production audit still flags [Pillow 13.0.0](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). Keep that remediation separate.
+
 **15 December 2026.** The [backend pins](../requirements/base.txt) now specify Django 5.2.20 and DRF 3.18.3. The [frontend lockfile](../../frontend/package-lock.json) resolves the TypeScript ESLint parser to 8.76.0 and the nested `typescript-estree` minimatch dependency to 11.0.13. The earlier override is absent. These are resolved versions, not a new advisory scan. See [audit evidence](../../DOCUMENTATION_AUDIT_REPORT.md).
 
 ## Historical backend maintenance
