@@ -11,16 +11,42 @@ test("system appearance follows the OS and explicit selection survives refresh a
   await expect(selector).toHaveValue("system");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(html).toHaveAttribute("data-theme", "light");
-  await selector.focus();
-  await page.keyboard.press("Home");
-  await page.keyboard.press("ArrowDown");
+  await expect(selector).toBeEnabled();
+  await selector.press("Home");
+  await selector.press("ArrowDown");
   await expect(selector).toHaveValue("dark");
+  await expect(html).toHaveAttribute("data-appearance", "dark");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("mallbyte.appearance"))).toBe("dark");
   await page.reload();
+  await expect(html).toHaveAttribute("data-appearance", "dark");
   await expect(html).toHaveAttribute("data-theme", "dark");
   await page.getByRole("link", { name: "Back to store" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", "#141312");
+});
+
+test("the appearance control only accepts input after hydration", async ({ page }) => {
+  await installApiMocks(page, {});
+  let resume!: () => void;
+  const gate = new Promise<void>(resolve => { resume = resolve; });
+  await page.route("**/_next/static/**/*.js*", async route => {
+    await gate;
+    await route.continue();
+  });
+  const control = page.getByRole("combobox", { name: "Appearance" });
+  try {
+    await page.goto("/auth", { waitUntil: "commit" });
+    await expect(control).toBeVisible();
+    await expect(control).toBeDisabled();
+    expect(await page.evaluate(() => localStorage.getItem("mallbyte.appearance"))).toBeNull();
+  } finally {
+    resume();
+  }
+  await expect(control).toBeEnabled();
+  await control.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-appearance", "dark");
 });
 
 test("saved appearance is applied before hydration and changes synchronize between tabs", async ({ page, context }) => {
