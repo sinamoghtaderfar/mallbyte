@@ -77,7 +77,7 @@ class PaymentIntegrityTests(APITestCase):
 
         OrderItem.objects.create(
             order=self.order,
-            product=self.product,
+            product=self.product, checkout_seller_id=self.product.seller_id,
             warehouse=self.warehouse,
             quantity=2,
             unit_price=Decimal("100000"),
@@ -298,3 +298,10 @@ class PaymentIntegrityTests(APITestCase):
         self.stock.refresh_from_db()
         self.assertEqual(self.stock.quantity, 10)
         self.assertEqual(self.stock.reserved_quantity, 2)
+
+    def test_payment_fulfills_historical_seller_after_transfer(self):
+        attempt = self.create_payment()
+        self.assertEqual(attempt.status_code, 201)
+        Product.objects.filter(pk=self.product.pk).update(seller=self.customer)
+        self.assertEqual(self.mark_success(attempt.data["id"]).status_code, 200)
+        self.assertEqual(self.order.seller_fulfillments.get().seller_id, self.admin.pk)

@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from apps.orders.models import Order
+from apps.payments.models import Payment
 
 
 @shared_task(name="apps.orders.tasks.expire_pending_orders")
@@ -13,6 +14,8 @@ def expire_pending_orders(batch_size=100):
         status=Order.StatusChoices.PENDING_PAYMENT,
         payment_status__in=[Order.PaymentStatusChoices.UNPAID, Order.PaymentStatusChoices.FAILED],
         reservation_expires_at__lte=timezone.now(),
+    ).exclude(
+        payments__events__event_type__in=Payment.CAPTURE_RECEIPTS,
     ).order_by("reservation_expires_at", "pk").values_list("pk", flat=True)[:batch_size]
     expired = 0
     for order_id in list(candidates):

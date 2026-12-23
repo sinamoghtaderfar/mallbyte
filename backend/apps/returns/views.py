@@ -8,6 +8,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.orders.ownership import can_access_seller_history, seller_items
 from apps.rbac.commerce import can_manage
 from apps.returns.models import ReturnAttachment, ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.returns.serializers import (
@@ -87,7 +88,7 @@ class ReturnRequestViewSet(
 
     @staticmethod
     def _require_seller(user):
-        if not getattr(user, "is_seller", False):
+        if not can_access_seller_history(user):
             raise PermissionDenied(_("Only sellers can access seller returns."))
 
     def create(self, request, *args, **kwargs):
@@ -113,21 +114,25 @@ class ReturnRequestViewSet(
     def _get_seller_return_queryset(self):
         seller_id = self.request.user.pk
         own_items = (
-            ReturnItem.objects.filter(order_item__product__seller_id=seller_id)
+            ReturnItem.objects.filter(
+                order_item__in=seller_items(seller_id),
+                order_item__order_id=F("return_request__order_id"),
+                return_request__customer_id=F("return_request__order__user_id"),
+            )
             .select_related("order_item")
             .order_by("pk")
         )
         own_attachments = (
             ReturnAttachment.objects.filter(
-                return_item__order_item__product__seller_id=seller_id,
+                return_item__in=own_items,
+                return_item__return_request_id=F("return_request_id"),
                 uploaded_by_id=F("return_request__customer_id"),
             )
             .order_by("-created_at")
         )
         return (
             ReturnRequest.objects.select_related("customer", "order", "reviewed_by")
-            .filter(items__order_item__product__seller_id=seller_id)
-            .distinct()
+            .filter(pk__in=own_items.values("return_request_id"))
             .prefetch_related(
                 Prefetch("items", queryset=own_items, to_attr="seller_visible_items"),
                 Prefetch(

@@ -13,7 +13,7 @@ Before this change, [`get_financial_cashflow`](../apps/analytics/financial.py) a
 
 `ConfirmedRefund` rows exist independently of the flag. [`post_verified_refund`](../apps/settlements/services.py) does not check it, records created while the flag was enabled remain after it is disabled, and the [demo fixture](../apps/analytics/marketplace_demo/fixture.py) posts verified partial refunds with the flag at its default. On the default demo dataset, 34,734,500 IRR of verified refunds were missing from platform cash flow.
 
-The flag gates the *production* of evidence: checkout snapshots ([`orders/serializers.py`](../apps/orders/serializers.py)), seller ledger posting on capture ([`Payment.mark_success`](../apps/payments/models.py)), the signed confirmation bridge ([`gateway_bridge.py`](../apps/settlements/gateway_bridge.py)), the demo gateway and payout eligibility. Those uses are unchanged.
+The ledger flag gates checkout snapshots, seller posting on capture, refund and payout bridge processing, the demo gateway and the existing payout policy. The [signed capture bridge](../apps/settlements/gateway_bridge.py) preserves a matching receipt independently of posting. With posting disabled it returns 503 without consuming inventory or recognizing a sale. See [capture exceptions](HISTORICAL_SELLER_OWNERSHIP.md#pending-orders-and-capture-exceptions).
 
 ## Recognition rules
 
@@ -68,7 +68,7 @@ Migration for consumers:
 
 ## Evidence validation
 
-[`post_verified_refund`](../apps/settlements/services.py) is the only writer of `ConfirmedRefund` and checks the payment, return, amounts, item allocations and seller reversals before it writes. A record can still arrive through a direct write, restore, import or manual correction. [`apps/settlements/refund_evidence.py`](../apps/settlements/refund_evidence.py) re-checks the same invariants on read and is the single definition used by cash flow, daily series, provider rows, data quality, the reconciliation report, settlement alerts, `mark_return_refunded` and the payments CSV.
+[`post_verified_refund`](../apps/settlements/services.py) is the only writer of `ConfirmedRefund` and checks the payment, return, amounts, item allocations and seller reversals before it writes. A record can still arrive through a direct write, restore, import or manual correction. [`apps/settlements/refund_evidence.py`](../apps/settlements/refund_evidence.py) re-checks the same invariants on read and is the single definition used by cash flow, daily series, provider rows, data quality, the reconciliation report, settlement alerts, `mark_return_refunded`, the payments CSV, allocated seller merchandise reversals and seller ledger disclosure. See [seller evidence and coverage](HISTORICAL_SELLER_OWNERSHIP.md#seller-merchandise-evidence) for the seller-facing status and legacy conventions.
 
 Evidence classes:
 
@@ -187,7 +187,7 @@ Regression coverage: [`test_refund_evidence_validation.py`](../apps/settlements/
 ## Remaining limitations
 
 - The payment summary in [`services/summaries.py`](../apps/analytics/services/summaries.py) remains a status summary of payments created in the window; its `refunded_amount` is the amount of payments currently in status `refunded`, not a cash outflow.
-- Seller analytics still uses current product ownership for legacy order items without snapshots (documented in its `accounting_notes`). If a product's owner changed, the new owner would see the earlier owner's unsnapshotted sales. No current code path changes `Product.seller`; this is tracked as a separate security remediation, not part of this change. A snapshotted order whose payment was refunded without confirmations would show no seller refund; no current code path produces that state, and the reconciliation report flags the header.
+- [Historical seller ownership](HISTORICAL_SELLER_OWNERSHIP.md) now gates merchandise and statement visibility separately. Its additive migration changes attribution access and leaves the platform cash-flow calculations above intact. A snapshotted order whose payment was refunded without confirmations would show no seller refund; no current code path produces that state, and the reconciliation report flags the header.
 - Legacy reversals cannot reveal partial amounts, components or timing. They remain unverified until trusted evidence is reconciled.
 - Validation compares records with each other, not with processor or bank statements. A fabricated record that satisfies every invariant is valid evidence; only external reconciliation can detect it.
 - A captured payment whose valid confirmations cover the full amount but whose header is still `success` is not flagged; `post_verified_refund` updates the header in the same transaction, so this state needs a direct write.

@@ -13,9 +13,10 @@ from apps.payments.models import Payment
 from apps.products.models import Category, Product
 from apps.rbac.models import Role
 from apps.rbac.utils import assign_role
-from apps.returns.models import ReturnRequest
+from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.settlements.models import ConfirmedRefund, RefundAllocation
-from apps.settlements.services import build_order_allocations
+from apps.settlements.services import build_order_allocations, post_captured_payment, post_verified_refund
+from apps.settlements.tests.refund_evidence_helpers import workflow_history
 
 
 class FinancialSnapshotAnalyticsTests(APITestCase):
@@ -46,7 +47,7 @@ class FinancialSnapshotAnalyticsTests(APITestCase):
             province="Tehran", city="Tehran", address="Test", postal_code="1234567890",
         )
         self.item = OrderItem.objects.create(
-            order=self.order, product=self.product, quantity=1, unit_price=Decimal("100"),
+            order=self.order, product=self.product, checkout_seller_id=self.product.seller_id, quantity=1, unit_price=Decimal("100"),
             product_name="Original Product", product_sku="SNAP-SKU",
         )
         self.allocation = build_order_allocations(self.order)[0]
@@ -65,7 +66,7 @@ class FinancialSnapshotAnalyticsTests(APITestCase):
         self.assertEqual(report["currencies"][0]["gross_merchandise_value"], "100.00")
         self.assertEqual(report["currencies"][0]["net_merchandise_value"], "100.00")
 
-    def test_partial_refund_is_counted_even_when_payment_remains_success(self):
+    def test_unsubstantiated_legacy_refund_is_withheld(self):
         ret = ReturnRequest.objects.create(
             order=self.order, customer=self.customer,
             status=ReturnRequest.Status.APPROVED,
@@ -82,6 +83,30 @@ class FinancialSnapshotAnalyticsTests(APITestCase):
             customer_shipping=0, customer_tax=0,
             seller_reversal=27, commission_reversal=3,
         )
+        report = get_seller_analytics(seller_id=self.seller.pk, period="month")
+        self.assertEqual(report["accounting_notes"]["refund_evidence"], "incomplete")
+        self.assertEqual(report["currencies"][0]["refunded_merchandise_value"], "0.00")
+
+    def test_partial_refund_is_counted_even_when_payment_remains_success(self):
+        post_captured_payment(self.payment)
+        ret = ReturnRequest.objects.create(
+            order=self.order, customer=self.customer, status=ReturnRequest.Status.APPROVED,
+            requested_resolution=ReturnRequest.RequestedResolution.REFUND,
+            total_requested_amount=30, total_approved_amount=30,
+        )
+        ReturnItem.objects.create(
+            return_request=ret, order_item=self.item, quantity=1, requested_refund_amount=30,
+            approved_refund_amount=30, status=ReturnItem.ItemStatus.APPROVED,
+        )
+        for old, new in workflow_history(ret.status):
+            ReturnStatusHistory.objects.create(return_request=ret, old_status=old, new_status=new)
+        post_verified_refund(
+            payment_id=self.payment.pk, return_request_id=ret.pk, gateway_reference="SNAP-REF-1",
+            idempotency_key="snapshot-refund-1", currency="IRR", confirmed_amount=30,
+            lines=[{"order_item_id": self.item.pk, "merchandise": "30.00"}], confirmed_at=timezone.now(),
+        )
+        self.payment.refresh_from_db()
+        self.assertEqual(self.payment.status, Payment.StatusChoices.SUCCESS)
         report = get_seller_analytics(seller_id=self.seller.pk, period="month")
         currency = report["currencies"][0]
         self.assertEqual(currency["refunded_merchandise_value"], "30.00")

@@ -33,6 +33,11 @@ msgstr "Yalnızca bekleyen gönderiler hazır olarak işaretlenebilir."
 
 #: apps/shipping/models.py
 #: apps/shipping/serializers.py
+msgid "Order item ownership needs review."
+msgstr "Sipariş kaleminin hangi satıcıya ait olduğu incelenmelidir."
+
+#: apps/shipping/models.py
+#: apps/shipping/serializers.py
 msgid "Shipment cannot be delivered from this status."
 msgstr "Gönderi bu durumdayken teslim edildi olarak işaretlenemez."
 

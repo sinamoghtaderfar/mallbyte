@@ -41,10 +41,6 @@ msgstr "Komisyon oranı 0 ile 100 arasında olmalıdır."
 msgid "Confirmed payout debit"
 msgstr "Onaylanmış ödeme aktarımı borcu"
 
-#: apps/settlements/gateway_bridge.py
-msgid "Conflicting capture reference"
-msgstr "Çakışan tahsilat referansı"
-
 #: apps/settlements/services.py
 msgid "Conflicting payout idempotency key."
 msgstr "Ödeme aktarımı için çakışan idempotency anahtarı."
@@ -72,10 +68,6 @@ msgstr "İndirim ara toplamı aşıyor."
 #: apps/settlements/services.py
 msgid "Duplicate external payout reference."
 msgstr "Yinelenen harici ödeme aktarımı referansı."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Duplicate gateway capture reference"
-msgstr "Yinelenen ödeme sağlayıcısı tahsilat referansı"
 
 #: apps/settlements/services.py
 msgid "Duplicate processor refund reference."
@@ -158,20 +150,16 @@ msgid "Order already contains financial snapshots; snapshots are immutable."
 msgstr "Sipariş zaten finansal anlık görüntüler içeriyor; anlık görüntüler değiştirilemez."
 
 #: apps/settlements/services.py
+msgid "Order item ownership needs review."
+msgstr "Sipariş kaleminin hangi satıcıya ait olduğu incelenmelidir."
+
+#: apps/settlements/services.py
 msgid "Order snapshot currency differs from payment currency."
 msgstr "Sipariş anlık görüntüsünün para birimi ödeme para biriminden farklı."
 
 #: apps/settlements/services.py
 msgid "Order total does not reconcile with components."
 msgstr "Sipariş toplamı bileşenleriyle uyuşmuyor."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment cannot be captured from current state"
-msgstr "Ödeme mevcut durumundan tahsil edilemez"
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment currency/amount mismatch"
-msgstr "Ödeme para birimi veya tutarı uyuşmuyor"
 
 #: apps/settlements/gateway_bridge.py
 msgid "Payment provider mismatch"
@@ -252,6 +240,11 @@ msgstr "Satıcı onaylanmadı"
 #: apps/settlements/demo_gateway.py
 msgid "Seller is not approved."
 msgstr "Satıcı onaylanmadı."
+
+#: apps/settlements/ownership.py
+#: apps/settlements/services.py
+msgid "Statement unavailable."
+msgstr "Hesap ekstresi kullanılamıyor."
 
 #: apps/settlements/services.py
 msgid "This return is already refunded."

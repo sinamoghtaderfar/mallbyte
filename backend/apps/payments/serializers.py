@@ -176,6 +176,13 @@ class PaymentCreateSerializer(serializers.Serializer):
         default=Payment.ProviderChoices.MOCK,
     )
 
+    def get_fields(self):
+        fields = super().get_fields()
+        user = getattr(self.context.get("request"), "user", None)
+        if not user or not user.is_authenticated or not can_manage(user, "payments"):
+            fields["order"].queryset = Order.objects.filter(user_id=getattr(user, "pk", None))
+        return fields
+
     def validate_order(self, order):
         request = self.context["request"]
         user = request.user
@@ -195,6 +202,9 @@ class PaymentCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 _("This order is no longer awaiting payment.")
             )
+
+        if Payment.capture_needs_review(order) or Payment.pending_capture_reviews(order).exists():
+            raise serializers.ValidationError(_("Payment requires reconciliation."))
 
         if order.total_amount <= 0:
             raise serializers.ValidationError(_("Order total must be greater than zero."))

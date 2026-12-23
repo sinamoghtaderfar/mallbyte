@@ -90,13 +90,52 @@ class CommercePermissionTests(APITestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.post(url, body, format="json").status_code, expected)
 
+    def test_seller_cannot_resolve_foreign_order_and_return_ids_on_writes(self):
+        from apps.returns.serializers import ReturnRequestCreateSerializer
+        from apps.support.serializers import SupportTicketSerializer
+
+        self.operator.is_seller = True
+        self.operator.save(update_fields=["is_seller"])
+        context = {"request": SimpleNamespace(user=self.operator)}
+        for order, line, claim in (
+            (self.order.pk, self.item.pk, self.claim.pk),
+            (self.order.pk + 100, self.item.pk + 100, self.claim.pk + 100),
+        ):
+            payment = PaymentCreateSerializer(data={"order": order}, context=context)
+            self.assertFalse(payment.is_valid())
+            self.assertEqual(payment.errors["order"][0].code, "does_not_exist")
+            request = ReturnRequestCreateSerializer(
+                data={"order": order, "items": [{"order_item": line, "quantity": 1}]}, context=context,
+            )
+            self.assertFalse(request.is_valid())
+            self.assertEqual(request.errors["order"][0].code, "does_not_exist")
+            self.assertEqual(request.errors["items"][0]["order_item"][0].code, "does_not_exist")
+            ticket = SupportTicketSerializer(data={"order": order, "return_request": claim}, context=context)
+            self.assertFalse(ticket.is_valid())
+            for key in ("order", "return_request"):
+                self.assertEqual(ticket.errors[key][0].code, "does_not_exist")
+        self.assertEqual(Payment.objects.count(), 1)
+        self.assertEqual(ReturnRequest.objects.count(), 1)
+
     def test_staff_cannot_create_payment_attempt_for_another_customer(self):
         serializer = PaymentCreateSerializer(data={"order": self.order.pk}, context={"request": SimpleNamespace(user=self.staff)})
         self.assertFalse(serializer.is_valid())
 
-    def test_nonstaff_payment_manager_can_create_other_customer_attempt(self):
+    def test_payment_manager_cannot_override_missing_legacy_ownership(self):
         self.grant("manage_payments")
         serializer = PaymentCreateSerializer(data={"order": self.order.pk}, context={"request": SimpleNamespace(user=self.operator)})
+        self.assertFalse(serializer.is_valid())
+        self.assertEqual(serializer.errors["order"][0].code, "invalid")
+        self.assertEqual(self.order.payments.count(), 1)
+
+    @override_settings(SETTLEMENTS_LEDGER_ENABLED=False)
+    def test_nonstaff_payment_manager_can_create_other_customer_attempt(self):
+        self.grant("manage_payments")
+        order = Order.objects.create(user=self.owner, subtotal=100)
+        OrderItem.objects.create(
+            order=order, product=self.product, checkout_seller=self.owner, quantity=1, unit_price=100,
+        )
+        serializer = PaymentCreateSerializer(data={"order": order.pk}, context={"request": SimpleNamespace(user=self.operator)})
         self.assertTrue(serializer.is_valid(), serializer.errors)
         self.assertEqual(serializer.save().user_id, self.owner.pk)
 

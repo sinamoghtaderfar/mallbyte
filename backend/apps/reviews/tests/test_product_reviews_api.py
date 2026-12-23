@@ -287,6 +287,30 @@ class ProductReviewAPITests(APITestCase):
 
         self.assertIn(approved_review.pk, ids)
         self.assertNotIn(pending_review.pk, ids)
+        public = next(item for item in items if item["id"] == approved_review.pk)
+        self.assertIsNone(public["order_item"])
+        self.assertIsNone(public["customer"])
+        self.assertEqual(public["customer_display"], "")
+        self.assertIsNone(public["approved_by_display"])
+        from drf_spectacular.generators import SchemaGenerator
+
+        schema = SchemaGenerator().get_schema(public=True)
+        field = schema["components"]["schemas"]["ProductReview"]["properties"]["approved_by_display"]
+        self.assertEqual(field["type"], "string")
+        self.assertTrue(field.get("nullable"), field)
+
+        self.other_customer.is_seller = True
+        self.other_customer.save(update_fields=["is_seller"])
+        Product.objects.filter(pk=self.product.pk).update(seller=self.other_customer)
+        detail = reverse("product-review-detail", args=[approved_review.pk])
+        self.client.force_authenticate(self.other_customer)
+        successor = self.client.get(detail)
+        self.assertEqual(successor.status_code, 200)
+        self.assertIsNone(successor.data["order_item"])
+        self.assertIsNone(successor.data["customer"])
+        self.assertTrue(successor.data["is_verified_purchase"])
+        self.client.force_authenticate(self.customer)
+        self.assertEqual(self.client.get(detail).data["order_item"], self.order_item.pk)
 
     def test_customer_can_see_approved_reviews_and_own_pending_reviews(self):
         approved_review = ProductReview.objects.create(

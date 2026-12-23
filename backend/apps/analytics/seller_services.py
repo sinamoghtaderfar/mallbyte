@@ -1,21 +1,18 @@
-"""Seller-scoped merchandise analytics with immutable snapshots and legacy fallback.
-
-NOT settlement/profit. Snapshot totals include checkout discounts and verified
-partial merchandise refunds. Older unsnapshotted records use historical legacy
-semantics; they must be migrated before trustworthy historical ownership reports.
-"""
+"""Merchandise from attributable lines. Financial coverage is independent of ownership."""
 from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import OuterRef, Subquery
+from django.db.models import Exists, F, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from apps.analytics.financial import CAPTURED_STATUSES, format_money, get_financial_window
-from apps.orders.models import OrderItem
+from apps.orders.ownership import seller_items
 from apps.payments.models import Payment
 from apps.products.models import Product
-from apps.settlements.models import ItemAllocation, RefundAllocation
+from apps.returns.models import ReturnItem
+from apps.settlements.models import ConfirmedRefund, ItemAllocation, RefundAllocation
+from apps.settlements.refund_evidence import invalid_confirmed_refunds, valid_refund_ids
 
 ZERO = Decimal("0")
 
@@ -68,6 +65,37 @@ def _in_window(at, window):
     )
 
 
+def _refund_exceptions(owned, window):
+    """Classify confirmations without requiring any refund allocation to exist.
+
+    Return items on the actual order take precedence over a misdirected
+    allocation. Without those, use only a line on the same payment and order.
+    If neither exists, withhold certainty without assigning a refund to anyone.
+    """
+    returns = ReturnItem.objects.filter(
+        return_request_id=OuterRef("return_request_id"),
+        order_item__order_id=OuterRef("return_request__order_id"),
+    )
+    lines = RefundAllocation.objects.filter(
+        refund_id=OuterRef("pk"), allocation__order_item__order_id=OuterRef("return_request__order_id"),
+    )
+    confirmations = ConfirmedRefund.objects.filter(
+        return_request__order_id__in=owned.values("order_id"),
+        confirmed_at__lt=window.end_exclusive_at,
+    )
+    if window.start_at is not None:
+        confirmations = confirmations.filter(confirmed_at__gte=window.start_at)
+
+    linked = Exists(returns.filter(order_item__in=owned))
+    fallback = ~Exists(returns) & Q(payment__order_id=F("return_request__order_id"))
+    own_line = Exists(lines.filter(allocation__order_item__in=owned))
+    relevant = confirmations.filter(linked | (fallback & (own_line | ~Exists(lines))))
+    # At most two booleans. No other seller's IDs, values or diagnostics.
+    return set(invalid_confirmed_refunds(relevant).annotate(
+        attributable=linked | own_line,
+    ).order_by().values_list("attributable", flat=True).distinct())
+
+
 def get_seller_analytics(*, seller_id, period="month", start_date=None,
                          end_date=None, dimension="dashboard", limit=10):
     window = get_financial_window(
@@ -101,8 +129,9 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
         status__in=CAPTURED_STATUSES,
         paid_at__isnull=False,
     ).order_by("paid_at", "pk")
+    owned = seller_items(seller_id)
     snapshots = (
-        ItemAllocation.objects.filter(seller_id=seller_id)
+        ItemAllocation.objects.filter(seller_id=seller_id, order_item__in=owned)
         .annotate(captured_at=Subquery(captures.values("paid_at")[:1]))
         .filter(captured_at__isnull=False, captured_at__lt=window.end_exclusive_at)
     )
@@ -115,10 +144,12 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
              "gross": allocation.gross, "discount": allocation.discount,
              "quantity": allocation.quantity}, allocation.captured_at, kind="sale")
 
-    # Verified refunds are item-level and can be partial. They use original
-    # ownership, never Product.seller (which can change after a sale).
+    # Monetary projection and the completeness check use the same PR #35
+    # classifier. Only verified own-seller merchandise enters the buckets.
     refunds = RefundAllocation.objects.filter(
         allocation__seller_id=seller_id,
+        allocation__order_item__in=owned,
+        refund_id__in=valid_refund_ids(),
         refund__confirmed_at__lt=window.end_exclusive_at,
     )
     if window.start_at is not None:
@@ -129,11 +160,10 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
              "name": item.product_name, "sku": item.product_sku,
              "refund": line.customer_merchandise}, line.refund.confirmed_at, kind="refund")
 
-    # Historical records created BEFORE ItemAllocation existed. Retain the
-    # previous API behavior for these only, with explicit data-quality notice.
-    legacy = OrderItem.objects.filter(
-        financial_allocation__isnull=True, product__seller_id=seller_id
-    )
+    # Checkout ownership can be recorded even with the financial ledger off.
+    # Only gross and full reversals are known in this mode.
+    unallocated = owned.filter(financial_allocation__isnull=True)
+    limited = False
     for refund in (False, True):
         field = "order__payments__refunded_at" if refund else "order__payments__paid_at"
         statuses = ((Payment.StatusChoices.REFUNDED,) if refund else CAPTURED_STATUSES)
@@ -144,11 +174,12 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
         }
         if window.start_at is not None:
             conditions[f"{field}__gte"] = window.start_at
-        rows = legacy.filter(**conditions).values(
+        rows = unallocated.filter(**conditions).values(
             "product_id", "product_name", "product_sku", "quantity",
             "total_price", "order__payments__currency", field,
         )
         for item in rows.iterator(chunk_size=500):
+            limited = True
             row = {"currency": item["order__payments__currency"],
                    "product_id": item["product_id"],
                    "name": item["product_name"], "sku": item["product_sku"]}
@@ -159,6 +190,14 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
             put(row, item[field], kind="refund" if refund else "sale")
 
     currencies = sorted({key[0] for key in totals})
+    coverage = "limited" if limited else ("allocated" if currencies else "unavailable")
+    exceptions = _refund_exceptions(owned, window)
+    if True in exceptions:
+        evidence = "incomplete"
+    elif exceptions or coverage != "allocated":
+        evidence = "unavailable"
+    else:
+        evidence = "validated"
     result = {
         "metric_contract_version": 2,
         "scope": {"type": "seller", "seller_id": seller_id},
@@ -176,11 +215,13 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
             "metric_type": "order_item_merchandise_value",
             "recognition": "payment.paid_at / confirmed_refund.confirmed_at",
             "discounts_shipping_tax_included": False,
-            "checkout_discounts_in_net": True,
-            "partial_refunds_supported": True,
+            "checkout_discounts_in_net": coverage == "allocated",
+            "partial_refunds_supported": evidence == "validated",
             "seller_payout_or_profit": False,
-            "seller_ownership_source": "checkout_snapshot_with_legacy_fallback",
-            "legacy_records_note": "Unsnapshotted legacy orders use current product ownership; backfill for accurate history.",
+            "seller_ownership_source": "historical_line_snapshots",
+            "legacy_records_note": "Only attributable lines are included. Historical coverage may be incomplete.",
+            "financial_coverage": coverage,
+            "refund_evidence": evidence,
             "refunded_units_note": "Amount-only partial refunds cannot reliably determine refunded unit counts.",
         },
     }

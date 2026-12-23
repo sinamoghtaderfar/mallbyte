@@ -1,7 +1,7 @@
 from django.utils.translation import gettext_lazy
 from rest_framework import permissions
 
-from apps.accounts.models import Seller
+from apps.orders.ownership import can_access_seller_history
 from apps.rbac.utils import has_permission
 
 VIEW_PLATFORM_ANALYTICS = "view_platform_analytics"
@@ -53,12 +53,7 @@ class CanViewSellerAnalytics(AnalyticsPermission):
         user = request.user
         if not super().has_permission(request, view):
             return False
-        if not user.is_seller:
-            return False
-        return Seller.objects.filter(
-            user_id=user.pk,
-            status=Seller.StatusChoices.APPROVED,
-        ).exists()
+        return can_access_seller_history(user)
 
 
 class IsAnalyticsAdmin(CanViewPlatformAnalytics):

@@ -121,7 +121,7 @@ class ReconciliationAPITests(APITestCase):
 
         OrderItem.objects.create(
             order=order,
-            product=self.product,
+            product=self.product, checkout_seller_id=self.product.seller_id,
             quantity=1,
             unit_price=Decimal("100"),
             product_name=f"Item {number}",

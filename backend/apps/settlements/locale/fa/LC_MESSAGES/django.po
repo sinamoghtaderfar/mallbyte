@@ -41,10 +41,6 @@ msgstr "نرخ کارمزد باید بین ۰ تا ۱۰۰ باشد."
 msgid "Confirmed payout debit"
 msgstr "کسر بابت واریز تأییدشده"
 
-#: apps/settlements/gateway_bridge.py
-msgid "Conflicting capture reference"
-msgstr "شناسه برداشت وجه با سابقه موجود تناقض دارد"
-
 #: apps/settlements/services.py
 msgid "Conflicting payout idempotency key."
 msgstr "کلید یکتایی درخواست واریز با درخواست قبلی تناقض دارد."
@@ -72,10 +68,6 @@ msgstr "تخفیف از جمع جزء بیشتر است."
 #: apps/settlements/services.py
 msgid "Duplicate external payout reference."
 msgstr "شناسه خارجی واریز تکراری است."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Duplicate gateway capture reference"
-msgstr "شناسه برداشت وجه درگاه تکراری است"
 
 #: apps/settlements/services.py
 msgid "Duplicate processor refund reference."
@@ -158,20 +150,16 @@ msgid "Order already contains financial snapshots; snapshots are immutable."
 msgstr "سفارش از قبل تصویر مالی دارد؛ تصویرهای مالی تغییرناپذیرند."
 
 #: apps/settlements/services.py
+msgid "Order item ownership needs review."
+msgstr "مالکیت قلم سفارش باید بررسی شود."
+
+#: apps/settlements/services.py
 msgid "Order snapshot currency differs from payment currency."
 msgstr "ارز تصویر مالی سفارش با ارز پرداخت متفاوت است."
 
 #: apps/settlements/services.py
 msgid "Order total does not reconcile with components."
 msgstr "مبلغ کل سفارش با اجزای آن تطبیق ندارد."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment cannot be captured from current state"
-msgstr "پرداخت در وضعیت فعلی قابل برداشت نیست"
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment currency/amount mismatch"
-msgstr "ارز یا مبلغ پرداخت مطابقت ندارد"
 
 #: apps/settlements/gateway_bridge.py
 msgid "Payment provider mismatch"
@@ -252,6 +240,11 @@ msgstr "فروشنده تأیید نشده است"
 #: apps/settlements/demo_gateway.py
 msgid "Seller is not approved."
 msgstr "فروشنده تأیید نشده است."
+
+#: apps/settlements/ownership.py
+#: apps/settlements/services.py
+msgid "Statement unavailable."
+msgstr "صورتحساب در دسترس نیست."
 
 #: apps/settlements/services.py
 msgid "This return is already refunded."

@@ -153,17 +153,20 @@
       "title": "En çok satan ürünler",
       "description": "Brüt ürün değerine göre sıralanır.",
       "line": "<code>{sku}</code> · {count, plural, one {# adet} other {# adet}}",
-      "emptyTitle": "Bu dönemde satış yok",
-      "emptyDescription": "Daha uzun bir dönem deneyin veya ürünlerinizin yayında olduğunu kontrol edin."
+      "emptyTitle": "Gösterilebilecek doğrulanmış satış yok",
+      "emptyDescription": "Başka bir dönem deneyin."
     },
-    "partialRefunds": "Bu arka uç, doğrulanmış kısmi iadeleri satıcı ürün analizlerinde raporlamıyor. Finans API'sindeki iyileştirmeler birleştirilip yayınlanana kadar rakamlar eksik olabilir.",
     "howToRead": {
       "title": "Bu rakamlar nasıl okunur?",
-      "body": "Satıcı ölçümleri, varsa ödeme anındaki sahiplik anlık görüntülerini, eski siparişler için ise önceki yöntemi kullanır. Net ürün değeri ödeme adımındaki indirimleri ve doğrulanmış ürün iadelerini hesaba katar; ancak kâr veya satıcıya ödeme aktarımı DEĞİLDİR. Onaylanmış defter bakiyeleri ve uygunluk için finans sayfasını kullanın."
+      "body": "Bu rapora yalnızca geçmiş satıcı kayıtları tutarlı olan kalemler dahildir. Eski işlemler eksik olabilir. Tutarlar ürünlere aittir. Hesap bakiyeleri için ekstrenize bakın."
     },
     "links": {
       "statement": "Hesap ekstresini görüntüle",
       "manageProducts": "Ürünleri yönet"
-    }
+    },
+    "evidenceUnavailable": "Bu dönem için iade belgeleri kullanılamıyor. Net satışlar, iade toplamları ve grafik dışa aktarımı gösterilmiyor.",
+    "evidenceIncomplete": "İade belgeleri eksik. İnceleme tamamlanana kadar net satışlar, iade toplamları ve grafik dışa aktarımı kullanılamıyor.",
+    "limited": "Yalnızca satıcısı belirlenebilen satışlar gösterilir. Bazı kalemlerde indirim ve iade dağılımı eksik. Net satışlar, iade toplamları ve grafik dışa aktarımı kullanılamıyor.",
+    "unavailable": "Bu dönemde size ait olduğu doğrulanabilen satış veya iade verisi yok. Eksik veri satışların sıfır olduğu anlamına gelmez."
   }
 }

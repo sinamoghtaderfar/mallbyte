@@ -98,11 +98,20 @@ class FinancialOpenAPIContractTests(APITestCase):
                 self.assert_contract(f"/api/analytics/seller/{endpoint}/?period=today", schema)
 
     def test_statements_balances_payout_readiness_and_reconciliation_match_contracts(self):
-        for kind, amount in (("sale", "90.00"), ("payout", "-100.00")):
-            SellerLedgerEntry.objects.create(
-                seller=self.user, currency="IRR", kind=kind, amount=amount,
-                source_key=f"schema:{kind}", occurred_at=timezone.now(),
-            )
+        from apps.settlements.models import ConfirmedPayout
+        from apps.settlements.tests.refund_evidence_helpers import RefundEvidenceBuilder
+
+        builder = RefundEvidenceBuilder()
+        order, _ = builder.order([(builder.product(self.user, price=100), 100)])
+        builder.capture(order, paid_at=timezone.now())
+        payout = ConfirmedPayout.objects.create(
+            seller=self.user, currency="IRR", amount="100.00", external_reference="schema",
+            idempotency_key="schema", confirmed_at=timezone.now(),
+        )
+        SellerLedgerEntry.objects.create(
+            seller=self.user, currency="IRR", kind="payout", amount="-100.00",
+            source_key=f"payout:{payout.pk}", occurred_at=timezone.now(),
+        )
         for endpoint, schema in (
             ("seller/statement/", contracts.STATEMENT_RESPONSE),
             ("admin/balances/", contracts.BALANCE_RESPONSE),

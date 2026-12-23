@@ -154,7 +154,7 @@ class FinancialMonitoringDemoTests(APITestCase):
             postal_code="1234567890",
         )
         OrderItem.objects.create(
-            order=order, product=self.product, quantity=1, unit_price=100
+            order=order, product=self.product, checkout_seller_id=self.product.seller_id, quantity=1, unit_price=100
         )
         payment = Payment.objects.create(
             order=order,

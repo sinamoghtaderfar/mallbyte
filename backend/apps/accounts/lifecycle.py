@@ -2,7 +2,7 @@
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
-from apps.orders.models import SellerOrderFulfillment
+from apps.orders.models import OrderItem, SellerOrderFulfillment
 from apps.products.models import Product
 from apps.settlements.models import ConfirmedPayout, ItemAllocation, SellerLedgerEntry
 
@@ -14,6 +14,7 @@ def with_seller_history(queryset):
     # Legacy sellers can have commerce records even without a current seller flag.
     seller = OuterRef("pk")
     condition = Q(is_seller=True) | Q(Exists(Seller.objects.filter(user_id=seller)))
+    condition |= Q(Exists(OrderItem.objects.filter(checkout_seller_id=seller)))
     for model in (Product, SellerOrderFulfillment, ItemAllocation, SellerLedgerEntry, ConfirmedPayout):
         condition |= Q(Exists(model.objects.filter(seller_id=seller)))
     return queryset.annotate(seller_history=condition)

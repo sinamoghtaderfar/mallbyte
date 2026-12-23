@@ -17,7 +17,11 @@ from .mfa import privileged_token_valid
 # user-row lock across SMTP (ARCH-004, ADR-0003), so the middleware leaves them
 # alone: each commits its own state first, and one that acts for the signed-in
 # user re-checks the token under the user-row lock with relock_bearer_user().
-OWN_TRANSACTION_URL_NAMES = ("otp_request", "password_reset_request", "email_verify_request")
+# The capture bridge authenticates exclusively by signature. Even an incidental
+# Bearer header must not combine its receipt commit and posting transaction.
+OWN_TRANSACTION_URL_NAMES = (
+    "otp_request", "password_reset_request", "email_verify_request", "settlement-capture-confirmed",
+)
 
 
 @cache
@@ -74,7 +78,11 @@ class BearerTransactionMiddleware:
                     transaction.set_rollback(True)
         else:
             response = self.get_response(request)
-        if request.path.startswith(("/api/auth/", "/api/rbac/")):
+        if request.path.startswith((
+            "/api/auth/", "/api/rbac/", "/api/analytics/seller/", "/api/settlements/seller/",
+            "/api/orders/orders/", "/api/returns/", "/api/shipping/", "/api/payments/",
+            "/api/support/", "/api/reviews/",
+        )):
             response["Cache-Control"] = "private, no-store"
         return response
 

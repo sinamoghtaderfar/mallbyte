@@ -96,7 +96,7 @@ class RefundEvidenceBuilder:
         )
         items = [
             OrderItem.objects.create(
-                order=order, product=product, product_name=product.name,
+                order=order, product=product, checkout_seller_id=product.seller_id, product_name=product.name,
                 product_sku=product.sku, quantity=1, unit_price=Decimal(str(price)),
             )
             for product, price in lines
