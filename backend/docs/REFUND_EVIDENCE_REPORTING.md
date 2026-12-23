@@ -13,7 +13,7 @@ Before this change, [`get_financial_cashflow`](../apps/analytics/financial.py) a
 
 `ConfirmedRefund` rows exist independently of the flag. [`post_verified_refund`](../apps/settlements/services.py) does not check it, records created while the flag was enabled remain after it is disabled, and the [demo fixture](../apps/analytics/marketplace_demo/fixture.py) posts verified partial refunds with the flag at its default. On the default demo dataset, 34,734,500 IRR of verified refunds were missing from platform cash flow.
 
-The flag gates the *production* of evidence: checkout snapshots ([`orders/serializers.py`](../apps/orders/serializers.py)), seller ledger posting on capture ([`Payment.mark_success`](../apps/payments/models.py)), the signed confirmation bridge ([`gateway_bridge.py`](../apps/settlements/gateway_bridge.py)), the demo gateway and payout eligibility. Those uses are unchanged.
+The ledger flag gates checkout snapshots, seller posting on capture, refund and payout bridge processing, the demo gateway and the existing payout policy. The [signed capture bridge](../apps/settlements/gateway_bridge.py) preserves a matching receipt independently of posting. With posting disabled it returns 503 without consuming inventory or recognizing a sale. See [capture exceptions](HISTORICAL_SELLER_OWNERSHIP.md#pending-orders-and-capture-exceptions).
 
 ## Recognition rules
 
