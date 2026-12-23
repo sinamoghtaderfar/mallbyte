@@ -164,6 +164,7 @@
       "statement": "Kontoauszug anzeigen",
       "manageProducts": "Produkte verwalten"
     },
+    "evidenceUnavailable": "Für diesen Zeitraum sind keine verlässlichen Erstattungsnachweise verfügbar. Nettoumsatz, Erstattungssumme und Diagrammexport bleiben ausgeblendet.",
     "evidenceIncomplete": "Die Erstattungsnachweise sind unvollständig. Bis zum Abschluss der Prüfung sind Nettoumsatz, Erstattungssumme und Diagrammexport nicht verfügbar.",
     "limited": "Nur zuordenbare Verkäufe werden angezeigt. Bei einigen Positionen fehlen Angaben zu Rabatten und Erstattungen. Nettoverkauf, Erstattungssumme und Diagrammexport sind nicht verfügbar.",
     "unavailable": "Für diesen Zeitraum sind keine zuordenbaren Verkäufe oder Erstattungen verfügbar. Fehlende Daten bedeuten nicht, dass es keine Verkäufe gab."

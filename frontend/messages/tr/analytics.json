@@ -164,6 +164,7 @@
       "statement": "Hesap ekstresini görüntüle",
       "manageProducts": "Ürünleri yönet"
     },
+    "evidenceUnavailable": "Bu dönem için iade belgeleri kullanılamıyor. Net satışlar, iade toplamları ve grafik dışa aktarımı gösterilmiyor.",
     "evidenceIncomplete": "İade belgeleri eksik. İnceleme tamamlanana kadar net satışlar, iade toplamları ve grafik dışa aktarımı kullanılamıyor.",
     "limited": "Yalnızca satıcısı belirlenebilen satışlar gösterilir. Bazı kalemlerde indirim ve iade dağılımı eksik. Net satışlar, iade toplamları ve grafik dışa aktarımı kullanılamıyor.",
     "unavailable": "Bu dönemde size ait olduğu doğrulanabilen satış veya iade verisi yok. Eksik veri satışların sıfır olduğu anlamına gelmez."

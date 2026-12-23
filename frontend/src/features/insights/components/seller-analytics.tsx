@@ -70,6 +70,9 @@ function SellerReport({ sellerId }: { sellerId: number }) {
 
   const reports = data ? [data.dashboard, data.timeseries, data.products] : [];
   const evidenceIncomplete = reports.some((report) => report.accounting_notes.refund_evidence === "incomplete");
+  const unavailableEvidence = reports.some(
+    ({ accounting_notes: notes }) => notes.financial_coverage === "allocated" && notes.refund_evidence === "unavailable",
+  );
   const showFinancials = data && reports.every(
     ({ accounting_notes: notes }) => notes.financial_coverage === "allocated" && notes.refund_evidence === "validated",
   );
@@ -123,7 +126,9 @@ function SellerReport({ sellerId }: { sellerId: number }) {
         <>
           {!showFinancials && (
             <Notice tone="warning">
-              {evidenceIncomplete ? t("seller.evidenceIncomplete") : t(current ? "seller.limited" : "seller.unavailable")}
+              {evidenceIncomplete ? t("seller.evidenceIncomplete")
+                : unavailableEvidence ? t("seller.evidenceUnavailable")
+                : t(current ? "seller.limited" : "seller.unavailable")}
             </Notice>
           )}
           <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label={t("seller.metricsLabel")}>

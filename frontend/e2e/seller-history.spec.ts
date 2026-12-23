@@ -52,6 +52,18 @@ for (const locale of ["en", "fa"]) {
     await expect(page.getByText("Synthetic sale")).toBeVisible();
     await expect(csv).toHaveCount(0);
     await expect(page.getByText(locale === "en" ? /Refund evidence is incomplete/ : /مدارک بازپرداخت ناقص است/)).toBeVisible();
+    // A missing refund breakdown still has a sale allocation and numeric
+    // zero in the API. Only a validated zero permits a chart download.
+    incomplete = false;
+    accounting_notes.refund_evidence = "incomplete";
+    await page.reload();
+    await expect(page.getByText("Synthetic sale")).toBeVisible();
+    await expect(page.getByText(locale === "en" ? /Refund evidence is incomplete/ : /مدارک بازپرداخت ناقص است/)).toBeVisible();
+    await expect(csv).toHaveCount(0);
+    accounting_notes.refund_evidence = "unavailable";
+    await page.reload();
+    await expect(page.getByText(locale === "en" ? /Refund evidence is unavailable/ : /مدارک بازپرداخت در دسترس نیست/)).toBeVisible();
+    await expect(csv).toHaveCount(0);
     otherScope = true;
     await page.reload();
     await expect(page.getByText("Synthetic sale")).toHaveCount(0);
