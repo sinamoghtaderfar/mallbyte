@@ -41,10 +41,6 @@ msgstr "Komisyon oranı 0 ile 100 arasında olmalıdır."
 msgid "Confirmed payout debit"
 msgstr "Onaylanmış ödeme aktarımı borcu"
 
-#: apps/settlements/gateway_bridge.py
-msgid "Conflicting capture reference"
-msgstr "Çakışan tahsilat referansı"
-
 #: apps/settlements/services.py
 msgid "Conflicting payout idempotency key."
 msgstr "Ödeme aktarımı için çakışan idempotency anahtarı."
@@ -72,10 +68,6 @@ msgstr "İndirim ara toplamı aşıyor."
 #: apps/settlements/services.py
 msgid "Duplicate external payout reference."
 msgstr "Yinelenen harici ödeme aktarımı referansı."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Duplicate gateway capture reference"
-msgstr "Yinelenen ödeme sağlayıcısı tahsilat referansı"
 
 #: apps/settlements/services.py
 msgid "Duplicate processor refund reference."
@@ -168,14 +160,6 @@ msgstr "Sipariş anlık görüntüsünün para birimi ödeme para biriminden far
 #: apps/settlements/services.py
 msgid "Order total does not reconcile with components."
 msgstr "Sipariş toplamı bileşenleriyle uyuşmuyor."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment cannot be captured from current state"
-msgstr "Ödeme mevcut durumundan tahsil edilemez"
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment currency/amount mismatch"
-msgstr "Ödeme para birimi veya tutarı uyuşmuyor"
 
 #: apps/settlements/gateway_bridge.py
 msgid "Payment provider mismatch"

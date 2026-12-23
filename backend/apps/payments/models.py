@@ -2,7 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import connection, models, transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext
@@ -198,12 +198,30 @@ class Payment(StatusTransitionMixin, models.Model):
             seller_fulfillment__order_id=order.pk, seller_fulfillment__seller_id__in=seller_ids,
         ).exists()
 
+    CAPTURED = (StatusChoices.SUCCESS, StatusChoices.REFUNDED)
+    CAPTURE_RECEIPTS = ("capture_received", "capture_requires_review")
+
+    def capture_reference_taken(self, reference):
+        """Called under Order → Payment locks by both receipt and posting paths."""
+        # Different orders can claim a reference before the success-only
+        # unique constraint applies. Hash collisions only serialize lookups.
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                [f"settlement-capture:{self.provider}:{reference}"],
+            )
+        other = Payment.objects.filter(provider=self.provider).exclude(pk=self.pk)
+        return other.filter(gateway_reference=reference, status__in=self.CAPTURED).exists() or other.filter(
+            events__event_type__in=self.CAPTURE_RECEIPTS, events__data__gateway_reference=reference,
+        ).exists()
+
     @staticmethod
     def pending_capture_reviews(order):
+        # A failed or cancelled attempt may still receive a late external
+        # confirmation. Only an internally posted capture resolves its hold.
         return PaymentEvent.objects.filter(
-            payment__order=order, payment__status=Payment.StatusChoices.PENDING,
-            event_type="capture_requires_review",
-        )
+            payment__order=order, event_type__in=Payment.CAPTURE_RECEIPTS,
+        ).exclude(payment__status__in=Payment.CAPTURED)
 
     def mark_success(self, gateway_reference="", gateway_response=None, confirmed_at=None, actor=None):
         """Complete a pending payment exactly once per order.
@@ -254,10 +272,17 @@ class Payment(StatusTransitionMixin, models.Model):
             seller_ids = order_seller_ids(order)
             if self.capture_needs_review(order, seller_ids=seller_ids):
                 raise ValidationError(gettext("Payment requires reconciliation."))
+            if gateway_reference and payment.capture_reference_taken(gateway_reference):
+                raise ValidationError(gettext("Payment requires reconciliation."))
             reviews = self.pending_capture_reviews(order)
             if reviews.exists() and (
                 confirmed_at is None or not gateway_response.get("bridge_verified")
-                or reviews.exclude(payment=payment, data__gateway_reference=gateway_reference).exists()
+                or reviews.exclude(
+                    payment=payment, data__gateway_reference=gateway_reference,
+                    data__confirmed_at=confirmed_at.isoformat(),
+                    data__provider=payment.provider, data__currency=payment.currency.upper(),
+                    data__amount=f"{payment.amount:.2f}",
+                ).exists()
             ):
                 raise ValidationError(gettext("Payment requires reconciliation."))
 
@@ -423,7 +448,7 @@ class Payment(StatusTransitionMixin, models.Model):
             if payment.status != self.StatusChoices.PENDING:
                 raise ValidationError(gettext("Only pending payments can be marked as failed."))
 
-            if payment.events.filter(event_type="capture_requires_review").exists():
+            if payment.events.filter(event_type__in=self.CAPTURE_RECEIPTS).exists():
                 raise ValidationError(gettext("Payment requires reconciliation."))
             payment.status = self.StatusChoices.FAILED
             payment.failure_reason = reason
@@ -464,7 +489,7 @@ class Payment(StatusTransitionMixin, models.Model):
                     gettext("Only pending or failed payments can be cancelled.")
                 )
 
-            if payment.events.filter(event_type="capture_requires_review").exists():
+            if payment.events.filter(event_type__in=self.CAPTURE_RECEIPTS).exists():
                 raise ValidationError(gettext("Payment requires reconciliation."))
             payment.status = self.StatusChoices.CANCELLED
             payment.failure_reason = reason

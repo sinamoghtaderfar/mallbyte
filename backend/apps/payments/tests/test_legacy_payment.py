@@ -121,12 +121,19 @@ class LegacyPaymentTests(APITestCase):
             Shipment.create_from_order(order)
         self.assertEqual(self.state(order, payment), before)
 
+    def test_signed_exception_is_recorded_once_and_blocks_false_failure(self):
+        self.assert_signed_hold(mixed=False)
+
+    def test_signed_mixed_exception_keeps_all_reservations(self):
+        self.assert_signed_hold(mixed=True)
+
     @override_settings(
         SETTLEMENTS_LEDGER_ENABLED=True, SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS=True,
         SETTLEMENTS_CAPTURE_BRIDGE_SECRET=test_settlement_integrations.CAPTURE_SECRET,
     )
-    def test_signed_exception_is_recorded_once_and_blocks_false_failure(self):
-        order, payment = self.pending()
+    def assert_signed_hold(self, *, mixed):
+        order, payment = self.pending(mixed=mixed)
+        stock = list(Stock.objects.order_by("pk").values())
         event = {
             "event": "payment.captured", "payment_id": payment.pk, "provider": "mock",
             "amount": str(payment.amount), "currency": "IRR", "gateway_reference": "verified-legacy-1",
@@ -146,6 +153,7 @@ class LegacyPaymentTests(APITestCase):
         Order.objects.filter(pk=order.pk).update(reservation_expires_at=timezone.now() - timedelta(seconds=30))
         self.assertEqual(expire_pending_orders(), {"expired": 0})
         self.assertEqual(self.stock_state(), (10, 2))
+        self.assertEqual(list(Stock.objects.order_by("pk").values()), stock)
         self.assertFalse(StockMovement.objects.exists())
         self.assertFalse(SellerLedgerEntry.objects.exists())
         payment.refresh_from_db()

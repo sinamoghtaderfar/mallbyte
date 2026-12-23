@@ -41,10 +41,6 @@ msgstr "Der Provisionssatz muss zwischen 0 und 100 liegen."
 msgid "Confirmed payout debit"
 msgstr "Belastung durch bestätigte Auszahlung"
 
-#: apps/settlements/gateway_bridge.py
-msgid "Conflicting capture reference"
-msgstr "Widersprüchliche Erfassungsreferenz"
-
 #: apps/settlements/services.py
 msgid "Conflicting payout idempotency key."
 msgstr "Widersprüchlicher Idempotenzschlüssel für die Auszahlung."
@@ -72,10 +68,6 @@ msgstr "Der Rabatt übersteigt die Zwischensumme."
 #: apps/settlements/services.py
 msgid "Duplicate external payout reference."
 msgstr "Doppelte externe Auszahlungsreferenz."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Duplicate gateway capture reference"
-msgstr "Doppelte Erfassungsreferenz des Zahlungsanbieters"
 
 #: apps/settlements/services.py
 msgid "Duplicate processor refund reference."
@@ -168,14 +160,6 @@ msgstr "Die Währung des Bestell-Snapshots weicht von der Zahlungswährung ab."
 #: apps/settlements/services.py
 msgid "Order total does not reconcile with components."
 msgstr "Der Bestellgesamtbetrag stimmt nicht mit seinen Bestandteilen überein."
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment cannot be captured from current state"
-msgstr "Die Zahlung kann im aktuellen Status nicht erfasst werden"
-
-#: apps/settlements/gateway_bridge.py
-msgid "Payment currency/amount mismatch"
-msgstr "Währung oder Betrag der Zahlung stimmen nicht überein"
 
 #: apps/settlements/gateway_bridge.py
 msgid "Payment provider mismatch"

@@ -17,7 +17,7 @@ from django.core.exceptions import (
 from django.core.exceptions import (
     ValidationError as DjangoValidationError,
 )
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers, status
@@ -117,10 +117,12 @@ class SignedBridgeView(APIView):
     permission_classes = [AllowAny]
     http_method_names = ["post", "options"]
     secret_setting = ""
+    receive_when_disabled = False
     serializer_class = serializers.Serializer
 
     def post(self, request):
-        if not getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
+        disabled = not settings.SETTLEMENTS_LEDGER_ENABLED
+        if disabled and not self.receive_when_disabled:
             return Response({"detail": _("Financial integration disabled")}, status=503)
         try:
             payload = verify_bridge_signature(request, secret_setting=self.secret_setting)
@@ -134,8 +136,9 @@ class SignedBridgeView(APIView):
             return Response({"detail": exc.messages}, status=409)
         except (ObjectDoesNotExist, IntegrityError):
             return Response({"detail": _("Financial event cannot be reconciled")}, status=409)
+        if disabled:
+            return Response({"detail": _("Financial integration disabled")}, status=503)
         if event_id is None:
-            # The signed capture receipt committed, but posting is still on hold.
             return Response({"detail": _("Financial event cannot be reconciled")}, status=409)
         return Response({"accepted": True, "id": event_id}, status=status.HTTP_200_OK)
 
@@ -143,56 +146,97 @@ class SignedBridgeView(APIView):
 class CaptureConfirmationView(SignedBridgeView):
     secret_setting = "SETTLEMENTS_CAPTURE_BRIDGE_SECRET"
     serializer_class = CaptureConfirmationSerializer
+    receive_when_disabled = True
+
+    @staticmethod
+    def _record(payment, event_type, data):
+        # The payment row serializes all writers, including callbacks arriving
+        # while an earlier receipt is waiting for its internal posting.
+        payment.events.get_or_create(
+            event_type=event_type, data=data,
+            defaults={"old_status": payment.status, "new_status": payment.status},
+        )
+
+    @transaction.atomic(durable=True)
+    def _receive(self, event):
+        """Commit the signed fact before attempting stock and ledger writes."""
+        from apps.orders.models import Order
+
+        order_id = Payment.objects.values_list("order_id", flat=True).get(pk=event["payment_id"])
+        Order.objects.select_for_update().get(pk=order_id)
+        payment = Payment.objects.select_for_update().get(pk=event["payment_id"], order_id=order_id)
+        if Payment.ProviderChoices.MOCK in (payment.provider, event["provider"]) and not getattr(
+            settings, "SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS", False
+        ):
+            raise DjangoValidationError(_("Mock captures are disabled"))
+        reference = event["gateway_reference"]
+        data = {
+            "provider": event["provider"], "gateway_reference": reference,
+            "amount": str(event["amount"]), "currency": event["currency"].upper(),
+            "confirmed_at": event["confirmed_at"].isoformat(),
+        }
+        if (
+            payment.provider != event["provider"] or payment.amount != event["amount"]
+            or payment.currency.upper() != data["currency"]
+            or (payment.gateway_reference and payment.gateway_reference != reference)
+        ):
+            self._record(payment, "capture_discrepancy", data)
+            return None
+
+        previous = payment.events.filter(event_type__in=Payment.CAPTURE_RECEIPTS, data__gateway_reference=reference)
+        if (
+            payment.capture_reference_taken(reference)
+            or previous.exclude(data=data).exists()
+            or (payment.status in Payment.CAPTURED and (
+                payment.gateway_reference != reference or payment.paid_at != event["confirmed_at"]
+            ))
+        ):
+            self._record(payment, "capture_discrepancy", data)
+            return None
+
+        if payment.status not in Payment.CAPTURED:
+            self._record(payment, "capture_received", data)
+            if payment.status != Payment.StatusChoices.PENDING or not settings.SETTLEMENTS_LEDGER_ENABLED:
+                self._record(payment, "capture_requires_review", data)
+                return None
+        return payment, data
 
     def handle_event(self, event):
-        from django.db import transaction
-
         from apps.orders.models import Order
-        from apps.settlements.services import money, post_captured_payment
-        # Same lock sequence used by Payment.mark_success and post_captured_payment.
+        from apps.settlements.services import post_captured_payment
+
+        receipt = self._receive(event)
+        if receipt is None or not settings.SETTLEMENTS_LEDGER_ENABLED:
+            return None
+        payment, data = receipt
+        # Re-read after the receipt commit. An identical delivery may already
+        # have finished. The receipt itself prevents cancellation in this gap.
         with transaction.atomic():
-            order_id = Payment.objects.values_list("order_id", flat=True).get(pk=event["payment_id"])
-            order = Order.objects.select_for_update().get(pk=order_id)
-            payment = Payment.objects.select_for_update().get(pk=event["payment_id"])
-            if payment.provider != event["provider"]:
-                raise DjangoValidationError(_("Payment provider mismatch"))
-            if payment.provider == Payment.ProviderChoices.MOCK and not getattr(settings, "SETTLEMENTS_ALLOW_SIGNED_MOCK_EVENTS", False):
-                raise DjangoValidationError(_("Mock captures are disabled"))
-            if money(payment.amount) != money(event["amount"]) or payment.currency.upper() != event["currency"].upper():
-                raise DjangoValidationError(_("Payment currency/amount mismatch"))
-            if payment.status in (Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED):
-                if payment.gateway_reference != event["gateway_reference"]:
-                    raise DjangoValidationError(_("Conflicting capture reference"))
+            Order.objects.select_for_update().get(pk=payment.order_id)
+            payment = Payment.objects.select_for_update().get(pk=payment.pk, order_id=payment.order_id)
+            if payment.status in Payment.CAPTURED:
+                if payment.gateway_reference != data["gateway_reference"] or payment.paid_at != event["confirmed_at"]:
+                    self._record(payment, "capture_discrepancy", data)
+                    return None
                 post_captured_payment(payment)
                 return str(payment.pk)
-            if payment.status != Payment.StatusChoices.PENDING:
-                raise DjangoValidationError(_("Payment cannot be captured from current state"))
-            if Payment.objects.filter(provider=payment.provider, gateway_reference=event["gateway_reference"], status__in=(Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED)).exclude(pk=payment.pk).exists():
-                raise DjangoValidationError(_("Duplicate gateway capture reference"))
-            if Payment.capture_needs_review(order):
-                # The verified external fact must outlive the 409. Never change
-                # stock, post a credit or mark the payment failed on this path.
-                payment.events.get_or_create(
-                    event_type="capture_requires_review",
-                    data__gateway_reference=event["gateway_reference"],
-                    defaults={
-                        "old_status": payment.status, "new_status": payment.status,
-                        "data": {
-                            "gateway_reference": event["gateway_reference"], "provider": payment.provider,
-                            "amount": str(event["amount"]), "currency": payment.currency,
-                            "confirmed_at": event["confirmed_at"].isoformat(),
-                        },
-                    },
+            try:
+                # mark_success owns a savepoint. Rejection rolls back all local
+                # effects before the review event is written.
+                payment.mark_success(
+                    gateway_reference=data["gateway_reference"], gateway_response={"bridge_verified": True},
+                    confirmed_at=event["confirmed_at"],
                 )
-                return None
-            # mark_success performs stock mutation, order transition and ledger
-            # posting in ONE DB transaction (when integration enabled).
-            payment.mark_success(
-                gateway_reference=event["gateway_reference"],
-                gateway_response={"bridge_verified": True},
-                confirmed_at=event["confirmed_at"],
-            )
-            return str(payment.pk)
+            except Exception as exc:
+                self._record(payment, "capture_requires_review", data)
+                if isinstance(exc, (DjangoValidationError, ObjectDoesNotExist, IntegrityError)):
+                    return None
+                # Commit the review marker, then let the integration see the
+                # original failure. The earlier receipt survives either way.
+                failure = exc
+            else:
+                return str(payment.pk)
+        raise failure
 
 
 class RefundConfirmationView(SignedBridgeView):
