@@ -1,13 +1,16 @@
-"""Public raster policy. Private storage and arbitrary URLs are never sources."""
+"""Shared raster checks. Only public, allowlisted sources enter optimization."""
 
 import re
+import struct
 from io import BytesIO
 from pathlib import PurePosixPath
+from uuid import uuid4
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils.translation import gettext as _
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, WebPImagePlugin
 from rest_framework import serializers
 
 VERSION = 1
@@ -38,42 +41,101 @@ def eligible(key, name):
     )
 
 
+def _allowed_size(size):
+    width, height = size
+    return 0 < width <= 8192 and 0 < height <= 8192 and width * height <= 16_000_000
+
+
 def inspect_image(stream, name):
-    im = Image.open(stream, formats=list(FORMATS))
-    if PurePosixPath(name).suffix.lower() not in FORMATS.get(im.format, ()):
-        raise ValueError("Format and extension must match.")
-    if max(im.size) > 8192 or im.width * im.height > 16_000_000:
-        raise ValueError("Image dimensions exceed the public image limit.")
+    suffix = PurePosixPath(name).suffix.lower()
+    formats = [fmt for fmt, extensions in FORMATS.items() if suffix in extensions]
+    if not formats:
+        raise ValueError("Unsupported extension")
+    if "WEBP" in formats:
+        # Pillow 13 allocates the WebP canvas inside open(), before load().
+        # Reuse its header reader, then check the decoder's dimensions too.
+        size = WebPImagePlugin._get_size(stream.read(30))
+        stream.seek(0)
+        if not size or not _allowed_size(size):
+            raise ValueError("Invalid WebP canvas")
+    im = Image.open(stream, formats=formats)
+    if im.format not in formats or not _allowed_size(im.size):
+        im.close()
+        raise ValueError("Invalid image format or dimensions")
     return im
 
 
-def validate_upload(data):
-    if getattr(data, "size", 0) > MAX_BYTES:
-        raise ValidationError(_("Maximum public image size is 8 MiB."))
-    if not hasattr(data, "read"):
-        return
+class _PublicUpload(SimpleUploadedFile):
+    """Only locally encoded bytes are eligible to skip a second encode."""
+
+
+def checked_raster(data, name, *, public):
+    """Verify structure and decode a bounded single frame. Keep evidence byte-exact."""
     try:
-        im = inspect_image(data, data.name)
-        mime = getattr(data, "content_type", None)
-        if mime and mime not in (Image.MIME[im.format], "application/octet-stream"):
-            raise ValueError("Content type mismatch")
-        im.verify()
-    except (OSError, ValueError, Image.DecompressionBombError, SyntaxError) as exc:
-        raise ValidationError(_("Invalid public raster image or image dimensions.")) from exc
+        if data.size > MAX_BYTES:
+            raise ValueError("size")
+        data.seek(0)
+        raw = data.read(MAX_BYTES + 1)
+        if not raw or len(raw) > MAX_BYTES:
+            raise ValueError("size")
+        with inspect_image(BytesIO(raw), name) as im:
+            fmt = im.format
+            mime = getattr(data, "content_type", None)
+            if mime and mime.lower() not in (Image.MIME[fmt], "application/octet-stream"):
+                raise ValueError("Content type mismatch")
+            if getattr(im, "n_frames", 1) != 1 or getattr(im, "is_animated", False):
+                raise ValueError("Multiple frames")
+            if fmt == "PNG" and not raw.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"):
+                raise ValueError("Incomplete PNG")
+            im.verify()
+        # verify() alone does not read the JPEG pixel stream. Reopen after verify.
+        with inspect_image(BytesIO(raw), name) as im:
+            im.load()
+            if not public:
+                return data
+            # Rebuild public pixels only. Never copy EXIF, comments, filenames
+            # or bytes following the image into public storage.
+            ImageOps.exif_transpose(im, in_place=True)
+            mode = "RGBA" if im.has_transparency_data and fmt != "JPEG" else "RGB"
+            with im.convert(mode) as pixels:
+                pixels.info.clear()
+                buf = BytesIO()
+                options = {"quality": 95} if fmt in ("JPEG", "WEBP") else {}
+                pixels.save(buf, format=fmt, **options)
+                if buf.tell() > MAX_BYTES:
+                    raise ValueError("Encoded size exceeds limit")
+                clean = _PublicUpload(uuid4().hex + FORMATS[fmt][0], buf.getvalue(), Image.MIME[fmt])
+                # Existing content validators read image.format. Release the
+                # decoded pixels before the next image in a nested upload.
+                im.close()
+                clean.image = im
+                return clean
+    except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning,
+            SyntaxError, EOFError, OverflowError, struct.error) as exc:
+        raise ValueError("Invalid raster") from exc
     finally:
         data.seek(0)
 
 
+def validate_upload(data, name=None):
+    if data.size > MAX_BYTES:
+        raise ValidationError(_("Maximum public image size is 8 MiB."))
+    try:
+        return checked_raster(data, name or data.name, public=True)
+    except ValueError as exc:
+        raise ValidationError(_("Invalid public raster image or image dimensions.")) from exc
+
+
 class PublicImageField(serializers.ImageField):
     def to_internal_value(self, data):
-        validate_upload(data)
-        return super().to_internal_value(data)
+        # Django's default ImageField probes all Pillow formats and replaces MIME.
+        return validate_upload(serializers.FileField.to_internal_value(self, data))
 
 
 class PublicImageFormField(forms.ImageField):
     def to_python(self, data):
-        validate_upload(data)
-        return super().to_python(data)
+        value = forms.FileField.to_python(self, data)
+        return validate_upload(value) if value else value
 
 
 def encode(raw, name, key):

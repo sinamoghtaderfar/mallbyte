@@ -9,6 +9,7 @@ from django.utils.text import slugify
 from apps.orders.models import Order
 from apps.products.models import Product
 from apps.returns.models import ReturnRequest
+from apps.support.attachment_validation import evidence_field
 from apps.support.storage import SupportAttachmentStorage
 
 
@@ -261,7 +262,7 @@ class TicketAttachment(models.Model):
         related_name="support_attachments",
     )
 
-    file = models.FileField(upload_to=support_attachment_path, storage=SupportAttachmentStorage())
+    file = evidence_field(upload_to=support_attachment_path, storage=SupportAttachmentStorage())
     original_filename = models.CharField(max_length=255, blank=True)
     content_type = models.CharField(max_length=120, blank=True)
     size = models.PositiveBigIntegerField(default=0)

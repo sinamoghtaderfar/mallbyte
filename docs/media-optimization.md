@@ -1,6 +1,6 @@
 # Public image optimization
 
-Mallbyte stores uploaded originals in Django storage. Previously a product card, gallery thumbnail and cart line could each request a 2,400-pixel JPEG. The optional pipeline creates smaller WebP files in the same public store. Existing API image fields keep their meaning. Newly generated root development environments enable upload optimization and bounded historical discovery. Existing installations with absent flags and the staging/production templates default to disabled.
+Mallbyte stores public image sources in Django storage. New uploads are normalized before storage. Previously a product card, gallery thumbnail and cart line could each request a 2,400-pixel JPEG. The optional pipeline creates smaller WebP files in the same public store. Existing API image fields keep their meaning. Newly generated root development environments enable upload optimization and bounded historical discovery. Existing installations with absent flags and the staging/production templates default to disabled.
 
 ## Images and policy v1
 
@@ -13,9 +13,17 @@ Mallbyte stores uploaded originals in Django storage. Previously a product card,
 | CMS banner desktop | 320, 640, 1200, 1920 | 90 |
 | CMS banner mobile | 320, 640, 1200 | 90 |
 
-The API checks raster content, filename extension, declared MIME type, file size (8 MiB), maximum edge (8,192 px) and decoded pixel count (16 million). JPEG, PNG and WebP are supported. Django's CMS banner upload form uses the same checks. Generic binary MIME is accepted when the bytes and extension agree. Existing seller ownership, moderation, CMS publishing and privileged-session checks still govern writes.
+## Admission of new uploads
 
-Pillow applies EXIF orientation, preserves alpha, resizes with Lanczos, clears metadata and encodes with method 4. Every output preserves its aspect ratio. A source narrower than a slot can fill that slot at its actual width once. Only derivatives smaller than the original are stored. Animation retains the original playback. No remote URL fetch, SVG rendering, video processing or private-file scan takes place. Original uploads and their metadata retain the application's existing access rules. Derivatives contain no source EXIF or GPS data.
+The [shared policy](../backend/apps/mediaopt/policy.py) accepts a single static JPEG, PNG or WebP of at most 8 MiB, 8,192 pixels per edge and 16 million pixels. The extension selects the permitted decoder. An explicit image MIME must match the bytes. Missing or generic binary MIME still requires a matching decoder and extension. The policy checks actual byte length, verifies structure, reopens and loads the image. A truncated JPEG can pass verification alone. WebP can allocate a canvas during open, so the policy checks its header first. Test the Pillow-specific header reader and the canvas regression on each Pillow upgrade.
+
+The public policy covers every field above and profile avatars, even with optimization disabled. DRF, the profile and CMS admin forms and new field-file writes use the same policy. Nested product uploads use the product image serializer. The server applies EXIF orientation, preserves transparency and re-encodes in the same format, without copying original metadata, into a UUID filename. The encoded source must also fit 8 MiB. JPEG and WebP may change in quality and size. Avatars stay outside the optimization and discovery registry. Existing permissions still govern writes. Never assign a client-supplied path directly to a model or use a raw storage write as an upload endpoint.
+
+Support and return evidence use the same checks for JPEG and PNG. Private files keep their original bytes, including any sensitive metadata, behind authorized downloads. Their separate PDF and UTF-8 text rules remain in force. See [the HTTP contract](../backend/docs/OPENAPI_CONTRACTS.md#image-uploads).
+
+**Existing files and workers.** No historical source is rewritten. Historical animation keeps its original playback without new derivatives. Worker output uses EXIF orientation, alpha, Lanczos resizing, cleared metadata and WebP method 4. Every output preserves its aspect ratio. A source narrower than a slot can fill that slot at its actual width once. Only smaller derivatives are stored. No remote URL fetch, SVG rendering, video processing or private-file scan takes place. Server-generated product QR codes and MFA images do not take uploaded pixels as input.
+
+**Dependency boundary.** On 23 December 2026 the [Pillow maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) identifies 13.1.0, while the [reviewed advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) lists no released patch. The application does not invoke ImageMath division or modulo on uploads. Continue auditing Pillow and test a stable patched release independently. These controls do not patch Pillow.
 
 ## Upload, delivery and recovery
 

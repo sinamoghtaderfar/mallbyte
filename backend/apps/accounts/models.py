@@ -14,7 +14,7 @@ from django.utils.translation import gettext_noop
 from apps.accounts.otp_security import hash_otp_code, otp_code_matches
 from apps.localization.languages import LANGUAGE_CHOICES
 from apps.localization.models import original_language_field
-from apps.mediaopt.fields import MediaManifestField
+from apps.mediaopt.fields import MediaManifestField, public_image_field
 
 
 class UserManager(BaseUserManager):
@@ -247,7 +247,7 @@ class Profile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile", verbose_name="User")
 
-    avatar = models.ImageField(upload_to="avatars/", null=True, blank=True, verbose_name="Avatar")
+    avatar = public_image_field(upload_to="avatars/", null=True, blank=True, verbose_name="Avatar")
     birth_date = models.DateField(null=True, blank=True, verbose_name="Birth Date")
     gender = models.CharField(
         max_length=1,
@@ -470,9 +470,9 @@ class Seller(models.Model):
 
     store_slug = models.SlugField(max_length=120, unique=True, verbose_name="Store Slug")
 
-    logo = models.ImageField(upload_to="sellers/logos/", null=True, blank=True, verbose_name="Logo")
+    logo = public_image_field(upload_to="sellers/logos/", null=True, blank=True, verbose_name="Logo")
 
-    banner = models.ImageField(upload_to="sellers/banners/", null=True, blank=True, verbose_name="Banner")
+    banner = public_image_field(upload_to="sellers/banners/", null=True, blank=True, verbose_name="Banner")
 
     description = models.TextField(max_length=500, blank=True, verbose_name="Store Description")
     original_language = original_language_field()

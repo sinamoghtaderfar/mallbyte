@@ -2,6 +2,14 @@
 
 > **15 December 2026.** This is the original branch repair record. Generate the current contract from `backend/` with `python manage.py spectacular --validate --fail-on-warn`. See [request and response rules](../../docs/architecture/API_ARCHITECTURE.md) and [email verification](../../docs/architecture/CURRENT.md#links-and-verification). The schema alone does not establish authorization or transaction behavior.
 
+## Image uploads
+
+Authenticated profile updates at `PATCH /api/auth/profile/` accept `avatar` for the current account. Catalog, seller and CMS image fields keep their existing routes and permissions. New public images must be static JPEG, PNG or WebP with a matching extension and media type. Returned URLs can change on each upload. See [limits and normalization](../../docs/media-optimization.md#admission-of-new-uploads).
+
+For `POST /api/support/tickets/{id}/attachments/` and `POST /api/returns/requests/{id}/attachments/`, submit multipart `file`. JPEG and PNG evidence uses the same dimensions, size and single-frame limits. PDF and plain UTF-8 text remain available. A successful upload returns 201 with an authorized download link. An invalid file returns 400 against the field. No public media URL is issued. Missing credentials and unrelated records retain the endpoint's existing denials.
+
+## Original schema repair
+
 The initial schema command on the quality branch reported 514 warnings (210
 unique) and 192 serializer-inference errors (45 unique). The custom JWT
 authenticator was undocumented; APIViews lost response schemas, computed arrays

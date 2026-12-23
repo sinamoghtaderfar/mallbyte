@@ -4,9 +4,10 @@ from django.contrib import admin, messages
 from django.contrib.auth.admin import GroupAdmin as DjangoGroupAdmin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.contrib.auth.models import Group
-from django.db import transaction
+from django.db import models, transaction
 
 from apps.accounts.models import OTP, Address, Profile, User
+from apps.mediaopt.policy import PublicImageFormField
 from apps.rbac.admin_security import SuperuserMutationAdminMixin
 from apps.reviews.admin_roles import REVIEW_MODERATORS_GROUP_NAME, get_or_create_review_moderators_group
 
@@ -25,6 +26,7 @@ class GroupAdmin(SuperuserMutationAdminMixin, DjangoGroupAdmin):
 # ============================================================
 
 class ProfileInline(admin.StackedInline):
+    formfield_overrides = {models.ImageField: {"form_class": PublicImageFormField}}
     model = Profile
     extra = 0
     can_delete = False
@@ -271,6 +273,7 @@ class UserAdmin(SuperuserMutationAdminMixin, DjangoUserAdmin):
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
+    formfield_overrides = {models.ImageField: {"form_class": PublicImageFormField}}
     list_display = [
         "id",
         "user",

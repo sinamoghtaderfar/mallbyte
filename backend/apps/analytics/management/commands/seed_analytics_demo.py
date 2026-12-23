@@ -1,11 +1,13 @@
 from datetime import timedelta
 from decimal import Decimal
+from io import BytesIO
 
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.db.models import Avg
 from django.utils import timezone
+from PIL import Image
 
 from apps.accounts.models import User
 from apps.content.models import Announcement, Banner, ContentPage, FAQCategory, FAQItem
@@ -764,13 +766,15 @@ class Command(BaseCommand):
             },
         )
 
+        banner = BytesIO()
+        Image.new("RGB", (96, 32), "navy").save(banner, format="JPEG")
         Banner.objects.update_or_create(
             title="Demo Analytics Hero Banner",
             placement=Banner.PlacementChoices.HOME_HERO,
             defaults={
                 "subtitle": "Demo banner for analytics data.",
                 "image": ContentFile(
-                    b"fake-demo-banner-image",
+                    banner.getvalue(),
                     name="demo-analytics-banner.jpg",
                 ),
                 "status": Banner.StatusChoices.PUBLISHED,
@@ -786,7 +790,7 @@ class Command(BaseCommand):
             defaults={
                 "subtitle": "Draft banner for alerts.",
                 "image": ContentFile(
-                    b"fake-demo-draft-banner-image",
+                    banner.getvalue(),
                     name="demo-analytics-draft-banner.jpg",
                 ),
                 "status": Banner.StatusChoices.DRAFT,
