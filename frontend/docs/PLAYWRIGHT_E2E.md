@@ -12,6 +12,8 @@ These checks test the browser integration contract only. They do **not** test Dj
 
 The 14 default spec files also exercise sessions, account deletion, appearance, cart images, CMS banners, deep screens, keyboard dialogs, contrast, locale switching, seller applications and offboarding, and shared navigation. The separate [full-stack i18n exercise](../../docs/i18n/verification/README.md) uses disposable live services.
 
+The appearance scenario blocks client chunks to check that the server-rendered picker waits for hydration. The keyboard scenario checks the selected value, applied preference and local storage before reloading. The parser-blocking appearance script still paints the saved theme independently of React and authentication. To check for timing regressions, run `e2e/appearance.spec.ts:4` with `--retries=0 --repeat-each=6` first with `--workers=1` and then with `--workers=2` on a free loopback port.
+
 Run from `frontend/` in a fresh Linux or WSL checkout. The runner is installed separately from application dependencies. Set `PLAYWRIGHT_PORT` to an unused port if 3000 is occupied. Outside CI the runner can reuse an existing server. `PLAYWRIGHT_CHANNEL=msedge` selects an installed Edge browser.
 
 ```sh

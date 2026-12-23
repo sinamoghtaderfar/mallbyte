@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 
-type Props = Pick<ComponentProps<"select">, "value" | "onChange" | "children" | "title"> & {
+type Props = Pick<ComponentProps<"select">, "value" | "onChange" | "children" | "title" | "disabled"> & {
   label: string;
   indicator: ReactNode;
   compact: boolean;
