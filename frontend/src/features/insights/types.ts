@@ -127,6 +127,7 @@ export type SellerDashboardResponse = {
     seller_ownership_source: string;
     legacy_records_note: string;
     financial_coverage: "allocated" | "limited" | "unavailable";
+    refund_evidence: "validated" | "incomplete" | "unavailable";
   };
 };
 

@@ -68,8 +68,10 @@ function SellerReport({ sellerId }: { sellerId: number }) {
     return () => { active = false; };
   }, [period, version, sellerId, t]);
 
-  const allocated = data && [data.dashboard, data.timeseries, data.products].every(
-    (report) => report.accounting_notes.financial_coverage === "allocated",
+  const reports = data ? [data.dashboard, data.timeseries, data.products] : [];
+  const evidenceIncomplete = reports.some((report) => report.accounting_notes.refund_evidence === "incomplete");
+  const showFinancials = data && reports.every(
+    ({ accounting_notes: notes }) => notes.financial_coverage === "allocated" && notes.refund_evidence === "validated",
   );
   const current = data?.dashboard.currencies.find((row) => row.currency === currency);
   const sellerSeries = data?.timeseries.series.find((row) => row.currency === currency);
@@ -119,14 +121,18 @@ function SellerReport({ sellerId }: { sellerId: number }) {
 
       {data && (
         <>
-          {!allocated && <Notice tone="warning">{t(current ? "seller.limited" : "seller.unavailable")}</Notice>}
+          {!showFinancials && (
+            <Notice tone="warning">
+              {evidenceIncomplete ? t("seller.evidenceIncomplete") : t(current ? "seller.limited" : "seller.unavailable")}
+            </Notice>
+          )}
           <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label={t("seller.metricsLabel")}>
             <StatCard label={t("seller.stats.gross")} value={current ? money(current.gross_merchandise_value, currency) : EMPTY_VALUE}
               hint={t("seller.stats.grossHint", { period: periodLabel(period) })} icon={<Coins size={16} />} tone="ink" />
-            <StatCard label={t("seller.stats.net")} value={allocated && current ? money(current.net_merchandise_value, currency) : EMPTY_VALUE}
-              hint={allocated ? t("seller.stats.netHint") : EMPTY_VALUE} icon={<ShoppingBag size={16} />} />
-            <StatCard label={t("seller.stats.refunded")} value={allocated && current ? money(current.refunded_merchandise_value ?? current.fully_refunded_merchandise_value, currency) : EMPTY_VALUE}
-              hint={allocated ? t("seller.stats.refundedHint") : EMPTY_VALUE} icon={<Undo2 size={16} />} />
+            <StatCard label={t("seller.stats.net")} value={showFinancials && current ? money(current.net_merchandise_value, currency) : EMPTY_VALUE}
+              hint={showFinancials ? t("seller.stats.netHint") : EMPTY_VALUE} icon={<ShoppingBag size={16} />} />
+            <StatCard label={t("seller.stats.refunded")} value={showFinancials && current ? money(current.refunded_merchandise_value ?? current.fully_refunded_merchandise_value, currency) : EMPTY_VALUE}
+              hint={showFinancials ? t("seller.stats.refundedHint") : EMPTY_VALUE} icon={<Undo2 size={16} />} />
             <StatCard label={t("seller.stats.units")} value={current ? format.number(current.units_sold) : EMPTY_VALUE}
               hint={t("seller.stats.unitsHint", { count: format.number(data.dashboard.catalog?.active_products ?? 0) })} icon={<Boxes size={16} />} />
           </section>
@@ -134,11 +140,11 @@ function SellerReport({ sellerId }: { sellerId: number }) {
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Card>
               <CardHeader title={t("seller.trend.title")} description={t("seller.trend.description")}
-                action={allocated && points.length > 0 && <Button size="small" variant="secondary"
+                action={showFinancials && points.length > 0 && <Button size="small" variant="secondary"
                   onClick={() => downloadChartCsv(points, currency, CSV_PRIMARY, CSV_SECONDARY, "seller-merchandise")}>
                   <Download size={15} aria-hidden="true" />{t("downloadCsv")}</Button>} />
               <div className="mt-5">
-                {allocated ? <FinancialAreaChart points={points} currency={currency} primaryName={t("seller.series.gross")} secondaryName={t("seller.series.refunds")} /> : EMPTY_VALUE}
+                {showFinancials ? <FinancialAreaChart points={points} currency={currency} primaryName={t("seller.series.gross")} secondaryName={t("seller.series.refunds")} /> : EMPTY_VALUE}
               </div>
             </Card>
             <Card>

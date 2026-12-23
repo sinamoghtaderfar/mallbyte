@@ -3,7 +3,7 @@ from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import F, OuterRef, Subquery
+from django.db.models import F, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from apps.analytics.financial import CAPTURED_STATUSES, format_money, get_financial_window
@@ -11,6 +11,7 @@ from apps.orders.ownership import seller_items
 from apps.payments.models import Payment
 from apps.products.models import Product
 from apps.settlements.models import ItemAllocation, RefundAllocation
+from apps.settlements.refund_evidence import valid_refund_ids
 
 ZERO = Decimal("0")
 
@@ -116,13 +117,22 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
     refunds = RefundAllocation.objects.filter(
         allocation__seller_id=seller_id,
         allocation__order_item__in=owned,
-        allocation__order_item__order_id=F("refund__payment__order_id"),
-        refund__return_request__order_id=F("refund__payment__order_id"),
         refund__confirmed_at__lt=window.end_exclusive_at,
+    ).annotate(
+        # Classify the entire confirmation before projecting its own-seller lines.
+        verified=Q(
+            refund_id__in=valid_refund_ids(),
+            allocation__order_item__order_id=F("refund__payment__order_id"),
+            refund__return_request__order_id=F("refund__payment__order_id"),
+        )
     )
     if window.start_at is not None:
         refunds = refunds.filter(refund__confirmed_at__gte=window.start_at)
+    incomplete = False
     for line in refunds.select_related("allocation__order_item", "refund").iterator(chunk_size=500):
+        if not line.verified:
+            incomplete = True
+            continue
         item = line.allocation.order_item
         put({"currency": line.allocation.currency, "product_id": item.product_id,
              "name": item.product_name, "sku": item.product_sku,
@@ -158,6 +168,8 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
             put(row, item[field], kind="refund" if refund else "sale")
 
     currencies = sorted({key[0] for key in totals})
+    coverage = "limited" if limited else ("allocated" if currencies else "unavailable")
+    evidence = "incomplete" if incomplete else ("validated" if coverage == "allocated" else "unavailable")
     result = {
         "metric_contract_version": 2,
         "scope": {"type": "seller", "seller_id": seller_id},
@@ -175,12 +187,13 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
             "metric_type": "order_item_merchandise_value",
             "recognition": "payment.paid_at / confirmed_refund.confirmed_at",
             "discounts_shipping_tax_included": False,
-            "checkout_discounts_in_net": not limited,
-            "partial_refunds_supported": not limited,
+            "checkout_discounts_in_net": coverage == "allocated",
+            "partial_refunds_supported": evidence == "validated",
             "seller_payout_or_profit": False,
             "seller_ownership_source": "historical_line_snapshots",
             "legacy_records_note": "Only attributable lines are included. Historical coverage may be incomplete.",
-            "financial_coverage": "limited" if limited else ("allocated" if currencies else "unavailable"),
+            "financial_coverage": coverage,
+            "refund_evidence": evidence,
             "refunded_units_note": "Amount-only partial refunds cannot reliably determine refunded unit counts.",
         },
     }

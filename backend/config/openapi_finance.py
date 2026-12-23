@@ -203,6 +203,7 @@ SELLER_RESPONSE = _object({
     "filters": FINANCIAL_FILTERS, "currencies": _array(_object({"currency": TEXT, **SELLER_VALUES})),
     "accounting_notes": _object({
         "financial_coverage": {"type": "string", "enum": ["allocated", "limited", "unavailable"]},
+        "refund_evidence": {"type": "string", "enum": ["validated", "incomplete", "unavailable"]},
         **dict.fromkeys(("metric_type", "recognition", "seller_ownership_source", "legacy_records_note", "refunded_units_note"), TEXT),
         **dict.fromkeys(("discounts_shipping_tax_included", "checkout_discounts_in_net", "partial_refunds_supported", "seller_payout_or_profit"), BOOLEAN),
     }),

@@ -164,6 +164,7 @@
       "statement": "View financial statement",
       "manageProducts": "Manage products"
     },
+    "evidenceIncomplete": "Refund evidence is incomplete. Net sales, refund totals and the chart export are unavailable until review.",
     "limited": "Only sales with a recorded seller are shown. Some lines lack discount and refund allocations. Net sales, refund totals and the chart export are unavailable.",
     "unavailable": "No attributable sales or refunds are available for this period. Missing data does not establish zero sales."
   }
