@@ -121,9 +121,21 @@ class CommercePermissionTests(APITestCase):
         serializer = PaymentCreateSerializer(data={"order": self.order.pk}, context={"request": SimpleNamespace(user=self.staff)})
         self.assertFalse(serializer.is_valid())
 
-    def test_nonstaff_payment_manager_can_create_other_customer_attempt(self):
+    def test_payment_manager_cannot_override_missing_legacy_ownership(self):
         self.grant("manage_payments")
         serializer = PaymentCreateSerializer(data={"order": self.order.pk}, context={"request": SimpleNamespace(user=self.operator)})
+        self.assertFalse(serializer.is_valid())
+        self.assertEqual(serializer.errors["order"][0].code, "invalid")
+        self.assertEqual(self.order.payments.count(), 1)
+
+    @override_settings(SETTLEMENTS_LEDGER_ENABLED=False)
+    def test_nonstaff_payment_manager_can_create_other_customer_attempt(self):
+        self.grant("manage_payments")
+        order = Order.objects.create(user=self.owner, subtotal=100)
+        OrderItem.objects.create(
+            order=order, product=self.product, checkout_seller=self.owner, quantity=1, unit_price=100,
+        )
+        serializer = PaymentCreateSerializer(data={"order": order.pk}, context={"request": SimpleNamespace(user=self.operator)})
         self.assertTrue(serializer.is_valid(), serializer.errors)
         self.assertEqual(serializer.save().user_id, self.owner.pk)
 

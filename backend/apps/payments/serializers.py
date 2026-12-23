@@ -203,6 +203,9 @@ class PaymentCreateSerializer(serializers.Serializer):
                 _("This order is no longer awaiting payment.")
             )
 
+        if Payment.capture_needs_review(order) or Payment.pending_capture_reviews(order).exists():
+            raise serializers.ValidationError(_("Payment requires reconciliation."))
+
         if order.total_amount <= 0:
             raise serializers.ValidationError(_("Order total must be greater than zero."))
 

@@ -171,6 +171,40 @@ class Payment(StatusTransitionMixin, models.Model):
         random_code = uuid.uuid4().hex[:6].upper()
         return f"PAY-{today}-{random_code}"
 
+    @staticmethod
+    def capture_needs_review(order, *, seller_ids=None):
+        # Empty legacy orders have their own shipment path. Never drop an
+        # unresolved line from a mixed order to make a capture succeed.
+        if seller_ids is None:
+            seller_ids = order_seller_ids(order)
+        if None in seller_ids:
+            return True
+        if getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False) and order.items.filter(
+            financial_allocation__isnull=True,
+        ).exists():
+            return True
+        if not seller_ids:
+            return False
+        from apps.shipping.querysets import EXCLUDED_SHIPMENT_STATUSES
+
+        # A pending order cannot safely mix legacy dispatches with seller
+        # shipments. Matching fulfillment records alone never establish ownership.
+        if order.seller_fulfillments.exclude(
+            seller_id__in=seller_ids,
+            status__in=(Order.StatusChoices.PENDING_PAYMENT, Order.StatusChoices.PAID, Order.StatusChoices.PROCESSING),
+        ).exists():
+            return True
+        return order.shipments.exclude(status__in=EXCLUDED_SHIPMENT_STATUSES).exclude(
+            seller_fulfillment__order_id=order.pk, seller_fulfillment__seller_id__in=seller_ids,
+        ).exists()
+
+    @staticmethod
+    def pending_capture_reviews(order):
+        return PaymentEvent.objects.filter(
+            payment__order=order, payment__status=Payment.StatusChoices.PENDING,
+            event_type="capture_requires_review",
+        )
+
     def mark_success(self, gateway_reference="", gateway_response=None, confirmed_at=None, actor=None):
         """Complete a pending payment exactly once per order.
 
@@ -216,6 +250,16 @@ class Payment(StatusTransitionMixin, models.Model):
 
             if order.reservation_expires_at and order.reservation_expires_at <= timezone.now():
                 raise ValidationError(gettext("The order stock reservation has expired. Please check out again."))
+
+            seller_ids = order_seller_ids(order)
+            if self.capture_needs_review(order, seller_ids=seller_ids):
+                raise ValidationError(gettext("Payment requires reconciliation."))
+            reviews = self.pending_capture_reviews(order)
+            if reviews.exists() and (
+                confirmed_at is None or not gateway_response.get("bridge_verified")
+                or reviews.exclude(payment=payment, data__gateway_reference=gateway_reference).exists()
+            ):
+                raise ValidationError(gettext("Payment requires reconciliation."))
 
             old_order_status = order.status
 
@@ -270,7 +314,7 @@ class Payment(StatusTransitionMixin, models.Model):
                 post_captured_payment(payment)
 
             # Record independent fulfillment for each seller in this order.
-            for seller_id in sorted(order_seller_ids(order) - {None}):
+            for seller_id in sorted(seller_ids):
                 (
                     fulfillment,
                     _created,
@@ -379,6 +423,8 @@ class Payment(StatusTransitionMixin, models.Model):
             if payment.status != self.StatusChoices.PENDING:
                 raise ValidationError(gettext("Only pending payments can be marked as failed."))
 
+            if payment.events.filter(event_type="capture_requires_review").exists():
+                raise ValidationError(gettext("Payment requires reconciliation."))
             payment.status = self.StatusChoices.FAILED
             payment.failure_reason = reason
             payment.gateway_response = gateway_response
@@ -418,6 +464,8 @@ class Payment(StatusTransitionMixin, models.Model):
                     gettext("Only pending or failed payments can be cancelled.")
                 )
 
+            if payment.events.filter(event_type="capture_requires_review").exists():
+                raise ValidationError(gettext("Payment requires reconciliation."))
             payment.status = self.StatusChoices.CANCELLED
             payment.failure_reason = reason
             payment.cancelled_at = timezone.now()

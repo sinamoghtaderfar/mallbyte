@@ -13,6 +13,8 @@ def expire_pending_orders(batch_size=100):
         status=Order.StatusChoices.PENDING_PAYMENT,
         payment_status__in=[Order.PaymentStatusChoices.UNPAID, Order.PaymentStatusChoices.FAILED],
         reservation_expires_at__lte=timezone.now(),
+    ).exclude(
+        payments__events__event_type="capture_requires_review",
     ).order_by("reservation_expires_at", "pk").values_list("pk", flat=True)[:batch_size]
     expired = 0
     for order_id in list(candidates):

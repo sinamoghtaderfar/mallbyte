@@ -324,6 +324,11 @@ class Order(models.Model):
             ):
                 raise ValidationError(gettext("Only unpaid pending orders can be cancelled."))
 
+            from apps.payments.models import Payment, PaymentEvent
+
+            if Payment.pending_capture_reviews(order).exists():
+                raise ValidationError(gettext("Payment requires reconciliation."))
+
             for item in order.items.select_related("product", "warehouse").order_by("product_id", "warehouse_id", "pk"):
                 if not item.warehouse_id:
 
@@ -340,7 +345,6 @@ class Order(models.Model):
                 )
 
             from apps.discounts.models import Discount, DiscountUsage
-            from apps.payments.models import Payment, PaymentEvent
 
             usage = DiscountUsage.objects.select_for_update().filter(order=order).first()
 

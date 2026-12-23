@@ -134,6 +134,9 @@ class SignedBridgeView(APIView):
             return Response({"detail": exc.messages}, status=409)
         except (ObjectDoesNotExist, IntegrityError):
             return Response({"detail": _("Financial event cannot be reconciled")}, status=409)
+        if event_id is None:
+            # The signed capture receipt committed, but posting is still on hold.
+            return Response({"detail": _("Financial event cannot be reconciled")}, status=409)
         return Response({"accepted": True, "id": event_id}, status=status.HTTP_200_OK)
 
 
@@ -149,7 +152,7 @@ class CaptureConfirmationView(SignedBridgeView):
         # Same lock sequence used by Payment.mark_success and post_captured_payment.
         with transaction.atomic():
             order_id = Payment.objects.values_list("order_id", flat=True).get(pk=event["payment_id"])
-            Order.objects.select_for_update().get(pk=order_id)
+            order = Order.objects.select_for_update().get(pk=order_id)
             payment = Payment.objects.select_for_update().get(pk=event["payment_id"])
             if payment.provider != event["provider"]:
                 raise DjangoValidationError(_("Payment provider mismatch"))
@@ -166,6 +169,22 @@ class CaptureConfirmationView(SignedBridgeView):
                 raise DjangoValidationError(_("Payment cannot be captured from current state"))
             if Payment.objects.filter(provider=payment.provider, gateway_reference=event["gateway_reference"], status__in=(Payment.StatusChoices.SUCCESS, Payment.StatusChoices.REFUNDED)).exclude(pk=payment.pk).exists():
                 raise DjangoValidationError(_("Duplicate gateway capture reference"))
+            if Payment.capture_needs_review(order):
+                # The verified external fact must outlive the 409. Never change
+                # stock, post a credit or mark the payment failed on this path.
+                payment.events.get_or_create(
+                    event_type="capture_requires_review",
+                    data__gateway_reference=event["gateway_reference"],
+                    defaults={
+                        "old_status": payment.status, "new_status": payment.status,
+                        "data": {
+                            "gateway_reference": event["gateway_reference"], "provider": payment.provider,
+                            "amount": str(event["amount"]), "currency": payment.currency,
+                            "confirmed_at": event["confirmed_at"].isoformat(),
+                        },
+                    },
+                )
+                return None
             # mark_success performs stock mutation, order transition and ledger
             # posting in ONE DB transaction (when integration enabled).
             payment.mark_success(

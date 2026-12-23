@@ -95,6 +95,10 @@ msgid "Paid"
 msgstr "Bezahlt"
 
 #: apps/orders/models.py
+msgid "Payment requires reconciliation."
+msgstr "Die Zahlung muss abgeglichen werden."
+
+#: apps/orders/models.py
 msgid "Pending Payment"
 msgstr "Zahlung ausstehend"
 
