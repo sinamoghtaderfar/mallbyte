@@ -3,15 +3,16 @@ from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import F, OuterRef, Q, Subquery
+from django.db.models import Exists, F, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from apps.analytics.financial import CAPTURED_STATUSES, format_money, get_financial_window
 from apps.orders.ownership import seller_items
 from apps.payments.models import Payment
 from apps.products.models import Product
-from apps.settlements.models import ItemAllocation, RefundAllocation
-from apps.settlements.refund_evidence import valid_refund_ids
+from apps.returns.models import ReturnItem
+from apps.settlements.models import ConfirmedRefund, ItemAllocation, RefundAllocation
+from apps.settlements.refund_evidence import invalid_confirmed_refunds, valid_refund_ids
 
 ZERO = Decimal("0")
 
@@ -64,6 +65,37 @@ def _in_window(at, window):
     )
 
 
+def _refund_exceptions(owned, window):
+    """Classify confirmations without requiring any refund allocation to exist.
+
+    Return items on the actual order take precedence over a misdirected
+    allocation. Without those, use only a line on the same payment and order.
+    If neither exists, withhold certainty without assigning a refund to anyone.
+    """
+    returns = ReturnItem.objects.filter(
+        return_request_id=OuterRef("return_request_id"),
+        order_item__order_id=OuterRef("return_request__order_id"),
+    )
+    lines = RefundAllocation.objects.filter(
+        refund_id=OuterRef("pk"), allocation__order_item__order_id=OuterRef("return_request__order_id"),
+    )
+    confirmations = ConfirmedRefund.objects.filter(
+        return_request__order_id__in=owned.values("order_id"),
+        confirmed_at__lt=window.end_exclusive_at,
+    )
+    if window.start_at is not None:
+        confirmations = confirmations.filter(confirmed_at__gte=window.start_at)
+
+    linked = Exists(returns.filter(order_item__in=owned))
+    fallback = ~Exists(returns) & Q(payment__order_id=F("return_request__order_id"))
+    own_line = Exists(lines.filter(allocation__order_item__in=owned))
+    relevant = confirmations.filter(linked | (fallback & (own_line | ~Exists(lines))))
+    # At most two booleans. No other seller's IDs, values or diagnostics.
+    return set(invalid_confirmed_refunds(relevant).annotate(
+        attributable=linked | own_line,
+    ).order_by().values_list("attributable", flat=True).distinct())
+
+
 def get_seller_analytics(*, seller_id, period="month", start_date=None,
                          end_date=None, dimension="dashboard", limit=10):
     window = get_financial_window(
@@ -112,27 +144,17 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
              "gross": allocation.gross, "discount": allocation.discount,
              "quantity": allocation.quantity}, allocation.captured_at, kind="sale")
 
-    # Verified refunds are item-level and can be partial. They use original
-    # ownership, never Product.seller (which can change after a sale).
+    # Monetary projection and the completeness check use the same PR #35
+    # classifier. Only verified own-seller merchandise enters the buckets.
     refunds = RefundAllocation.objects.filter(
         allocation__seller_id=seller_id,
         allocation__order_item__in=owned,
+        refund_id__in=valid_refund_ids(),
         refund__confirmed_at__lt=window.end_exclusive_at,
-    ).annotate(
-        # Classify the entire confirmation before projecting its own-seller lines.
-        verified=Q(
-            refund_id__in=valid_refund_ids(),
-            allocation__order_item__order_id=F("refund__payment__order_id"),
-            refund__return_request__order_id=F("refund__payment__order_id"),
-        )
     )
     if window.start_at is not None:
         refunds = refunds.filter(refund__confirmed_at__gte=window.start_at)
-    incomplete = False
     for line in refunds.select_related("allocation__order_item", "refund").iterator(chunk_size=500):
-        if not line.verified:
-            incomplete = True
-            continue
         item = line.allocation.order_item
         put({"currency": line.allocation.currency, "product_id": item.product_id,
              "name": item.product_name, "sku": item.product_sku,
@@ -169,7 +191,13 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
 
     currencies = sorted({key[0] for key in totals})
     coverage = "limited" if limited else ("allocated" if currencies else "unavailable")
-    evidence = "incomplete" if incomplete else ("validated" if coverage == "allocated" else "unavailable")
+    exceptions = _refund_exceptions(owned, window)
+    if True in exceptions:
+        evidence = "incomplete"
+    elif exceptions or coverage != "allocated":
+        evidence = "unavailable"
+    else:
+        evidence = "validated"
     result = {
         "metric_contract_version": 2,
         "scope": {"type": "seller", "seller_id": seller_id},
