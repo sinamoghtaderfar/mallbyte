@@ -263,3 +263,34 @@ class CheckoutConcurrencyTests(APITransactionTestCase):
         self.assertEqual(line.checkout_seller_id, self.seller.pk)
         self.assertEqual(line.financial_allocation.seller_id, self.seller.pk)
         self.assertEqual(order.seller_fulfillments.get().seller_id, self.seller.pk)
+
+    def test_owner_change_before_product_lock_rejects_stale_eligibility(self):
+        successor = get_user_model().objects.create_user(email="prior@example.com", is_seller=True)
+        Seller.objects.create(user=successor, store_name="Prior transfer", status="approved")
+        transferred = False
+
+        def transfer():
+            close_old_connections()
+            try:
+                with transaction.atomic(), connection.cursor() as cursor:
+                    cursor.execute("SET LOCAL lock_timeout = '4s'")
+                    return Product.objects.filter(pk=self.product.pk).update(seller=successor)
+            finally:
+                close_old_connections()
+
+        def intercept(execute, sql, params, many, context):
+            nonlocal transferred
+            if not transferred and 'FROM "products_product"' in sql and 'FOR NO KEY UPDATE' in sql and 'FROM "accounts_user"' not in sql:
+                transferred = True
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    self.assertEqual(pool.submit(transfer).result(timeout=6), 1)
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(intercept):
+            response = self.client.post("/api/orders/orders/checkout/", self.payload, format="json")
+        self.assertTrue(transferred)
+        self.assertEqual(response.status_code, 400)
+        self.stock.refresh_from_db()
+        self.assertEqual(self.stock.reserved_quantity, 0)
+        self.assertFalse(Order.objects.exists())
+        self.assertTrue(self.cart.items.exists())

@@ -407,6 +407,29 @@ class SellerOrderAPITests(APITestCase):
         with self.assertRaises(ProtectedError):
             self.seller_product.delete()
 
+    def test_owner_trigger_checks_null_and_bulk_but_allows_unchanged_values(self):
+        order = self.create_order()
+        item = order.items.get(product=self.seller_product)
+        unknown = OrderItem.objects.create(order=order, product=self.other_product, quantity=1, unit_price=10)
+        for target, new_owner in ((item, None), (unknown, self.seller.pk)):
+            with self.subTest(line=target.pk), self.assertRaises(IntegrityError) as error, transaction.atomic():
+                OrderItem.objects.filter(pk=target.pk).update(checkout_seller_id=new_owner)
+            cause = error.exception.__cause__
+            self.assertEqual(getattr(cause, "sqlstate", None) or cause.pgcode, "23514")
+        item.checkout_seller = self.other_seller
+        unknown.checkout_seller = self.seller
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            OrderItem.objects.bulk_update([item, unknown], ["checkout_seller"])
+        item.refresh_from_db()
+        unknown.refresh_from_db()
+        self.assertEqual(item.checkout_seller_id, self.seller.pk)
+        self.assertIsNone(unknown.checkout_seller_id)
+        OrderItem.objects.bulk_update([item, unknown], ["checkout_seller"])
+        OrderItem.objects.filter(pk=item.pk).update(product_name="Corrected label")
+        item.refresh_from_db()
+        self.assertEqual(item.product_name, "Corrected label")
+        self.assertEqual(item.checkout_seller_id, self.seller.pk)
+
     def test_snapshot_is_immutable_and_permissions_are_live(self):
         order = self.create_order()
         item = order.items.get(product=self.seller_product)
