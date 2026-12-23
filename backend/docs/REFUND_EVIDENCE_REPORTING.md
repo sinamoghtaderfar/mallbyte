@@ -68,7 +68,7 @@ Migration for consumers:
 
 ## Evidence validation
 
-[`post_verified_refund`](../apps/settlements/services.py) is the only writer of `ConfirmedRefund` and checks the payment, return, amounts, item allocations and seller reversals before it writes. A record can still arrive through a direct write, restore, import or manual correction. [`apps/settlements/refund_evidence.py`](../apps/settlements/refund_evidence.py) re-checks the same invariants on read and is the single definition used by cash flow, daily series, provider rows, data quality, the reconciliation report, settlement alerts, `mark_return_refunded` and the payments CSV.
+[`post_verified_refund`](../apps/settlements/services.py) is the only writer of `ConfirmedRefund` and checks the payment, return, amounts, item allocations and seller reversals before it writes. A record can still arrive through a direct write, restore, import or manual correction. [`apps/settlements/refund_evidence.py`](../apps/settlements/refund_evidence.py) re-checks the same invariants on read and is the single definition used by cash flow, daily series, provider rows, data quality, the reconciliation report, settlement alerts, `mark_return_refunded`, the payments CSV, allocated seller merchandise reversals and seller ledger disclosure. See [seller evidence and coverage](HISTORICAL_SELLER_OWNERSHIP.md#seller-merchandise-evidence) for the seller-facing status and legacy conventions.
 
 Evidence classes:
 
