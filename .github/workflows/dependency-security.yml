@@ -35,3 +35,29 @@ jobs:
         run: python -m pip check
       - name: Audit declared runtime dependencies
         run: python -m pip_audit --strict --progress-spinner off -r requirements/production.txt
+
+  npm-audit:
+    name: npm audit (${{ matrix.scope }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: runtime
+            flag: --omit=dev
+          - scope: runtime and development
+            flag: --include=dev
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Audit the committed frontend lockfile
+        run: npm audit --package-lock-only ${{ matrix.flag }} --audit-level=low

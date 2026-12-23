@@ -4,9 +4,22 @@ Every pull request targeting `main` runs all eleven existing reusable verificati
 
 The component workflows retain their existing push, manual, scheduled and reusable triggers; the standalone pull-request triggers are replaced by the central gate to avoid duplicate runs. The production release workflow remains unchanged and cannot be triggered by this gate. No deployment secrets are passed to the reusable workflows.
 
+## Dependency security
+
+The reusable `dependency-security.yml` workflow checks Python runtime requirements with `pip check` and strict `pip-audit`. Two independent Node 22 jobs audit the committed frontend lockfile. Run both from `frontend/` to reproduce the checks.
+
+```sh
+npm audit --package-lock-only --omit=dev --audit-level=low
+npm audit --package-lock-only --include=dev --audit-level=low
+```
+
+The first report covers the runtime dependency tree. The second includes development tools as well. Compare the affected package paths across both reports to identify development-only findings. The standalone image may also contain traced files or bundled modules, so check the built artifact when assessing exposure.
+
+Both audits fail on any finding rated low or higher and propagate npm errors, including registry failures. Each report runs even if the other fails. Any failed audit fails the existing `dependency-security` dependency of **Mallbyte CI Gate**. The frontend quality job still runs `npm ci` to validate lockfile consistency.
+
 ## Enable branch protection
 
-1. Open a PR targeting main and confirm that all eleven jobs and the final gate succeed on its latest commit.
+1. Open a PR targeting main and confirm that all eleven reusable workflows and the final gate succeed on its latest commit.
 2. Merge the CI gate PR after manual review.
 3. In Settings > Rules > Rulesets > Protect Main Branch, enable **Require status checks to pass**. Select the exact emitted **Mallbyte CI Gate** check from GitHub Actions (not the individual path-filtered jobs). Require branches to be up to date before merging for strict protection.
 4. Verify on a new PR. Do not enable the check before the workflow is available on main and GitHub recognizes its check name.
