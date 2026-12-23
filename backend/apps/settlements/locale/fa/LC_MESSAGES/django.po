@@ -258,6 +258,7 @@ msgid "Seller is not approved."
 msgstr "فروشنده تأیید نشده است."
 
 #: apps/settlements/ownership.py
+#: apps/settlements/services.py
 msgid "Statement unavailable."
 msgstr "صورتحساب در دسترس نیست."
 

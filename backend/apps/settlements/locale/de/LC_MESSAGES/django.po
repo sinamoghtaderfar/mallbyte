@@ -258,6 +258,7 @@ msgid "Seller is not approved."
 msgstr "Der Verkäufer wurde nicht genehmigt."
 
 #: apps/settlements/ownership.py
+#: apps/settlements/services.py
 msgid "Statement unavailable."
 msgstr "Die Abrechnung ist nicht verfügbar."
 

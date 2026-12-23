@@ -13,7 +13,7 @@ from django.db.models import (
     Sum,
     Value,
 )
-from django.db.models.functions import Cast, Concat, Upper
+from django.db.models.functions import Cast, Concat, Round, Upper
 from django.utils import timezone
 
 from apps.orders.models import Order, OrderItem
@@ -130,6 +130,88 @@ def _sample(queryset, limit):
     }
 
 
+def supported_sales():
+    """Reconcile each credit to one capture and its independent line snapshot."""
+    capture = Payment.objects.filter(
+        order_id=OuterRef("allocation__order_item__order_id"),
+        status__in=CAPTURED, paid_at__isnull=False,
+        amount=F("order__total_amount"), currency__iexact=OuterRef("currency"),
+    ).annotate(
+        key=Concat(Value("capture:"), Cast("pk", CharField()), Value(":"), Cast(OuterRef("allocation_id"), CharField()))
+    ).filter(key=OuterRef("source_key"))
+    duplicate = SellerLedgerEntry.objects.filter(
+        kind=SellerLedgerEntry.Kind.SALE, allocation_id=OuterRef("allocation_id"),
+    ).exclude(pk=OuterRef("pk"))
+    # PostgreSQL numeric round matches the positive half-up commission at checkout.
+    net = F("allocation__merchandise_net")
+    return SellerLedgerEntry.objects.filter(
+        Exists(capture), ~Exists(duplicate),
+        kind=SellerLedgerEntry.Kind.SALE, refund=None, amount__gt=0,
+        seller_id=F("allocation__seller_id"), currency=F("allocation__currency"),
+        amount=F("allocation__seller_payable"),
+        allocation__quantity=F("allocation__order_item__quantity"),
+        allocation__gross=F("allocation__order_item__total_price"),
+        allocation__discount__gte=0,
+        allocation__merchandise_net=F("allocation__gross") - F("allocation__discount"),
+        allocation__charged=net + F("allocation__shipping") + F("allocation__tax"),
+        allocation__commission_rate__range=(0, 100),
+        allocation__commission=Round(net * F("allocation__commission_rate") / Decimal("100"), precision=2),
+        allocation__seller_payable=net - F("allocation__commission"),
+    )
+
+
+def unmatched_debits():
+    """Reverse checks catch missing debits, even in an otherwise empty currency."""
+    # Refund seller debit is missing or incorrect.
+    refund_ledger = (
+        SellerLedgerEntry.objects.filter(
+            kind=SellerLedgerEntry.Kind.REFUND,
+            allocation_id=OuterRef("allocation_id"),
+            refund_id=OuterRef("refund_id"),
+            seller_id=OuterRef("allocation__seller_id"),
+            currency=OuterRef("allocation__currency"),
+        )
+        .order_by("pk")
+        .values("amount")[:1]
+    )
+
+    missing_refund_debits = (
+        RefundAllocation.objects.filter(seller_reversal__gt=0)
+        .annotate(
+            recorded_amount=Subquery(
+                refund_ledger,
+                output_field=MONEY,
+            )
+        )
+        .filter(
+            Q(recorded_amount__isnull=True) | ~Q(recorded_amount=-F("seller_reversal"))
+        )
+    )
+
+    # Confirmed payouts without matching ledger debits.
+    payout_ledger = (
+        SellerLedgerEntry.objects.filter(
+            kind=SellerLedgerEntry.Kind.PAYOUT,
+            seller_id=OuterRef("seller_id"),
+            currency=OuterRef("currency"),
+            source_key=Concat(
+                Value("payout:"),
+                Cast(OuterRef("pk"), CharField()),
+            ),
+        )
+        .order_by("pk")
+        .values("amount")[:1]
+    )
+
+    missing_payout_debits = ConfirmedPayout.objects.annotate(
+        recorded_amount=Subquery(
+            payout_ledger,
+            output_field=MONEY,
+        )
+    ).filter(Q(recorded_amount__isnull=True) | ~Q(recorded_amount=-F("amount")))
+    return missing_refund_debits, missing_payout_debits
+
+
 def reconciliation_report(*, sample_limit=20, seller_id=None):
     """
     All-time snapshot consistency report.
@@ -203,12 +285,7 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
     # 5. Ledger sale entries inconsistent with snapshots.
     bad_sale_entries = SellerLedgerEntry.objects.filter(
         kind=SellerLedgerEntry.Kind.SALE,
-    ).filter(
-        Q(allocation__isnull=True)
-        | ~Q(seller_id=F("allocation__seller_id"))
-        | ~Q(currency=F("allocation__currency"))
-        | ~Q(amount=F("allocation__seller_payable"))
-    )
+    ).exclude(pk__in=supported_sales().values("pk"))
 
     # 6. Confirmed refund total differs from item allocations.
     refund_total = _sum_subquery(
@@ -221,53 +298,8 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         Q(allocated_total__isnull=True) | ~Q(amount=F("allocated_total"))
     )
 
-    # 7. Refund seller debit is missing or incorrect.
-    refund_ledger = (
-        SellerLedgerEntry.objects.filter(
-            kind=SellerLedgerEntry.Kind.REFUND,
-            allocation_id=OuterRef("allocation_id"),
-            refund_id=OuterRef("refund_id"),
-            seller_id=OuterRef("allocation__seller_id"),
-            currency=OuterRef("allocation__currency"),
-        )
-        .order_by("pk")
-        .values("amount")[:1]
-    )
-
-    missing_refund_debits = (
-        RefundAllocation.objects.filter(seller_reversal__gt=0)
-        .annotate(
-            recorded_amount=Subquery(
-                refund_ledger,
-                output_field=MONEY,
-            )
-        )
-        .filter(
-            Q(recorded_amount__isnull=True) | ~Q(recorded_amount=-F("seller_reversal"))
-        )
-    )
-
-    # 8. Confirmed payouts without matching ledger debits.
-    payout_ledger = (
-        SellerLedgerEntry.objects.filter(
-            kind=SellerLedgerEntry.Kind.PAYOUT,
-            seller_id=OuterRef("seller_id"),
-            currency=OuterRef("currency"),
-            source_key=Concat(
-                Value("payout:"),
-                Cast(OuterRef("pk"), CharField()),
-            ),
-        )
-        .order_by("pk")
-        .values("amount")[:1]
-    )
-
-    missing_payout_debits = ConfirmedPayout.objects.annotate(
-        recorded_amount=Subquery(
-            payout_ledger,
-            output_field=MONEY,
-        )
-    ).filter(Q(recorded_amount__isnull=True) | ~Q(recorded_amount=-F("amount")))
+    # 7–8. Refund and payout obligations without matching debits.
+    missing_refund_debits, missing_payout_debits = unmatched_debits()
 
     # 9. Captured payment amount differs from order total.
     captured_amount_mismatches = Payment.objects.filter(

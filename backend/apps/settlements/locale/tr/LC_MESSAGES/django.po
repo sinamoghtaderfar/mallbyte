@@ -258,6 +258,7 @@ msgid "Seller is not approved."
 msgstr "Satıcı onaylanmadı."
 
 #: apps/settlements/ownership.py
+#: apps/settlements/services.py
 msgid "Statement unavailable."
 msgstr "Hesap ekstresi kullanılamıyor."
 

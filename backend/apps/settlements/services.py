@@ -150,6 +150,12 @@ def post_captured_payment(payment):
                 "allocation": a, "occurred_at": payment.paid_at,
             },
         )
+        if not _created and (
+            entry.kind != SellerLedgerEntry.Kind.SALE or entry.refund_id is not None
+            or entry.allocation_id != a.pk or entry.seller_id != a.seller_id
+            or entry.currency != a.currency or entry.amount != a.seller_payable
+        ):
+            raise ValidationError(_("Payment/order mismatch."))
         entries.append(entry)
     return entries
 
@@ -228,8 +234,20 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         if not _refund_replay_matches(existing, payment_id, return_request_id, amount, gateway_reference, currency, lines):
             raise ValidationError(_("Conflicting refund idempotency key."))
         return existing
-    # Consistent lock order: Order -> Payment -> Return -> Item allocations -> Seller.
+    # Bearer and payout paths lock users first. Discover candidates without
+    # authority, then verify the exact set again under the allocation locks.
     payment_row = Payment.objects.only("order_id").get(pk=payment_id)
+    item_ids = {line["order_item_id"] for line in lines}
+    if not item_ids or len(item_ids) != len(lines):
+        raise ValidationError(_("Unique nonempty item refund breakdown required."))
+    seller_ids = ItemAllocation.objects.filter(
+        order_item__order_id=payment_row.order_id, order_item_id__in=item_ids,
+    ).values("seller_id")
+    locked_sellers = set(
+        # A retired account still owes the customer its historical reversals.
+        User.objects.all_with_deleted().select_for_update().filter(pk__in=seller_ids)
+        .order_by("pk").values_list("pk", flat=True)
+    )
     order = Order.objects.select_for_update().get(pk=payment_row.order_id)
     payment = Payment.objects.select_for_update().get(pk=payment_id)
     request = ReturnRequest.objects.select_for_update().get(pk=return_request_id)
@@ -254,17 +272,17 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
         raise ValidationError(_("Refund breakdown does not match verified amount."))
     if amount + money(ConfirmedRefund.objects.filter(payment_id=payment_id).aggregate(t=Sum("amount"))["t"] or ZERO) > money(payment.amount):
         raise ValidationError(_("Refund would exceed captured payment."))
-    if not lines or len({x["order_item_id"] for x in lines}) != len(lines):
-        raise ValidationError(_("Unique nonempty item refund breakdown required."))
     existing_items = {
         a.order_item_id: a for a in ItemAllocation.objects.select_for_update()
-        .filter(order_item__order_id=order.pk, order_item_id__in=[x["order_item_id"] for x in lines])
+        .filter(order_item__order_id=order.pk, order_item_id__in=item_ids)
     }
     return_items = {
         item.order_item_id: item for item in request.items.select_for_update().all()
     }
-    if set(existing_items) != {x["order_item_id"] for x in lines} or not set(existing_items).issubset(return_items):
+    if set(existing_items) != item_ids or not set(existing_items).issubset(return_items):
         raise ValidationError(_("Refund item does not belong to this approved return."))
+    if locked_sellers != {a.seller_id for a in existing_items.values()}:
+        raise ValidationError(_("Order item ownership needs review."))
     if historical_items().filter(pk__in=existing_items, historical_seller_id=None).exists():
         raise ValidationError(_("Order item ownership needs review."))
     # If status already REFUNDED, only exactly one existing verified refund may
@@ -277,8 +295,6 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
             seller_id=a.seller_id, allocation=a,
         ).exists():
             raise ValidationError(_("Unposted seller capture. Reconcile order before refund."))
-    sellers = sorted({a.seller_id for a in existing_items.values()})
-    list(User.objects.select_for_update().filter(pk__in=sellers).order_by("pk"))
     refund_lines = []
     for line in lines:
         a = existing_items[line["order_item_id"]]
@@ -357,16 +373,20 @@ def post_confirmed_payout(*, seller_id, currency, amount, external_reference, id
         if replay.seller_id != seller_id or replay.currency != currency.upper() or replay.amount != amount or replay.external_reference != external_reference:
             raise ValidationError(_("Conflicting payout idempotency key."))
         return replay
-    from apps.settlements.ownership import attributable_entries
-    if SellerLedgerEntry.objects.filter(seller_id=seller_id, currency=currency.upper()).exclude(
-        pk__in=attributable_entries(seller_id).values("pk")
-    ).exists():
-        raise ValidationError(_("Order item ownership needs review."))
+    from apps.settlements.ownership import StatementUnavailable, checked_statement_entries
+    from apps.settlements.settlement_policy import payout_eligibility
+
     if ConfirmedPayout.objects.filter(external_reference=external_reference).exists():
         raise ValidationError(_("Duplicate external payout reference."))
-    if getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
-        from apps.settlements.settlement_policy import payout_eligibility
-        eligible = payout_eligibility(seller_id, currency)
+    try:
+        if getattr(settings, "SETTLEMENTS_LEDGER_ENABLED", False):
+            eligible = payout_eligibility(seller_id, currency)
+        else:
+            checked_statement_entries(seller_id, currency)
+            eligible = None
+    except StatementUnavailable as exc:
+        raise ValidationError(_("Statement unavailable.")) from exc
+    if eligible is not None:
         if Decimal(eligible["withdrawable_amount"]) < amount:
             raise ValidationError(
                 _("Payout exceeds eligible released balance. Reconcile with bank before posting.")
