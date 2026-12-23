@@ -17,6 +17,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True)
     approved_by_display = serializers.CharField(
         source="approved_by.full_name",
+        allow_null=True,
         read_only=True,
     )
 

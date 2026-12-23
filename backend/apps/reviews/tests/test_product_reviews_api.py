@@ -291,6 +291,13 @@ class ProductReviewAPITests(APITestCase):
         self.assertIsNone(public["order_item"])
         self.assertIsNone(public["customer"])
         self.assertEqual(public["customer_display"], "")
+        self.assertIsNone(public["approved_by_display"])
+        from drf_spectacular.generators import SchemaGenerator
+
+        schema = SchemaGenerator().get_schema(public=True)
+        field = schema["components"]["schemas"]["ProductReview"]["properties"]["approved_by_display"]
+        self.assertEqual(field["type"], "string")
+        self.assertTrue(field.get("nullable"), field)
 
         self.other_customer.is_seller = True
         self.other_customer.save(update_fields=["is_seller"])
