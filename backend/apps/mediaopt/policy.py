@@ -16,6 +16,16 @@ from rest_framework import serializers
 VERSION = 1
 MAX_BYTES = 8 * 1024 * 1024
 FORMATS = {"JPEG": (".jpg", ".jpeg"), "PNG": (".png",), "WEBP": (".webp",)}
+# Each JPEG scan revisits every block, however few bytes it holds, so file size and
+# dimensions do not bound decoding. Standard progressive files have at most 18 scans.
+MAX_JPEG_SCANS = 64
+# 8 MiB of full-size metadata is 129 segments. The rest is room for tables between scans.
+MAX_JPEG_SEGMENTS = 512
+# SOF0-SOF2, DHT, SOS, DQT, DNL, DRI, APPn and COM. Arithmetic and lossless frames are
+# left out: browsers cannot show them, and each of their scans costs several times more.
+_JPEG_SEGMENTS = frozenset((0xC0, 0xC1, 0xC2, 0xC4, 0xDA, 0xDB, 0xDC, 0xDD, *range(0xE0, 0xF0), 0xFE))
+# The last FF before a code. FF00 is image data; TEM (01) and RSTn (D0-D7) have no length.
+_JPEG_MARKER = re.compile(rb"\xff([\x02-\xcf\xd8-\xfe])")
 PROFILES = {
     ("products.productimage", "image"): ("products/", (160, 320, 640, 1200, 1920), 85),
     ("products.category", "image"): ("categories/", (160, 320, 640, 1200), 88),
@@ -46,6 +56,26 @@ def _allowed_size(size):
     return 0 < width <= 8192 and 0 < height <= 8192 and width * height <= 16_000_000
 
 
+def _check_jpeg(raw):
+    """Count scans on the marker path that libjpeg follows, before any decoder runs."""
+    position, scans = 2, 0
+    if raw.startswith(b"\xff\xd8"):
+        for _segment in range(MAX_JPEG_SEGMENTS):
+            found = _JPEG_MARKER.search(raw, position)
+            if not found:
+                break
+            marker = found[1][0]
+            if marker == 0xD9 and scans:
+                return
+            # libjpeg skips reserved codes without a length, so trusting one could hide scans.
+            length = int.from_bytes(raw[found.end():found.end() + 2], "big")
+            scans += marker == 0xDA
+            if marker not in _JPEG_SEGMENTS or length < 2 or scans > MAX_JPEG_SCANS:
+                break
+            position = found.end() + length
+    raise ValueError("Invalid or excessive JPEG structure")
+
+
 def inspect_image(stream, name):
     suffix = PurePosixPath(name).suffix.lower()
     formats = [fmt for fmt, extensions in FORMATS.items() if suffix in extensions]
@@ -58,6 +88,9 @@ def inspect_image(stream, name):
         stream.seek(0)
         if not size or not _allowed_size(size):
             raise ValueError("Invalid WebP canvas")
+    if "JPEG" in formats:
+        _check_jpeg(stream.read())
+        stream.seek(0)
     im = Image.open(stream, formats=formats)
     if im.format not in formats or not _allowed_size(im.size):
         im.close()
