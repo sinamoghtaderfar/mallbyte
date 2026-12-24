@@ -140,8 +140,13 @@ class JpegComplexityTests(SimpleTestCase):
         self.assert_refused_before_decoding(arithmetic=sequential(1, 0xC9), lossless=sequential(1, 0xC3))
 
     def test_segment_limit_applies_before_header_parsing(self):
+        plain = raster("JPEG")
+        room = 512 - sum(plain.count(bytes((0xFF, code))) for code in (0xE0, 0xDB, 0xC0, 0xC4, 0xDA))
+        for cls, key in self.inputs:
+            with self.subTest(cls=cls.__name__):
+                self.assertTrue(self.accepts(cls, key, with_segments(segment(0xFE) * room, plain)))
         self.assert_refused_before_decoding(
-            comments=with_segments(segment(0xFE) * 600), exif=with_segments(segment(0xE1, b"Exif\0\0x") * 600),
+            comments=with_segments(segment(0xFE) * (room + 1), plain), exif=with_segments(segment(0xE1, b"Exif\0\0x") * (room + 1), plain),
         )
 
     def test_ordinary_encodings_remain_valid(self):

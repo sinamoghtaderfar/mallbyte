@@ -68,7 +68,7 @@ def _check_jpeg(raw):
     """Count scans on the marker path that libjpeg follows, before any decoder runs."""
     position, scans = 2, 0
     if raw.startswith(b"\xff\xd8"):
-        for _segment in range(MAX_JPEG_SEGMENTS):
+        for _segment in range(MAX_JPEG_SEGMENTS + 1):  # The end marker is not a segment.
             found = _JPEG_MARKER.search(raw, position)
             if not found:
                 break
