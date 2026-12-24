@@ -2,6 +2,8 @@
 
 Editable Mermaid sources for every diagram in [docs/architecture](../README.md). Each document embeds a copy of the matching file; edit the `.mmd` file first and copy its content into the fenced `mermaid` block that follows the `<!-- diagram: name.mmd -->` marker.
 
+At `4cd0cfdc` the [checkout](seq-checkout.mmd), [commerce](dataflow-commerce.mmd) and [refund](seq-refund.mmd) sources clarify browser replay keys, settlement gating and evidence validation. The separate product [refund decision flow](../../product/APP_FLOW.md#from-refund-evidence-to-platform-cash) covers reporting.
+
 Sources beginning `%% PROPOSED` describe the original target. See the [roadmap](../ARCHITECTURE_ROADMAP.md) for partial adoption. The two module dependency graphs preserve historical import evidence at `9f5f2cf`. The other diagrams were reviewed against [the merged implementation](../CURRENT.md) at `a9bf7711`. The original audit copies remain available in Git at `454734c5`.
 
 | File | Type | Used in |

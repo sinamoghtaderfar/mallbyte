@@ -4,6 +4,15 @@ Reviewed on 15 December 2026 against `a9bf7711`. The [original architecture audi
 
 Mallbyte is a personal computer science and software engineering laboratory. The deployable unit is a modular monolith with Django apps sharing PostgreSQL. Next.js serves the storefront and workspaces, Django owns authorization and transactions, and Celery workers consume asynchronous jobs from Redis. One Beat instance dispatches scheduled work. [Business intelligence](../../business-intelligence/README.md) is a separate planning area.
 
+## Scoped update for 4cd0cfdc
+
+Reviewed on 24 December 2026. The original review date and audit findings above still refer to their respective revisions. The [technical requirements](TRD.md) map the following checks on main.
+
+- [Email verification](../../backend/apps/accounts/views.py) removes only the failing request's proof. [Permission reads](../../backend/apps/rbac/utils.py) query the database. Legacy cache cleanup does not supply current authority.
+- [Refund evidence v2](../../backend/docs/REFUND_EVIDENCE_REPORTING.md) separates verified, unverified and invalid records. [Return completion](../../backend/apps/returns/services.py) sums valid evidence and rejects zero-value monetary closure. The summary below includes these later clarifications.
+- [Seller attribution](DOMAIN_MODEL.md#ownership-and-evidence) varies across operational queries. [Checkout](DATA_FLOW.md#checkout) accepts a replay key that the current browser client omits. These limits matter when interpreting older diagrams.
+- [Release and dependency checks](TRD.md#trd-ci-001) apply to the actual revision. [Open proposals](../product/PRD.md#pending-changes) remain outside this baseline. The [assessment backlog](ARCHITECTURE_ROADMAP.md#next-assessment) separates remaining measurements from accepted behavior.
+
 ## Identity and request ordering
 
 - [OTP](../../backend/apps/accounts/models.py) stores a versioned HMAC-SHA256 of the trimmed, lowercased email, a zero byte and the code. [The helper](../../backend/apps/accounts/otp_security.py) compares digests using `compare_digest`. A nonempty `OTP_HASH_KEY` wins. Otherwise a domain-separated key is derived from `SECRET_KEY`. The database stores the digest in place of the plaintext column. Identifying metadata remains and mail delivery still needs plaintext. Keep development console mail private.

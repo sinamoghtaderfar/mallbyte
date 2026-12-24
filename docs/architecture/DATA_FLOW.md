@@ -6,11 +6,11 @@ How data moves through Mallbyte, as implemented at baseline `9f5f2cf`. Transacti
 
 ## Commerce data flow
 
-Dashed edges run only when `SETTLEMENTS_LEDGER_ENABLED` is true (default false, `backend/config/settings/base.py:86`).
+At `4cd0cfdc`, dashed edges show where `SETTLEMENTS_LEDGER_ENABLED` gates checkout allocations, capture postings and the signed bridge. The [posting services](../../backend/apps/settlements/services.py) can also be called directly by trusted code. The flag does not determine how recorded refunds are reported. See [the read path](../product/APP_FLOW.md#from-refund-evidence-to-platform-cash).
 
 <!-- diagram: dataflow-commerce.mmd -->
 ```mermaid
-%% Data flow: cart to settlement (implemented). Dashed = only when SETTLEMENTS_LEDGER_ENABLED.
+%% Data flow: cart to settlement (implemented). Dashed edges show the ledger-enabled checkout, capture and signed bridge paths.
 flowchart LR
     cart[("Cart, CartItem")]
     order[("Order, OrderItem snapshot,<br/>SellerOrderFulfillment")]
@@ -36,10 +36,11 @@ flowchart LR
     order -->|"per seller"| ship
     ship -->|"aggregate status sync"| order
     order -->|"delivered items"| ret
-    ret -->|"signed refund confirmation"| cref
-    cref -.->|"seller reversal"| sle
+    ret -.->|"signed refund confirmation"| cref
+    cref -->|"seller reversal"| sle
     ret -->|"manual restock"| ledger
-    payout -.->|"payout debit"| sle
+    bridge["Signed payout bridge"] -.->|"verified confirmation"| payout
+    payout -->|"payout debit"| sle
     order --> hist
     pay -->|"payment_successful"| notif
     order --> notif
@@ -65,10 +66,11 @@ sequenceDiagram
     participant ST as Stock.reserve
     participant D as discounts.services
     C->>FE: confirm address and code
-    FE->>V: POST /api/orders/orders/checkout/ with Idempotency-Key
+    FE->>V: POST /api/orders/orders/checkout/
+    Note over FE,V: Current UI omits the optional replay key. API callers can provide it.
     V->>S: is_valid, save
     S->>DB: atomic, lock Cart
-    alt key already used by this user
+    alt API caller supplied a key already used by this user
         S->>DB: find Order by user and checkout_key
         S-->>V: same order, or 400 if fingerprint differs
     else new checkout
@@ -94,7 +96,7 @@ sequenceDiagram
 
 _Source: [diagrams/seq-checkout.mmd](diagrams/seq-checkout.mmd)_
 
-- Idempotency: `Idempotency-Key` header or `idempotency_key` body field; a replay with the same key and a different payload fingerprint is rejected (`backend/apps/orders/serializers.py:700-729`).
+- The [API](../../backend/apps/orders/serializers.py) accepts an optional `Idempotency-Key` header or `idempotency_key` body field and rejects conflicting fingerprints. The [browser caller](../../frontend/src/features/orders/api.ts) omits this key at `4cd0cfdc`.
 - Stock is allocated to the first active warehouse that can cover the full line quantity; lines are never split across warehouses (`backend/apps/orders/serializers.py:808-818`).
 - Notifications are database rows created inside the checkout transaction, so a rollback removes them as well.
 
@@ -182,7 +184,7 @@ sequenceDiagram
         SS->>DB: Payment refunded, Order refunded, OrderStatusHistory
     end
     A->>RV: POST mark-refunded
-    RV->>RS: require confirmed refunds equal total_approved_amount
+    RV->>RS: require valid refunds equal positive total_approved_amount
     RS->>DB: status refunded, items refunded, history, notification
     opt saleable goods
         A->>RV: POST requests/id/items/item_id/restock/
@@ -192,7 +194,7 @@ sequenceDiagram
 
 _Source: [diagrams/seq-refund.mmd](diagrams/seq-refund.mmd)_
 
-Money never moves inside Mallbyte. Staff can mark a return refunded only after the external adapter has posted signed refund confirmations whose sum equals the approved amount (`backend/apps/returns/services.py:458-465`).
+The adapter records an external fact. [Completion](../../backend/apps/returns/services.py) requires a positive approved amount matched by valid confirmations, even with ledger generation disabled. [Evidence validation](../../backend/apps/settlements/refund_evidence.py) checks historical status and reversal integrity independently of signature acceptance.
 
 ## Inventory reservation
 

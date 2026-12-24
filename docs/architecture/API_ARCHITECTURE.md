@@ -4,6 +4,10 @@
 
 REST API of the Django backend at baseline `9f5f2cf`. The generated OpenAPI schema (`/api/schema/`, browsable at `/swagger/`) is the authoritative endpoint reference; this document describes structure and conventions. See also [backend/docs/OPENAPI_CONTRACTS.md](../../backend/docs/OPENAPI_CONTRACTS.md).
 
+## Contract update for 4cd0cfdc
+
+Offline schema generation again enumerated 296 paths and 435 operations. Matching counts do not establish payload compatibility. [Financial contract v2](../../backend/docs/REFUND_EVIDENCE_REPORTING.md) defines distinct payment and event counts, invalid evidence diagnostics and the payments CSV cutoff. [Checkout keys](TRD.md#trd-idem-001) are optional and the current UI omits them. Use [journeys](../product/APP_FLOW.md) for method and path examples and [the matrix](../engineering/TRACEABILITY.md) for verification. The original component and anonymous-access counts below were not remeasured.
+
 ## Surface
 
 Measured from `python manage.py spectacular --validate --fail-on-warn` at the baseline (the command passed): 296 paths, 435 operations (186 GET, 140 POST, 37 PUT, 29 PATCH, 43 DELETE), 350 component schemas, 44 operations that allow anonymous access.
