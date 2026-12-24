@@ -10,7 +10,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils.translation import gettext as _
-from PIL import Image, ImageOps, WebPImagePlugin
+from PIL import ExifTags, Image, ImageCms, WebPImagePlugin
 from rest_framework import serializers
 
 VERSION = 1
@@ -26,6 +26,14 @@ MAX_JPEG_SEGMENTS = 512
 _JPEG_SEGMENTS = frozenset((0xC0, 0xC1, 0xC2, 0xC4, 0xDA, 0xDB, 0xDC, 0xDD, *range(0xE0, 0xF0), 0xFE))
 # The last FF before a code. FF00 is image data; TEM (01) and RSTn (D0-D7) have no length.
 _JPEG_MARKER = re.compile(rb"\xff([\x02-\xcf\xd8-\xfe])")
+# Modes that are encoded as they are. Others become RGB or RGBA. Expanding a grey or
+# palette PNG can push a valid source over the output limit.
+_NATIVE_MODES = {"JPEG": ("L", "RGB"), "PNG": ("1", "L", "LA", "P", "RGB", "RGBA"), "WEBP": ("RGB", "RGBA")}
+_TURNS = {
+    2: Image.Transpose.FLIP_LEFT_RIGHT, 3: Image.Transpose.ROTATE_180, 4: Image.Transpose.FLIP_TOP_BOTTOM,
+    5: Image.Transpose.TRANSPOSE, 6: Image.Transpose.ROTATE_270, 7: Image.Transpose.TRANSVERSE,
+    8: Image.Transpose.ROTATE_90,
+}
 PROFILES = {
     ("products.productimage", "image"): ("products/", (160, 320, 640, 1200, 1920), 85),
     ("products.category", "image"): ("categories/", (160, 320, 640, 1200), 88),
@@ -98,6 +106,70 @@ def inspect_image(stream, name):
     return im
 
 
+def _true_colour(im):
+    return im.convert("RGBA" if im.has_transparency_data else "RGB")
+
+
+def _to_srgb(im):
+    """Apply an embedded profile, because it is dropped and browsers then assume sRGB."""
+    icc = im.info.get("icc_profile")
+    # LittleCMS does not bound the cost of multi-process elements.
+    if not icc or b"mpet" in icc:
+        return im
+    try:
+        profile = ImageCms.ImageCmsProfile(BytesIO(icc))
+        if (profile.profile.profile_description or "").startswith("sRGB IEC61966"):
+            return im
+        source = _true_colour(im) if im.mode == "P" else im
+        mode = {"1": "L", "LA": "L", "RGBA": "RGB"}.get(source.mode)
+        colour = ImageCms.profileToProfile(
+            source.convert(mode) if mode else source, profile, ImageCms.createProfile("sRGB"), outputMode="RGB",
+        )
+    except (ImageCms.PyCMSError, OSError):
+        return im  # Browsers also read the samples as sRGB when a profile is unusable.
+    if source.mode in ("1", "L", "LA"):
+        colour = colour.convert("L")
+    if source.has_transparency_data:
+        colour.putalpha((source if "A" in source.getbands() else source.convert("RGBA")).getchannel("A"))
+    return colour
+
+
+def _render(im, fmt):
+    """Copy upright 8-bit sRGB pixels without metadata, ready to encode as `fmt`."""
+    # ImageOps.exif_transpose() also rewrites the EXIF block and fails on tags it cannot serialize.
+    turn = _TURNS.get(im.getexif().get(ExifTags.Base.Orientation))
+    pixels = im
+    if im.mode == "I;16":
+        # convert() clips 16-bit samples instead of scaling them.
+        pixels = im.point(lambda value: value / 256).convert("L")
+        if "transparency" in pixels.info:
+            pixels.info["transparency"] >>= 8
+    pixels = _to_srgb(pixels)
+    if pixels.mode not in _NATIVE_MODES[fmt]:
+        pixels = _true_colour(pixels)
+    if turn is not None:
+        pixels = pixels.transpose(turn)
+    elif pixels is im:
+        pixels = im.copy()
+    pixels.info = {key: value for key, value in pixels.info.items() if key == "transparency"}
+    return pixels
+
+
+def _encode_public(pixels, fmt):
+    """Retry once at a lower quality before refusing a photo that only quality 95 makes too large."""
+    for quality in (95, 80):
+        buf = BytesIO()
+        options = {} if fmt == "PNG" else {"quality": quality}
+        if fmt == "WEBP":
+            options["method"] = 2  # Half the time of the default, so the retry stays affordable.
+        pixels.save(buf, format=fmt, **options)
+        if buf.tell() <= MAX_BYTES:
+            return buf.getvalue()
+        if fmt == "PNG" or buf.tell() > 2 * MAX_BYTES:
+            break
+    raise ValidationError(_("Maximum public image size is 8 MiB."))
+
+
 class _PublicUpload(SimpleUploadedFile):
     """Only locally encoded bytes are eligible to skip a second encode."""
 
@@ -128,21 +200,13 @@ def checked_raster(data, name, *, public):
                 return data
             # Rebuild public pixels only. Never copy EXIF, comments, filenames
             # or bytes following the image into public storage.
-            ImageOps.exif_transpose(im, in_place=True)
-            mode = "RGBA" if im.has_transparency_data and fmt != "JPEG" else "RGB"
-            with im.convert(mode) as pixels:
-                pixels.info.clear()
-                buf = BytesIO()
-                options = {"quality": 95} if fmt in ("JPEG", "WEBP") else {}
-                pixels.save(buf, format=fmt, **options)
-                if buf.tell() > MAX_BYTES:
-                    raise ValueError("Encoded size exceeds limit")
-                clean = _PublicUpload(uuid4().hex + FORMATS[fmt][0], buf.getvalue(), Image.MIME[fmt])
-                # Existing content validators read image.format. Release the
-                # decoded pixels before the next image in a nested upload.
-                im.close()
-                clean.image = im
-                return clean
+            pixels = _render(im, fmt)
+            # Release the decoded source before encoding, and before the next
+            # image in a nested upload. Content validators still read image.format.
+            im.close()
+            clean = _PublicUpload(uuid4().hex + FORMATS[fmt][0], _encode_public(pixels, fmt), Image.MIME[fmt])
+            clean.image = im
+            return clean
     except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning,
             SyntaxError, EOFError, OverflowError, struct.error) as exc:
         raise ValueError("Invalid raster") from exc
@@ -181,9 +245,7 @@ def encode(raw, name, key):
             im.load()
         except OSError as exc:
             raise ValueError("Incomplete image data") from exc
-        source = ImageOps.exif_transpose(im)
-        source = source.convert("RGBA" if source.has_transparency_data else "RGB")
-        source.info.clear()
+        source = _render(im, "WEBP")
         _prefix, widths, quality = PROFILES[key]
         result = []
         for width in sorted({min(w, source.width) for w in widths}):

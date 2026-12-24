@@ -1,5 +1,6 @@
 """Bounded public and private upload regressions. All data is synthetic."""
 import random
+import struct
 import tempfile
 from io import BytesIO
 from pathlib import Path
@@ -10,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase
 from django.urls import reverse
-from PIL import Image, WebPImagePlugin
+from PIL import Image, ImageCms, ImageOps, WebPImagePlugin
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import Profile, User
@@ -63,6 +64,25 @@ def sequential(count, frame=0xC0):
     return head + (segment(0xDA, b"\3C\0M\0Y\0\0\x3f\0") + b"\0") * count + b"\xff\xd9"
 
 
+def exif_block(*entries):
+    tags = b"".join(struct.pack("<HHI", tag, kind, 1) + value.ljust(4, b"\0") for tag, kind, value in entries)
+    return b"Exif\0\0II*\0\x08\0\0\0" + struct.pack("<H", len(entries)) + tags + bytes(4)
+
+
+def profile(*changes):
+    """The built-in sRGB profile with same-length replacements."""
+    icc = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    for old, new in changes:
+        icc = icc.replace(old, new, 1)
+    return icc
+
+
+# The red primary is physically blue, so a missing conversion is obvious.
+SWAPPED = ((b"rXYZ", b"tXYZ"), (b"bXYZ", b"rXYZ"), (b"tXYZ", b"bXYZ"))
+# One grey channel with a linear response instead of the sRGB curve.
+LINEAR_GREY = ((b"RGB ", b"GRAY"), (b"rTRC", b"kTRC"), (b"\0\2\x66\x66", b"\0\1\0\0"))
+
+
 def detailed(mode="RGB", size=(160, 120)):
     """Deterministic photo-like detail."""
     small = Image.frombytes("RGB", (size[0] // 2, size[1] // 2), random.Random(7).randbytes(size[0] * size[1] * 3 // 4))
@@ -73,6 +93,11 @@ def encoded(im, fmt, **options):
     buf = BytesIO()
     im.save(buf, fmt, **options)
     return buf.getvalue()
+
+
+def avatar(raw, ext):
+    mime = "image/" + {"jpg": "jpeg"}.get(ext, ext)
+    return ProfileSerializer(data={"avatar": upload(raw, f"photo.{ext}", mime)}, partial=True)
 
 
 class JpegComplexityTests(SimpleTestCase):
@@ -152,6 +177,135 @@ class JpegComplexityTests(SimpleTestCase):
             for cls, key in self.inputs:
                 with self.subTest(cls=cls.__name__, case=name):
                     self.assertFalse(self.accepts(cls, key, raw))
+
+
+class PublicRenderingTests(SimpleTestCase):
+    def stored(self, raw, ext):
+        data = avatar(raw, ext)
+        self.assertTrue(data.is_valid(), data.errors)
+        im = Image.open(BytesIO(data.validated_data["avatar"].read()))
+        im.load()
+        self.assertFalse(set(im.info) & {"icc_profile", "exif", "xmp", "comment"})
+        return im
+
+    def test_unwritable_exif_tags_still_orient_the_image(self):
+        # Pillow reads these tags but cannot serialize them again.
+        for name, tag in (("float text", (271, 11, struct.pack("<f", 1))), ("byte ratio", (282, 7, b"abcd"))):
+            for fmt, ext in (("JPEG", "jpg"), ("PNG", "png"), ("WEBP", "webp")):
+                with self.subTest(tag=name, fmt=fmt):
+                    raw = raster(fmt, exif=exif_block((274, 3, b"\6\0"), tag))
+                    self.assertEqual(self.stored(raw, ext).size, (4, 10))
+
+    def test_every_orientation_matches_pillow(self):
+        for turn in range(1, 9):
+            with self.subTest(orientation=turn):
+                raw = encoded(detailed(size=(14, 8)), "PNG", exif=exif_block((274, 3, bytes((turn, 0)))))
+                with Image.open(BytesIO(raw)) as source:
+                    expected = ImageOps.exif_transpose(source)
+                im = self.stored(raw, "png")
+                self.assertEqual((im.size, im.tobytes()), (expected.size, expected.tobytes()))
+
+    def test_unreadable_exif_is_handled(self):
+        # Pillow ignores a bad header in JPEG and raises for the other formats.
+        broken = b"Exif\0\0not a TIFF header"
+        self.assertEqual(self.stored(raster("JPEG", exif=broken), "jpg").size, (10, 4))
+        for ext in ("png", "webp"):
+            with self.subTest(ext=ext):
+                data = avatar(raster(ext, exif=broken), ext)
+                self.assertFalse(data.is_valid())
+                self.assertEqual(set(data.errors), {"avatar"})
+
+    def test_sixteen_bit_grey_is_scaled(self):
+        grey = Image.frombytes("I;16", (4, 1), struct.pack("<4H", 0, 0x4000, 0x8000, 0xFFFF))
+        im = self.stored(encoded(grey, "PNG"), "png")
+        self.assertEqual([im.convert("L").getpixel((x, 0)) for x in range(4)], [0, 64, 128, 255])
+        im = self.stored(encoded(grey, "PNG", transparency=0x8000), "png")
+        self.assertEqual([im.convert("RGBA").getpixel((x, 0))[3] for x in range(4)], [255, 255, 0, 255])
+
+    def test_embedded_profile_is_converted_to_srgb(self):
+        icc = profile(*SWAPPED)
+        red = Image.new("RGBA", (16, 16), (255, 0, 0, 60))
+        for ext, raw in (
+            ("jpg", encoded(red.convert("RGB"), "JPEG", icc_profile=icc)),
+            ("png", encoded(red, "PNG", icc_profile=icc)),
+            ("png", encoded(red.convert("RGB").quantize(4), "PNG", icc_profile=icc)),
+            ("png", encoded(red.convert("RGB"), "PNG", icc_profile=icc, transparency=(255, 0, 0))),
+            ("webp", encoded(red, "WEBP", lossless=True, icc_profile=icc)),
+        ):
+            with self.subTest(ext=ext):
+                r, g, b, a = self.stored(raw, ext).convert("RGBA").getpixel((8, 8))
+                self.assertLess(max(r, g), 12)
+                self.assertGreater(b, 240)
+                with Image.open(BytesIO(raw)) as source:
+                    self.assertEqual(a, source.convert("RGBA").getpixel((8, 8))[3])
+        # The optimizer applies the same rules to sources stored before this policy.
+        _, variants = encode(encoded(red.resize((200, 200)), "PNG", icc_profile=icc), "old.png", ("products.category", "image"))
+        with Image.open(BytesIO(variants[0][2])) as im:
+            self.assertGreater(im.convert("RGB").getpixel((8, 8))[2], 240)
+
+    def test_grey_profile_is_converted_and_stays_grey(self):
+        for mode, colour in (("L", 128), ("LA", (128, 60))):
+            with self.subTest(mode=mode):
+                im = self.stored(encoded(Image.new(mode, (8, 8), colour), "PNG", icc_profile=profile(*LINEAR_GREY)), "png")
+                self.assertEqual(im.mode, mode)
+                self.assertAlmostEqual(im.convert("L").getpixel((1, 1)), 190, delta=6)
+                self.assertEqual(im.convert("RGBA").getpixel((1, 1))[3], 60 if mode == "LA" else 255)
+
+    def test_unusable_profiles_keep_the_pixels(self):
+        grey, red = Image.new("L", (8, 8), 100), Image.new("RGB", (8, 8), "red")
+        for name, im, icc in (("corrupt", red, b"not a profile" * 20), ("wrong colour space", grey, profile(*SWAPPED))):
+            with self.subTest(profile=name):
+                stored = self.stored(encoded(im, "PNG", icc_profile=icc), "png")
+                self.assertEqual(stored.getpixel((1, 1)), im.getpixel((1, 1)))
+
+    def test_profiles_that_need_no_or_unbounded_work_are_not_applied(self):
+        # Standard sRGB needs no conversion. One multi-process element can be listed
+        # thousands of times and LittleCMS evaluates it for every entry.
+        standard = profile(("built-in".encode("utf-16-be"), "IEC61966".encode("utf-16-be")))
+        for name, icc in (("sRGB", standard), ("multi-process", profile(*SWAPPED) + b"mpet")):
+            with self.subTest(profile=name), patch("PIL.ImageCms.profileToProfile", side_effect=AssertionError("converted")):
+                raw = encoded(Image.new("RGB", (8, 8), "red"), "PNG", icc_profile=icc)
+                self.assertEqual(self.stored(raw, "png").getpixel((1, 1)), (255, 0, 0))
+
+    def test_valid_source_within_the_limit_is_not_refused_after_reencoding(self):
+        for ext, raw in (
+            ("jpg", encoded(detailed(), "JPEG", quality=90)),
+            ("jpg", encoded(detailed("L"), "JPEG", quality=90)),
+            ("webp", encoded(detailed(), "WEBP", quality=90)),
+            *(("png", encoded(im, "PNG")) for im in (detailed("1"), detailed("L"), detailed("LA"), detailed().quantize(256))),
+        ):
+            with Image.open(BytesIO(raw)) as source:
+                mode = source.mode
+            with self.subTest(ext=ext, mode=mode), patch("apps.mediaopt.policy.MAX_BYTES", len(raw)):
+                self.assertEqual(self.stored(raw, ext).mode, mode)
+
+    def test_output_limit_still_applies(self):
+        for ext, raw, factor, attempts in (
+            ("png", encoded(detailed(), "PNG"), 1, 1),
+            ("jpg", encoded(detailed(), "JPEG"), 1, 2),
+            ("jpg", encoded(detailed(), "JPEG"), 2, 1),
+        ):
+            with self.subTest(ext=ext, factor=factor), patch("apps.mediaopt.policy.MAX_BYTES", len(raw)), patch(
+                "PIL.Image.Image.save", autospec=True,
+            ) as save:
+                blob = bytes(len(raw) * factor + 1)
+                save.side_effect = lambda im, buf, blob=blob, **options: buf.write(blob)
+                data = avatar(raw, ext)
+                self.assertFalse(data.is_valid())
+                self.assertIn("8 MiB", str(data.errors["avatar"]))
+                self.assertEqual(save.call_count, attempts)
+
+    def test_palette_transparency_is_kept(self):
+        im = Image.new("P", (4, 1))
+        im.putpalette([255, 0, 0, 0, 255, 0, 0, 0, 255])
+        for x, index in enumerate((0, 1, 2, 1)):
+            im.putpixel((x, 0), index)
+        stored = self.stored(encoded(im, "PNG", transparency=b"\xff\x50\x00"), "png")
+        self.assertEqual(stored.mode, "P")
+        self.assertEqual(
+            [stored.convert("RGBA").getpixel((x, 0)) for x in range(4)],
+            [(255, 0, 0, 255), (0, 255, 0, 80), (0, 0, 255, 0), (0, 255, 0, 80)],
+        )
 
 
 class UploadPolicyTests(SimpleTestCase):
