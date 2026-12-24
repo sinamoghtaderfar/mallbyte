@@ -140,10 +140,17 @@ def _render(im, fmt):
     turn = _TURNS.get(im.getexif().get(ExifTags.Base.Orientation))
     pixels = im
     if im.mode == "I;16":
+        # Match tRNS before distinct 16-bit samples collapse to the same grey.
+        alpha = None
+        if "transparency" in im.info:
+            lut = [255] * 65536
+            lut[im.info["transparency"]] = 0
+            alpha = im.convert("I").point(lut, "L")
         # convert() clips 16-bit samples instead of scaling them.
         pixels = im.point(lambda value: value / 256).convert("L")
-        if "transparency" in pixels.info:
-            pixels.info["transparency"] >>= 8
+        if alpha is not None:
+            pixels.info.pop("transparency", None)
+            pixels.putalpha(alpha)
     pixels = _to_srgb(pixels)
     if pixels.mode not in _NATIVE_MODES[fmt]:
         pixels = _true_colour(pixels)

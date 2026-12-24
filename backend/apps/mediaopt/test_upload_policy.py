@@ -227,6 +227,16 @@ class PublicRenderingTests(SimpleTestCase):
         im = self.stored(encoded(grey, "PNG", transparency=0x8000), "png")
         self.assertEqual([im.convert("RGBA").getpixel((x, 0))[3] for x in range(4)], [255, 255, 0, 255])
 
+    def test_sixteen_bit_grey_transparency_matches_the_full_sample(self):
+        grey = Image.frombytes("I;16", (5, 1), struct.pack("<5H", 0, 1, 0x8000, 0x8001, 0xFFFF))
+        for key, alpha in ((0, [0, 255, 255, 255, 255]), (0x8001, [255, 255, 255, 0, 255])):
+            for icc in (None, profile(*LINEAR_GREY)):
+                with self.subTest(key=key, profiled=bool(icc)):
+                    im = self.stored(encoded(grey, "PNG", transparency=key, icc_profile=icc), "png")
+                    self.assertEqual(list(im.convert("RGBA").getchannel("A").tobytes()), alpha)
+                    for x in (2, 3):
+                        self.assertAlmostEqual(im.convert("L").getpixel((x, 0)), 190 if icc else 128, delta=6 if icc else 0)
+
     def test_embedded_profile_is_converted_to_srgb(self):
         icc = profile(*SWAPPED)
         red = Image.new("RGBA", (16, 16), (255, 0, 0, 60))
@@ -381,6 +391,7 @@ class UploadPolicyTests(SimpleTestCase):
             decoder.assert_not_called()
 
     def test_private_attachment_inputs(self):
+        grey = Image.frombytes("I;16", (2, 1), struct.pack("<2H", 0x8000, 0x8001))
         for cls in (EvidenceInput, TicketAttachmentSerializer):
             for blob, name, mime in (
                 (raster("JPEG")[:-2], "photo.jpg", "image/jpeg"),
@@ -395,6 +406,7 @@ class UploadPolicyTests(SimpleTestCase):
                     self.assertIn("file", data.errors)
             for blob, name, mime in (
                 (raster(), "photo.png", "application/octet-stream"),
+                (encoded(grey, "PNG", transparency=0x8001), "grey.png", "image/png"),
                 (raster("JPEG"), "image.jpeg", "image/jpeg"),
                 (b"%PDF-1.6", "record.pdf", "application/pdf"),
                 (b"evidence", "record.txt", "text/plain"),
