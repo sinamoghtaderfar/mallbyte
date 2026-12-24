@@ -4,9 +4,9 @@
 
 ## Image uploads
 
-Authenticated profile updates at `PATCH /api/auth/profile/` accept `avatar` for the current account. Catalog, seller and CMS image fields keep their existing routes and permissions. New public images must be static JPEG, PNG or WebP with a matching extension and media type. Returned URLs can change on each upload. See [limits and normalization](../../docs/media-optimization.md#admission-of-new-uploads).
+Authenticated profile updates at `PATCH /api/auth/profile/` accept `avatar` for the current account. Catalog, seller and CMS image fields keep their existing routes and permissions. New public images must be static JPEG, PNG or WebP with a matching extension and media type. JPEG files must be Huffman-coded with at most 64 scans and 512 segments, which covers ordinary baseline and progressive files. An invalid image returns 400 against its field. Stored colours are sRGB. Returned URLs can change on each upload. See [limits and normalization](../../docs/media-optimization.md#admission-of-new-uploads).
 
-For `POST /api/support/tickets/{id}/attachments/` and `POST /api/returns/requests/{id}/attachments/`, submit multipart `file`. JPEG and PNG evidence uses the same dimensions, size and single-frame limits. PDF and plain UTF-8 text remain available. A successful upload returns 201 with an authorized download link. An invalid file returns 400 against the field. No public media URL is issued. Missing credentials and unrelated records retain the endpoint's existing denials.
+For `POST /api/support/tickets/{id}/attachments/` and `POST /api/returns/requests/{id}/attachments/`, submit multipart `file`. JPEG and PNG evidence uses the same size, dimension, single-frame and JPEG structure limits, and its original bytes are kept. PDF and plain UTF-8 text remain available. A successful upload returns 201 with an authorized download link. An invalid file returns 400 against the field. No public media URL is issued. Missing credentials and unrelated records retain the endpoint's existing denials.
 
 ## Original schema repair
 
