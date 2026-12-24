@@ -42,20 +42,8 @@ msgid "Expected a positive integer."
 msgstr "یک عدد صحیح مثبت لازم است."
 
 #: apps/support/attachment_validation.py
-msgid "Image type does not match its extension."
-msgstr "نوع تصویر با پسوند فایل مطابقت ندارد."
-
-#: apps/support/attachment_validation.py
-msgid "Invalid JPEG file."
-msgstr "فایل JPEG نامعتبر است."
-
-#: apps/support/attachment_validation.py
 msgid "Invalid PDF file."
 msgstr "فایل PDF نامعتبر است."
-
-#: apps/support/attachment_validation.py
-msgid "Invalid PNG file."
-msgstr "فایل PNG نامعتبر است."
 
 #: apps/support/attachment_validation.py
 msgid "Invalid or corrupted image file."

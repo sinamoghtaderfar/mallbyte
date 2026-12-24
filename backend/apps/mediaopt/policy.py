@@ -1,18 +1,39 @@
-"""Public raster policy. Private storage and arbitrary URLs are never sources."""
+"""Shared raster checks. Only public, allowlisted sources enter optimization."""
 
 import re
+import struct
 from io import BytesIO
 from pathlib import PurePosixPath
+from uuid import uuid4
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils.translation import gettext as _
-from PIL import Image, ImageOps
+from PIL import ExifTags, Image, ImageCms, WebPImagePlugin
 from rest_framework import serializers
 
 VERSION = 1
 MAX_BYTES = 8 * 1024 * 1024
 FORMATS = {"JPEG": (".jpg", ".jpeg"), "PNG": (".png",), "WEBP": (".webp",)}
+# Each JPEG scan revisits every block, however few bytes it holds, so file size and
+# dimensions do not bound decoding. Standard progressive files have at most 18 scans.
+MAX_JPEG_SCANS = 64
+# 8 MiB of full-size metadata is 129 segments. The rest is room for tables between scans.
+MAX_JPEG_SEGMENTS = 512
+# SOF0-SOF2, DHT, SOS, DQT, DNL, DRI, APPn and COM. Arithmetic and lossless frames are
+# left out: browsers cannot show them, and each of their scans costs several times more.
+_JPEG_SEGMENTS = frozenset((0xC0, 0xC1, 0xC2, 0xC4, 0xDA, 0xDB, 0xDC, 0xDD, *range(0xE0, 0xF0), 0xFE))
+# The last FF before a code. FF00 is image data; TEM (01) and RSTn (D0-D7) have no length.
+_JPEG_MARKER = re.compile(rb"\xff([\x02-\xcf\xd8-\xfe])")
+# Modes that are encoded as they are. Others become RGB or RGBA. Expanding a grey or
+# palette PNG can push a valid source over the output limit.
+_NATIVE_MODES = {"JPEG": ("L", "RGB"), "PNG": ("1", "L", "LA", "P", "RGB", "RGBA"), "WEBP": ("RGB", "RGBA")}
+_TURNS = {
+    2: Image.Transpose.FLIP_LEFT_RIGHT, 3: Image.Transpose.ROTATE_180, 4: Image.Transpose.FLIP_TOP_BOTTOM,
+    5: Image.Transpose.TRANSPOSE, 6: Image.Transpose.ROTATE_270, 7: Image.Transpose.TRANSVERSE,
+    8: Image.Transpose.ROTATE_90,
+}
 PROFILES = {
     ("products.productimage", "image"): ("products/", (160, 320, 640, 1200, 1920), 85),
     ("products.category", "image"): ("categories/", (160, 320, 640, 1200), 88),
@@ -38,42 +59,187 @@ def eligible(key, name):
     )
 
 
+def _allowed_size(size):
+    width, height = size
+    return 0 < width <= 8192 and 0 < height <= 8192 and width * height <= 16_000_000
+
+
+def _check_jpeg(raw):
+    """Count scans on the marker path that libjpeg follows, before any decoder runs."""
+    position, scans = 2, 0
+    if raw.startswith(b"\xff\xd8"):
+        for _segment in range(MAX_JPEG_SEGMENTS + 1):  # The end marker is not a segment.
+            found = _JPEG_MARKER.search(raw, position)
+            if not found:
+                break
+            marker = found[1][0]
+            if marker == 0xD9 and scans:
+                return
+            # libjpeg skips reserved codes without a length, so trusting one could hide scans.
+            length = int.from_bytes(raw[found.end():found.end() + 2], "big")
+            scans += marker == 0xDA
+            if marker not in _JPEG_SEGMENTS or length < 2 or scans > MAX_JPEG_SCANS:
+                break
+            position = found.end() + length
+    raise ValueError("Invalid or excessive JPEG structure")
+
+
 def inspect_image(stream, name):
-    im = Image.open(stream, formats=list(FORMATS))
-    if PurePosixPath(name).suffix.lower() not in FORMATS.get(im.format, ()):
-        raise ValueError("Format and extension must match.")
-    if max(im.size) > 8192 or im.width * im.height > 16_000_000:
-        raise ValueError("Image dimensions exceed the public image limit.")
+    suffix = PurePosixPath(name).suffix.lower()
+    formats = [fmt for fmt, extensions in FORMATS.items() if suffix in extensions]
+    if not formats:
+        raise ValueError("Unsupported extension")
+    if "WEBP" in formats:
+        # Pillow 13 allocates the WebP canvas inside open(), before load().
+        # Reuse its header reader, then check the decoder's dimensions too.
+        size = WebPImagePlugin._get_size(stream.read(30))
+        stream.seek(0)
+        if not size or not _allowed_size(size):
+            raise ValueError("Invalid WebP canvas")
+    if "JPEG" in formats:
+        _check_jpeg(stream.read())
+        stream.seek(0)
+    im = Image.open(stream, formats=formats)
+    if im.format not in formats or not _allowed_size(im.size):
+        im.close()
+        raise ValueError("Invalid image format or dimensions")
     return im
 
 
-def validate_upload(data):
-    if getattr(data, "size", 0) > MAX_BYTES:
-        raise ValidationError(_("Maximum public image size is 8 MiB."))
-    if not hasattr(data, "read"):
-        return
+def _true_colour(im):
+    return im.convert("RGBA" if im.has_transparency_data else "RGB")
+
+
+def _to_srgb(im):
+    """Apply an embedded profile, because it is dropped and browsers then assume sRGB."""
+    icc = im.info.get("icc_profile")
+    # LittleCMS does not bound the cost of multi-process elements.
+    if not icc or b"mpet" in icc:
+        return im
     try:
-        im = inspect_image(data, data.name)
-        mime = getattr(data, "content_type", None)
-        if mime and mime not in (Image.MIME[im.format], "application/octet-stream"):
-            raise ValueError("Content type mismatch")
-        im.verify()
-    except (OSError, ValueError, Image.DecompressionBombError, SyntaxError) as exc:
-        raise ValidationError(_("Invalid public raster image or image dimensions.")) from exc
+        profile = ImageCms.ImageCmsProfile(BytesIO(icc))
+        if (profile.profile.profile_description or "").startswith("sRGB IEC61966"):
+            return im
+        source = _true_colour(im) if im.mode == "P" else im
+        mode = {"1": "L", "LA": "L", "RGBA": "RGB"}.get(source.mode)
+        colour = ImageCms.profileToProfile(
+            source.convert(mode) if mode else source, profile, ImageCms.createProfile("sRGB"), outputMode="RGB",
+        )
+    except (ImageCms.PyCMSError, OSError):
+        return im  # Browsers also read the samples as sRGB when a profile is unusable.
+    if source.mode in ("1", "L", "LA"):
+        colour = colour.convert("L")
+    if source.has_transparency_data:
+        colour.putalpha((source if "A" in source.getbands() else source.convert("RGBA")).getchannel("A"))
+    return colour
+
+
+def _render(im, fmt):
+    """Copy upright 8-bit sRGB pixels without metadata, ready to encode as `fmt`."""
+    # ImageOps.exif_transpose() also rewrites the EXIF block and fails on tags it cannot serialize.
+    turn = _TURNS.get(im.getexif().get(ExifTags.Base.Orientation))
+    pixels = im
+    if im.mode == "I;16":
+        # Match tRNS before distinct 16-bit samples collapse to the same grey.
+        alpha = None
+        if "transparency" in im.info:
+            lut = [255] * 65536
+            lut[im.info["transparency"]] = 0
+            alpha = im.convert("I").point(lut, "L")
+        # convert() clips 16-bit samples instead of scaling them.
+        pixels = im.point(lambda value: value / 256).convert("L")
+        if alpha is not None:
+            pixels.info.pop("transparency", None)
+            pixels.putalpha(alpha)
+    pixels = _to_srgb(pixels)
+    if pixels.mode not in _NATIVE_MODES[fmt]:
+        pixels = _true_colour(pixels)
+    if turn is not None:
+        pixels = pixels.transpose(turn)
+    elif pixels is im:
+        pixels = im.copy()
+    pixels.info = {key: value for key, value in pixels.info.items() if key == "transparency"}
+    return pixels
+
+
+def _encode_public(pixels, fmt):
+    """Retry once at a lower quality before refusing a photo that only quality 95 makes too large."""
+    for quality in (95, 80):
+        buf = BytesIO()
+        options = {} if fmt == "PNG" else {"quality": quality}
+        if fmt == "WEBP":
+            options["method"] = 2  # Half the time of the default, so the retry stays affordable.
+        pixels.save(buf, format=fmt, **options)
+        if buf.tell() <= MAX_BYTES:
+            return buf.getvalue()
+        if fmt == "PNG" or buf.tell() > 2 * MAX_BYTES:
+            break
+    raise ValidationError(_("Maximum public image size is 8 MiB."))
+
+
+class _PublicUpload(SimpleUploadedFile):
+    """Only locally encoded bytes are eligible to skip a second encode."""
+
+
+def checked_raster(data, name, *, public):
+    """Verify structure and decode a bounded single frame. Keep evidence byte-exact."""
+    try:
+        if data.size > MAX_BYTES:
+            raise ValueError("size")
+        data.seek(0)
+        raw = data.read(MAX_BYTES + 1)
+        if not raw or len(raw) > MAX_BYTES:
+            raise ValueError("size")
+        with inspect_image(BytesIO(raw), name) as im:
+            fmt = im.format
+            mime = getattr(data, "content_type", None)
+            if mime and mime.lower() not in (Image.MIME[fmt], "application/octet-stream"):
+                raise ValueError("Content type mismatch")
+            if getattr(im, "n_frames", 1) != 1 or getattr(im, "is_animated", False):
+                raise ValueError("Multiple frames")
+            if fmt == "PNG" and not raw.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"):
+                raise ValueError("Incomplete PNG")
+            im.verify()
+        # verify() alone does not read the JPEG pixel stream. Reopen after verify.
+        with inspect_image(BytesIO(raw), name) as im:
+            im.load()
+            if not public:
+                return data
+            # Rebuild public pixels only. Never copy EXIF, comments, filenames
+            # or bytes following the image into public storage.
+            pixels = _render(im, fmt)
+            # Release the decoded source before encoding, and before the next
+            # image in a nested upload. Content validators still read image.format.
+            im.close()
+            clean = _PublicUpload(uuid4().hex + FORMATS[fmt][0], _encode_public(pixels, fmt), Image.MIME[fmt])
+            clean.image = im
+            return clean
+    except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning,
+            SyntaxError, EOFError, OverflowError, struct.error) as exc:
+        raise ValueError("Invalid raster") from exc
     finally:
         data.seek(0)
 
 
+def validate_upload(data, name=None):
+    if data.size > MAX_BYTES:
+        raise ValidationError(_("Maximum public image size is 8 MiB."))
+    try:
+        return checked_raster(data, name or data.name, public=True)
+    except ValueError as exc:
+        raise ValidationError(_("Invalid public raster image or image dimensions.")) from exc
+
+
 class PublicImageField(serializers.ImageField):
     def to_internal_value(self, data):
-        validate_upload(data)
-        return super().to_internal_value(data)
+        # Django's default ImageField probes all Pillow formats and replaces MIME.
+        return validate_upload(serializers.FileField.to_internal_value(self, data))
 
 
 class PublicImageFormField(forms.ImageField):
     def to_python(self, data):
-        validate_upload(data)
-        return super().to_python(data)
+        value = forms.FileField.to_python(self, data)
+        return validate_upload(value) if value else value
 
 
 def encode(raw, name, key):
@@ -86,9 +252,7 @@ def encode(raw, name, key):
             im.load()
         except OSError as exc:
             raise ValueError("Incomplete image data") from exc
-        source = ImageOps.exif_transpose(im)
-        source = source.convert("RGBA" if source.has_transparency_data else "RGB")
-        source.info.clear()
+        source = _render(im, "WEBP")
         _prefix, widths, quality = PROFILES[key]
         result = []
         for width in sorted({min(w, source.width) for w in widths}):

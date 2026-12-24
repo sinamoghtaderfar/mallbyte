@@ -155,7 +155,7 @@
   },
   "fieldHelp": {
     "plainTextContent": "HTML çalıştırılmaz. Paragrafları satır sonlarıyla ayırın.",
-    "bannerImage": "JPEG, PNG veya WebP; en fazla 8 MB. Oluştururken zorunludur.",
+    "bannerImage": "Yeni afiş için en fazla 8 MiB, kenar başına 8.192 piksel ve toplam 16 megapiksel boyutunda hareketsiz bir JPEG, PNG veya WebP görseli yükleyin.",
     "targetCategory": "Kategori ve ürün ayrıntısı bannerları için isteğe bağlıdır.",
     "targetProduct": "Ürün ayrıntısı bannerları için isteğe bağlıdır. Bir ürün veya kategori seçin.",
     "bannerLink": "Göreli yol veya https:// ile başlayan URL."
