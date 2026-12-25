@@ -22,11 +22,12 @@
 | Commerce | Add to cart, checkout, order detail, cancel. One account per VU, because the API runs one user's writes one after another. | M |
 | Full | Mixed, with 6 % purchases, for the soak run | M |
 
-The shares are assumptions, because no production traffic has been observed. A page sends its data requests at the same time, like the web client. Three things differ from a real visit:
+The shares are assumptions, because no production traffic has been observed. A page sends its data requests at the same time, like the web client. Four things differ from real use:
 
 - The session request of each page load is left out, because its [limit](FINDINGS_REGISTER.md#perf-08) counts addresses and all VUs share one.
 - The two menu requests and the banner request of each page are left out. They are cheap.
 - Each data request is sent once. A visitor's full page load currently sends them [twice](FINDINGS_REGISTER.md#perf-18), so real storefront traffic costs up to twice as much.
+- No mix opens the staff screens that [read whole lists](FRONTEND_AUDIT.md#long-lists-and-tables). One open stock screen alone halves the number of product lists the API answers per second.
 
 Orders are cancelled at once, so stock returns.
 

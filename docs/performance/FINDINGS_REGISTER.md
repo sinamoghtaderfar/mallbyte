@@ -1,6 +1,6 @@
 # Performance findings register
 
-Confirmed findings of the audit of 25 December 2026, and the suspicions its measurements disproved. Line numbers refer to `4cd0cfdc`. S, M and L are the [three datasets](BASELINE.md#data), and labels such as **Measured** and **Prototype** are explained in the [README](README.md#how-to-read-the-numbers). The [roadmap](OPTIMIZATION_ROADMAP.md) puts the corrections in order.
+Confirmed findings of the audit of 25 December 2026, and the suspicions its measurements disproved. Line numbers refer to `4cd0cfdc`. S, M and L are the [three datasets](BASELINE.md#data), and labels such as **Measured** and **Prototype** are explained in the [README](README.md#how-to-read-the-numbers). The [roadmap](OPTIMIZATION_ROADMAP.md) puts the corrections in order. Commands in the "Reproduce" rows are short forms, and the [README](README.md#reproduce) shows how to start each script.
 
 ## Scales
 
@@ -44,6 +44,7 @@ No product document defines a response time target. The acceptance numbers below
 | [PERF-22](#perf-22) | Each page builds its own header and footer | Low | High | P2 |
 | [PERF-23](#perf-23) | An HTML error page is shown letter by letter | Medium | High | P2 |
 | [PERF-24](#perf-24) | A busy API makes an existing product "not found" for search engines | Medium | High | P2 |
+| [PERF-25](#perf-25) | Staff screens read whole lists, one page after the other | High | High | P1 |
 
 ## Confirmed findings
 
@@ -180,19 +181,19 @@ No product document defines a response time target. The acceptance numbers below
 | --- | --- |
 | Class | Confirmed correctness risk |
 | Component | Customer and staff order list |
-| Code | [orders/views.py:206](../../backend/apps/orders/views.py#L206) |
+| Code | [orders/views.py:206](../../backend/apps/orders/views.py#L206), and [admin/orders/page.tsx:44](../../frontend/src/app/%5Blocale%5D/%28admin%29/admin/orders/page.tsx#L44) for the staff page |
 | Reproduce | Request `/api/orders/orders/` as an administrator on S and compare the first with the last page |
-| Baseline | 53 pages on S. The oldest orders are on page 1, and the newest order is on page 53. |
+| Baseline | 53 pages on S. The oldest orders are on page 1, and the newest order is on page 53. The staff page shows page 1 only. It has no page controls, and its status filter looks only at those 20 orders. |
 | Cause | Django drops the model's default ordering from a query with an aggregate, so the statement has no `ORDER BY` |
-| Business impact | A customer with more than 20 orders does not find the newest one, and staff see the oldest first. PostgreSQL may also repeat or skip a row between pages. |
-| Correction | Sort by creation time and primary key, and count the lines only for the orders of the page |
+| Business impact | A customer with more than 20 orders finds the newest one on the last page. Staff see the 20 oldest orders and cannot reach any other order from their list. PostgreSQL may also repeat or skip a row between pages. |
+| Correction | Sort by creation time and primary key, and count the lines only for the orders of the page. Give the staff page the page controls of the other lists, and move its status filter to the API, which has none yet. |
 | Expected | **Prototype** on L with the right order: 6 to 7 ms for the first page and about 0.5 s for the last one. Only adding a sort to the current query takes 1,250 ms for the first page. |
-| Complexity | Small, one queryset |
+| Complexity | Small, one queryset and one page |
 | Security | The ownership filter is unchanged |
 | Financial correctness | No figure changes |
-| Regression tests | A new test with more than one page: newest first, every order exactly once. `apps/orders/tests/test_commerce_query_performance.py` and `test_commerce_permissions.py` stay green. |
+| Regression tests | A new test with more than one page: newest first, every order exactly once. A test of the staff page with two pages and a status. `apps/orders/tests/test_commerce_query_performance.py` and `test_commerce_permissions.py` stay green. |
 | Depends on | Nothing |
-| Accept when | The new test passes and the first page stays under 100 ms on L |
+| Accept when | The new test passes, the first page stays under 100 ms on L, and staff can page through every order |
 
 <a id="perf-08"></a>
 ### PERF-08: Page reloads use up the sign-in limit
@@ -244,7 +245,7 @@ No product document defines a response time target. The acceptance numbers below
 | Class | Confirmed performance bottleneck |
 | Component | Gunicorn, gateway, database connection and browser limits |
 | Code | [Dockerfile.production](../../backend/Dockerfile.production) (3 synchronous workers, 60 s), [mallbyte-api.conf:53](../../backend/deploy/nginx/mallbyte-api.conf#L53), [client.ts:27](../../frontend/src/lib/api/client.ts#L27) |
-| Reproduce | `concurrency_probe.py --size m --case reports` and `--size l --case timeout`. Under traffic: `load.py --size m --profile stress --vus 60 --seconds 90` |
+| Reproduce | `concurrency_probe.py --size m --case reports` and `--size l --case timeout`. Under traffic: `load.py --label stress --size m --profile stress --vus 60 --seconds 90` |
 | Baseline | On M, three cash flow reports at once made a product list request wait 30.3 s instead of 0.13 s. On L, one administrator's start page did the same to the next page load. In the [stress run](LOAD_TEST_RESULTS.md#stress) on M, two visitors of the platform dashboard stopped all answers for 17 s. The breakdown for one year on L ended with 502 after 62 s, and its statement ran on for 4 s. |
 | Cause | One request per worker, no upper limit for a statement, and limits that do not fit together: the browser gives up after 15 s, Gunicorn after 60 s, PostgreSQL never |
 | Business impact | Three open report tabs can stop the storefront for everyone |
@@ -551,6 +552,27 @@ No product document defines a response time target. The acceptance numbers below
 | Depends on | Nothing. [PERF-01](#perf-01) makes the case rarer, but a release can still cause it. |
 | Accept when | Only the answer 404 produces `noindex` |
 
+<a id="perf-25"></a>
+### PERF-25: Staff screens read whole lists, one page after the other
+
+| | |
+| --- | --- |
+| Class | Confirmed performance bottleneck |
+| Component | The stock, shipment and warehouse transfer screens, the order detail, the return form and a customer's list of returns |
+| Code | The loops: [inventory/api.ts:171](../../frontend/src/features/inventory/api.ts#L171), [shipments/api.ts:139](../../frontend/src/features/shipments/api.ts#L139) and [returns/api.ts:29](../../frontend/src/features/returns/api.ts#L29). The costly users: [admin-inventory-list.tsx:98](../../frontend/src/features/inventory/components/admin-inventory-list.tsx#L98), [admin-shipments-list.tsx:115](../../frontend/src/features/shipments/components/admin-shipments-list.tsx#L115), [order-shipment-tracking.tsx:50](../../frontend/src/features/shipments/components/order-shipment-tracking.tsx#L50) and [eligibility.ts:53](../../frontend/src/features/returns/eligibility.ts#L53) |
+| Reproduce | `pages.cjs --lists --profile desktop --runs 1 --limit 420` on M, and `concurrency_probe.py --size m --case lists --seconds 12` |
+| Baseline | On M the shipment screen sends 470 list requests and is complete after 109 s. An order opened by staff sends 965 and is complete after 120 s. The stock screen sends 1,910 for 38,200 rows. The answers took six minutes, and then the page ran out of its 3 GiB of memory before it showed a row. While a stock screen loads, the API answers 3.4 instead of 7.5 product lists per second. |
+| Cause | The screens filter, search and add up in the browser, so they need every row. They follow the link to the next page with 20 rows at a time. The order detail reads all shipments its reader may see, and all returns, to find those of one order. It does so twice for shipments. The customer who placed the order may see few of them: the same page then sends 8 list requests and is complete after 3.3 s. |
+| Business impact | Staff wait minutes for a screen, and longer with every order and stock movement. The stock screen reads everything again after each adjustment. A customer's order page grows with that customer's orders: 52 list requests and 4.1 s with 500 orders on L. |
+| Correction | Show one page with page controls, like the other lists. Send search and filters to the API, which already offers warehouse, product, low stock, movement type and text search. Get the four totals above the stock table from one summary request. Give the shipment and return lists a filter for one order, and let the order detail use it once. |
+| Expected | **Estimate**: one request per list, and rows within 2 s at every size. The first page of the stock and movement lists takes 54 to 294 ms on M and L today. |
+| Complexity | Medium: three screens, one summary and two filters |
+| Security | The filters work inside the reader's own rows. The API must apply the ownership rule first, as it does today. |
+| Financial correctness | No effect. The totals of the stock screen must equal those of all rows. |
+| Regression tests | `admin-inventory-list.test.tsx`, `admin-shipments-list.test.tsx`, `order-shipment-tracking.test.tsx`, `multi-seller-api.test.ts`, `apps/inventory/tests/test_stock_api_hardening.py`, and new tests: a second page is asked for only after a click, and the order filter never shows another customer's shipment |
+| Depends on | Nothing. [PERF-07](#perf-07) gives the staff order page the same controls. |
+| Accept when | On M each of these screens sends one request per list and shows its rows within 2 s, and the order detail asks only for the shipments and returns of its order |
+
 ## Pending pull requests
 
 Observations on open pull requests, measured alone on their exact heads. They are not findings of `main`.
@@ -566,7 +588,7 @@ Each row was a plausible cause before the audit. The measurements showed otherwi
 
 | Suspicion | What was measured |
 | --- | --- |
-| A customer's pages slow down as the shop grows | Cart, orders, order detail, payments, shipments, notifications and the product page take 13 to 100 ms on S, M and L alike, although L holds 100 times the orders |
+| A customer's pages slow down as the shop grows | Cart, orders, order detail, payments, shipments, notifications and the product page take 13 to 100 ms on S, M and L alike, although L holds 100 times the orders. Only the page of one order sends more requests the more orders the same customer has ([PERF-25](#perf-25)). |
 | Lists run one query per row | No measured request needs more than one additional query on L compared with S. The dashboard repeats per status value instead ([PERF-15](#perf-15)). |
 | The slow requests miss an index | Every foreign key has one, and no plan of a slow request asks for another. The causes are compilation, repeated work, folded text and aggregates over everything. |
 | The user-row lock slows down one user's parallel reads | With three clients on L, 52 ms for one user and 54 ms for three |

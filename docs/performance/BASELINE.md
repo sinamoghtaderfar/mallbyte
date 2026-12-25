@@ -48,6 +48,7 @@ The [Compose file](../../scripts/benchmark/compose.yaml) pins the application an
 | gateway | the repository's [nginx configuration](../../backend/deploy/nginx/mallbyte-api.conf) | 128 MiB |
 | edge | nginx in the role of the trusted HTTPS proxy | 128 MiB |
 | frontend | Next.js standalone server | 512 MiB |
+| browser, outside the stack | Chromium in the Playwright container on CPUs 2 and 3, or on all CPUs for the [screens with whole lists](FRONTEND_AUDIT.md#long-lists-and-tables) | 1,500 MiB, or 3 GiB for whole lists |
 
 PostgreSQL keeps its defaults on purpose, because no file in the repository sets them: `shared_buffers` 128 MB, `work_mem` 4 MB, `random_page_cost` 4, `max_connections` 100, `jit` on with `jit_above_cost` 100,000, and no `statement_timeout`, `lock_timeout` or `idle_in_transaction_session_timeout`. Only measurement aids were added: `pg_stat_statements`, `track_io_timing` and TLS, which [production settings](../../backend/config/settings/production.py) require. A managed production database can have other values, so its settings must be recorded before these results are applied to it.
 
@@ -93,6 +94,7 @@ The probes that place orders added to these counts: S ended with 46 more orders,
 | Prototype | Both ways in one process, two to five repetitions each, median. The results of both ways are compared. | Warm |
 | Load stage | 8 seconds that are not counted, then 30 seconds, three runs | Warm, see [clean starts](LOAD_TEST_RESULTS.md#what-was-simulated) |
 | Page | Three cold loads in new browser contexts, each followed by a warm load, median | Warm servers. Cold means an empty browser cache. |
+| [Screen with a whole list](FRONTEND_AUDIT.md#long-lists-and-tables) | One cold load, because some take minutes | Warm servers, empty browser cache |
 | Image | Three runs per picture, one picture per process, median | Warm process |
 | Queue and lock cases | One run of 6 to 20 seconds per case with many requests, or one burst | Warm |
 

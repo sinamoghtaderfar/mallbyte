@@ -164,7 +164,7 @@ Each paginated list first counts all matching rows and then reads one page. A cu
 | Stock rows | 32 | 54 | 294 | sorting by product name and warehouse name, which live in other tables |
 | Observability, seven days | 46 | 65 | 629 | adding up one week of request logs |
 
-The storefront rarely reaches late pages, and staff can filter. So this is a second-priority finding, with one exception: the order list needs the [correction above](#the-order-list-has-no-order) anyway, and the same change should cover its count and its late pages.
+The storefront rarely reaches late pages, so this is a second-priority finding, with two exceptions. The order list needs the [correction above](#the-order-list-has-no-order) anyway, and the same change should cover its count and its late pages. And some staff screens [read every page of a list](FRONTEND_AUDIT.md#long-lists-and-tables) ([PERF-25](FINDINGS_REGISTER.md#perf-25)), so they pay for the late pages each time: on M the first ten pages of the shipment list take 116 ms each, and the last ten 292 ms.
 
 **Prototypes on L**, with the same rows and totals as today's way:
 
@@ -198,6 +198,27 @@ On L the difference decides whether the request works at all, because Gunicorn e
 Without JIT the cost still grows with all refunds of the platform, so the [repeated classification](#refund-evidence-is-classified-again-and-again) matters here too.
 
 This is no reason to change or delay the pull request, which fixes attribution. It is a reason to ship the JIT correction before or together with it, and to classify only the refunds of the seller who asks.
+
+## What the plans show
+
+`EXPLAIN (ANALYZE, BUFFERS)` ran for the slowest statements of each request. [plans.json](results/plans.json) lists the 149 that took 20 ms or more. The reports have saved plans on S and M, the other requests on L as well. Typical ones follow. Times are in milliseconds, and the row counts belong to the step that selects the main rows.
+
+| Statement | Planner's cost | Rows expected | Rows found | Planning | Execution | Compiling, part of the execution |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Refund evidence of a report, M | 977,299 | 480 | 480 | 37 | 12,894 | 12,789 |
+| Settlement alerts, count, M | 90,057,018 | 478 | 0 | 16 | 6,427 | 6,261 |
+| Payments export, month, M | 323,020,539 | 860 | 870 | 32 | 12,832 | 12,519 |
+| Seller analytics, year, L | 852,331 | 3,411 | 27,900 | 1 | 2,376 | 1,355 |
+| Catalog, first page, L | 19,400 | 50,000 | 50,000 | 3 | 491 | none |
+| Search, common word, L | 647,743 | 43,750 | 26,000 | 3 | 7,373 | 2,351 |
+| Search, one product, L | 641,711 | 43,750 | 1 | 5 | 3,069 | 2,973 |
+| Search, two letters, count, L | 14,934 | 418 | 0 | 1 | 2,825 | none |
+
+- **The high costs of the reports come from subqueries, which the planner counts once per row.** The evidence statement has 184 steps, and 87 of them never ran on M. The expected work is far larger than the real one, and this estimate starts the compiler.
+- **Every search looks equally large to the planner.** Its condition has three alternatives: the product, its brand and its translations. PostgreSQL assumes that each of them matches half of the rows, so it always expects seven eighths of the catalog: 43,750 products on L and 4,375 on M, whether 26,000 match or none. It also charges the ranking for all of them. On L that lifts the cost of every search over the JIT threshold, on M it does not. Ranking on stored text ([PERF-05](FINDINGS_REGISTER.md#perf-05)) removes most of that cost.
+- **Compile time hides in ordinary steps.** PostgreSQL adds it to the first steps that run compiled code. A scan of 480 returns then seems to take 12.4 seconds. Read the `JIT` part at the end of a plan first.
+- **The catalog plan is right and still slow.** All 50,000 products are joined, sorted and grouped to show 20. No index changes that, only a query that takes the page first ([PERF-04](FINDINGS_REGISTER.md#perf-04)).
+- **No slow statement waits for a missing index.** Sequential scans appear where a statement needs most of a table or computes a function for each row. The payments export is the exception. It scans all refunds once per payment, and the [correction](#the-payments-export-is-quadratic) is to group them once.
 
 ## Indexes and writes
 

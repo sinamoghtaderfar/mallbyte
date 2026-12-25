@@ -68,10 +68,12 @@ Then repeat single measurements. Each one writes a JSON file to `.local/benchmar
 | Cost of every request | `BENCH_DB=bench_l $B run api_probe.py --group admin` (also `storefront`, `customer`, `seller`, `export`) |
 | The same without JIT | `BENCH_PGOPTIONS="-c jit=off" BENCH_DB=bench_l $B run api_probe.py --group admin --label jitoff` |
 | Fast requests in alternating pairs, with and without JIT | `BENCH_DB=bench_l $B run api_probe.py --jit-pairs 10` |
+| Plans of the slowest statements | `BENCH_DB=bench_l $B run api_probe.py --group admin --plans` |
+| Time in serializers and JSON | `BENCH_DB=bench_l $B run api_probe.py --serialization` |
 | Session refresh and password sign-in | `BENCH_DB=bench_m $B run signin_probe.py` |
 | Prototypes of the corrections | `BENCH_DB=bench_l $B run prototype.py` |
 | Indexes, write cost, extraction, log cleanup | `BENCH_DB=bench_l $B run db_report.py schema` (also `writes`, `extract`, `cleanup`) |
-| Locks and occupied workers | `$B up l`, then `python3 scripts/benchmark/concurrency_probe.py --size l --case locks` |
+| Locks and occupied workers | `$B up l`, then `python3 scripts/benchmark/concurrency_probe.py --size l --case locks` (also `checkout`, `seller`, `reports`, `lists`, `session`, `timeout`, `mutual`) |
 | Queue behaviour | `$B workers m`, then `BENCH_DB=bench_m $B run celery_probe.py burst` (also `contention`, `expiry`, `schedule`) |
 | Redis use | `$B run redis_report.py --label now` |
 | Image work | `$B run media_probe.py` |
@@ -85,12 +87,12 @@ The browser needs a higher sign-in limit, because every page load asks for a new
 BENCH_AUTH_IP_RATE=100000/hour $B up m
 $B frontend
 npm install --prefix .local/benchmark/playwright --no-save playwright@1.58.2
-docker run --rm --network host --ipc=host --user "$(id -u)" -e HOME=/tmp -e NODE_PATH=/pw/node_modules \
+docker run --rm --network host --ipc=host --cpuset-cpus 2-3 --memory 3g --memory-swap 3g --user "$(id -u)" -e HOME=/tmp -e NODE_PATH=/pw/node_modules \
   -v "$PWD/.local/benchmark/playwright:/pw:ro" -v "$PWD/scripts/benchmark:/bench:ro" -v "$PWD/.local/benchmark/out:/out" \
   mcr.microsoft.com/playwright:v1.58.2-noble \
   node /bench/pages.cjs /out/tokens-bench_m.json /out/pages-desktop.json --profile desktop
 ```
 
-With `--journeys`, the page script follows one link inside the application instead of loading full pages. With `--prototype keep-visitor`, it tests the correction of [PERF-18](FINDINGS_REGISTER.md#perf-18) in the browser only. Compare that with `--prototype control`. `--prototype single-mount` shows why the simpler change is not enough.
+With `--journeys`, the page script follows one link inside the application instead of loading full pages. With `--lists`, it opens the [screens that read whole lists](FRONTEND_AUDIT.md#long-lists-and-tables), once each. They take minutes on M, so give it more time with `--limit 420` and leave out L. The stock screen on M needs more than the 3 GiB of memory that this command allows the browser. The script then records when the page ended. With `--prototype keep-visitor`, it tests the correction of [PERF-18](FINDINGS_REGISTER.md#perf-18) in the browser only. Compare that with `--prototype control`. `--prototype single-mount` shows why the simpler change is not enough.
 
 `$B stop` stops the containers and keeps the volumes. Nothing here deletes data. [marketplace.js](../../backend/ops/loadtest/marketplace.js) places orders, so it refuses every host except the local one.

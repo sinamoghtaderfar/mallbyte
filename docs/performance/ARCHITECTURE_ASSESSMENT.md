@@ -4,7 +4,7 @@ Checked in the source at `4cd0cfdc` on 25 December 2026 and compared with the me
 
 ## Result
 
-- The modular monolith is a good fit. No measured bottleneck asks for microservices, another broker, a read replica or sharding. Every slow request found here has a correction inside one Django app.
+- The modular monolith is a good fit. No measured bottleneck asks for microservices, another broker, a read replica or sharding. Every slow request and page found here has a correction inside one Django app or the web client.
 - The performance problems with an architectural side are about **shared capacity**: one administrator's reports can fill all three web workers, two long exports can block the only task queue, and no layer ends a database statement that nobody waits for any more.
 - The import cycles and the unfinished service layer slow development down, not requests. They stay on the architecture roadmap and do not belong in the performance phase.
 
@@ -86,6 +86,8 @@ The application caches no response, permission or financial figure. Redis holds 
 | Does the extraction disturb the shop? | Yes, for the 9 to 14 seconds it runs. Requests took about 1.7 times as long on this host, because both need the CPU. None failed and none waited for a lock. Extract at a quiet hour. | **Measured, main**, beside three VUs that browsed L, JIT off |
 | Can reporting views reuse the refund evidence rules? | Yes, if the reporting role runs without JIT. One classification takes 1.2 to 1.5 s without it, and up to 22 s with it, close to the planned 30 s statement limit. | **Measured, main** |
 | Is a replica or an analytical database needed? | No measured need. The [BI plan](../../business-intelligence/docs/architecture/TRD.md) names the triggers, and none has occurred. | **Measured, main** |
+| Does the extraction need more connections? | One, and the plan allows no second. Traffic, two Celery processes and Beat used at most 6 of 100. | **Measured, main** |
+| What would a reporting schema cost the shop? | Ordinary views store nothing and slow down no write. They cost database time whenever someone reads them, so read them once per extraction and not from an open report page. A migration that drops a column [fails while a view uses it](https://www.postgresql.org/docs/16/sql-altertable.html), so the views become part of the release procedure. Materialized views add storage and a refresh, and no measurement asks for them yet. | **Estimate**. No view exists. |
 | How fresh can the data be? | A manual or daily extraction fits easily. More frequent cuts are possible and have not been needed. | **Estimate** |
 | Do large exports compete with the shop? | Yes, inside the web workers. BI should read through its own connection, not through the CSV exports. | [Measured](BACKEND_AUDIT.md#exports-are-built-in-memory) |
 

@@ -5,7 +5,7 @@ A plan from the audit of 25 December 2026. Nothing in it is implemented. Each st
 ## The short version
 
 1. **Four small corrections first (P0).** They end wrong or blocked pages and need no migration. The first one, a connection option, makes the platform dashboard ten times faster.
-2. **Then seven changes to the slow paths (P1).** They stop pages from loading twice, remove the work that grows with the whole platform (refund evidence, payments export, catalog, search), end requests without a time limit, and free checkout from the seller's own pages.
+2. **Then eight changes to the slow paths (P1).** They stop pages from loading twice, remove the work that grows with the whole platform (refund evidence, payments export, catalog, search, staff screens), end requests without a time limit, and free checkout from the seller's own pages.
 3. **Measure again with the same scripts.** Decide about P2 and P3 from those numbers.
 4. **Power BI needs P0, the report items of P1, and two correctness tasks.** It does not need the rest. See the [exit criteria](#when-the-phase-is-complete).
 
@@ -16,6 +16,7 @@ flowchart LR
   E --> T[PERF-10 time limits]
   D[PERF-18 load pages once]
   C[PERF-04 catalog page first] --> S[PERF-05 stored search text]
+  L[PERF-25 staff screens read one page]
   T --> Q{Short tasks still wait?}
   Q -- yes --> W[PERF-13 second queue]
   P36 --> F[Financial snapshot consistency<br/>separate correctness task]
@@ -31,7 +32,7 @@ Independent of each other and of the open pull requests. JIT goes first, because
 | Step | Change | From | To | Accept when | Rollback |
 | ---: | --- | --- | --- | --- | --- |
 | 1 | [PERF-01](FINDINGS_REGISTER.md#perf-01): connect with `jit=off` | Dashboard on L 44.8 s, on M 15.4 s | 4.3 s and 1.0 s (**measured**) | Month dashboard on L within 5 s, report bodies unchanged | Remove the option. No data changes. |
-| 2 | [PERF-07](FINDINGS_REGISTER.md#perf-07): order the order list | Oldest orders on page 1 | Newest first in 6 to 7 ms (**prototype**) | Every order appears once, newest first | Revert the queryset |
+| 2 | [PERF-07](FINDINGS_REGISTER.md#perf-07): order the order list, with page controls for staff | Oldest orders on page 1, and staff cannot open page 2 | Newest first in 6 to 7 ms (**prototype**) | Every order appears once, newest first, and staff can reach all of them | Revert the queryset and the page |
 | 3 | [PERF-08](FINDINGS_REGISTER.md#perf-08): own limit for session refresh | Signed out after 20 reloads per hour and address | Reloads keep the session | 100 reloads pass, the 21st password attempt is refused, and only 401 or 403 ends a session in the browser | Revert. The old limit returns. |
 | 4 | [PERF-09](FINDINGS_REGISTER.md#perf-09): resolve or reload the API address | 502 after a container is replaced | No 502 | Ten replacements answer 200 without a manual step | Restore the nginx file or the release step |
 
@@ -46,8 +47,9 @@ Independent of each other and of the open pull requests. JIT goes first, because
 | 9 | [PERF-04](FINDINGS_REGISTER.md#perf-04): page first, then add up stock | First page on L 797 ms | About 70 ms (**estimate** from the prototype) | 100 ms or less with the same products and stock | Revert the queryset |
 | 10 | [PERF-05](FINDINGS_REGISTER.md#perf-05): store the folded search text | Common word on L 10.4 s | 0.25 s (**prototype**) | 500 ms or less, same products in the same order | Revert the query. The extra columns can stay until a later migration. |
 | 11 | [PERF-11](FINDINGS_REGISTER.md#perf-11): checkout locks the seller's profile in shared mode | A checkout waits up to 7 s for a page of the seller on L, and two sellers who buy from each other get an error | Neither (**estimate**) | No lock wait in the seller case, 20 of 20 mutual checkouts succeed, suspensions still wait | Revert. The exclusive locks return. |
+| 12 | [PERF-25](FINDINGS_REGISTER.md#perf-25): staff screens read one page | On M an order opened by staff is complete after 120 s, the shipment screen after 109 s and the stock screen never | One request per list, rows within 2 s (**estimate**) | On M each screen sends one request per list and shows its rows within 2 s, the order detail asks only for its own order | Revert the screens. The new API filters can stay. |
 
-Step 5 fits well together with step 3, because both change the session code of the browser. Steps 6 and 7 touch the same code as PR #36 and start after it is merged. Steps 9 and 10 can run in parallel with them. Step 11 changes documented locking and needs the owner's approval first.
+Step 5 fits well together with step 3, because both change the session code of the browser. Steps 6 and 7 touch the same code as PR #36 and start after it is merged. Steps 9, 10 and 12 can run in parallel with them. Step 11 changes documented locking and needs the owner's approval first.
 
 ## P2: worth doing, not urgent
 
@@ -90,7 +92,7 @@ Choose by the numbers of the repeated measurement.
 
 Power BI can start when all of these are true:
 
-1. Steps 1 to 4 and 6 to 8 are merged and meet their acceptance criteria. Steps 5, 9, 10 and 11 serve the shop and do not block BI.
+1. Steps 1 to 4 and 6 to 8 are merged and meet their acceptance criteria. Steps 5 and 9 to 12 serve the shop and its staff and do not block BI.
 2. PR #36 is merged.
 3. Financial snapshot consistency is implemented and tested as its own correctness task.
 4. On the new revision, a consistent extraction of L beside ordinary traffic finishes within the limits of the [BI plan](../../business-intelligence/docs/architecture/TRD.md), and no request fails. At `4cd0cfdc` it took 14.3 of 120 seconds at most. Other requests took about 1.7 times as long while it ran, so run it at a quiet hour.

@@ -1,6 +1,6 @@
 # Frontend audit
 
-**Measured, main**, 25 December 2026, unless a line says otherwise. Production build of Next.js 16.4.5, laboratory browser Chromium 145.0.7632.6 from Playwright 1.58.2, medium dataset. These are laboratory measurements on a development laptop and not data from real visitors.
+**Measured, main**, 25 December 2026, unless a line says otherwise. Production build of Next.js 16.4.5, laboratory browser Chromium 145.0.7632.6 from Playwright 1.58.2, medium dataset. The browser had [two CPU threads](BASELINE.md#limits-of-the-benchmark-stack). These are laboratory measurements on a development laptop and not data from real visitors.
 
 ## Result
 
@@ -8,6 +8,7 @@
 - **On a simulated slow phone the content arrives after 3.4 to 5.2 seconds.** Most of that time passes before the first API request, while the scripts load and run.
 - **Visitors load everything twice.** A refused session check makes the page start again. The correction halves the requests of the home page and the product list.
 - **The report pages show no figures on M with server defaults**, because the browser gives up after 15 seconds. With JIT off they need three to nine seconds.
+- **Some staff screens read whole lists, page by page.** On M the shipment screen is complete after 109 seconds, an order opened by staff after two minutes, and the stock screen never.
 - **Signed-in pages jump while they load.** The layout shift of cart, checkout, profile and orders is 0.34 to 0.82, and a good value is at most 0.1.
 - **JavaScript is split well.** Most pages load 207 to 235 kB, and only pages with charts need the chart library. No page had a script error, and the Persian pages are as fast as the English ones.
 
@@ -32,7 +33,7 @@ The build has 61 routes. Sizes are gzip-compressed JavaScript for the first load
 
 The browser renders the pages, as [ADR-0006](../architecture/adr/0006-client-rendered-frontend.md) records. The server sends the frame, the headings and placeholders. The browser runs the scripts, checks the session and asks the API for the data. 119 of the 208 component files are client components, among them nearly every screen.
 
-- **Hydration works.** No page reported a script error or a difference between the server's HTML and the first rendering in the browser.
+- **Hydration works.** No page reported a script error or a difference between the server's HTML and the first rendering in the browser. Its cost is part of the main thread times below and was not measured on its own.
 - **The web server asks the API too**, in four places: title and description of a product, heading and banners of a category, CMS pages, and the sitemap. Only the sitemap is cached, for an hour. A product page therefore costs the API one request more than the browser sends.
 - **The web server gives up after three seconds on a product page.** It then tells search engines that the product does not exist, see [PERF-24](FINDINGS_REGISTER.md#perf-24).
 
@@ -187,9 +188,40 @@ The search field in the header is an ordinary form. It loads the whole page agai
 
 The notification bell asks for the unread count every 45 seconds, only while the tab is visible. That is 18 ms of a worker each time and no finding.
 
+### The browser keeps little data
+
+Three small stores hold what several pages share: the session, the cart and the number of unread notifications. Everything else belongs to the page on the screen, which asks for it again on each visit. No library remembers answers, so two parts of one page that need the same list both ask for it, as the [order detail](#long-lists-and-tables) does. The browser's own storage holds only a mark after a sign-out and the chosen appearance, and no token or business data.
+
+This is simple and never shows old figures after a reload. No finding needs another state library.
+
 ### Permission requests of the browser
 
 Site and API have [different origins](../deployment.md). Before a signed-in request to a new address the browser first sends an `OPTIONS` request. On desktop that was 4 to 7 per first page and one round trip each. The API answers it before any database work, and Chromium keeps the answer for [up to two hours](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age). One origin for both would remove these requests.
+
+## Long lists and tables
+
+Most lists ask for one page of 20 rows and offer page controls. Some do not: the stock, shipment and warehouse transfer screens, the order detail, the return form and a customer's list of returns. They follow the link to the next page until the list is complete, and show nothing of it before that ([PERF-25](FINDINGS_REGISTER.md#perf-25)).
+
+First visits on desktop, one each on S and M, and the median of three on L:
+
+| Screen | List requests | Rows on the page | Complete after | Page elements |
+| --- | ---: | ---: | ---: | ---: |
+| Stock and its movements, S and M | 191 and 1,910 | 3,820 and none | 17.9 s and never | 132,000 and unknown |
+| Shipments, S and M | 47 and 470 | 940 and 9,400 | 6.5 s and 109 s | 27,000 and 264,000 |
+| One order, opened by staff, S and M | 98 and 965 | | 7.1 s and 120 s | 700 |
+| The same order, opened by its customer, S, M and L | 4, 8 and 52 | | 2.0 s, 3.3 s and 4.1 s | 700 |
+| Order list for staff, S and M | 1 and 1 | 20 and 20 | 1.0 s and 0.9 s | 1,000 |
+
+- **On M the stock screen never appears.** All 38,200 rows had arrived after six minutes. While the browser then built the table, the page reached the 3 GiB of memory that its container may use, and the system ended it. A computer with more free memory may get further, which was not tried. The numbers of this one run come from the gateway log and the kernel log, because the page could no longer report them.
+- **Ten times the rows take 17 to 20 times as long.** The API counts and sorts the whole list for every page, and [a late page costs more than an early one](DATABASE_AUDIT.md#lists-count-and-sort-every-row).
+- **The time follows the size of the platform and not the task.** The order detail shows one order, but it reads all shipments twice and all returns once to find that order's part. For a customer it reads only their own. The customers in the table have 5, 50 and 500 orders.
+- **Others wait as well.** An open stock screen keeps up to two of the three web workers busy. On M the product list then takes 252 instead of 124 ms, and 527 instead of 216 ms at the 95th percentile. The API answers half as many of its requests per second.
+- **On L nobody tried the stock screen.** It would send 19,100 requests, which take more than an hour at the speed of M (**estimate**).
+- **The order list for staff has the opposite problem.** It reads one page, but offers no way to the next one ([PERF-07](FINDINGS_REGISTER.md#perf-07)).
+
+No table draws only its visible rows, and with 20 rows per page none has to.
+
+The API writes `https` into its links to the next page, because the production settings expect a TLS proxy in front. The benchmark has none, so its browser changed these links to `http`. Nothing else differs from the real screens.
 
 ## Interaction and layout
 
@@ -207,6 +239,8 @@ Site and API have [different origins](../deployment.md). Before a signed-in requ
 
 **The phone is busy while it loads.** The main thread works for 0.4 to 1.8 seconds on desktop and for 1.6 to 4.2 seconds on the simulated phone. The long tasks in that time block taps and typing. They add up to at most 0.2 seconds on desktop, and to 0.6 to 1.8 seconds on the phone.
 
+**Pages with charts are the busiest.** On the phone, seller analytics blocks for 1.8 seconds and platform analytics for 1.7 to 2.3, against 0.6 to 1.2 on every other page. They load and run the chart library, 109 kB compressed, and draw every figure in the browser.
+
 ## Images
 
 The page weights above say nothing about real pictures. The demo pictures are placeholder graphics of about 5.5 kB, and the image optimization was switched off in the benchmark stack.
@@ -222,6 +256,7 @@ One small gap remains. The [gateway](../../backend/deploy/nginx/mallbyte-api.con
 | [PERF-08](FINDINGS_REGISTER.md#perf-08) Page loads and header searches use up the sign-in limit | A separate limit for session renewal. End the session only after a 401 or 403. | P0 |
 | [PERF-01](FINDINGS_REGISTER.md#perf-01) Report pages show no figures | JIT off for the application | P0 |
 | [PERF-18](FINDINGS_REGISTER.md#perf-18) Visitors load everything twice | A refused session check leaves a visitor's page and requests alone | P1 |
+| [PERF-25](FINDINGS_REGISTER.md#perf-25) Staff screens read whole lists | One page with page controls, search and filters in the API, and a filter for one order | P1 |
 | [PERF-21](FINDINGS_REGISTER.md#perf-21) Signed-in pages jump | Keep the space while the page waits for the session | P2 |
 | [PERF-22](FINDINGS_REGISTER.md#perf-22) Each page builds its own header and footer | Render them in the layout of each area | P2 |
 | [PERF-23](FINDINGS_REGISTER.md#perf-23) An HTML error page is shown letter by letter | Show the general message instead | P2 |
