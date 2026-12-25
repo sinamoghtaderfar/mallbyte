@@ -12,7 +12,7 @@
     "manageShipments": "Sendungen verwalten",
     "manageReturns": "Rücksendungen verwalten",
     "listTitle": "Bestellungen",
-    "listDescription": "Der Filter gilt für die geladenen Bestellungen.",
+    "listDescription": "Neueste Bestellungen zuerst. Der Statusfilter gilt für alle Seiten.",
     "statusFilter": "Bestellstatus",
     "allOrders": "Alle Bestellungen",
     "loading": "Bestellungen werden geladen…",
