@@ -1,13 +1,13 @@
 import http from "k6/http";
-import { URL } from "k6/url";
 import { check, sleep } from "k6";
 import { Rate, Trend } from "k6/metrics";
 
 const base = (__ENV.BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-const parsed = new URL(base);
-if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Expected http(s) BASE_URL");
-const host = parsed.hostname.toLowerCase();
-const safeHosts = ["127.0.0.1", "localhost", "::1"];
+// k6 has no built-in URL parser. The strict pattern refuses credentials such as http://localhost@other.host.
+const target = /^https?:\/\/(\[[0-9a-f:]+\]|[a-z0-9.-]+)(?::\d+)?(?:\/.*)?$/i.exec(base);
+if (!target) throw new Error("Expected http(s) BASE_URL");
+const host = target[1].toLowerCase();
+const safeHosts = ["127.0.0.1", "localhost", "[::1]"];
 if (!safeHosts.includes(host) && !host.includes("staging") && __ENV.ALLOW_EXTERNAL_LOAD !== "I_UNDERSTAND") {
   throw new Error("Non-local/non-staging load tests require ALLOW_EXTERNAL_LOAD=I_UNDERSTAND");
 }
