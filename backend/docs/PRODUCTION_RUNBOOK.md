@@ -39,6 +39,59 @@ docker compose --env-file .env.production -f compose.production.yaml ps
 
 GET `/healthz/` is an intentionally minimal unauthenticated liveness endpoint. It does NOT attest to database/Redis availability; use authenticated monitoring and operational dependency checks separately.
 
+### Gateway upstream recovery (PERF-09)
+
+The gateway uses [nginx upstream DNS resolution](https://nginx.org/en/docs/http/ngx_http_upstream_module.html#resolve)
+(open source 1.27.3 or later). The Compose network supplies
+[Docker DNS](https://docs.docker.com/engine/network/#dns-services) at
+`127.0.0.11`. The shared upstream resolves the IPv4 address of `web` with
+a one-second DNS validity interval. This interval does not guarantee a
+one-second interruption. The gateway never retries an upstream request.
+
+Validate with `nginx -t` in the gateway image. Apply the gateway configuration
+once through the normal approved release. Routine replacements of `web`
+then need no gateway reload. After a replacement, verify the web container
+is healthy and poll `/healthz/` through the trusted proxy for up to ten
+seconds. Verify `/gateway-healthz` separately. If only the latter works,
+pause the rollout and compare the current web address with `getent hosts web`
+inside the gateway. Check Docker DNS, the upstream logs and the loaded
+configuration. Never automatically replay a failed purchase or payment.
+Rolling back to the original static configuration requires reloading the
+gateway after any change of the web address.
+
+Run `bash deploy/nginx/check-upstream-recovery.sh` from `backend/` to repeat
+the CI check with two disposable HTTP fixtures. It reserves a different
+address for the replacement while the first address is still occupied.
+
+### Replacement measurements on 25 December 2026
+
+On the isolated [audit stack](https://github.com/sinamoghtaderfar/mallbyte/tree/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/scripts/benchmark)
+with synthetic S, the original gateway still returned 502 after Django
+answered 200 directly at its new address. The gateway process probe stayed
+green. The CI fixture failed its ten-second deadline on the old configuration.
+
+With nginx 1.30.6, alternate two fixed IPv4 addresses for `web` on the test
+network. Run `docker compose up -d --wait --no-deps --force-recreate web`
+in that project ten times without the stack startup wrapper, which reloads
+nginx. Keep the gateway container and its start time unchanged. Probe the
+new address directly and both endpoints through the benchmark edge every
+200 ms when responsive. The proxied API probe waits up to six seconds per
+request. Group responses by request start. These windows overlap.
+
+| Observation across ten replacements | Result |
+| --- | --- |
+| From command start to Compose reporting healthy | 239 HTTP 200, 54 HTTP 502, 10 client timeouts |
+| After first direct API success, including the post-health window | 302 of 302 HTTP 200 through the gateway |
+| Ten checks per replacement after Compose reported healthy | 100 of 100 HTTP 200 |
+| Gateway process checks across the windows | 759 of 759 HTTP 200 |
+
+Recovery from first observed direct success to a successful proxied response
+took 0.010–0.402 s (median 0.154 s). The sampling interval limits precision.
+From first failed probe to restored service, the observed interruption was
+7.283–10.699 s (median 8.760 s). In all ten cases the proxy recovered before
+Compose reported healthy. A single API instance still interrupts traffic
+during replacement.
+
 ## Release policy
 
 - Do not run this in production with `DEBUG=True` or insecure placeholder credentials.

@@ -55,3 +55,5 @@ jobs:
               all(.services.gateway.volumes[]; ([.source, .target] | join(":") | test("private_(support_)?media") | not))'
           done
           grep -q 'location ^~ /private_media/' deploy/nginx/mallbyte-api.conf
+      - name: Verify that the running gateway finds a replacement API
+        run: bash deploy/nginx/check-upstream-recovery.sh
