@@ -81,9 +81,9 @@ The repository's own [marketplace demo seeder](../../docs/marketplace-demo.md) c
 
 Copies add sellers, customers, products and orders. One seller and one customer are shared by all copies, so they grow with the platform: in the large set they own 9,400 orders and 500 orders. The median seller has 94 orders and the median customer 3. Every order has three lines, and 93 % of orders are delivered, 6 % cancelled and 1 % shipped.
 
-Before each set was measured, `dataset.py verify` found no order whose totals differ from its lines, no stock level that differs from its movements, no captured order without exactly one successful payment and no order in the future. The application's own financial reconciliation reported no finding on any of the three sets. The checks were repeated after the probes with the same result.
+Before each set was measured, `dataset.py verify` found no order whose totals differ from its lines, no stock level that differs from its movements, no captured order without exactly one successful payment and no order in the future. The application's own financial reconciliation reported no finding on any of the three sets. The consistency checks were repeated on all three sets at the end of the audit, with the same result. The reconciliation was not repeated.
 
-The probes that place orders added to these counts afterwards: S ended with 46 more orders, 45 of them cancelled, and M with 1,803 more, all of them cancelled. They do not change any conclusion.
+The probes that place orders added to these counts: S ended with 46 more orders, M with 1,803 and L with 340. All but one of them are cancelled, and they do not change any conclusion.
 
 ## How the numbers were taken
 
@@ -104,7 +104,7 @@ Medians in milliseconds, one request at a time, without Gunicorn and nginx. The 
 
 | Request | S | M | L |
 | --- | ---: | ---: | ---: |
-| Brands, visitor | 12 | 22 | 13 |
+| Brands, visitor | 12 | 14 | 14 |
 | Product detail | 34 | 34 | 40 |
 | Cart | 24 | 34 | 32 |
 | Orders of a customer (500 on L) | 39 | 50 | 45 |

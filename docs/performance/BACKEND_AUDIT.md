@@ -16,7 +16,7 @@ Medians on L with server defaults, one request at a time, without Gunicorn and n
 
 | Request | Total ms | Database ms | Python CPU ms | Queries | kB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Brands, visitor | 13 | 4 | 10 | 4 | 8.4 |
+| Brands, visitor | 14 | 5 | 10 | 4 | 8.4 |
 | Unread notifications | 18 | 7 | 10 | 5 | 0.0 |
 | Cart | 32 | 11 | 19 | 7 | 0.6 |
 | Product detail | 40 | 13 | 30 | 14 | 1.5 |
@@ -28,7 +28,7 @@ Medians on L with server defaults, one request at a time, without Gunicorn and n
 
 Ordinary requests spend more time in Python than in PostgreSQL. Their throughput is therefore limited by CPU, and faster queries would not change it much. The slow requests are the opposite, except for the exports.
 
-**Fixed cost.** The same public list of brands costs a visitor 14 ms and a signed-in customer 29 ms on L (15 and 43 ms on M). The difference is three short queries, which check the account and lock its row, and the Python work around them. An administrator needs two more queries for the MFA device and no more time (27 ms). Permissions come from the database on every check, by design, so a withdrawn right ends at once.
+**Fixed cost.** The same public list of brands costs a visitor 14 ms and a signed-in customer 29 ms on L (14 and 43 ms on M). The difference is three short queries, which check the account and lock its row, and the Python work around them. An administrator needs two more queries for the MFA device and no more time (27 ms). Permissions come from the database on every check, by design, so a withdrawn right ends at once.
 
 **Signing in.** On M, a password sign-in keeps a worker busy for 0.9 seconds, and a refused one for 1.0. Nearly all of that is CPU time, because Django hashes passwords slowly on purpose. That protects them if the table is ever stolen, so it is no finding, and the limit of 20 attempts per hour and address keeps the total small. Renewing a session takes 16 to 23 ms, and refusing the session request of a visitor 5 ms.
 
