@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -25,6 +25,7 @@ from apps.orders.serializers import (
     CartSerializer,
     CheckoutSerializer,
     OrderDetailSerializer,
+    OrderListFilterSerializer,
     OrderListSerializer,
     OrderStatusUpdateSerializer,
     SellerOrderDetailSerializer,
@@ -204,11 +205,9 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
 
         queryset = Order.objects.all()
         if self.action == "list":
-            selected = self.request.query_params.get("status")
-            if selected is not None:
-                if selected not in Order.StatusChoices.values:
-                    raise ValidationError({"status": _("Invalid order status.")})
-                queryset = queryset.filter(status=selected)
+            filters = OrderListFilterSerializer(data=self.request.query_params.dict())
+            filters.is_valid(raise_exception=True)
+            queryset = queryset.filter(**filters.validated_data)
             queryset = queryset.order_by("-created_at", "-pk")
         else:
             queryset = queryset.select_related("user").prefetch_related(

@@ -68,7 +68,10 @@ class CommerceQueryPerformanceTests(APITestCase):
                 matching = [pk for pk in expected if pk in (other.pk, rows[-1].pk)]
                 self.assertEqual(selected["count"], len(matching))
                 self.assertEqual([row["id"] for row in selected["results"]], matching)
-                self.assertEqual(self.client.get(url, {"status": "unknown"}).status_code, 400)
+                for value in ("unknown", ""):
+                    invalid = self.client.get(url, {"status": value})
+                    self.assertEqual(invalid.status_code, 400)
+                    self.assertEqual(invalid.data["status"][0].code, "invalid_choice")
 
     def test_seller_list_breaks_timestamp_ties_across_pages(self):
         rows = [self.create_order() for _ in range(4)]

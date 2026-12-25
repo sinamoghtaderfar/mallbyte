@@ -28,6 +28,12 @@ include serialization and exclude network and browser time.
 | 1 | 6 | 262 (226–325) | 48 (39–63) |
 | 5,017 | 2 | 1,272 (1,203–1,342) | 177 (165–188) |
 
+A follow-up replaced the custom status error with DRF's localized
+`ChoiceField` validation. Empty and unknown statuses both return a field
+error with code `invalid_choice`. On that revision the same probe measured
+39 ms (37–41) on page one and 288 ms (281–294) on the last page. The small
+last-page sample varies considerably between runs.
+
 ## Earlier pagination changes
 
 > Historical backend change record. Branch references, rollout steps and measurements below describe that revision. See the [current release context](../../docs/architecture/CURRENT.md) before applying them.
