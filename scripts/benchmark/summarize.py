@@ -3,7 +3,7 @@
 
     summarize.py            read .local/benchmark/out/, write docs/performance/results/
 
-It writes four JSON files and README.md, the table of every measured request.
+It writes five JSON files and README.md, the table of every measured request.
 
 Raw results hold sign-in tokens, full statements and per-second samples, so they stay outside
 Git. This script copies only named numeric fields and synthetic labels. It fails when a value
@@ -13,6 +13,7 @@ looks like a token or an address. Runs on the host with the standard library.
 import json
 import os
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -62,32 +63,88 @@ def loads():
 
 def copies():
     """Files that are already numeric summaries."""
-    patterns = ("prototype", "concurrency", "celery", "redis", "media", "db", "exports", "restore", "jit-pairs", "gzip", "signin")
+    patterns = ("prototype", "concurrency", "celery", "redis", "media", "db", "exports", "restore", "jit-pairs", "gzip", "signin", "serialization")
     names = sorted(p.name for pattern in patterns for p in RAW.glob(f"{pattern}-*.json") if "-check-" not in p.name)
-    return {name.removesuffix(".json"): statements(read(name)) for name in names}
+    return {name.removesuffix(".json"): shortened(read(name)) for name in names}
 
 
-def statements(report):
+def shortened(report):
     """Statement statistics keep the kind of statement and its tables instead of the text."""
     if not isinstance(report, dict) or "statements" not in report:
         return report
     return {**report, "statements": [
-        {"kind": "count" if "COUNT(*)" in row["query"][:20] else row["query"].split()[0].lower(), "tables": sorted(set(re.findall(r'(?:FROM|JOIN|INTO|UPDATE) "(\w+)"', row["query"]))) or re.findall(r'"(\w+)"\."', row["query"])[:1],
-         **{key: value for key, value in row.items() if isinstance(value, (int, float))}} for row in report["statements"]]}
+        {**statement(row["query"]), **{key: value for key, value in row.items() if isinstance(value, (int, float))}} for row in report["statements"]]}
+
+
+def statement(sql):
+    tables = sorted(set(re.findall(r'(?:FROM|JOIN|INTO|UPDATE) "(\w+)"', sql))) or re.findall(r'"(\w+)"\."', sql)[:1]
+    return {"kind": "count" if "COUNT(*)" in sql[:20] else sql.split()[0].lower(), "tables": tables}
+
+
+STEP = re.compile(r"^(\s*)(?:->\s+)?(.*?)\s+\(cost=[\d.]+\.\.([\d.]+) rows=(\d+) width=\d+\)(?: \(actual time=[\d.]+\.\.([\d.]+) rows=(\d+) loops=(\d+)\))?")
+
+
+def plans():
+    """Execution plans in short: the planner's expectation, what happened, and the four steps that took longest.
+
+    The first plan of a request on a dataset counts. Texts and conditions of statements stay in the raw files."""
+    found = {}
+    for path in sorted(RAW.glob("plans-bench_*.json"), key=lambda path: path.stat().st_mtime):
+        size, _, label = path.stem.removeprefix("plans-bench_").partition("-")
+        for request, entries in json.loads(path.read_text()).items():
+            # A streamed statement spends its time while its rows are read, which the request's own clock misses.
+            slow = [row for row in map(plan, entries) if max(row["ms_in_request"], row["execution_ms"]) >= 20]
+            if slow:
+                found.setdefault((size, "off" if label.startswith("jitoff") else "on", request), slow)
+    return [{"dataset": size, "jit": jit, "request": request, **row} for (size, jit, request), rows in found.items() for row in rows]
+
+
+def plan(entry):
+    def value(pattern, scale=float):
+        match = next((match for match in (re.search(pattern, line) for line in entry["plan"]) if match), None)
+        return scale(match[1]) if match else None
+
+    steps = [{"depth": len(m[1]), "step": m[2], "cost": float(m[3]), "expected_rows": int(m[4]), "rows": int(m[6] or 0), "loops": int(m[7] or 0), "ms": float(m[5] or 0) * int(m[7] or 0)}
+             for m in (STEP.match(line) for line in entry["plan"]) if m]
+    above = []
+    for step in steps:
+        # The time of a step includes the steps below it. Loops and parallel processes are added up.
+        step["own_ms"] = step["ms"]
+        while above and above[-1]["depth"] >= step["depth"]:
+            above.pop()
+        if above:
+            above[-1]["own_ms"] = max(0.0, above[-1]["own_ms"] - step["ms"])
+        above.append(step)
+    longest = sorted(steps, key=lambda step: -step["own_ms"])[:4]
+    return {**statement(entry["sql"]), "ms_in_request": entry["ms"], "cost": steps[0]["cost"], "steps": len(steps), "planning_ms": value(r"Planning Time: ([\d.]+)"), "execution_ms": value(r"Execution Time: ([\d.]+)"),
+            "jit_ms": value(r"Timing: .*Total ([\d.]+) ms"), "jit_functions": value(r"Functions: (\d+)", int), "longest_steps": [pick(step, ("step", "expected_rows", "rows", "loops", "own_ms")) for step in longest]}
 
 
 def pages():
     """Page loads with their medians, and single clicks from page to page without."""
-    keep = ("profile", "name", "path", "actor", "runs", "journey", "cold", "warm", "script_errors")
+    keep = ("profile", "name", "path", "actor", "runs", "source", "journey", "cold", "warm", "script_errors")
     kinds = ("html", "js", "css", "fonts", "images", "data", "xhr")
-    detail = ("full_page_loads", "preflights", "requests", "bytes", "api_finished_ms", "repeated_calls", "shifts", "alerts", "direction", "overflow_px")
+    detail = ("full_page_loads", "preflights", "requests", "bytes", "api_finished_ms", "out_of_memory_ms", "table_rows", "table_complete_ms", "dom_nodes", "heap_mb", "idle", "repeated_calls", "shifts", "alerts", "direction", "overflow_px")
     rows = {}
     for path in sorted(RAW.glob("pages-*.json")):
         rows[path.stem.removeprefix("pages-")] = [
             {**pick(row, keep), "path": re.sub(r"\d{3,}", "<id>", row["path"]), "transfer": pick(row["detail"], kinds), **pick(row["detail"], detail),
-             "api_calls": [{**call, "call": re.sub(r"\d{3,}", "<id>", call["call"])} for call in row["detail"]["api_calls"]], "lcp_element": row["detail"].get("lcp_element", "")[:40]}
+             "api_calls": calls(row["detail"]["api_calls"]), "lcp_element": row["detail"].get("lcp_element", "")[:40]}
             for row in json.loads(path.read_text())]
     return rows
+
+
+def calls(rows):
+    """The API requests of one page. A page with more than 60 gets one line per address."""
+    rows = [{**row, "call": re.sub(r"\d{3,}", "<id>", row["call"])} for row in rows]
+    if len(rows) <= 60:
+        return rows
+    groups = {}
+    for row in rows:
+        groups.setdefault(row["call"].partition("?")[0], []).append(row)
+    times = {call: [row["ms"] for row in group if row["ms"] is not None] for call, group in groups.items()}
+    return [{"call": call, "requests": len(group), "start_ms": min(row["start_ms"] for row in group), "end_ms": max(row["start_ms"] + (row["ms"] or 0) for row in group),
+             **({"median_ms": statistics.median(times[call])} if times[call] else {}), "bytes": sum(row["bytes"] for row in group)} for call, group in groups.items()]
 
 
 def rounded(value):
@@ -110,8 +167,9 @@ FILES = [
     "## Files", "", "| File | One record per |", "| --- | --- |",
     "| [requests.json](requests.json) | Request of the tables above, with minimum, maximum and CPU time, and with the measurements of pull request #36 |",
     "| [load.json](load.json) | Load run: k6 results by request name, resources of each container and database counters. Exit code 99 means that a stop condition of k6 ended the run. The runs named `recovery` started while the stack was still busy with an overloaded run. |",
-    "| [pages.json](pages.json) | Page and browser profile: medians of cold and warm loads, transferred bytes, and every API request of the last cold load |",
-    "| [probes.json](probes.json) | Single measurement: prototypes, locks, queue, Redis, images, indexes, extraction and restore |",
+    "| [pages.json](pages.json) | Page and browser profile: medians of cold and warm loads, transferred bytes, and every API request of the last cold load. Pages that read whole lists have one line per list. |",
+    "| [plans.json](plans.json) | Statement of a request above that took 20 ms or more: the planner's cost and expected rows beside the real rows, the time to plan, compile and run it, and the four steps that took longest. Reports have plans on S and M only. |",
+    "| [probes.json](probes.json) | Single measurement: prototypes, locks, queue, Redis, images, indexes, serialization, extraction and restore |",
 ]
 TITLES = {"storefront": "Storefront, anonymous", "customer": "Customer", "seller": "Seller", "admin": "Staff", "export": "Exports"}
 
@@ -141,7 +199,7 @@ def main():
     TARGET.mkdir(parents=True, exist_ok=True)
     measured = requests()
     (TARGET / "README.md").write_text(request_tables(measured))
-    for name, data in {"requests": measured, "load": loads(), "probes": copies(), "pages": pages()}.items():
+    for name, data in {"requests": measured, "load": loads(), "probes": copies(), "pages": pages(), "plans": plans()}.items():
         text = lines(rounded(data))
         found = SECRET.search(text)
         if found:

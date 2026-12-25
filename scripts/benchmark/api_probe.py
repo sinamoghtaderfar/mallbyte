@@ -6,6 +6,7 @@ and nginx are not included; scripts/benchmark/load.py covers those.
 
     api_probe.py [--group storefront] [--match text] [--plans] [--isolate]
     api_probe.py --jit-pairs 10     alternate both JIT settings, for every request below one second
+    api_probe.py --serialization    time serializers and the JSON renderer, for the same requests
 """
 
 import argparse
@@ -24,6 +25,8 @@ django.setup()
 
 from django.db import connection  # noqa: E402
 from django.test import Client  # noqa: E402
+from rest_framework.renderers import JSONRenderer  # noqa: E402
+from rest_framework.serializers import BaseSerializer  # noqa: E402
 
 OUT = os.environ.get("BENCH_OUT", "/out")
 DATABASE = connection.settings_dict["NAME"]
@@ -165,13 +168,40 @@ class Recorder:
             self.statements.append((str(sql), params, (time.perf_counter() - started) * 1000))
 
 
+class SerializationClock:
+    """Time from model instances to JSON text, without the statements that serializers run on the way."""
+
+    def __init__(self):
+        self.ms, self.running, self.recorder = 0.0, False, None
+
+    def watch(self):
+        BaseSerializer.data = property(self.timed(BaseSerializer.data.fget))
+        JSONRenderer.render = self.timed(JSONRenderer.render)
+
+    def timed(self, function):
+        def call(*args, **kwargs):
+            if self.running or not self.recorder:
+                return function(*args, **kwargs)
+            self.running, first, started = True, len(self.recorder.statements), time.perf_counter()
+            try:
+                return function(*args, **kwargs)
+            finally:
+                self.running = False
+                self.ms += (time.perf_counter() - started) * 1000 - sum(ms for _s, _p, ms in self.recorder.statements[first:])
+        return call
+
+
+CLOCK = SerializationClock()
+
+
 def peak_memory_kib():
     with open("/proc/self/status") as handle:
         return int(next(line for line in handle if line.startswith("VmHWM")).split()[1])
 
 
 def request(client, headers, path):
-    recorder = Recorder()
+    recorder = CLOCK.recorder = Recorder()
+    CLOCK.ms = 0.0
     cpu, wall = time.process_time(), time.perf_counter()
     with connection.execute_wrapper(recorder):
         response = client.get(path, **headers)
@@ -181,6 +211,7 @@ def request(client, headers, path):
         "total_ms": (time.perf_counter() - wall) * 1000,
         "cpu_ms": (time.process_time() - cpu) * 1000,
         "bytes": len(body),
+        "serialization_ms": CLOCK.ms,
         "statements": recorder.statements,
     }
 
@@ -209,8 +240,7 @@ def measure(client, headers, path):
     }, last["statements"]
 
 
-def jit_pairs(client, headers, path, count):
-    """Both settings in turn on one connection, so that other work on the host affects them equally."""
+def below_one_second(client, headers, path):
     with connection.cursor() as cursor:
         cursor.execute("RESET jit")
         cursor.execute("SET statement_timeout = '2s'")  # Skip slow requests without waiting for them.
@@ -218,7 +248,21 @@ def jit_pairs(client, headers, path, count):
     first = min((request(client, headers, path) for _ in range(2)), key=lambda sample: (sample["status"] != 200, sample["total_ms"]))
     with connection.cursor() as cursor:
         cursor.execute("SET statement_timeout = '60s'")
-    if first["status"] != 200 or first["total_ms"] > 1_000:
+    return first["status"] == 200 and first["total_ms"] <= 1_000
+
+
+def serialization(client, headers, path):
+    """Medians of ten requests: how much of the time goes into serializers and JSON?"""
+    if not below_one_second(client, headers, path):
+        return None
+    samples = [request(client, headers, path) for _ in range(10)]
+    return {**{name: round(statistics.median(sample[name] for sample in samples), 1) for name in ("total_ms", "cpu_ms", "serialization_ms")},
+            "db_ms": round(statistics.median(sum(ms for _s, _p, ms in sample["statements"]) for sample in samples), 1), "bytes": samples[-1]["bytes"]}
+
+
+def jit_pairs(client, headers, path, count):
+    """Both settings in turn on one connection, so that other work on the host affects them equally."""
+    if not below_one_second(client, headers, path):
         return None
     samples = {"on": [], "off": []}
     for number in range(count):
@@ -249,7 +293,10 @@ def main():
     parser.add_argument("--label", default="", help="suffix of the result file")
     parser.add_argument("--isolate", action="store_true", help="run every case in its own process and record its peak memory")
     parser.add_argument("--jit-pairs", type=int, default=0, metavar="N", help="compare both JIT settings in N pairs instead of measuring one")
+    parser.add_argument("--serialization", action="store_true", help="time serializers and the JSON renderer instead")
     options = parser.parse_args()
+    if options.serialization:
+        CLOCK.watch()
     t = tokens()
     actors = {"customer": t["customers"][0], "seller": t["sellers"][0], **{k: t[k] for k in ("deep_customer", "deep_seller", "admin", "analyst")}}
     results, plans = [], {}
@@ -270,11 +317,12 @@ def main():
             print(f"{name:<38}{row['status']} total={row['total_ms']:>9.1f} cpu={row['cpu_ms']:>8.1f} kB={row['bytes'] / 1000:>8.1f} peak={row['peak_memory_mb']} MiB", flush=True)
             continue
         headers = dict(base, **({"HTTP_AUTHORIZATION": f"Bearer {actors[actor]['access']}"} if actor else {}))
-        if options.jit_pairs:
-            row = jit_pairs(Client(raise_request_exception=False), headers, path, options.jit_pairs)
+        if options.jit_pairs or options.serialization:
+            client = Client(raise_request_exception=False)
+            row = jit_pairs(client, headers, path, options.jit_pairs) if options.jit_pairs else serialization(client, headers, path)
             if row:
                 results.append({"group": group, "name": name, **row})
-                print(f"{name:<38}on={row['jit_on_ms']:>8.1f} off={row['jit_off_ms']:>8.1f}", flush=True)
+                print(f"{name:<38}" + " ".join(f"{key}={value:>8.1f}" for key, value in row.items()), flush=True)
             continue
         row, statements = measure(Client(raise_request_exception=False), headers, path)
         results.append({"group": group, "name": name, "actor": actor or "anonymous", "path": path, **row})
@@ -283,9 +331,9 @@ def main():
         if options.plans:
             plans[name] = explain(statements)
     suffix = f"{DATABASE}{'-' + options.label if options.label else ''}"
-    if options.jit_pairs:
-        with open(f"{OUT}/jit-pairs-{suffix}.json", "w") as handle:
-            json.dump({"database": DATABASE, "pairs": options.jit_pairs, "results": results}, handle, indent=1)
+    if options.jit_pairs or options.serialization:
+        with open(f"{OUT}/{'jit-pairs' if options.jit_pairs else 'serialization'}-{suffix}.json", "w") as handle:
+            json.dump({"database": DATABASE, "pairs": options.jit_pairs, "results": results} if options.jit_pairs else {"database": DATABASE, "results": results}, handle, indent=1)
         return
     with open(f"{OUT}/api-{suffix}.json", "w") as handle:
         json.dump({"database": DATABASE, "peak_memory_kib": peak_memory_kib(), "results": results}, handle, indent=1)

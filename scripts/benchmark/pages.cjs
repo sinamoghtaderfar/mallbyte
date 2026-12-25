@@ -3,6 +3,7 @@
 //   node pages.cjs <accounts.json> <result.json> [--profile desktop|mobile] [--match a,b] [--skip a,b] [--runs 3]
 //     [--prototype control|keep-visitor|single-mount]
 //   node pages.cjs <accounts.json> <result.json> --journeys     one click from page to page instead of full page loads
+//   node pages.cjs <accounts.json> <result.json> --lists [--runs 1] [--limit 300]     pages that read a list to its end, cold only
 //
 // Runs in the Playwright container on the host network (docs/performance/README.md). A cold load
 // uses a new browser context. A warm load repeats the page in that context. Mobile applies
@@ -27,7 +28,13 @@ const pages = [
   ["cart", "/en/cart", "customer"], ["checkout", "/en/checkout", "customer"], ["profile", "/en/profile", "customer"], ["orders", "/en/orders", "customer"],
   ["seller dashboard", "/en/seller/dashboard", "seller"], ["seller analytics", "/en/seller/analytics", "seller"], ["seller orders, Persian", "/fa/seller/orders", "seller"],
   ["admin home", "/en/admin", "admin"], ["platform analytics", "/en/admin/analytics", "admin"], ["platform analytics, Persian", "/fa/admin/analytics", "admin"], ["finance overview", "/en/admin/financial", "admin"],
-].filter(([name]) => (!option("match") || named(name, option("match"))) && !named(name, option("skip", "")));
+];
+// Screens with long tables or lists. {order} is a delivered order of the customer with many orders.
+const lists = [
+  ["order detail", "/en/orders/{order}", "customer"], ["order detail, staff", "/en/orders/{order}", "admin"],
+  ["staff orders", "/en/admin/orders", "admin"], ["shipments", "/en/admin/shipments", "admin"], ["stock", "/en/admin/inventory", "admin"],
+];
+const chosen = (rest.includes("--lists") ? lists : pages).filter(([name]) => (!option("match") || named(name, option("match"))) && !named(name, option("skip", "")));
 const journeys = [
   ["home to product list", "/en", null, "/en/products"], ["product list to cart", "/en/products", "customer", "/en/cart"], ["orders to profile", "/en/orders", "customer", "/en/profile"],
   ["seller dashboard to analytics", "/en/seller/dashboard", "seller", "/en/seller/analytics"], ["header search", "/en/orders", "customer", "/en/products?search=print"],
@@ -57,8 +64,15 @@ async function intercept(session, name) {
 }
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-function observe() {
-  const lab = (window.lab = { lcp: 0, lcpElement: "", cls: 0, windows: [], shifts: [], tasks: [] });
+function observe(tables) {
+  const lab = (window.lab = { lcp: 0, lcpElement: "", cls: 0, windows: [], shifts: [], tasks: [], rows: 0, rowsAt: 0 });
+  if (tables) {
+    // When the tables got their last row.
+    new MutationObserver(() => { const rows = document.querySelectorAll("tbody tr").length; if (rows !== lab.rows) Object.assign(lab, { rows, rowsAt: performance.now() }); }).observe(document, { childList: true, subtree: true });
+    // Production settings make the API write https into its links to the next page, and this stack has no TLS.
+    const open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url, ...more) { return open.call(this, method, String(url).replace(/^https:(?=\/\/127\.0\.0\.1:)/, "http:"), ...more); };
+  }
   const on = (type, use) => new PerformanceObserver(list => list.getEntries().forEach(use)).observe({ type, buffered: true });
   on("largest-contentful-paint", e => { lab.lcp = e.startTime; lab.lcpElement = e.element ? `${e.element.tagName.toLowerCase()} ${e.element.textContent.trim().slice(0, 40)}` : ""; });
   // Cumulative layout shift is the largest burst: gaps below one second, five seconds at most.
@@ -77,7 +91,7 @@ function observe() {
 // Settled: the API has answered, and for one second nothing was under way and the main thread responded.
 // Playwright's "networkidle" ends too early on a slowed CPU, before the page asks for its data.
 async function settle(page, requests, answered = true) {
-  const limit = Date.now() + 90000;
+  const limit = Date.now() + Number(option("limit", 90)) * 1000;
   let known = 0, quiet = 0;
   while (quiet < 4 && Date.now() < limit) {
     await page.waitForTimeout(250);
@@ -121,11 +135,21 @@ async function follow(page, cdp, href) {
   return { full_page_loads: all.filter(r => r.type === "Document").length, preflights: preflights(requests), requests: all.length, bytes: all.reduce((sum, r) => sum + (r.bytes || 0), 0), api_calls: listed(calls, first), api_finished_ms: calls.length ? Math.round((Math.max(...calls.map(r => r.end || r.start)) - first) * 1000) : 0, idle };
 }
 
+// The system ends a page that needs more memory than the browser may use. Calls to such a page may never answer.
+const OUT_OF_MEMORY = Symbol("out of memory");
+const ended = page => new Promise(resolve => page.once("crash", () => resolve(OUT_OF_MEMORY)));
+const unlessEnded = (page, promise) => Promise.race([ended(page), promise.catch(error => { if (/crash/i.test(error.message)) return OUT_OF_MEMORY; throw error; })]);
+const atMost = (ms, promise) => Promise.race([promise.catch(() => {}), new Promise(resolve => setTimeout(resolve, ms))]);
+
 async function load(page, cdp, path, warm) {
   const { requests, stop } = record(cdp);
   const before = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(m => [m.name, m.value]));
-  await page.goto(site + path, { waitUntil: "load", timeout: 90000 });
-  const idle = await settle(page, requests);
+  const started = Date.now();
+  const idle = await unlessEnded(page, page.goto(site + path, { waitUntil: "load", timeout: 90000 }).then(() => settle(page, requests)));
+  if (idle === OUT_OF_MEMORY) {
+    const all = sent(requests), first = Math.min(...all.map(r => r.start)), calls = toApi(all);
+    return { out_of_memory_ms: Date.now() - started, preflights: preflights(requests), requests: all.length, api_finished_ms: Math.round((Math.max(...calls.map(r => r.end || r.start)) - first) * 1000), api_calls: listed(calls, first) };
+  }
   const after = Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(m => [m.name, m.value]));
   stop();
   const lab = await page.evaluate(() => {
@@ -147,6 +171,7 @@ async function load(page, cdp, path, warm) {
     api_calls: listed(calls, first),
     api_finished_ms: calls.length ? Math.round((Math.max(...calls.map(r => r.end || r.start)) - first) * 1000) : 0,
     scripts: all.filter(r => r.type === "Script").sort((a, b) => (b.bytes || 0) - (a.bytes || 0)).slice(0, 12).map(r => ({ file: r.url.split("/").pop(), bytes: r.bytes || 0, start_ms: Math.round((r.start - first) * 1000) })),
+    ...(rest.includes("--lists") ? { table_rows: lab.rows, table_complete_ms: Math.round(lab.rowsAt), dom_nodes: after.Nodes, heap_mb: Math.round(after.JSHeapUsedSize / 1e6) } : {}),
     repeated_calls: Object.fromEntries(repeated), idle, title: lab.title, heading: lab.heading, alerts: lab.alerts, direction: lab.direction, overflow_px: lab.overflow,
   };
 }
@@ -157,7 +182,7 @@ async function open(browser, profile, actor) {
   const { cpu, network, ...context } = profiles[profile];
   const session = await browser.newContext(context);
   if (actor) await session.addCookies([{ name: "mallbyte_refresh", value: actors[actor].refresh, domain: "127.0.0.1", path: "/api/auth/", httpOnly: true, sameSite: "Lax" }]);
-  await session.addInitScript(observe);
+  await session.addInitScript(observe, rest.includes("--lists"));
   const prototype = option("prototype") ? await intercept(session, option("prototype")) : null;
   const page = await session.newPage();
   // Script errors, among them React's reports of a page that differs from the server's HTML.
@@ -173,7 +198,7 @@ async function open(browser, profile, actor) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  let browser = await chromium.launch();
   console.log(`Chromium ${browser.version()}`);
   const report = [];
   try {
@@ -187,30 +212,47 @@ async function open(browser, profile, actor) {
       console.log(`${name.padEnd(32)}full=${detail.full_page_loads} api=${detail.api_calls.length} apiEnd=${detail.api_finished_ms} req=${detail.requests} kB=${Math.round(detail.bytes / 1000)}`);
     }
     if (rest.includes("--journeys")) return;
+    const orders = rest.includes("--lists") ? (await (await fetch(`${api}/api/orders/orders/`, { headers: { Authorization: `Bearer ${actors.customer.access}` } })).json()).results : [];
+    const delivered = orders.find(order => order.status === "delivered")?.id;
     for (const profile of option("profile", "desktop,mobile").split(",")) {
-      for (const [name, path, actor] of pages) {
+      for (const [name, pattern, actor] of chosen) {
+        const path = pattern.replace("{order}", delivered);
         const cold = [], warm = [], failures = new Set();
-        for (let run = 0; run < Number(option("runs", 3)); run += 1) {
+        let lost;
+        for (let run = 0; run < Number(option("runs", 3)) && !lost; run += 1) {
           const { session, page, cdp, prototype, errors } = await open(browser, profile, actor);
-          cold.push(await load(page, cdp, path, false));
-          warm.push(await load(page, cdp, path, true));
+          const result = await load(page, cdp, path, false);
+          if (result.out_of_memory_ms) {
+            lost = result;
+            await atMost(5000, browser.close());
+            browser = await chromium.launch();
+            continue;
+          }
+          cold.push(result);
+          if (!rest.includes("--lists")) warm.push(await load(page, cdp, path, true));
           if (prototype && option("prototype") !== "control" && !prototype.changed) throw new Error("The served build does not contain the code that this prototype changes.");
           await session.close();
           errors.forEach(error => failures.add(error));
         }
+        if (lost) {
+          report.push({ profile, name, path, actor: actor || "visitor", runs: cold.length + 1, detail: lost });
+          writeFileSync(resultFile, JSON.stringify(report, null, 1));
+          console.log(`${profile.padEnd(8)}${name.padEnd(28)}out of memory after ${Math.round(lost.out_of_memory_ms / 1000)} s, api=${lost.api_calls.length} apiEnd=${lost.api_finished_ms}`);
+          continue;
+        }
         const summary = runs => ({ ...Object.fromEntries(numeric.map(key => [key, Math.round(median(runs.map(r => r[key])) * 1000) / 1000])), lcp_range: [Math.min(...runs.map(r => r.lcp)), Math.max(...runs.map(r => r.lcp))].map(Math.round) });
         const last = cold[cold.length - 1];
-        const row = { profile, name, path, actor: actor || "visitor", runs: cold.length, cold: summary(cold), warm: summary(warm), script_errors: [...failures], detail: last };
+        const row = { profile, name, path, actor: actor || "visitor", runs: cold.length, cold: summary(cold), ...(warm.length ? { warm: summary(warm) } : {}), script_errors: [...failures], detail: last };
         report.push(row);
         writeFileSync(resultFile, JSON.stringify(report, null, 1));
         const c = row.cold;
-        console.log(`${profile.padEnd(8)}${name.padEnd(28)}ttfb=${Math.round(c.ttfb)} fcp=${Math.round(c.fcp)} lcp=${Math.round(c.lcp)} cls=${c.cls.toFixed(3)} tbt=${Math.round(c.tbt)} script=${c.script_ms} req=${c.requests} kB=${Math.round(c.bytes / 1000)} js=${Math.round(last.js.bytes / 1000)}/${Math.round(last.js.decoded / 1000)} html=${Math.round(last.html.bytes / 1000)}/${Math.round(last.html.decoded / 1000)} api=${last.api_calls.length} apiEnd=${c.api_finished_ms} warmLcp=${Math.round(row.warm.lcp)} errors=${failures.size} alerts=${last.alerts.length} | ${last.heading}`);
+        console.log(`${profile.padEnd(8)}${name.padEnd(28)}ttfb=${Math.round(c.ttfb)} fcp=${Math.round(c.fcp)} lcp=${Math.round(c.lcp)} cls=${c.cls.toFixed(3)} tbt=${Math.round(c.tbt)} script=${c.script_ms} req=${c.requests} kB=${Math.round(c.bytes / 1000)} js=${Math.round(last.js.bytes / 1000)}/${Math.round(last.js.decoded / 1000)} html=${Math.round(last.html.bytes / 1000)}/${Math.round(last.html.decoded / 1000)} api=${last.api_calls.length} apiEnd=${c.api_finished_ms} ${warm.length ? `warmLcp=${Math.round(row.warm.lcp)}` : `rows=${last.table_rows} at=${last.table_complete_ms} nodes=${last.dom_nodes} heap=${last.heap_mb}MB idle=${last.idle}`} errors=${failures.size} alerts=${last.alerts.length} | ${last.heading}`);
       }
     }
   } finally {
-    await browser.close();
+    await atMost(5000, browser.close());
   }
-})().catch(error => {
+})().then(() => process.exit(0), error => {
   console.error(error);
-  process.exitCode = 1;
+  process.exit(1);
 });

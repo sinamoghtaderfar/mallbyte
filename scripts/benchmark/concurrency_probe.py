@@ -3,11 +3,12 @@
 
 Runs on the host with the standard library only, against the running stack:
 
-    concurrency_probe.py --size l [--seconds 6] [--case locks|checkout|seller|reports|session|timeout|mutual]
+    concurrency_probe.py --size l [--seconds 6] [--case locks|checkout|seller|reports|lists|session|timeout|mutual]
 
-Three cases run only by name: session uses up the hourly sign-in limit of its address, timeout
-lets Gunicorn end a report that runs longer than its limit, and mutual lets two sellers buy from
-each other at the same moment.
+Four cases run only by name: lists reads all stock rows and movements page by page, as the stock
+screen does, session uses up the hourly sign-in limit of its address, timeout lets Gunicorn end
+a report that runs longer than its limit, and mutual lets two sellers buy from each other at the
+same moment.
 Gunicorn has three synchronous workers, so at most three requests run at once. Every case uses
 at most three busy clients unless it studies a full worker pool. Clients send the next request
 as soon as the previous one ends. Checkouts use separate synthetic customers and are cancelled.
@@ -93,6 +94,18 @@ class Case:
 
 def get(path, account=None):
     return lambda connection: call(connection, "GET", path, account)
+
+
+def follow(path, account):
+    """The next page of a list with every call, from the first one to the last and again."""
+    place = {"next": path}
+
+    def action(connection):
+        status, elapsed, data = call(connection, "GET", place["next"], account)
+        following = json.loads(data).get("next") if status == 200 else None
+        place["next"] = following[following.index("/api/"):] if following else path
+        return status, elapsed, data
+    return action
 
 
 def view(product, account=None):
@@ -187,7 +200,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--size", choices="sml", default="l")
     parser.add_argument("--seconds", type=float, default=6)
-    parser.add_argument("--case", choices=("locks", "checkout", "seller", "reports", "session", "timeout", "mutual"))
+    parser.add_argument("--case", choices=("locks", "checkout", "seller", "reports", "lists", "session", "timeout", "mutual"))
     parser.add_argument("--label", default="", help="suffix of the result file")
     options = parser.parse_args()
     database = f"bench_{options.size}"
@@ -248,6 +261,12 @@ def main():
             record(f"catalog beside {count} financial report{'s' if count > 1 else ''}", catalog=[catalog], reports=[report] * count)
         record("write of the reporting admin beside one report", writes=[view(products[0], admin)], reports=[report])
         record("write of another user beside one report", writes=[view(products[0], customers[0])], reports=[report])
+    if options.case == "lists":
+        catalog = get("/api/products/products/?page=2")
+        record("catalog alone", catalog=[catalog])
+        for count in (1, 2):
+            record(f"catalog beside {count} open stock screen{'s' if count > 1 else ''}", catalog=[catalog], stock_rows=[follow("/api/inventory/stocks/", admin) for _ in range(count)],
+                   movements=[follow("/api/inventory/stock-movements/", admin) for _ in range(count)])
     case.psql.close()
     (OUT / f"concurrency-{options.case or 'all'}-{database}{'-' + options.label if options.label else ''}.json").write_text(json.dumps(results, indent=1))
 
