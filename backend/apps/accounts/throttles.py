@@ -57,6 +57,22 @@ class AuthIPRateThrottle(ScopedIPRateThrottle):
     scope = "auth_ip"
 
 
+class RefreshIPRateThrottle(ScopedIPRateThrottle):
+    # Bound requests with missing or arbitrary cookies before verifying a JWT.
+    scope = "refresh_ip"
+
+
+class RefreshSessionRateThrottle(SimpleRateThrottle):
+    scope = "refresh_session"
+
+    def __init__(self, jti):
+        super().__init__()
+        self.ident = hashlib.sha256(jti.encode("utf-8")).hexdigest()
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.ident}
+
+
 class OTPIPRateThrottle(ScopedIPRateThrottle):
     scope = "otp_ip"
 

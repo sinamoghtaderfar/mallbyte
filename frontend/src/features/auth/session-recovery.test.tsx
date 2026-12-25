@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import AxiosMockAdapter from "axios-mock-adapter";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,6 +84,7 @@ function expectSignedOut() {
 }
 
 beforeEach(() => {
+  replace.mockClear();
   localStorage.clear();
   clearSession();
   useAuthStore.setState({
@@ -111,6 +112,62 @@ afterEach(() => {
 });
 
 describe("session teardown and recovery", () => {
+  it.each([429, 500, "timeout", "network"])(
+    "keeps guards pending and allows an explicit retry after %s",
+    async (failure) => {
+      vi.useFakeTimers();
+      try {
+        const refresh = session.onPost(endpoints.tokenRefresh);
+        if (failure === "timeout") refresh.timeout();
+        else if (failure === "network") refresh.networkError();
+        else refresh.reply(Number(failure), {}, { "retry-after": "4" });
+        await act(async () => { mount(); });
+        const retry = screen.getByRole("button", { name: "Retry session check" });
+        expect(retry).toBeDisabled();
+        expect(screen.queryByText("Sign-in form")).toBeNull();
+        expect(screen.queryByText("Private workspace")).toBeNull();
+        expect(replace).not.toHaveBeenCalled();
+        await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+        if (failure === 429) expect(retry).toBeDisabled();
+        await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+        expect(session.history.post).toHaveLength(1);
+        session.onPost(endpoints.tokenRefresh).reply(200, { access: "restored" });
+        await act(async () => { fireEvent.click(retry); });
+        expect(screen.getByText("Private workspace")).toBeInTheDocument();
+        expect(session.history.post).toHaveLength(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("reuses the new access token when another request returns a late 401", async () => {
+    await signedIn();
+    const late = deferred<[number, unknown]>();
+    api.onGet("/slow/").replyOnce(() => late.promise);
+    api.onGet("/fast/").replyOnce(401);
+    api.onAny().reply(config => [config.headers?.Authorization === "Bearer renewed" ? 200 : 401]);
+    session.onPost(endpoints.tokenRefresh).reply(200, { access: "renewed" });
+    const slow = apiClient.get("/slow/");
+    await apiClient.get("/fast/");
+    late.resolve([401, {}]);
+    expect((await slow).status).toBe(200);
+    expect(session.history.post).toHaveLength(2);
+  });
+
+  it("coalesces a burst and respects Retry-After within the same session", async () => {
+    await signedIn();
+    api.onGet("/private/").reply(401);
+    session.onPost(endpoints.tokenRefresh).reply(429, {}, { "retry-after": "60" });
+    await act(async () => {
+      await Promise.allSettled(Array.from({ length: 5 }, () => apiClient.get("/private/")));
+      await expect(apiClient.get("/private/")).rejects.toBeDefined();
+    });
+    expect(session.history.post).toHaveLength(2); // bootstrap and one refresh
+    expect(useAuthStore.getState().user).toEqual(user);
+    expect(useCartStore.getState().cart).toEqual(cart);
+  });
+
   it("treats an anonymous bootstrap 401 as a normal guest visit without an expiry warning", async () => {
     session
       .onPost(endpoints.tokenRefresh)

@@ -382,6 +382,31 @@ curl -X POST http://localhost:8000/api/auth/otp/verify/ \
 
 A successful ordinary sign-in returns `access`, `is_new` and `user`. The session user includes profile fields, staff and superuser flags, language and sorted capabilities. The refresh token travels only in an HttpOnly cookie (default `mallbyte_refresh`, path `/api/auth/`). With credentials enabled, POST to `/api/auth/token/refresh/` to obtain another access token. Default lifetimes are one day for access and seven days for refresh, without rotation. Invalid, revoked or insufficiently verified refresh credentials return 401.
 
+**Session refresh limits (PERF-08)**
+
+| Operation | Default | Setting |
+| --- | --- | --- |
+| Password sign-in, production | 20/hour per client address | `AUTH_IP_THROTTLE_RATE` |
+| All refresh attempts, including missing or invalid cookies | 120/minute per client address | `REFRESH_IP_THROTTLE_RATE` |
+| Valid refreshes across tabs and addresses | 180/hour per signed refresh token ID | `REFRESH_SESSION_THROTTLE_RATE` |
+
+The short address window limits verification work even for visitors behind a
+shared address. It uses the same trusted proxy policy as sign-in. Only an
+authenticated refresh token allocates a session bucket. Its budget allows
+100 reloads plus activity in additional tabs. New sign-ins have their own
+token ID. A 429 leaves the cookie intact and returns `Retry-After` in seconds.
+These DRF limits use the shared cache. Concurrent increments can race. Keep
+Redis available and monitor both limits when tuning for shared addresses.
+A cache failure must still fail closed.
+
+The browser shares an in-flight refresh within a tab. On a temporary failure
+during startup it keeps route guards pending and offers an explicit retry
+after the delay. A timeout, a server error or a 429 does not invalidate
+identity. A 401 or 403 during session recovery ends restoration. Ordinary
+permission denials do not end a session. Logout intent still blocks recovery
+across tabs. To roll back, restore the previous client and API together.
+This reinstates the shared password and refresh limit.
+
 Staff, superusers and delegated privileged users instead get an HTTP 200 challenge with `mfa_required`, `challenge`, `mfa_enrolled`, `establish_password` and a nullable `approval_reference`. **No login tokens are issued at this step.** Use `/api/auth/mfa/verify/` for an enrolled account or `/api/auth/mfa/setup/` then `/api/auth/mfa/complete/` for first enrolment. Setup requires approval except for a superuser with a usable operator-provisioned password. Follow the [privileged MFA runbook](docs/PRIVILEGED_MFA_RUNBOOK.md).
 
 After sign-in, supply the access token privately in the shell environment. The example uses the protected profile endpoint.

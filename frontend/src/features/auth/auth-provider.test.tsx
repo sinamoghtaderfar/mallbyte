@@ -38,6 +38,16 @@ describe("AuthProvider", () => {
     useAuthStore.getState().clearAuth();
   });
 
+  it("keeps a known identity on a temporary profile failure", async () => {
+    useAuthStore.getState().setUser(user);
+    refreshSessionMock.mockResolvedValue({ access: "valid" });
+    getProfileMock.mockRejectedValue(new Error("Timed out"));
+    renderProvider();
+    expect(await screen.findByRole("alert")).toHaveTextContent("session");
+    expect(useAuthStore.getState().user).toEqual(user);
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+  });
+
   it("renders children while bootstrapping the session", () => {
     refreshSessionMock.mockResolvedValue({
       access: "access-token",
@@ -78,11 +88,11 @@ describe("AuthProvider", () => {
     expect(getProfileMock).toHaveBeenCalledTimes(1);
   });
 
-  it("clears auth state when refresh fails", async () => {
+  it("clears auth state when refresh returns 401", async () => {
     setAccessToken("old-access-token");
     useAuthStore.getState().setUser(user);
 
-    refreshSessionMock.mockRejectedValue(new Error("Refresh failed"));
+    refreshSessionMock.mockRejectedValue({ isAxiosError: true, response: { status: 401 } });
 
     renderProvider();
 
@@ -96,14 +106,14 @@ describe("AuthProvider", () => {
     expect(getProfileMock).not.toHaveBeenCalled();
   });
 
-  it("clears auth state when profile loading fails", async () => {
+  it("clears auth state when profile returns 403", async () => {
     setAccessToken("old-access-token");
     useAuthStore.getState().setUser(user);
 
     refreshSessionMock.mockResolvedValue({
       access: "new-access-token",
     });
-    getProfileMock.mockRejectedValue(new Error("Profile failed"));
+    getProfileMock.mockRejectedValue({ isAxiosError: true, response: { status: 403 } });
 
     renderProvider();
 

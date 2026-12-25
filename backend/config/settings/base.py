@@ -197,6 +197,8 @@ REST_FRAMEWORK.setdefault("DEFAULT_THROTTLE_RATES", {})
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].update(
     {
         "auth_ip": os.getenv("AUTH_IP_THROTTLE_RATE", "100/hour"),
+        "refresh_ip": os.getenv("REFRESH_IP_THROTTLE_RATE", "120/minute"),
+        "refresh_session": os.getenv("REFRESH_SESSION_THROTTLE_RATE", "180/hour"),
         "mfa_ip": os.getenv("MFA_IP_THROTTLE_RATE", "20/hour"),
         "otp_ip": os.getenv("OTP_IP_THROTTLE_RATE", "30/hour"),
         "otp_email": os.getenv("OTP_EMAIL_THROTTLE_RATE", "10/hour"),
@@ -346,7 +348,7 @@ AUTH_COOKIE_SAMESITE = os.getenv("AUTH_COOKIE_SAMESITE", "Lax")
 
 # Required for the Next.js frontend to send refresh cookies
 CORS_ALLOW_CREDENTIALS = env_bool("CORS_ALLOW_CREDENTIALS", True)
-CORS_EXPOSE_HEADERS = ["Link", "X-Total-Count"]
+CORS_EXPOSE_HEADERS = ["Link", "X-Total-Count", "Retry-After"]
 
 # Incident workflows: AI enabled automatically with an explicitly configured key.
 # OBSERVABILITY_AI_ENABLED=false acts as a global emergency kill switch.

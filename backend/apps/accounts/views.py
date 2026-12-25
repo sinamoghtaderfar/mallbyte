@@ -58,6 +58,8 @@ from .throttles import (
     OTPIPRateThrottle,
     PasswordResetEmailRateThrottle,
     PasswordResetIPRateThrottle,
+    RefreshIPRateThrottle,
+    RefreshSessionRateThrottle,
 )
 from .utils import clear_email_verification_token, generate_email_verification_token, pending_email_for_token
 
@@ -830,7 +832,7 @@ class ThrottledTokenObtainPairView(TokenObtainPairView):
 
 class CookieTokenRefreshView(generics.GenericAPIView):
     permission_classes = [permissions.AllowAny]
-    throttle_classes = [AuthIPRateThrottle]
+    throttle_classes = [RefreshIPRateThrottle]
 
     def post(self, request):
         raw_refresh_token = request.COOKIES.get(get_refresh_cookie_name())
@@ -853,6 +855,10 @@ class CookieTokenRefreshView(generics.GenericAPIView):
                 )
                 clear_refresh_cookie(response)
                 return response
+            # Only a verified session can allocate a per-session cache key.
+            throttle = RefreshSessionRateThrottle(refresh["jti"])
+            if not throttle.allow_request(request, self):
+                self.throttled(request, throttle.wait())
             access_token = str(refresh.access_token)
 
         except TokenError:

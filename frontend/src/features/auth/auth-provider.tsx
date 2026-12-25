@@ -1,5 +1,8 @@
 "use client";
 
+import axios from "axios";
+import { useTranslations } from "next-intl";
+import { sessionRetryDelay } from "@/lib/api/client";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
   getLogoutStatus,
@@ -17,13 +20,24 @@ import { useAuthStore } from "./auth-store";
 import { SessionRecoveryNotice } from "./components/session-recovery-notice";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("authentication.session");
+  const [failure, setFailure] = useState<"limited" | "unavailable" | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
+  const retry = useRef<() => void>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hasBootstrapped = useRef(false);
   const mounted = useRef(false);
   const [sessionKey, setSessionKey] = useState(0);
 
   useEffect(() => {
     mounted.current = true;
+    function resetRetry() {
+      clearTimeout(timer.current);
+      setFailure(null);
+      setCanRetry(false);
+    }
     function clearPrivateState(reason: "logout" | "expired" | "external") {
+      resetRetry();
       const hadIdentity = useAuthStore.getState().isAuthenticated;
       useAuthStore.getState().clearAuth();
       useCartStore.getState().clearCartState();
@@ -37,6 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               ? "logout-unconfirmed"
               : null,
         );
+      useAuthStore.getState().setBootstrapped(true);
       setSessionKey((key) => key + 1);
     }
     const unsubscribe = subscribeToSessionInvalidation(clearPrivateState);
@@ -55,25 +70,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await refreshSession();
         if (!mounted.current || !isCurrentSession(generation)) return;
         const profile = await getProfile();
-        if (mounted.current && isCurrentSession(generation))
-          state.setUser(profile.user);
-      } catch {
-        if (mounted.current && isCurrentSession(generation))
-          invalidateSession("external");
-      } finally {
-        if (mounted.current) {
-          state.setLoading(false);
-          state.setBootstrapped(true);
+        if (!mounted.current || !isCurrentSession(generation)) return;
+        if (!profile.user) throw new Error("Missing session profile.");
+        state.setUser(profile.user);
+        state.setBootstrapped(true);
+      } catch (error) {
+        if (!mounted.current || !isCurrentSession(generation)) return;
+        const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+        if (status === 401 || status === 403) {
+          invalidateSession("expired");
+          return;
         }
+        // Keep both guest and private guards pending until identity is known.
+        setFailure(status === 429 ? "limited" : "unavailable");
+        timer.current = setTimeout(() => setCanRetry(true), sessionRetryDelay(error));
+      } finally {
+        if (mounted.current && isCurrentSession(generation)) state.setLoading(false);
       }
     }
 
+    retry.current = () => {
+      if (useAuthStore.getState().isLoading) return;
+      resetRetry();
+      void bootstrapSession();
+    };
     if (!hasBootstrapped.current) {
       hasBootstrapped.current = true;
       void bootstrapSession();
     }
     return () => {
       mounted.current = false;
+      clearTimeout(timer.current);
+      retry.current = undefined;
       unsubscribe();
       stopListening();
     };
@@ -82,6 +110,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <>
       <SessionRecoveryNotice />
+      {failure && (
+        <div role="alert" className="border-b border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
+          {t(failure)}
+          <button
+            type="button"
+            disabled={!canRetry}
+            onClick={() => retry.current?.()}
+            className="ms-3 font-semibold underline disabled:opacity-60"
+          >
+            {t("retrySession")}
+          </button>
+        </div>
+      )}
       <Fragment key={sessionKey}>{children}</Fragment>
     </>
   );
