@@ -7,6 +7,8 @@ No orders, email, payments, private data or privileged sessions are mutated.
 
 This script is not a benchmark result. Performance depends on the real
 infrastructure, dataset, network conditions and realistic traffic mix.
+The [performance audit](../../docs/performance/README.md) holds measured baselines from an
+isolated local stack, load, stress, spike and soak profiles, and the optimization roadmap.
 
 ## Run against isolated staging
 
