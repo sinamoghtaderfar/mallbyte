@@ -21,6 +21,37 @@ This is a deployment **scaffold**, not a completed deployment. Do not expose it 
 5. Persist `/app/media`, `/app/private_media`, `/app/static`; expose public media/static via an authenticated or trusted web layer as applicable. NEVER expose private_support_media directly.
 6. Set up the separate Celery worker and beat using the production image and the same environment, with only one beat scheduler.
 
+## PostgreSQL compilation policy
+
+Django opens PostgreSQL connections with `DB_JIT=off` by default. The report plans in [PERF-01](https://github.com/sinamoghtaderfar/mallbyte/blob/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/docs/performance/FINDINGS_REGISTER.md#perf-01) spent much of their time compiling expressions. The [connection setting](../config/settings/database.py) applies to API processes, management commands, Celery workers and Beat. It preserves libpq startup options and appends the chosen JIT policy. Production still configures TLS, connection lifetime and health checks independently.
+
+Set the same value in the service environment for every Django process. Root Compose also accepts it in the root environment file. Use `on` for an explicit comparison. Use `default` to remove the override and restore normal libpq, role and server behavior, including any inherited `PGOPTIONS`. Other values fail at startup. Recreate affected processes after a change so persistent connections pick up the setting. No server restart or migration is needed. Verify from a fresh process in both the API and worker environments.
+
+```sh
+python manage.py shell -c 'from django.db import connection
+with connection.cursor() as cursor:
+    cursor.execute("SHOW jit")
+    print(cursor.fetchone()[0])'
+```
+
+A future read-only BI connection should start with the same explicit policy and validate it with representative reporting queries. An independent client would need to supply its own connection option. No reporting role or server-wide default is provisioned here.
+
+### PERF-01 verification on 25 December 2026
+
+Compared `4cd0cfdc` with the connection change using the [audit probes](https://github.com/sinamoghtaderfar/mallbyte/tree/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/scripts/benchmark) on an isolated copy of the synthetic data after the audit. The copy held 100,340 orders on L and 11,803 on M. The host was an i5-6300U with two physical cores and nearly full swap. The PostgreSQL 16 container had 1.5 GiB and the API probe shared CPUs 0–2 with it. These are in-process Django request timings over TLS to PostgreSQL, without the gateway or Gunicorn timeout.
+
+| Admin request on L | Server default on | Application off |
+| --- | ---: | ---: |
+| Monthly platform dashboard | 50.765 s | 2.899 s |
+| Monthly financial cash flow | 47.383 s | 3.107 s |
+| Reconciliation | 95.233 s | 15.823 s |
+
+Run the named `api_probe.py` cases sequentially, with identical actors and data. For this comparison Django's clock was fixed at 17:00 UTC on 25 December for both runs. The dashboard median after one warm-up covers four samples from 2.697 to 3.992 s. Cash flow covers two from 3.043 to 3.172 s. The remaining slow timings are single observations. On L, `pg_stat_statements` counted 7,091 compiled functions before and zero after. Over 11 warm requests each, product detail moved from 36.68 to 37.93 ms, seller directory from 89.04 to 76.49 ms and support summary from 55.77 to 32.42 ms. The product detail ranges overlapped. These timings do not establish production capacity.
+
+SHA-256 of the response bytes matched before and after for all three L reports. On M the same checks also covered settlement alerts and the all-time payments CSV. No response fields were excluded. Reconciliation remains slow and needs separate planning.
+
+The production and development connections and a Celery loader process reported JIT off. A fresh production connection with `DB_JIT=default` recovered the server value of on, retaining TLS and an independent application name. With the change overlaid on [PR #36 at 2f2776c4](https://github.com/sinamoghtaderfar/mallbyte/commit/2f2776c4ff61f47a80eac6f28de98f7af2ceeb6b), the monthly large-seller dashboard returned 200 on its separate 100,000-order copy with zero JIT functions. The three timed samples after warm-up took 29.97–32.97 s. This exceeds the browser timeout. The remaining seller and refund workload belongs to a separate phase.
+
 ## Preflight checks
 
 ```sh
