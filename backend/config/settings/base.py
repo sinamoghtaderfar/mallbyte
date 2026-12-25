@@ -20,6 +20,7 @@ from config.media_settings import media_settings
 from config.openapi_settings import ENUM_NAME_OVERRIDES
 
 from .cache import build_cache_settings
+from .database import configure_jit
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -124,6 +125,8 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "5432"),
     }
 }
+configure_jit(DATABASES["default"])
+
 # Cache: deterministic configuration; Redis is mandatory outside DEBUG.
 CACHES = build_cache_settings(
     debug=DEBUG,
