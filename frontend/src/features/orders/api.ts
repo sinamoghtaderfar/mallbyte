@@ -13,10 +13,10 @@ export async function checkout(payload: CheckoutPayload) {
   return response.data;
 }
 
-export async function getOrders(page = 1) {
+export async function getOrders(page = 1, status?: string) {
   const response = await apiClient.get<PaginatedResponse<OrderListItem>>(
     API_ENDPOINTS.orders.orders,
-    { params: { page, page_size: 20 } },
+    { params: { page, page_size: 20, ...(status ? { status } : {}) } },
   );
 
   return response.data;

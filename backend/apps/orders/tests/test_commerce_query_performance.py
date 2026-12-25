@@ -47,6 +47,39 @@ class CommerceQueryPerformanceTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         return response, len(queries)
 
+    def test_order_pages_are_newest_first_and_filter_before_counting(self):
+        rows = [self.create_order() for _ in range(23)]
+        # A tie crosses the page boundary. An older high ID must still come last.
+        Order.objects.filter(pk__in=[o.pk for o in rows[:-1]]).update(created_at=rows[-1].created_at)
+        Order.objects.filter(pk=rows[-1].pk).update(created_at=rows[0].created_at, status="processing")
+        other = self.create_order()
+        Order.objects.filter(pk=other.pk).update(user=self.admin, status="processing")
+        newest = [o.pk for o in reversed(rows[:-1])] + [rows[-1].pk]
+
+        for actor, expected in ((self.admin, [other.pk, *newest]), (self.customer, newest)):
+            with self.subTest(actor=actor.pk):
+                self.client.force_authenticate(actor)
+                url = reverse("order-list")
+                pages = [self.client.get(url, {"page": n}).data for n in (1, 2)]
+                self.assertEqual([p["count"] for p in pages], [len(expected)] * 2)
+                self.assertEqual([row["id"] for p in pages for row in p["results"]], expected)
+                self.assertTrue(all(row["items_count"] == 1 for p in pages for row in p["results"]))
+                selected = self.client.get(url, {"status": "processing"}).data
+                matching = [pk for pk in expected if pk in (other.pk, rows[-1].pk)]
+                self.assertEqual(selected["count"], len(matching))
+                self.assertEqual([row["id"] for row in selected["results"]], matching)
+                for value in ("unknown", ""):
+                    invalid = self.client.get(url, {"status": value})
+                    self.assertEqual(invalid.status_code, 400)
+                    self.assertEqual(invalid.data["status"][0].code, "invalid_choice")
+
+    def test_seller_list_breaks_timestamp_ties_across_pages(self):
+        rows = [self.create_order() for _ in range(4)]
+        Order.objects.filter(pk__in=[o.pk for o in rows]).update(created_at=rows[0].created_at)
+        self.client.force_authenticate(self.seller)
+        pages = [self.client.get(reverse("order-seller-orders"), {"page_size": 2, "page": n}) for n in (1, 2)]
+        self.assertEqual([row["id"] for page in pages for row in page.data["results"]], [o.pk for o in reversed(rows)])
+
     def test_seller_list_query_count_does_not_grow_per_order(self):
         self.create_order()
         self.client.force_authenticate(self.seller)

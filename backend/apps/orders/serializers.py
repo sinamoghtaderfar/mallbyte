@@ -295,6 +295,10 @@ class OrderStatusHistorySerializer(serializers.ModelSerializer):
 # ============================================================
 
 
+class OrderListFilterSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=Order.StatusChoices.choices, required=False)
+
+
 class OrderListSerializer(serializers.ModelSerializer):
     """
     Lightweight serializer for order list.
