@@ -229,7 +229,7 @@ class Stock(models.Model):
 
         from apps.accounts.commercial_access import require_commercial_access
         with transaction.atomic():
-            require_commercial_access(self.product.seller_id)
+            require_commercial_access(self.product.seller_id, reservation=True)
             stock = Stock.objects.select_for_update().get(pk=self.pk)
 
             if stock.available_quantity < quantity:

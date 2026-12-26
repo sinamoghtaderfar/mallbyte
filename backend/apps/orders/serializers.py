@@ -731,12 +731,12 @@ class CheckoutSerializer(serializers.Serializer):
             items = list(cart.items.select_for_update().order_by("product_id", "pk"))
             if not items:
                 raise serializers.ValidationError(_("Cart is empty."))
+            from apps.accounts.commercial_access import lock_checkout_accounts
             from apps.accounts.models import User
-            sellers = {
-                seller.pk: seller for seller in User.objects.select_for_update(no_key=True).filter(
-                    pk__in=Product.objects.filter(pk__in=[item.product_id for item in items]).values("seller_id")
-                ).order_by("pk")
-            }
+
+            sellers = lock_checkout_accounts(User.objects.filter(
+                pk__in=Product.objects.filter(pk__in=[item.product_id for item in items]).values("seller_id")
+            ))
             products = {
                 product.pk: product
                 for product in Product.objects.select_for_update(no_key=True).filter(

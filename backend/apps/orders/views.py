@@ -11,6 +11,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounts.mfa_authentication import MFAGuardedJWTAuthentication
 from apps.orders.fulfillment_workflows import update_order_status_by_staff, update_seller_fulfillment
 from apps.orders.models import (
     Cart,
@@ -177,6 +178,16 @@ class CartViewSet(viewsets.GenericViewSet):
 # ============================================================
 
 
+class CheckoutAuthentication(MFAGuardedJWTAuthentication):
+    """Checkout writes the locked cart and order, never the buyer's account."""
+
+    def lock_user(self, pk):
+        # Shared with seller eligibility reads in the opposite checkout. Keep
+        # MFA, auth_version and account state checks on the locked row.
+        self.shared_user_lock = True
+        return super().lock_user(pk)
+
+
 class OrderViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Order API.
@@ -278,7 +289,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         """
         return get_object_or_404(self._get_seller_queryset(user), pk=pk)
 
-    @action(detail=False, methods=["post"], url_path="checkout")
+    @action(detail=False, methods=["post"], url_path="checkout", authentication_classes=[CheckoutAuthentication])
     def checkout(self, request):
         """
         Create order from current user's cart.
