@@ -329,8 +329,10 @@ class OrderQuerysetSchema(SchemaQuerysetExtension):
     model = Order
 
     def view_replacement(self):
+        # Checkout changes only the row lock. It uses the same bearer contract.
         return extend_schema_view(
             list=extend_schema(parameters=[OpenApiParameter("status", OpenApiTypes.STR, enum=Order.StatusChoices.values)]),
+            checkout=extend_schema(auth=[{"jwtAuth": []}]),
         )(super().view_replacement())
 
 
