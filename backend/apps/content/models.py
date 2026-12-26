@@ -147,7 +147,6 @@ class ContentPage(TimeStampedModel, PublishableModel, SEOModel):
         verbose_name_plural = "Content Pages"
         ordering = ["order", "title"]
         indexes = [
-            models.Index(fields=["slug"]),
             models.Index(fields=["status", "page_type"]),
             models.Index(fields=["is_featured", "status"]),
             models.Index(fields=["published_at"]),
@@ -245,7 +244,6 @@ class FAQCategory(TimeStampedModel):
         verbose_name_plural = "FAQ Categories"
         ordering = ["order", "name"]
         indexes = [
-            models.Index(fields=["slug"]),
             models.Index(fields=["is_active", "order"]),
         ]
 
@@ -365,7 +363,6 @@ class NavigationMenu(TimeStampedModel):
         verbose_name_plural = "Navigation Menus"
         ordering = ["placement", "order", "name"]
         indexes = [
-            models.Index(fields=["slug"]),
             models.Index(fields=["placement", "is_active"]),
             models.Index(fields=["order"]),
         ]
@@ -426,7 +423,6 @@ class NavigationItem(TimeStampedModel):
         indexes = [
             models.Index(fields=["menu", "is_active"]),
             models.Index(fields=["parent", "order"]),
-            models.Index(fields=["page"]),
             models.Index(fields=["order"]),
         ]
 

@@ -515,7 +515,6 @@ class Seller(models.Model):
         verbose_name_plural = "Sellers"
         indexes = [
             models.Index(fields=["status"]),
-            models.Index(fields=["store_slug"]),
             models.Index(fields=["-total_sales"]),
         ]
 
