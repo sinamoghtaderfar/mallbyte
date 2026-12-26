@@ -17,7 +17,6 @@ from apps.analytics.services.breakdowns import (  # noqa: F401
     get_top_selling_products_breakdown,
 )
 from apps.analytics.services.common import (  # noqa: F401
-    count_by_choices,
     filter_by_date_range,
     get_date_range,
     get_previous_date_range,
@@ -64,7 +63,6 @@ __all__ = [
     "get_scheduled_report_date_range",
     "get_previous_date_range",
     "filter_by_date_range",
-    "count_by_choices",
     "values_count",
     "get_sales_summary",
     "get_order_summary",

@@ -2,7 +2,7 @@
 from datetime import datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.utils import timezone
 
 
@@ -98,23 +98,34 @@ def get_previous_date_range(start_at, end_at):
     return previous_start, previous_end
 
 
-def filter_by_date_range(queryset, field_name, start_at, end_at):
+def in_date_range(field_name, start_at, end_at):
+    bounds = Q()
     if start_at:
-        queryset = queryset.filter(**{f"{field_name}__gte": start_at})
-
+        bounds &= Q(**{f"{field_name}__gte": start_at})
     if end_at:
-        queryset = queryset.filter(**{f"{field_name}__lte": end_at})
+        bounds &= Q(**{f"{field_name}__lte": end_at})
+    return bounds
 
-    return queryset
+
+def filter_by_date_range(queryset, field_name, start_at, end_at):
+    return queryset.filter(in_date_range(field_name, start_at, end_at))
 
 
-def count_by_choices(queryset, field_name, choices):
-    result = {}
+def count_choices(field_name, choices):
+    """``aggregate()`` arguments that count the rows per choice of ``field_name``.
 
-    for value, _label in choices:
-        result[value] = queryset.filter(**{field_name: value}).count()
+    One statement can count several fields this way, next to totals of the same rows. Read the
+    result with ``choice_counts``.
+    """
+    return {
+        f"{field_name}__{value}": Count("pk", filter=Q(**{field_name: value}))
+        for value, _label in choices
+    }
 
-    return result
+
+def choice_counts(row, field_name, choices):
+    """Every choice with its count from ``count_choices``, also when no row has that value."""
+    return {value: row[f"{field_name}__{value}"] for value, _label in choices}
 
 
 def values_count(queryset, field_name):
