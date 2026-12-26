@@ -152,6 +152,24 @@ describe("shared marketplace navigation", () => {
     expect(within(main).queryByRole("link", { name: "CMS" })).not.toBeInTheDocument();
   });
 
+  it("offers a sign-in only after the session check, and keeps its place before", () => {
+    useAuthStore.setState({ isBootstrapped: false });
+    render(<SiteHeader />);
+    expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument();
+    // The hidden place has the size of the button, so the controls beside it do not move.
+    const place = screen.getByText("Sign in").parentElement!;
+    expect(place).toHaveAttribute("aria-hidden", "true");
+    expect(place).toHaveClass("invisible");
+    const size = place.className.replace("invisible ", "");
+
+    act(() => useAuthStore.setState({ isBootstrapped: true }));
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/auth");
+    expect(screen.getByRole("link", { name: "Sign in" }).className).toBe(size);
+
+    act(() => useAuthStore.setState({ user: customer, isAuthenticated: true }));
+    expect(screen.queryByText("Sign in")).not.toBeInTheDocument();
+  });
+
   it("retains navigation to sign-in and failure feedback when remote logout fails", async () => {
     const user = userEvent.setup();
     useAuthStore.setState({ user: customer, isAuthenticated: true });

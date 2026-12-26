@@ -5,6 +5,15 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return <div aria-hidden="true" className={`mb-skeleton ${className}`} />;
 }
 
+/** Keeps the place of a page while a guard waits. The label says what is checked, never what the page holds. */
+export function PagePlaceholder({ label }: { label: string }) {
+  return <div className="grid gap-4">
+    <p role="status" className="text-sm text-muted">{label}</p>
+    <Skeleton className="h-10 w-48" />
+    {[0, 1, 2].map((row) => <Skeleton key={row} className="h-28 rounded-2xl" />)}
+  </div>;
+}
+
 export function EmptyState({ icon, title, description, action, className = "" }: {
   icon?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string;
 }) {
