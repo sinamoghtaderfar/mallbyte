@@ -43,6 +43,7 @@ from apps.analytics.tasks import (
     create_reports_for_schedule,
     queue_report,
 )
+from apps.common.report_deadlines import bounded_report
 
 
 class DashboardAnalyticsView(APIView):
@@ -51,6 +52,7 @@ class DashboardAnalyticsView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = DashboardQuerySerializer(
             data=request.query_params,
@@ -79,6 +81,7 @@ class AnalyticsTimeSeriesView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = TimeSeriesQuerySerializer(
             data=request.query_params,
@@ -107,6 +110,7 @@ class AnalyticsBreakdownView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = AnalyticsBreakdownQuerySerializer(
             data=request.query_params,
@@ -139,6 +143,7 @@ class AnalyticsAlertsView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = AnalyticsAlertsQuerySerializer(
             data=request.query_params,
@@ -161,6 +166,7 @@ class AnalyticsExportView(APIView):
         CanExportAnalytics,
     ]
 
+    @bounded_report(export=True)
     def get(self, request):
         serializer = AnalyticsExportQuerySerializer(
             data=request.query_params,
