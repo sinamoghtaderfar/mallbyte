@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+
 
 import { ChevronRight, RotateCcw } from "lucide-react";
 
@@ -12,51 +13,18 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { Link } from "@/i18n/navigation";
 import { useFormat } from "@/i18n/use-format";
-import { getApiErrorMessage } from "@/lib/api/errors";
 
 import { getReturns } from "../api";
 import { useReturnLabels } from "../labels";
-import type { ReturnListItem } from "../types";
 
 export function ReturnsList() {
   const t = useTranslations("returns.list");
   const tCommon = useTranslations("common");
   const format = useFormat();
   const labels = useReturnLabels();
-  const [returns, setReturns] = useState<ReturnListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadReturns() {
-      try {
-        setIsLoading(true);
-        setError("");
-
-        const data = await getReturns();
-
-        if (isMounted) {
-          setReturns(data);
-        }
-      } catch (loadError) {
-        if (isMounted) {
-          setError(getApiErrorMessage(loadError));
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadReturns();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const list = useServerPage(getReturns);
+  const returns = list.data?.results ?? [];
+  const {loading: isLoading, error} = list;
 
   if (isLoading) {
     return (
@@ -106,6 +74,7 @@ export function ReturnsList() {
           ))}
         </ul>
       )}
+      <ListPager list={list} label={t("title")} />
     </section>
   );
 }

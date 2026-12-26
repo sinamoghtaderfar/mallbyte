@@ -79,6 +79,7 @@ export function ReturnRequestForm() {
   }, [items]);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
 
     async function loadOrder() {
@@ -86,8 +87,9 @@ export function ReturnRequestForm() {
         setIsLoading(true);
         setError("");
 
-        const data = await getOrder(params.id);
-        const available = await getReturnAvailability(data);
+        const data = await getOrder(params.id, controller.signal);
+        if (!isMounted) return;
+        const available = await getReturnAvailability(data, controller.signal);
 
         if (!isMounted) return;
 
@@ -120,6 +122,7 @@ export function ReturnRequestForm() {
     loadOrder();
 
     return () => {
+      controller.abort();
       isMounted = false;
     };
   }, [params.id]);
