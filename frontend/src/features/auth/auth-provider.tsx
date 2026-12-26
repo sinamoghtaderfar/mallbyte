@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { sessionRetryDelay } from "@/lib/api/client";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
+  getAccessToken,
   getLogoutStatus,
   getSessionGeneration,
   invalidateSession,
@@ -78,7 +79,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!mounted.current || !isCurrentSession(generation)) return;
         const status = axios.isAxiosError(error) ? error.response?.status : undefined;
         if (status === 401 || status === 403) {
-          invalidateSession("expired");
+          if (getAccessToken() || useAuthStore.getState().isAuthenticated) {
+            invalidateSession("expired");
+          } else {
+            // A refused guest bootstrap resolves identity without replacing the page.
+            state.setBootstrapped(true);
+          }
           return;
         }
         // Keep both guest and private guards pending until identity is known.

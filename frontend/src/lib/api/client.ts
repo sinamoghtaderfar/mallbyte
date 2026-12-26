@@ -89,7 +89,8 @@ export function refreshAccessToken(): Promise<{ access: string }> {
         axios.isAxiosError(error) &&
         (error.response?.status === 401 || error.response?.status === 403)
       ) {
-        invalidateSession("expired");
+        // A guest has no bearer to expire. Keep public requests in this generation.
+        if (getAccessToken()) invalidateSession("expired");
       } else {
         cooldown = { generation, until: Date.now() + sessionRetryDelay(error), error };
       }

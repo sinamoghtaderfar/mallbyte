@@ -9,6 +9,7 @@ import {
   clearSession,
   getAccessToken,
   getLogoutStatus,
+  getSessionGeneration,
   LOGOUT_STORAGE_KEY,
 } from "@/lib/auth/session-storage";
 import { useCartStore } from "@/features/cart/cart-store";
@@ -166,6 +167,26 @@ describe("session teardown and recovery", () => {
     expect(session.history.post).toHaveLength(2); // bootstrap and one refresh
     expect(useAuthStore.getState().user).toEqual(user);
     expect(useCartStore.getState().cart).toEqual(cart);
+  });
+
+  it.each([401, 403])("keeps an anonymous page and its pending public request on %s", async status => {
+    const response = deferred<[number, unknown]>();
+    session.onPost(endpoints.tokenRefresh).reply(() => response.promise);
+    const data = deferred<[number, unknown]>();
+    api.onGet("/public/").reply(() => data.promise);
+    const generation = getSessionGeneration();
+    const pending = apiClient.get("/public/").then(r => r.data, () => "discarded");
+    render(<AuthProvider><main>Storefront</main></AuthProvider>);
+    const initial = screen.getByRole("main");
+    await act(async () => { response.resolve([status, {}]); });
+    data.resolve([200, "catalog"]);
+    expect(await pending).toBe("catalog");
+    expect(getSessionGeneration()).toBe(generation);
+    expect(screen.getByRole("main")).toBe(initial);
+    expect(useAuthStore.getState().isBootstrapped).toBe(true);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(session.history.post).toHaveLength(1);
+    expect(api.history.get).toHaveLength(1);
   });
 
   it("treats an anonymous bootstrap 401 as a normal guest visit without an expiry warning", async () => {
