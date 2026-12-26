@@ -136,7 +136,7 @@ export function SiteHeader() {
             <span className="max-w-28 truncate">{t("header.account")}</span>
           </Link>
           <Button variant="quiet" size="icon" onClick={() => void handleLogout()} loading={loggingOut} className="hidden rounded-full lg:inline-flex" aria-label={loggingOut ? t("header.signingOut") : t("header.signOut")}>{!loggingOut && <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />}</Button>
-        </> : <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></Link>}
+        </> : bootstrapped && <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></Link>}
         <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen((v) => !v)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
       </div>
     </div>

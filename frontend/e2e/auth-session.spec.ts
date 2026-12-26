@@ -12,6 +12,28 @@ const customer = {
   email_verified: true,
 };
 
+test("a temporary refresh failure keeps the protected route available for retry", async ({ page }) => {
+  let calls = 0;
+  await installApiMocks(page, {
+    "/api/auth/token/refresh/": async route => {
+      calls += 1;
+      if (calls === 1) return fulfillJson(route, {}, 503);
+      return fulfillJson(route, { access: "browser-test-access" });
+    },
+    "/api/auth/profile/": route => fulfillJson(route, { user: customer }),
+  });
+  await page.goto("/en/profile");
+  const retry = page.getByRole("button", { name: "Retry session check" });
+  await expect(retry).toBeVisible();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(retry).toBeEnabled();
+  expect(calls).toBe(1);
+  await retry.click();
+  await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/profile$/);
+  expect(calls).toBe(2);
+});
+
 test("failed server logout remains signed out after reload instead of restoring the cookie session", async ({
   page,
 }) => {

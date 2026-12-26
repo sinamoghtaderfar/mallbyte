@@ -47,6 +47,16 @@ let refreshing: {
   promise: Promise<{ access: string }>;
 } | null = null;
 
+let cooldown: { generation: number; until: number; error: unknown } | null = null;
+
+export function sessionRetryDelay(error: unknown) {
+  const response = axios.isAxiosError(error) ? error.response : undefined;
+  // DRF sends a delay in seconds. Never schedule an automatic refresh.
+  const seconds = Number(response?.headers?.["retry-after"]);
+  if (Number.isFinite(seconds) && seconds > 0) return Math.min(seconds, 3600) * 1000;
+  return response?.status === 429 ? 30000 : 3000;
+}
+
 export function assertCurrentSession(expected: number) {
   if (!isCurrentSession(expected))
     throw new CanceledError("The session changed. Please try again.");
@@ -57,6 +67,10 @@ export function refreshAccessToken(): Promise<{ access: string }> {
   if (isSessionRestorationBlocked())
     return Promise.reject(new CanceledError("Sign in again to continue."));
   if (refreshing?.generation === generation) return refreshing.promise;
+
+  if (cooldown?.generation === generation && Date.now() < cooldown.until)
+    return Promise.reject(cooldown.error);
+  cooldown = null;
 
   const promise = sessionClient
     .post<{ access: string }>(API_ENDPOINTS.auth.tokenRefresh)
@@ -70,12 +84,15 @@ export function refreshAccessToken(): Promise<{ access: string }> {
       return data;
     })
     .catch((error: unknown) => {
+      if (!isCurrentSession(generation)) throw error;
       if (
-        isCurrentSession(generation) &&
         axios.isAxiosError(error) &&
         (error.response?.status === 401 || error.response?.status === 403)
       ) {
-        invalidateSession("expired");
+        // A guest has no bearer to expire. Keep public requests in this generation.
+        if (getAccessToken()) invalidateSession("expired");
+      } else {
+        cooldown = { generation, until: Date.now() + sessionRetryDelay(error), error };
       }
       throw error;
     })
@@ -123,9 +140,12 @@ apiClient.interceptors.response.use(
       }
       request._retry = true;
       const generation = request._sessionGeneration!;
-      const response = await refreshAccessToken();
+      // Another request may have finished refreshing while this 401 was in flight.
+      const current = getAccessToken();
+      if (!current || request.headers.Authorization === `Bearer ${current}`) {
+        await refreshAccessToken();
+      }
       assertCurrentSession(generation);
-      request.headers.Authorization = `Bearer ${response.access}`;
       return apiClient(request);
     }
     return Promise.reject(error);
