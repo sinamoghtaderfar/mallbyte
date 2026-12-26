@@ -11,28 +11,39 @@ import { getPublicApiBaseUrl } from "@/lib/api/origin";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
-/** Public product in the route language (published translation, else the original text). */
+/**
+ * Public product in the route language (published translation, else the original text), or `null`
+ * when the API answers 404: the product does not exist or is not public. Throws when the API gives
+ * no usable answer, because that says nothing about the product.
+ */
 async function getPublicProduct(id: string, locale: string): Promise<Product | null> {
   if (!/^[1-9]\d{0,18}$/.test(id)) return null;
   const root = process.env.INTERNAL_API_BASE_URL?.replace(/\/$/, "") || getPublicApiBaseUrl();
-  try {
-    const response = await fetch(`${root}/api/products/products/${id}/`, {
-      cache: "no-store",
-      headers: { "Accept-Language": locale },
-      redirect: "error",
-      signal: AbortSignal.timeout(3000),
-    });
-    return response.ok ? ((await response.json()) as Product) : null;
-  } catch {
-    return null;
-  }
+  const response = await fetch(`${root}/api/products/products/${id}/`, {
+    cache: "no-store",
+    headers: { "Accept-Language": locale },
+    redirect: "error",
+    signal: AbortSignal.timeout(3000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`The product service answered ${response.status}`);
+  const product = (await response.json()) as Product | null;
+  if (!product?.name) throw new Error("The product service sent no product");
+  return product;
 }
 
 /* The root layout's title template appends the brand (`storefront.meta.titleTemplate`). */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const product = await getPublicProduct(id, locale);
+  const alternates = localizedAlternates(locale, `/products/${id}`);
+  let product: Product | null;
+  try {
+    product = await getPublicProduct(id, locale);
+  } catch {
+    // The product may well exist: keep the layout's general title and never answer `noindex`.
+    return { alternates };
+  }
   if (!product) {
     const t = await getTranslations({ locale, namespace: "errors" });
     return { title: t("notFound.title"), robots: { index: false } };
@@ -42,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: product.meta_title || product.name,
     description,
-    alternates: localizedAlternates(locale, `/products/${id}`),
+    alternates,
     openGraph: {
       title: product.meta_title || product.name,
       description,
