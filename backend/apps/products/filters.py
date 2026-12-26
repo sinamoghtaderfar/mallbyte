@@ -72,7 +72,7 @@ class ProductFilter(filters.FilterSet):
             product_id=OuterRef("pk"), warehouse__is_active=True,
             quantity__gt=F("reserved_quantity"),
         )
-        return queryset.annotate(_filter_in_stock=Exists(available)).filter(_filter_in_stock=value)
+        return queryset.alias(_filter_in_stock=Exists(available)).filter(_filter_in_stock=value)
 
     def filter_has_discount(self, queryset, name, value):
         if value:

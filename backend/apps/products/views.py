@@ -3,6 +3,7 @@ import zipfile
 
 import pandas as pd
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, FloatField, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.deletion import ProtectedError
@@ -28,6 +29,7 @@ from apps.localization.models import TranslationStatus
 from apps.localization.search import SearchFold, fold_search_text
 from apps.products.services import create_product_notification, requeue_product_for_review
 from apps.rbac.permissions import CanManageCategories, IsProductAdmin, IsVendor, user_has_active_role
+from config.pagination import StandardPageNumberPagination
 
 from .filters import ProductFilter
 from .models import (
@@ -46,7 +48,7 @@ from .models import (
     Tag,
     Wishlist,
 )
-from .querysets import catalog_queryset, catalog_translations_prefetch, product_images_prefetch
+from .querysets import catalog_queryset, catalog_translations_prefetch, product_images_prefetch, with_catalog_data
 from .serializers import (
     AttributeSerializer,
     AttributeValueSerializer,
@@ -240,7 +242,23 @@ class TagViewSet(viewsets.ModelViewSet):
 
 
 # ==================== Product Views ====================
+class CatalogPaginator(Paginator):
+    def page(self, number):
+        page = super().page(number)
+        # Keep visibility, filters (including in-stock EXISTS), relevance and
+        # tie-breaking in the slice. Join stock only for those IDs in the
+        # same SQL snapshot. The outer query retains the requested ordering.
+        rows = self.object_list.filter(pk__in=page.object_list.values("pk"))
+        page.object_list = with_catalog_data(rows)
+        return page
+
+
+class CatalogPagination(StandardPageNumberPagination):
+    django_paginator_class = CatalogPaginator
+
+
 class ProductViewSet(viewsets.ModelViewSet):
+    pagination_class = CatalogPagination
     queryset = Product.objects.all()
     # ProductFilter handles ?search= across the original text and published translations.
     filter_backends = [
@@ -294,9 +312,7 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         # Storefront queries must not change when a customer is also a seller.
         if action == "list":
-            # One aggregate query plus one image prefetch replaces per-product stock
-            # and image lookups. Public visibility is always enforced first.
-            queryset = catalog_queryset(queryset.filter(publicly_visible))
+            queryset = queryset.filter(publicly_visible).order_by("-created_at", "-pk")
             search = fold_search_text(self.request.query_params.get("search", ""))
             if search:
                 query = SearchQuery(search, search_type="websearch", config="simple")
@@ -409,11 +425,11 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], permission_classes=[AllowAny])
     def featured(self, request):
-        products = catalog_queryset(Product.objects.filter(
+        products = Product.objects.filter(
             is_featured=True,
             status=Product.StatusChoices.APPROVED,
             is_active=True,
-        ))
+        ).order_by("-created_at", "-pk")
         page = self.paginate_queryset(products)
 
         serializer = ProductListSerializer(
@@ -492,7 +508,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         if seller is None or seller.exit_cases.filter(stage="completed").exists():
             return Response({"error": _("Seller workspace access is unavailable.")}, status=403)
 
-        products = catalog_queryset(Product.objects.filter(seller=request.user))
+        products = Product.objects.filter(seller=request.user).order_by("-created_at", "-pk")
         page = self.paginate_queryset(products)
 
         serializer = ProductListSerializer(
