@@ -2,10 +2,21 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.db.models import Avg, F, Sum
+from django.db.models import Avg, Count, F, Q, Sum
 
 from apps.analytics.financial_reporting import get_reporting_financial
-from apps.analytics.services.common import count_by_choices, filter_by_date_range, get_date_range, get_previous_date_range, money, number, percent_change, values_count
+from apps.analytics.services.common import (
+    choice_counts,
+    count_choices,
+    filter_by_date_range,
+    get_date_range,
+    get_previous_date_range,
+    in_date_range,
+    money,
+    number,
+    percent_change,
+    values_count,
+)
 from apps.content.models import Announcement, Banner, ContentPage, FAQItem
 from apps.inventory.models import Stock
 from apps.orders.models import Order, OrderItem
@@ -62,15 +73,17 @@ def get_order_summary(start_at, end_at):
     orders = Order.objects.all()
     orders = filter_by_date_range(orders, "created_at", start_at, end_at)
 
+    row = orders.aggregate(
+        total=Count("pk"),
+        **count_choices("status", Order.StatusChoices.choices),
+        **count_choices("payment_status", Order.PaymentStatusChoices.choices),
+    )
+
     return {
-        "total_orders": orders.count(),
-        "by_status": count_by_choices(
-            orders,
-            "status",
-            Order.StatusChoices.choices,
-        ),
-        "by_payment_status": count_by_choices(
-            orders,
+        "total_orders": row["total"],
+        "by_status": choice_counts(row, "status", Order.StatusChoices.choices),
+        "by_payment_status": choice_counts(
+            row,
             "payment_status",
             Order.PaymentStatusChoices.choices,
         ),
@@ -81,60 +94,43 @@ def get_payment_summary(start_at, end_at):
     payments = Payment.objects.all()
     payments = filter_by_date_range(payments, "created_at", start_at, end_at)
 
-    successful_payments = payments.filter(
-        status=Payment.StatusChoices.SUCCESS,
+    row = payments.aggregate(
+        total=Count("pk"),
+        successful_amount=Sum("amount", filter=Q(status=Payment.StatusChoices.SUCCESS)),
+        refunded_amount=Sum("amount", filter=Q(status=Payment.StatusChoices.REFUNDED)),
+        **count_choices("status", Payment.StatusChoices.choices),
     )
-    refunded_payments = payments.filter(
-        status=Payment.StatusChoices.REFUNDED,
-    )
-    failed_payments = payments.filter(
-        status=Payment.StatusChoices.FAILED,
-    )
+    by_status = choice_counts(row, "status", Payment.StatusChoices.choices)
 
     return {
-        "total_payments": payments.count(),
-        "successful_amount": money(
-            successful_payments.aggregate(total=Sum("amount"))["total"]
-        ),
-        "refunded_amount": money(
-            refunded_payments.aggregate(total=Sum("amount"))["total"]
-        ),
-        "failed_payments": failed_payments.count(),
-        "by_status": count_by_choices(
-            payments,
-            "status",
-            Payment.StatusChoices.choices,
-        ),
+        "total_payments": row["total"],
+        "successful_amount": money(row["successful_amount"]),
+        "refunded_amount": money(row["refunded_amount"]),
+        "failed_payments": by_status[Payment.StatusChoices.FAILED],
+        "by_status": by_status,
         "by_provider": values_count(payments, "provider"),
     }
 
 
 def get_product_inventory_summary(start_at, end_at):
-    products = Product.objects.all()
-
-    new_products = filter_by_date_range(
-        products,
-        "created_at",
-        start_at,
-        end_at,
+    products = Product.objects.aggregate(
+        total=Count("pk"),
+        active=Count("pk", filter=Q(is_active=True)),
+        approved=Count("pk", filter=Q(status=Product.StatusChoices.APPROVED)),
+        featured=Count("pk", filter=Q(is_featured=True)),
+        new=Count("pk", filter=in_date_range("created_at", start_at, end_at)),
     )
 
-    stock_items = Stock.objects.select_related("product").annotate(
+    stock = Stock.objects.annotate(
         available_units=F("quantity") - F("reserved_quantity"),
-    )
-
-    low_stock_items = stock_items.filter(
-        available_units__gt=0,
-        available_units__lte=F("low_stock_threshold"),
-    )
-
-    out_of_stock_items = stock_items.filter(
-        available_units__lte=0,
-    )
-
-    stock_totals = stock_items.aggregate(
+    ).aggregate(
         total_quantity=Sum("quantity"),
         total_reserved=Sum("reserved_quantity"),
+        low=Count(
+            "pk",
+            filter=Q(available_units__gt=0, available_units__lte=F("low_stock_threshold")),
+        ),
+        out=Count("pk", filter=Q(available_units__lte=0)),
     )
 
     top_products_qs = OrderItem.objects.filter(
@@ -160,17 +156,15 @@ def get_product_inventory_summary(start_at, end_at):
     )
 
     return {
-        "total_products": products.count(),
-        "active_products": products.filter(is_active=True).count(),
-        "approved_products": products.filter(
-            status=Product.StatusChoices.APPROVED,
-        ).count(),
-        "featured_products": products.filter(is_featured=True).count(),
-        "new_products": new_products.count(),
-        "total_stock_quantity": number(stock_totals["total_quantity"]),
-        "reserved_stock_quantity": number(stock_totals["total_reserved"]),
-        "low_stock_items": low_stock_items.count(),
-        "out_of_stock_items": out_of_stock_items.count(),
+        "total_products": products["total"],
+        "active_products": products["active"],
+        "approved_products": products["approved"],
+        "featured_products": products["featured"],
+        "new_products": products["new"],
+        "total_stock_quantity": number(stock["total_quantity"]),
+        "reserved_stock_quantity": number(stock["total_reserved"]),
+        "low_stock_items": stock["low"],
+        "out_of_stock_items": stock["out"],
         "top_products": [
             {
                 "product_id": row["product_id"],
@@ -184,50 +178,35 @@ def get_product_inventory_summary(start_at, end_at):
 
 
 def get_customer_summary(start_at, end_at):
-    users = User.objects.all()
-
-    new_users = filter_by_date_range(
-        users,
-        "date_joined",
-        start_at,
-        end_at,
+    return User.objects.aggregate(
+        total_users=Count("pk"),
+        active_users=Count("pk", filter=Q(is_active=True)),
+        customers=Count(
+            "pk",
+            filter=Q(is_staff=False, is_superuser=False, is_seller=False),
+        ),
+        sellers=Count("pk", filter=Q(is_seller=True)),
+        staff_users=Count("pk", filter=Q(is_staff=True)),
+        new_users=Count("pk", filter=in_date_range("date_joined", start_at, end_at)),
     )
-
-    return {
-        "total_users": users.count(),
-        "active_users": users.filter(is_active=True).count(),
-        "customers": users.filter(
-            is_staff=False,
-            is_superuser=False,
-            is_seller=False,
-        ).count(),
-        "sellers": users.filter(is_seller=True).count(),
-        "staff_users": users.filter(is_staff=True).count(),
-        "new_users": new_users.count(),
-    }
 
 
 def get_review_summary(start_at, end_at):
     reviews = ProductReview.objects.all()
     reviews = filter_by_date_range(reviews, "created_at", start_at, end_at)
 
-    approved_reviews = reviews.filter(
-        status=ProductReview.StatusChoices.APPROVED,
+    row = reviews.aggregate(
+        total=Count("pk"),
+        average_rating=Avg("rating", filter=Q(status=ProductReview.StatusChoices.APPROVED)),
+        verified=Count("pk", filter=Q(is_verified_purchase=True)),
+        **count_choices("status", ProductReview.StatusChoices.choices),
     )
 
-    average_rating = approved_reviews.aggregate(
-        average=Avg("rating")
-    )["average"] or Decimal("0")
-
     return {
-        "total_reviews": reviews.count(),
-        "average_rating": money(average_rating),
-        "verified_reviews": reviews.filter(is_verified_purchase=True).count(),
-        "by_status": count_by_choices(
-            reviews,
-            "status",
-            ProductReview.StatusChoices.choices,
-        ),
+        "total_reviews": row["total"],
+        "average_rating": money(row["average_rating"]),
+        "verified_reviews": row["verified"],
+        "by_status": choice_counts(row, "status", ProductReview.StatusChoices.choices),
     }
 
 
@@ -235,30 +214,23 @@ def get_support_summary(start_at, end_at):
     tickets = SupportTicket.objects.all()
     tickets = filter_by_date_range(tickets, "created_at", start_at, end_at)
 
+    row = tickets.aggregate(
+        total=Count("pk"),
+        unassigned=Count("pk", filter=Q(assigned_to__isnull=True)),
+        **count_choices("status", SupportTicket.StatusChoices.choices),
+        **count_choices("priority", SupportTicket.PriorityChoices.choices),
+        **count_choices("category", SupportTicket.CategoryChoices.choices),
+    )
+    by_priority = choice_counts(row, "priority", SupportTicket.PriorityChoices.choices)
+
     return {
-        "total_tickets": tickets.count(),
-        "unassigned_tickets": tickets.filter(assigned_to__isnull=True).count(),
-        "urgent_tickets": tickets.filter(
-            priority=SupportTicket.PriorityChoices.URGENT,
-        ).count(),
-        "high_priority_tickets": tickets.filter(
-            priority=SupportTicket.PriorityChoices.HIGH,
-        ).count(),
-        "by_status": count_by_choices(
-            tickets,
-            "status",
-            SupportTicket.StatusChoices.choices,
-        ),
-        "by_priority": count_by_choices(
-            tickets,
-            "priority",
-            SupportTicket.PriorityChoices.choices,
-        ),
-        "by_category": count_by_choices(
-            tickets,
-            "category",
-            SupportTicket.CategoryChoices.choices,
-        ),
+        "total_tickets": row["total"],
+        "unassigned_tickets": row["unassigned"],
+        "urgent_tickets": by_priority[SupportTicket.PriorityChoices.URGENT],
+        "high_priority_tickets": by_priority[SupportTicket.PriorityChoices.HIGH],
+        "by_status": choice_counts(row, "status", SupportTicket.StatusChoices.choices),
+        "by_priority": by_priority,
+        "by_category": choice_counts(row, "category", SupportTicket.CategoryChoices.choices),
     }
 
 
@@ -266,26 +238,23 @@ def get_return_summary(start_at, end_at):
     returns = ReturnRequest.objects.all()
     returns = filter_by_date_range(returns, "created_at", start_at, end_at)
 
+    row = returns.aggregate(
+        total=Count("pk"),
+        requested_amount=Sum("total_requested_amount"),
+        approved_amount=Sum("total_approved_amount"),
+        **count_choices("status", ReturnRequest.Status.choices),
+        **count_choices("reason", ReturnRequest.Reason.choices),
+        **count_choices("requested_resolution", ReturnRequest.RequestedResolution.choices),
+    )
+
     return {
-        "total_returns": returns.count(),
-        "requested_amount": money(
-            returns.aggregate(total=Sum("total_requested_amount"))["total"]
-        ),
-        "approved_amount": money(
-            returns.aggregate(total=Sum("total_approved_amount"))["total"]
-        ),
-        "by_status": count_by_choices(
-            returns,
-            "status",
-            ReturnRequest.Status.choices,
-        ),
-        "by_reason": count_by_choices(
-            returns,
-            "reason",
-            ReturnRequest.Reason.choices,
-        ),
-        "by_resolution": count_by_choices(
-            returns,
+        "total_returns": row["total"],
+        "requested_amount": money(row["requested_amount"]),
+        "approved_amount": money(row["approved_amount"]),
+        "by_status": choice_counts(row, "status", ReturnRequest.Status.choices),
+        "by_reason": choice_counts(row, "reason", ReturnRequest.Reason.choices),
+        "by_resolution": choice_counts(
+            row,
             "requested_resolution",
             ReturnRequest.RequestedResolution.choices,
         ),
@@ -293,41 +262,33 @@ def get_return_summary(start_at, end_at):
 
 
 def get_content_summary(start_at, end_at):
-    pages = ContentPage.objects.all()
-    banners = Banner.objects.all()
-    announcements = Announcement.objects.all()
-    faqs = FAQItem.objects.all()
-
-    new_pages = filter_by_date_range(pages, "created_at", start_at, end_at)
+    def with_status(value):
+        return Count("pk", filter=Q(status=value))
 
     return {
-        "pages": {
-            "total": pages.count(),
-            "published": pages.filter(status=ContentPage.StatusChoices.PUBLISHED).count(),
-            "draft": pages.filter(status=ContentPage.StatusChoices.DRAFT).count(),
-            "archived": pages.filter(status=ContentPage.StatusChoices.ARCHIVED).count(),
-            "featured": pages.filter(is_featured=True).count(),
-            "new": new_pages.count(),
-        },
-        "banners": {
-            "total": banners.count(),
-            "published": banners.filter(status=Banner.StatusChoices.PUBLISHED).count(),
-            "draft": banners.filter(status=Banner.StatusChoices.DRAFT).count(),
-        },
-        "announcements": {
-            "total": announcements.count(),
-            "published": announcements.filter(
-                status=Announcement.StatusChoices.PUBLISHED,
-            ).count(),
-            "draft": announcements.filter(
-                status=Announcement.StatusChoices.DRAFT,
-            ).count(),
-        },
-        "faqs": {
-            "total": faqs.count(),
-            "active": faqs.filter(is_active=True).count(),
-            "featured": faqs.filter(is_featured=True).count(),
-        },
+        "pages": ContentPage.objects.aggregate(
+            total=Count("pk"),
+            published=with_status(ContentPage.StatusChoices.PUBLISHED),
+            draft=with_status(ContentPage.StatusChoices.DRAFT),
+            archived=with_status(ContentPage.StatusChoices.ARCHIVED),
+            featured=Count("pk", filter=Q(is_featured=True)),
+            new=Count("pk", filter=in_date_range("created_at", start_at, end_at)),
+        ),
+        "banners": Banner.objects.aggregate(
+            total=Count("pk"),
+            published=with_status(Banner.StatusChoices.PUBLISHED),
+            draft=with_status(Banner.StatusChoices.DRAFT),
+        ),
+        "announcements": Announcement.objects.aggregate(
+            total=Count("pk"),
+            published=with_status(Announcement.StatusChoices.PUBLISHED),
+            draft=with_status(Announcement.StatusChoices.DRAFT),
+        ),
+        "faqs": FAQItem.objects.aggregate(
+            total=Count("pk"),
+            active=Count("pk", filter=Q(is_active=True)),
+            featured=Count("pk", filter=Q(is_featured=True)),
+        ),
     }
 
 
@@ -341,48 +302,20 @@ def get_trend_summary(start_at, end_at):
             "users_change_percent": "0.00",
         }
 
-    current_sales = get_sales_summary(start_at, end_at)
-    previous_sales = get_sales_summary(previous_start_at, previous_end_at)
+    def change(queryset, field_name, aggregate, expression):
+        """Compare both ranges in one statement. A row on their shared boundary belongs to both."""
+        row = filter_by_date_range(queryset, field_name, previous_start_at, end_at).aggregate(
+            current=aggregate(expression, filter=in_date_range(field_name, start_at, end_at)),
+            previous=aggregate(expression, filter=in_date_range(field_name, previous_start_at, previous_end_at)),
+        )
+        return percent_change(row["current"], row["previous"])
 
-    current_orders = filter_by_date_range(
-        Order.objects.all(),
-        "created_at",
-        start_at,
-        end_at,
-    ).count()
-    previous_orders = filter_by_date_range(
-        Order.objects.all(),
-        "created_at",
-        previous_start_at,
-        previous_end_at,
-    ).count()
-
-    current_users = filter_by_date_range(
-        User.objects.all(),
-        "date_joined",
-        start_at,
-        end_at,
-    ).count()
-    previous_users = filter_by_date_range(
-        User.objects.all(),
-        "date_joined",
-        previous_start_at,
-        previous_end_at,
-    ).count()
+    successful_payments = Payment.objects.filter(status=Payment.StatusChoices.SUCCESS)
 
     return {
-        "revenue_change_percent": percent_change(
-            current_sales["total_revenue"],
-            previous_sales["total_revenue"],
-        ),
-        "orders_change_percent": percent_change(
-            current_orders,
-            previous_orders,
-        ),
-        "users_change_percent": percent_change(
-            current_users,
-            previous_users,
-        ),
+        "revenue_change_percent": change(successful_payments, "created_at", Sum, "amount"),
+        "orders_change_percent": change(Order.objects.all(), "created_at", Count, "pk"),
+        "users_change_percent": change(User.objects.all(), "date_joined", Count, "pk"),
     }
 
 
