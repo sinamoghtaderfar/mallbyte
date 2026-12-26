@@ -9,6 +9,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: apps/common/report_deadlines.py
+msgid "Report capacity is busy."
+msgstr "Die Berichtskapazität ist ausgelastet."
+
+#: apps/common/report_deadlines.py
+msgid "Report deadline exceeded."
+msgstr "Das Zeitlimit für den Bericht wurde überschritten."
+
 #: apps/common/state_machine.py
 #, python-format
 msgid "Status cannot change from %(old)s to %(new)s."

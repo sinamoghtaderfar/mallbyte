@@ -21,6 +21,37 @@ This is a deployment **scaffold**, not a completed deployment. Do not expose it 
 5. Persist `/app/media`, `/app/private_media`, `/app/static`; expose public media/static via an authenticated or trusted web layer as applicable. NEVER expose private_support_media directly.
 6. Set up the separate Celery worker and beat using the production image and the same environment, with only one beat scheduler.
 
+## PostgreSQL compilation policy
+
+Django opens PostgreSQL connections with `DB_JIT=off` by default. The report plans in [PERF-01](https://github.com/sinamoghtaderfar/mallbyte/blob/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/docs/performance/FINDINGS_REGISTER.md#perf-01) spent much of their time compiling expressions. The [connection setting](../config/settings/database.py) applies to API processes, management commands, Celery workers and Beat. It preserves libpq startup options and appends the chosen JIT policy. Production still configures TLS, connection lifetime and health checks independently.
+
+Set the same value in the service environment for every Django process. Root Compose also accepts it in the root environment file. Use `on` for an explicit comparison. Use `default` to remove the override and restore normal libpq, role and server behavior, including any inherited `PGOPTIONS`. Other values fail at startup. Recreate affected processes after a change so persistent connections pick up the setting. No server restart or migration is needed. Verify from a fresh process in both the API and worker environments.
+
+```sh
+python manage.py shell -c 'from django.db import connection
+with connection.cursor() as cursor:
+    cursor.execute("SHOW jit")
+    print(cursor.fetchone()[0])'
+```
+
+A future read-only BI connection should start with the same explicit policy and validate it with representative reporting queries. An independent client would need to supply its own connection option. No reporting role or server-wide default is provisioned here.
+
+### PERF-01 verification on 25 December 2026
+
+Compared `4cd0cfdc` with the connection change using the [audit probes](https://github.com/sinamoghtaderfar/mallbyte/tree/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/scripts/benchmark) on an isolated copy of the synthetic data after the audit. The copy held 100,340 orders on L and 11,803 on M. The host was an i5-6300U with two physical cores and nearly full swap. The PostgreSQL 16 container had 1.5 GiB and the API probe shared CPUs 0–2 with it. These are in-process Django request timings over TLS to PostgreSQL, without the gateway or Gunicorn timeout.
+
+| Admin request on L | Server default on | Application off |
+| --- | ---: | ---: |
+| Monthly platform dashboard | 50.765 s | 2.899 s |
+| Monthly financial cash flow | 47.383 s | 3.107 s |
+| Reconciliation | 95.233 s | 15.823 s |
+
+Run the named `api_probe.py` cases sequentially, with identical actors and data. For this comparison Django's clock was fixed at 17:00 UTC on 25 December for both runs. The dashboard median after one warm-up covers four samples from 2.697 to 3.992 s. Cash flow covers two from 3.043 to 3.172 s. The remaining slow timings are single observations. On L, `pg_stat_statements` counted 7,091 compiled functions before and zero after. Over 11 warm requests each, product detail moved from 36.68 to 37.93 ms, seller directory from 89.04 to 76.49 ms and support summary from 55.77 to 32.42 ms. The product detail ranges overlapped. These timings do not establish production capacity.
+
+SHA-256 of the response bytes matched before and after for all three L reports. On M the same checks also covered settlement alerts and the all-time payments CSV. No response fields were excluded. Reconciliation remains slow and needs separate planning.
+
+The production and development connections and a Celery loader process reported JIT off. A fresh production connection with `DB_JIT=default` recovered the server value of on, retaining TLS and an independent application name. With the change overlaid on [PR #36 at 2f2776c4](https://github.com/sinamoghtaderfar/mallbyte/commit/2f2776c4ff61f47a80eac6f28de98f7af2ceeb6b), the monthly large-seller dashboard returned 200 on its separate 100,000-order copy with zero JIT functions. The three timed samples after warm-up took 29.97–32.97 s. This exceeds the browser timeout. The remaining seller and refund workload belongs to a separate phase.
+
 ## Preflight checks
 
 ```sh
@@ -47,6 +78,52 @@ GET `/healthz/` is an intentionally minimal unauthenticated liveness endpoint. I
 - Verify the recovery procedure with a real backup restore and rehearse rollback.
 - Set alerts for elevated 5xx, worker failures, expired TLS certificates and storage usage.
 - Before launch, complete the separate MFA and security review for privileged accounts.
+
+## Synchronous report protection
+
+Only the decorated GET handlers for analytics, reconciliation, balances,
+statements and settlement alerts use these PostgreSQL limits. Set positive
+integer environment values on the web service and restart workers to change
+them. No change to connection JIT, DNS resolution, upstream retries or worker
+counts is needed.
+
+| Setting | Default | Scope |
+| --- | ---: | --- |
+| REPORT_READ_MS | 12000 | Interactive report generation, below the 15 s API client |
+| REPORT_EXPORT_MS | 45000 | Synchronous report CSV generation, below 60 s settlement downloads |
+| REPORT_LOCK_MS | 2000 | Each lock wait within the remaining SQL budget |
+| REPORT_SLOTS | 2 | Concurrent heavy reports per database, 1 or 2 for three sync workers |
+
+Keep lock ≤ read < 15000 ms, read ≤ export < 55000 ms. Gunicorn's 60 s
+worker timeout and the gateway's 65 s upstream read timeout remain backstops.
+Use an export-aware client for CSV and the scheduled report path for long
+analytics exports. The existing Celery hard limit (1800 s) is independent.
+Checkout, captures, refunds, payouts, scheduling and other writes retain their
+existing transaction and retry rules. No automatic replay is introduced.
+
+After authentication and permissions, heavy reads try a transaction advisory
+lock without queuing. The seller products list requested alongside two reports
+uses the deadline only. Saturation returns HTTP 503 with code `report_busy`.
+PostgreSQL cancellation, lock timeout or exhaustion of the shared handler
+budget returns HTTP 503 with code `report_timeout`. Both include a localized
+detail. Discard failed results. Request a shorter period or retry the read
+later. Keep export deadlines above expected workloads and below infrastructure
+limits. The expensive refund evidence and payment export paths still need
+PERF-02 and PERF-03 after #36. A slow report may now fail visibly.
+
+Before each Django SQL execution, transaction-local timeouts shrink to the
+remaining budget, preserving stricter existing limits. Errors unwind the
+atomic block before a response is created. Success restores previous values.
+Slots release when the enclosing transaction ends. Streaming report rows
+are staged before sending HTTP 200, spilling past 1 MiB to private temporary
+storage. Monitor temporary disk space, report 503s, worker saturation and
+pg_stat_activity. Roll back the web change as a unit if needed.
+
+The budget starts inside the handler. Queueing, authentication, Python CPU
+between checks, database driver fetches, rendering and delivery have no
+end-to-end timer here. A disconnect does not reliably cancel WSGI work.
+Admission control limits concurrent heavy computation, but cannot reserve
+a worker during authentication or guarantee a storefront latency bound.
 
 ## Production runtime hardening
 
