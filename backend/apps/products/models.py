@@ -1,12 +1,13 @@
-from apps.localization.models import original_language_field
-from apps.localization.search import SearchFold
-from apps.mediaopt.fields import MediaManifestField
-
 from django.contrib.auth import get_user_model
+from django.contrib.postgres.search import SearchVector, SearchVectorField
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils.text import slugify
+
+from apps.localization.models import original_language_field
+from apps.localization.search import SearchFold
+from apps.mediaopt.fields import MediaManifestField
 
 User = get_user_model()
 
@@ -50,6 +51,13 @@ class Brand(models.Model):
     """Product brands"""
     media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
     name = models.CharField(max_length=100, unique=True)
+    name_folded = models.GeneratedField(
+        expression=SearchFold("name"), output_field=models.TextField(), db_persist=True,
+    )
+    search_vector = models.GeneratedField(
+        expression=SearchVector(SearchFold("name"), weight="B", config="simple"),
+        output_field=SearchVectorField(), db_persist=True,
+    )
     slug = models.SlugField(unique=True)
     logo = models.ImageField(upload_to='brands/', null=True, blank=True)
     description = models.TextField(blank=True)
@@ -167,6 +175,19 @@ class Product(models.Model):
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(max_length=500, blank=True)
     original_language = original_language_field()
+    name_folded = models.GeneratedField(
+        expression=SearchFold("name"), output_field=models.TextField(), db_persist=True,
+    )
+    sku_folded = models.GeneratedField(
+        expression=SearchFold("sku"), output_field=models.TextField(), db_persist=True,
+    )
+    search_vector = models.GeneratedField(
+        expression=(
+            SearchVector(SearchFold("name"), weight="A", config="simple")
+            + SearchVector(SearchFold("sku"), weight="A", config="simple")
+        ),
+        output_field=SearchVectorField(), db_persist=True,
+    )
     # Search copy of the description, folded once on write by PostgreSQL. Searching a
     # stored column keeps index rechecks cheap; folding long text per row was not.
     description_folded = models.GeneratedField(

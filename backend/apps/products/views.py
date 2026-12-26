@@ -1,11 +1,14 @@
 import csv
 import zipfile
+from functools import partial
 
 import pandas as pd
-from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
+from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVectorField
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import F, FloatField, OuterRef, Prefetch, Q, Subquery, Value
+from django.db.models import F, FilteredRelation, Prefetch, Q, Value
 from django.db.models.deletion import ProtectedError
+from django.db.models.expressions import CombinedExpression
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -25,9 +28,10 @@ from apps.common.exports import safe_spreadsheet_value
 from apps.content.models import Banner
 from apps.localization.content import active_language, published_translations_prefetch
 from apps.localization.models import TranslationStatus
-from apps.localization.search import SearchFold, fold_search_text
+from apps.localization.search import fold_search_text
 from apps.products.services import create_product_notification, requeue_product_for_review
 from apps.rbac.permissions import CanManageCategories, IsProductAdmin, IsVendor, user_has_active_role
+from config.pagination import StandardPageNumberPagination
 
 from .filters import ProductFilter
 from .models import (
@@ -46,7 +50,7 @@ from .models import (
     Tag,
     Wishlist,
 )
-from .querysets import catalog_queryset, catalog_translations_prefetch, product_images_prefetch
+from .querysets import catalog_queryset, catalog_translations_prefetch, product_images_prefetch, with_catalog_data
 from .serializers import (
     AttributeSerializer,
     AttributeValueSerializer,
@@ -240,7 +244,35 @@ class TagViewSet(viewsets.ModelViewSet):
 
 
 # ==================== Product Views ====================
+class CatalogPaginator(Paginator):
+    def __init__(self, *args, page_source=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.page_source = self.object_list if page_source is None else page_source
+
+    def page(self, number):
+        page = super().page(number)
+        # Keep visibility, filters (including in-stock EXISTS), relevance and
+        # tie-breaking in the slice. Join stock only for those IDs in the
+        # same SQL snapshot. The outer query retains the requested ordering.
+        rows = self.page_source.filter(pk__in=page.object_list.values("pk"))
+        page.object_list = with_catalog_data(rows)
+        return page
+
+
+class CatalogPagination(StandardPageNumberPagination):
+    def paginate_queryset(self, queryset, request, view=None):
+        # The ID subquery already enforces every filter. Keep the public
+        # scope and identical ordering outside it without matching the whole
+        # catalog a second time to hydrate twenty search results.
+        source = None
+        if getattr(view, "action", None) == "list" and fold_search_text(request.query_params.get("search", "")):
+            source = CatalogOrderingFilter().filter_queryset(request, view.get_queryset(), view)
+        self.django_paginator_class = partial(CatalogPaginator, page_source=source)
+        return super().paginate_queryset(queryset, request, view)
+
+
 class ProductViewSet(viewsets.ModelViewSet):
+    pagination_class = CatalogPagination
     queryset = Product.objects.all()
     # ProductFilter handles ?search= across the original text and published translations.
     filter_backends = [
@@ -294,31 +326,26 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         # Storefront queries must not change when a customer is also a seller.
         if action == "list":
-            # One aggregate query plus one image prefetch replaces per-product stock
-            # and image lookups. Public visibility is always enforced first.
-            queryset = catalog_queryset(queryset.filter(publicly_visible))
+            queryset = queryset.filter(publicly_visible).order_by("-created_at", "-pk")
             search = fold_search_text(self.request.query_params.get("search", ""))
             if search:
                 query = SearchQuery(search, search_type="websearch", config="simple")
-                # Ranking reads only short fields. The filter already matched descriptions
-                # (through the trigram indexes); folding every matched description again
-                # just to rank it cost about a second per request on 20,000 products.
-                # Description-only matches tie at zero and fall back to newest first.
-                vector = (
-                    SearchVector(SearchFold("name"), weight="A", config="simple")
-                    + SearchVector(SearchFold("sku"), weight="A", config="simple")
-                    + SearchVector(SearchFold("brand__name"), weight="B", config="simple")
+                # Preserve the original weighted positions (name + SKU + optional
+                # brand). Description-only matches still tie at zero.
+                vector = CombinedExpression(
+                    F("search_vector"), "||",
+                    Coalesce(F("brand__search_vector"), Value(""), output_field=SearchVectorField()),
+                    output_field=SearchVectorField(),
                 )
-                # A name published in the language being read ranks like the original name.
-                translated = ProductTranslation.objects.filter(
-                    product=OuterRef("pk"), language=active_language(), status=TranslationStatus.PUBLISHED,
-                ).annotate(_rank=SearchRank(
-                    SearchVector(SearchFold("name"), weight="A", config="simple"), query,
-                )).values("_rank")[:1]
-                # An alias, not an annotation: ordering uses it, but the page count never computes it.
+                # Unique (product, language) keeps the left join one-to-one.
+                # Draft translations must never affect matching or rank.
                 queryset = queryset.alias(
+                    ranking_text=FilteredRelation("translations", condition=Q(
+                        translations__language=active_language(), translations__status=TranslationStatus.PUBLISHED,
+                    )),
+                ).alias(
                     _catalog_relevance=SearchRank(vector, query)
-                    + Coalesce(Subquery(translated, output_field=FloatField()), Value(0.0)),
+                    + Coalesce(SearchRank(F("ranking_text__search_vector"), query), Value(0.0)),
                 )
             return queryset
 
@@ -409,11 +436,11 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], permission_classes=[AllowAny])
     def featured(self, request):
-        products = catalog_queryset(Product.objects.filter(
+        products = Product.objects.filter(
             is_featured=True,
             status=Product.StatusChoices.APPROVED,
             is_active=True,
-        ))
+        ).order_by("-created_at", "-pk")
         page = self.paginate_queryset(products)
 
         serializer = ProductListSerializer(
@@ -492,7 +519,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         if seller is None or seller.exit_cases.filter(stage="completed").exists():
             return Response({"error": _("Seller workspace access is unavailable.")}, status=403)
 
-        products = catalog_queryset(Product.objects.filter(seller=request.user))
+        products = Product.objects.filter(seller=request.user).order_by("-created_at", "-pk")
         page = self.paginate_queryset(products)
 
         serializer = ProductListSerializer(

@@ -222,7 +222,9 @@ Migration `products 0014` stores a folded copy of product and translation
 descriptions (`description_folded`, a generated column) and adds `pg_trgm` GIN
 indexes on it and on the folded names, SKUs and brand names when the extension
 can be created. Without the extension, search still works, only without the
-indexes. See [Search measurements](#search-measurements).
+indexes. Migration `0015` also stores folded short fields and weighted vectors.
+See [catalog query behavior](../../backend/docs/CATALOG_QUERIES.md) for the
+current plans and [Search measurements](#search-measurements) for historical results.
 
 ## SEO
 
@@ -257,6 +259,7 @@ All schema changes are additive:
 | `accounts 0025` | `SecurityNotice.language` |
 | `products 0013` | `original_language` + translation tables for products, categories, brands |
 | `products 0014` | stored generated `description_folded` columns (rewrites `products_product` and `products_producttranslation` once); `pg_trgm` GIN indexes (skipped without the extension) |
+| `products 0015` | Generated short search fields and weighted vectors. See [migration and rollback](../../backend/docs/CATALOG_QUERIES.md#stored-search-fields-perf-05). |
 | `content 0005` | `original_language` + translation tables for CMS records |
 | `notifications 0005` | `language`, `template_key`, `template_context` |
 

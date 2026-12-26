@@ -1,5 +1,6 @@
 """Per-language versions of catalog text. See apps/localization/models.py."""
 
+from django.contrib.postgres.search import SearchVector, SearchVectorField
 from django.db import models
 
 from apps.localization.models import ContentTranslation, translation_constraints, translation_indexes
@@ -17,6 +18,13 @@ class ProductTranslation(ContentTranslation):
     description = models.TextField(blank=True)
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(max_length=500, blank=True)
+    name_folded = models.GeneratedField(
+        expression=SearchFold("name"), output_field=models.TextField(), db_persist=True,
+    )
+    search_vector = models.GeneratedField(
+        expression=SearchVector(SearchFold("name"), weight="A", config="simple"),
+        output_field=SearchVectorField(), db_persist=True,
+    )
     # Folded search copy of the description (see Product.description_folded).
     description_folded = models.GeneratedField(
         expression=SearchFold("description"), output_field=models.TextField(), db_persist=True,
