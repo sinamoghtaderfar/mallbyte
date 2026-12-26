@@ -60,7 +60,6 @@ class Warehouse(models.Model):
         verbose_name_plural = "Warehouses"
         ordering = ["name"]
         indexes = [
-            models.Index(fields=["code"]),
             models.Index(fields=["is_active"]),
             models.Index(fields=["city"]),
         ]
@@ -195,8 +194,6 @@ class Stock(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=["product", "warehouse"]),
-            models.Index(fields=["warehouse"]),
             models.Index(fields=["quantity"]),
             models.Index(fields=["last_updated"]),
         ]
@@ -559,7 +556,6 @@ class StockTransfer(models.Model):
         verbose_name_plural = "Stock Transfers"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["product"]),
             models.Index(fields=["from_warehouse", "to_warehouse"]),
             models.Index(fields=["status"]),
             models.Index(fields=["-created_at"]),

@@ -105,7 +105,6 @@ class Shipment(StatusTransitionMixin, models.Model):
         verbose_name_plural = "Shipments"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["shipment_number"]),
             models.Index(fields=["order", "-created_at"]),
             models.Index(fields=["seller_fulfillment", "status"]),
             models.Index(fields=["user", "-created_at"]),
