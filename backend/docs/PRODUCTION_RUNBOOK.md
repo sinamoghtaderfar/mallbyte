@@ -92,6 +92,57 @@ From first failed probe to restored service, the observed interruption was
 Compose reported healthy. A single API instance still interrupts traffic
 during replacement.
 
+### Response compression at the gateway (PERF-14)
+
+The gateway compresses JSON and CSV of the API with gzip when the client asks for it and the
+answer is longer than 1,000 bytes. nginx does this for the statuses 200, 403 and 404 only. It
+never compresses:
+
+- `/api/auth/`. These answers hold tokens, codes and personal data, and the length of a compressed
+  answer can reveal them to a page that chooses part of the request.
+- Images, HTML pages, the API schema, media and static files.
+- An answer that already has a content encoding, so no answer is compressed twice.
+
+The repository does not contain the outer HTTPS proxy, so check on the real host whether that proxy
+or a CDN already compresses. Run the same request before and after the release:
+
+```sh
+curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' https://<api host>/api/products/products/ | grep -iE 'content-encoding|vary|via'
+curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' https://<api host>/api/auth/profile/ | grep -i content-encoding
+```
+
+The first command must show `content-encoding` once. The second must show nothing. If it shows an
+encoding, the outer proxy compresses authentication answers: turn that off there for `/api/auth/`,
+because the gateway cannot prevent it.
+
+Run `bash deploy/nginx/check-response-compression.sh` from `backend/` to repeat the CI check. To roll
+back, restore the previous gateway file, validate it with `nginx -t` and reload the gateway. There is
+no stored state.
+
+### Compression measurements on 26 December 2026
+
+On the isolated [audit stack](https://github.com/sinamoghtaderfar/mallbyte/tree/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/scripts/benchmark)
+with nginx 1.30.6, synthetic L and the application revision `4cd0cfdc`. Every decompressed body was
+identical to the uncompressed one.
+
+| Answer | Before | After |
+| --- | --- | --- |
+| 20 products | 11,972 bytes | 950 bytes |
+| 100 products | 59,666 bytes | 2,847 bytes |
+| Category tree | 23,263 bytes | 2,573 bytes |
+| Orders CSV of November | 1,678,843 bytes | 162,125 bytes |
+| Catalog CSV | 8,008,746 bytes | 1,084,830 bytes |
+| Seller list under `/api/auth/` | 18,775 bytes | 18,775 bytes |
+
+Gateway CPU time per answer, replayed 60 to 1,500 times from a static fixture: 0.26 to 0.58 ms for 20
+products and 6.6 to 13.8 ms for the orders CSV. Private memory of the gateway with 32 readers of that
+CSV at once rose from 5 to 14 MiB. The default gzip level 1 is used: level 6 saves another 6 to 26
+percent of the bytes and takes 1.1 to 2.1 times the CPU time.
+
+On a simulated phone network (150 ms, 1.6 Mbit/s) with synthetic S, ten requests each, the median time
+of one answer fell from 216 to 169 ms for 20 products, from 441 to 192 ms for 100 products and from
+276 to 171 ms for the category tree. Whole pages gained less than the spread between their runs.
+
 ## Release policy
 
 - Do not run this in production with `DEBUG=True` or insecure placeholder credentials.
