@@ -2,13 +2,7 @@ import { AxiosError } from "axios";
 
 import { apiFieldLabel, transportErrorMessage } from "./localization";
 
-type ApiErrorData = {
-  detail?: string;
-  message?: string;
-  error?: string;
-  non_field_errors?: string[];
-  [key: string]: unknown;
-};
+type ApiErrorData = Record<string, unknown>;
 
 function humanizeFieldName(fieldName: string) {
   const translated = apiFieldLabel(fieldName);
@@ -50,15 +44,23 @@ function formatApiErrorValue(value: unknown): string | null {
   return null;
 }
 
-function formatApiErrorData(data: ApiErrorData | undefined) {
-  if (!data) {
-    return null;
-  }
+/**
+ * Text of a JSON error body, or `null` when the body is not one. An HTML error page, plain text
+ * and cut-off JSON all arrive as a string; they are never shown, only the general message is.
+ */
+function formatApiErrorData(body: unknown): string | null {
+  if (Array.isArray(body)) return formatApiErrorValue(body);
+  if (!body || typeof body !== "object") return null;
 
-  if (data.detail) return data.detail;
-  if (data.message) return data.message;
-  if (data.error) return data.error;
-  if (data.non_field_errors?.length) return data.non_field_errors[0];
+  const data = body as ApiErrorData;
+  const nonFieldErrors = data.non_field_errors;
+  const general =
+    formatApiErrorValue(data.detail) ||
+    formatApiErrorValue(data.message) ||
+    formatApiErrorValue(data.error) ||
+    formatApiErrorValue(Array.isArray(nonFieldErrors) ? nonFieldErrors[0] : nonFieldErrors);
+
+  if (general) return general;
 
   const fieldMessages = Object.entries(data)
     .map(([field, value]) => {
@@ -86,8 +88,7 @@ function formatApiErrorData(data: ApiErrorData | undefined) {
 
 export function getApiErrorMessage(error: unknown) {
   if (error instanceof AxiosError) {
-    const data = error.response?.data as ApiErrorData | undefined;
-    const apiMessage = formatApiErrorData(data);
+    const apiMessage = formatApiErrorData(error.response?.data);
 
     if (apiMessage) {
       return apiMessage;
