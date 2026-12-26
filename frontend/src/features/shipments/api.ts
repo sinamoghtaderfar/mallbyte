@@ -1,3 +1,4 @@
+import { listPage, type ListParams } from "@/lib/api/list-page";
 import { apiClient } from "@/lib/api/client";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
 import type { PaginatedResponse } from "@/types/api";
@@ -109,12 +110,7 @@ export type EligibleShipmentOrder = {
   requires_seller_selection?: boolean;
 };
 
-type PaginatedShipmentsResponse = {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: ShipmentListItem[];
-};
+type ShipmentSummary = { records: number; pending: number; in_transit: number; delivered: number };
 
 export type CreateShipmentPayload = {
   order: number;
@@ -132,34 +128,8 @@ export type MarkShippedPayload = {
   note?: string;
 };
 
-/**
- * Get all shipments visible to the current user.
- * Supports both plain arrays and paginated DRF responses.
- */
-export async function getShipments(): Promise<ShipmentListItem[]> {
-  const shipments: ShipmentListItem[] = [];
-  let next: string | null = API_ENDPOINTS.shipping.shipments;
-
-  const visited = new Set<string>();
-
-  while (next && !visited.has(next)) {
-    const url: string = next;
-    visited.add(url);
-
-    const response = await apiClient.get<
-      ShipmentListItem[] | PaginatedShipmentsResponse
-    >(url);
-
-    if (Array.isArray(response.data)) {
-      shipments.push(...response.data);
-      break;
-    }
-
-    shipments.push(...response.data.results);
-    next = response.data.next;
-  }
-
-  return shipments;
+export function getShipments(params?: ListParams, signal?: AbortSignal) {
+  return listPage<ShipmentListItem, ShipmentSummary>(API_ENDPOINTS.shipping.shipments, params, signal);
 }
 
 export async function getEligibleShipmentOrders(page = 1, signal?: AbortSignal) {
@@ -181,44 +151,15 @@ export async function getShipment(shipmentId: number | string) {
   return response.data;
 }
 
-/**
- * Retrieve all shipments for one buyer's order.
- * An order may have separate shipments from different sellers.
- */
-export async function getOrderShipments(
-  orderId: number | string,
-): Promise<ShipmentDetail[]> {
-  const shipments = await getShipments();
-
-  const orderShipments = shipments
-    .filter((shipment) => shipment.order === Number(orderId))
-    .sort(
-      (left, right) =>
-        new Date(right.created_at).getTime() -
-        new Date(left.created_at).getTime(),
-    );
-
-  return Promise.all(
-    orderShipments.map((shipment) => getShipment(shipment.id)),
-  );
+export async function getOrderShipments(params: ListParams, signal?: AbortSignal) {
+  if (!Number.isSafeInteger(Number(params.order)) || Number(params.order) <= 0) throw new Error("Invalid order");
+  const data = await listPage<ShipmentDetail>(API_ENDPOINTS.shipping.shipments, { ...params, tracking: 1 }, signal);
+  return { ...data, results: data.results.filter(row => row.order === Number(params.order)) };
 }
 
-/**
- * Backward compatibility for components that need
- * only the most recent shipment.
- */
-export async function getOrderShipment(orderId: number | string) {
-  const shipments = await getShipments();
-
-  const orderShipments = shipments
-    .filter((shipment) => shipment.order === Number(orderId))
-    .sort(
-      (left, right) =>
-        new Date(right.created_at).getTime() -
-        new Date(left.created_at).getTime(),
-    );
-
-  return orderShipments.length ? getShipment(orderShipments[0].id) : null;
+export async function getOrderShipment(order: number | string) {
+  const data = await getOrderShipments({order});
+  return data.results[0] ?? null;
 }
 
 export async function createShipment(payload: CreateShipmentPayload) {

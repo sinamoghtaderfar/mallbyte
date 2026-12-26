@@ -49,76 +49,23 @@ describe("Multi-seller shipment API", () => {
     vi.clearAllMocks();
   });
 
-  it("loads all paginated shipments", async () => {
-    mockedGet.mockResolvedValueOnce({
-      data: {
-        count: 2,
-        next: "/api/shipping/shipments/?page=2",
-        previous: null,
-        results: [makeShipment(1, 11)],
-      },
-    });
-
-    mockedGet.mockResolvedValueOnce({
-      data: {
-        count: 2,
-        next: null,
-        previous: API_ENDPOINTS.shipping.shipments,
-        results: [makeShipment(2, 12)],
-      },
-    });
-
-    const shipments = await getShipments();
-
-    expect(shipments).toHaveLength(2);
-    expect(shipments[0].seller).toBe(11);
-    expect(shipments[1].seller).toBe(12);
-
-    expect(mockedGet).toHaveBeenNthCalledWith(
-      2,
-      "/api/shipping/shipments/?page=2",
-    );
+  it("requests one shipment page with server filtering", async () => {
+    const data = {count: 45, next: "/next/", previous: "/prev/", results: []};
+    mockedGet.mockResolvedValueOnce({ data });
+    expect(await getShipments({page: 2, status: "pending"})).toEqual(data);
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.shipments,
+      {params: {page: 2, page_size: 20, status: "pending"}, signal: undefined});
   });
 
-  it("returns every seller shipment belonging to one order", async () => {
-    mockedGet.mockResolvedValueOnce({
-      data: [
-        makeShipment(1, 11),
-        makeShipment(2, 12),
-        {
-          ...makeShipment(3, 13),
-          order: 99,
-        },
-      ],
-    });
-
-    mockedGet.mockResolvedValueOnce({
-      data: {
-        id: 2,
-        seller: 12,
-      },
-    });
-
-    mockedGet.mockResolvedValueOnce({
-      data: {
-        id: 1,
-        seller: 11,
-      },
-    });
-
-    const shipments = await getOrderShipments(9);
-
-    expect(shipments).toHaveLength(2);
-
-    expect(shipments.map((shipment) => shipment.seller)).toEqual([12, 11]);
-
-    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.detail(1));
-
-    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.detail(2));
-
-    expect(mockedGet).not.toHaveBeenCalledWith(
-      API_ENDPOINTS.shipping.detail(3),
-    );
+  it("requests seller tracking in one order-scoped page", async () => {
+    const data = {count: 2, next: null, previous: null, results: [makeShipment(2, 1), makeShipment(1, 2)]};
+    mockedGet.mockResolvedValueOnce({ data });
+    const signal = new AbortController().signal;
+    expect(await getOrderShipments({order: 9, page: 1}, signal)).toEqual(data);
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.shipments,
+      {params: {page: 1, page_size: 20, order: 9, tracking: 1}, signal});
   });
 
   it("sends the selected seller when creating a shipment", async () => {

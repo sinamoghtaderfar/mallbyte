@@ -368,3 +368,21 @@ class MultiSellerShippingTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.first_fulfillment.refresh_from_db()
         self.assertEqual(self.first_fulfillment.status, Order.StatusChoices.PAID)
+
+    def test_order_and_status_apply_inside_shipment_scope(self):
+        self.create_shipment(self.first_seller)
+        self.create_shipment(self.second_seller)
+        url = reverse("shipment-list")
+        self.assertEqual(self.client.get(url, {"order": self.order.pk + 100}).data["count"], 0)
+        self.assertEqual(self.client.get(url, {"order": "bad"}).status_code, 400)
+        filtered = self.client.get(url, {"status": "delivered", "summary": "1"}).data
+        self.assertEqual(filtered["count"], 0)
+        self.assertEqual(filtered["summary"]["records"], 2)
+        self.client.force_authenticate(self.customer)
+        data = self.client.get(url, {"order": self.order.pk, "page_size": 1, "tracking": "1"}).data
+        self.assertEqual(data["count"], 2)
+        self.assertIn("events", data["results"][0])
+        self.client.force_authenticate(self.unrelated_seller)
+        hidden = self.client.get(url, {"order": self.order.pk, "summary": "1"}).data
+        self.assertEqual(hidden["count"], 0)
+        self.assertEqual(hidden["summary"]["records"], 0)

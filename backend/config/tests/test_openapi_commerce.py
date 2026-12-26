@@ -17,6 +17,14 @@ class CommerceOpenAPIContractTests(SimpleTestCase):
         super().setUpClass()
         cls.schema = SchemaGenerator().get_schema(request=None, public=True)
 
+    def test_order_status_filter_is_list_only(self):
+        params = self.schema["paths"]["/api/orders/orders/"]["get"]["parameters"]
+        status = next(param for param in params if param["name"] == "status")
+        self.assertIn("processing", status["schema"]["enum"])
+        self.assertFalse(status.get("required", False))
+        detail = self.schema["paths"]["/api/orders/orders/{id}/"]["get"]["parameters"]
+        self.assertNotIn("status", {param["name"] for param in detail})
+
     def response_schema(self, path, method="get", status="200", media="application/json"):
         return self.schema["paths"][path][method]["responses"][status]["content"][media]["schema"]
 

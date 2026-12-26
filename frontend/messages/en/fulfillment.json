@@ -12,7 +12,7 @@
     "manageShipments": "Manage shipments",
     "manageReturns": "Manage returns",
     "listTitle": "Orders",
-    "listDescription": "Filtering applies to the loaded orders.",
+    "listDescription": "Newest orders first. Filter by status across all pages.",
     "statusFilter": "Order status",
     "allOrders": "All orders",
     "loading": "Loading orders...",

@@ -2,7 +2,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
 
 import { Ltr } from "@/components/ui/ltr";
 import type { OrderDetail } from "@/features/orders/types";
@@ -10,7 +9,7 @@ import type { ReturnListItem } from "@/features/returns/types";
 import { useReturnLabels } from "@/features/returns/labels";
 import { Link } from "@/i18n/navigation";
 import { useOrderReturnHistory } from "./order-return-history";
-import { getReturnAvailability } from "@/features/returns/eligibility";
+import { calculateReturnableQuantities } from "@/features/returns/eligibility";
 
 type CustomerReturn = ReturnListItem & {
   id: number;
@@ -216,62 +215,15 @@ type OrderReturnActionButtonProps = {
   order?: OrderDetail;
 };
 
-type ReturnAvailabilityState = {
-  orderId: number;
-  available: boolean;
-};
-
 export function OrderReturnActionButton({
   orderId,
   canRequestReturn,
   order,
 }: OrderReturnActionButtonProps) {
   const t = useTranslations("returns.orderStatus");
-  const [availability, setAvailability] =
-    useState<ReturnAvailabilityState | null>(null);
-
-  useEffect(() => {
-    if (!order || !canRequestReturn) {
-      return;
-    }
-
-    let mounted = true;
-
-    getReturnAvailability(order)
-      .then((quantities) => {
-        if (!mounted) {
-          return;
-        }
-
-        setAvailability({
-          orderId: order.id,
-          available: Object.values(quantities).some(
-            (quantity) => quantity > 0,
-          ),
-        });
-      })
-      .catch(() => {
-        if (!mounted) {
-          return;
-        }
-
-        setAvailability({
-          orderId: order.id,
-          available: false,
-        });
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, [order, canRequestReturn]);
-
-  const available = Boolean(
-    canRequestReturn &&
-      order &&
-      availability?.orderId === order.id &&
-      availability.available,
-  );
+  const history = useOrderReturnHistory();
+  const available = canRequestReturn && order && history?.availability &&
+    Object.values(calculateReturnableQuantities(order, history.availability)).some(quantity => quantity > 0);
 
   if (!available) {
     return null;

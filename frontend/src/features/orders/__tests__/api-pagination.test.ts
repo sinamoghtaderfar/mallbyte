@@ -7,7 +7,15 @@ import { getOrders } from "../api";
 let mock: MockAdapter;
 afterEach(() => mock?.restore());
 
-describe("customer order pagination contract", () => {
+describe("order pagination contract", () => {
+  it("sends a status filter together with the requested page", async () => {
+    mock = new MockAdapter(apiClient);
+    mock.onGet(API_ENDPOINTS.orders.orders, {
+      params: { page: 2, page_size: 20, status: "processing" },
+    }).reply(200, { count: 25 });
+    expect((await getOrders(2, "processing")).count).toBe(25);
+  });
+
   it("requests bounded pages and preserves the complete DRF pagination envelope", async () => {
     mock = new MockAdapter(apiClient);
     const envelope = {

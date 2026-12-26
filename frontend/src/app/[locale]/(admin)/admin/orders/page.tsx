@@ -2,8 +2,10 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
+import type { PaginatedResponse } from "@/types/api";
+import { Pagination } from "@/components/ui/pagination";
 import { getOrders } from "@/features/orders/api";
 import { useOrderStatusLabels } from "@/features/orders/labels";
 import type { OrderListItem } from "@/features/orders/types";
@@ -31,44 +33,35 @@ export default function AdminOrdersPage() {
   const t = useTranslations("fulfillment");
   const format = useFormat();
   const labels = useOrderStatusLabels();
-  const [orders, setOrders] = useState<OrderListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const pagination = useTranslations("common.pagination");
+  const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("all");
+  const [data, setData] = useState<PaginatedResponse<OrderListItem> | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-
     async function loadOrders() {
       try {
-        const result = await getOrders();
-
-        if (!cancelled) {
-          setOrders(result.results);
-        }
+        const result = await getOrders(page, filter === "all" ? undefined : filter);
+        if (!cancelled) setData(result);
       } catch (caughtError) {
-        if (!cancelled) {
-          setError(getApiErrorMessage(caughtError));
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+        if (!cancelled) setError(getApiErrorMessage(caughtError));
       }
     }
 
     void loadOrders();
+    return () => { cancelled = true; };
+  }, [page, filter]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  function changePage(next: number, status = filter) {
+    setError("");
+    setData(null);
+    setFilter(status);
+    setPage(next);
+  }
 
-  const filteredOrders = useMemo(() => {
-    if (filter === "all") return orders;
-
-    return orders.filter((order) => order.status === filter);
-  }, [orders, filter]);
+  const offset = (page - 1) * 20;
 
   return (
     <main className="grid gap-6">
@@ -84,7 +77,7 @@ export default function AdminOrdersPage() {
           <CardHeader title={t("orders.listTitle")} description={t("orders.listDescription")} />
           <label className="grid gap-1.5 text-sm font-medium text-foreground">
             {t("orders.statusFilter")}
-            <Select value={filter} onChange={(event) => setFilter(event.target.value)} className="w-52">
+            <Select value={filter} onChange={(event) => changePage(1, event.target.value)} className="w-52">
               <option value="all">{t("orders.allOrders")}</option>
               {ORDER_STATUSES.map((status) => (
                 <option key={status} value={status}>{labels.status(status)}</option>
@@ -93,14 +86,14 @@ export default function AdminOrdersPage() {
           </label>
         </div>
 
-        {isLoading ? (
+        {!data && !error ? (
           <div role="status" className="grid gap-2 border-t border-line p-5">
             <span className="sr-only">{t("orders.loading")}</span>
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
           </div>
-        ) : error ? (
+        ) : !data ? (
           <div className="border-t border-line p-5"><Notice tone="danger">{error}</Notice></div>
-        ) : filteredOrders.length === 0 ? (
+        ) : data.results.length === 0 ? (
           <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">{t("orders.empty")}</p>
         ) : (
           <div className="overflow-x-auto border-t border-line">
@@ -116,7 +109,7 @@ export default function AdminOrdersPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.map((order) => (
+                {data.results.map((order) => (
                   <tr key={order.id}>
                     <td className="font-mono text-[0.8125rem] font-semibold text-foreground"><Ltr>{order.order_number}</Ltr></td>
                     <td><StatusBadge status={order.status} label={labels.status(order.status)} /></td>
@@ -131,6 +124,21 @@ export default function AdminOrdersPage() {
               </tbody>
             </table>
           </div>
+        )}
+        {data && data.count > 0 && (
+          <Pagination
+            label={t("orders.listTitle")}
+            className="border-t border-line p-5"
+            summary={pagination("range", {
+              from: format.number(offset + 1),
+              to: format.number(offset + data.results.length),
+              total: format.number(data.count),
+            })}
+            canPrevious={Boolean(data.previous)}
+            canNext={Boolean(data.next)}
+            onPrevious={() => changePage(page - 1)}
+            onNext={() => changePage(page + 1)}
+          />
         )}
       </Card>
     </main>

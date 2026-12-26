@@ -70,45 +70,14 @@ describe("inventory api", () => {
     vi.clearAllMocks();
   });
 
-  it("loads every stock pagination page", async () => {
-    const firstStock = makeStock();
-
-    const secondStock = makeStock({
-      id: 2,
-      product: 20,
-      product_name: "Wireless Headphones",
-      product_sku: "MB-HEADPHONE-001",
-    });
-
-    mockedGet
-      .mockResolvedValueOnce({
-        data: {
-          count: 2,
-          next: "/api/inventory/stocks/?page=2",
-          previous: null,
-          results: [firstStock],
-        },
-      })
-      .mockResolvedValueOnce({
-        data: {
-          count: 2,
-          next: null,
-          previous: "/api/inventory/stocks/",
-          results: [secondStock],
-        },
-      });
-
-    await expect(getStocks()).resolves.toEqual([firstStock, secondStock]);
-
-    expect(mockedGet).toHaveBeenNthCalledWith(
-      1,
-      API_ENDPOINTS.inventory.stocks,
-    );
-
-    expect(mockedGet).toHaveBeenNthCalledWith(
-      2,
-      "/api/inventory/stocks/?page=2",
-    );
+  it("fetches one requested stock page without following next", async () => {
+    const data = {count: 82, next: "/next/", previous: "/prev/", results: [makeStock()]};
+    mockedGet.mockResolvedValueOnce({ data });
+    const signal = new AbortController().signal;
+    expect(await getStocks({ page: 3, search: "Keyboard", warehouse: 1 }, signal)).toEqual(data);
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.inventory.stocks,
+      { params: { page: 3, page_size: 20, search: "Keyboard", warehouse: 1 }, signal });
   });
 
   it("loads stock movement history", async () => {
@@ -123,10 +92,10 @@ describe("inventory api", () => {
       },
     });
 
-    await expect(getStockMovements()).resolves.toEqual([movement]);
+    await expect(getStockMovements()).resolves.toMatchObject({results: [movement], count: 1});
 
     expect(mockedGet).toHaveBeenCalledWith(
-      API_ENDPOINTS.inventory.stockMovements,
+      API_ENDPOINTS.inventory.stockMovements, {params: {page: 1, page_size: 20}, signal: undefined},
     );
   });
 

@@ -1,17 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+
 
 import { Ltr } from "@/components/ui/ltr";
 import {
   getOrderShipments,
-  type ShipmentDetail,
 } from "@/features/shipments/api";
 import { useShipmentLabels } from "@/features/shipments/labels";
 import { useFormat } from "@/i18n/use-format";
 
-import { getApiErrorMessage } from "@/lib/api/errors";
 
 type OrderShipmentTrackingProps = {
   orderId: number;
@@ -38,37 +37,9 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
   const tCommon = useTranslations("common");
   const format = useFormat();
   const labels = useShipmentLabels();
-  const [shipments, setShipments] = useState<ShipmentDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadShipments() {
-      try {
-        const data = await getOrderShipments(orderId);
-
-        if (!cancelled) {
-          setShipments(data);
-        }
-      } catch (caughtError) {
-        if (!cancelled) {
-          setError(getApiErrorMessage(caughtError));
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadShipments();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [orderId]);
+  const list = useServerPage(getOrderShipments, {order: orderId});
+  const shipments = list.data?.results ?? [];
+  const {loading: isLoading, error} = list;
 
   const notAvailable = tCommon("states.notAvailable");
   const formatDate = (value: string | null | undefined) =>
@@ -132,7 +103,7 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
         </h2>
 
         <p className="mt-1 text-sm text-muted">
-          {t("tracking.count", { count: shipments.length })}
+          {t("tracking.count", { count: list.data?.count ?? 0 })}
         </p>
       </div>
 
@@ -258,6 +229,7 @@ export function OrderShipmentTracking({ orderId }: OrderShipmentTrackingProps) {
           )}
         </article>
       ))}
+      <ListPager list={list} label={t("tracking.title")} />
     </section>
   );
 }
