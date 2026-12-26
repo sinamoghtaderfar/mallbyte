@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 
 from apps.analytics.permissions import CanViewSellerAnalytics
 from apps.analytics.seller_services import get_seller_analytics
+from apps.common.report_deadlines import bounded_report
 
 
 class SellerAnalyticsQuerySerializer(serializers.Serializer):
@@ -35,6 +36,7 @@ class SellerAnalyticsBaseView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
     dimension = "dashboard"
 
+    @bounded_report()
     def get(self, request):
         serializer = SellerAnalyticsQuerySerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
@@ -70,4 +72,6 @@ class SellerTimeSeriesView(SellerAnalyticsBaseView):
 
 
 class SellerProductsView(SellerAnalyticsBaseView):
+    # The seller UI fetches this bounded list alongside two reports.
+    reserve_report_slot = False
     dimension = "products"

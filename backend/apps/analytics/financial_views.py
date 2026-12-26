@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from apps.analytics.financial import get_financial_cashflow
 from apps.analytics.permissions import CanViewPlatformAnalytics
+from apps.common.report_deadlines import bounded_report
 
 
 class FinancialAnalyticsQuerySerializer(serializers.Serializer):
@@ -55,6 +56,7 @@ class FinancialAnalyticsView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = FinancialAnalyticsQuerySerializer(
             data=request.query_params,

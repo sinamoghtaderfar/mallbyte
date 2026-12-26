@@ -79,6 +79,52 @@ GET `/healthz/` is an intentionally minimal unauthenticated liveness endpoint. I
 - Set alerts for elevated 5xx, worker failures, expired TLS certificates and storage usage.
 - Before launch, complete the separate MFA and security review for privileged accounts.
 
+## Synchronous report protection
+
+Only the decorated GET handlers for analytics, reconciliation, balances,
+statements and settlement alerts use these PostgreSQL limits. Set positive
+integer environment values on the web service and restart workers to change
+them. No change to connection JIT, DNS resolution, upstream retries or worker
+counts is needed.
+
+| Setting | Default | Scope |
+| --- | ---: | --- |
+| REPORT_READ_MS | 12000 | Interactive report generation, below the 15 s API client |
+| REPORT_EXPORT_MS | 45000 | Synchronous report CSV generation, below 60 s settlement downloads |
+| REPORT_LOCK_MS | 2000 | Each lock wait within the remaining SQL budget |
+| REPORT_SLOTS | 2 | Concurrent heavy reports per database, 1 or 2 for three sync workers |
+
+Keep lock ≤ read < 15000 ms, read ≤ export < 55000 ms. Gunicorn's 60 s
+worker timeout and the gateway's 65 s upstream read timeout remain backstops.
+Use an export-aware client for CSV and the scheduled report path for long
+analytics exports. The existing Celery hard limit (1800 s) is independent.
+Checkout, captures, refunds, payouts, scheduling and other writes retain their
+existing transaction and retry rules. No automatic replay is introduced.
+
+After authentication and permissions, heavy reads try a transaction advisory
+lock without queuing. The seller products list requested alongside two reports
+uses the deadline only. Saturation returns HTTP 503 with code `report_busy`.
+PostgreSQL cancellation, lock timeout or exhaustion of the shared handler
+budget returns HTTP 503 with code `report_timeout`. Both include a localized
+detail. Discard failed results. Request a shorter period or retry the read
+later. Keep export deadlines above expected workloads and below infrastructure
+limits. The expensive refund evidence and payment export paths still need
+PERF-02 and PERF-03 after #36. A slow report may now fail visibly.
+
+Before each Django SQL execution, transaction-local timeouts shrink to the
+remaining budget, preserving stricter existing limits. Errors unwind the
+atomic block before a response is created. Success restores previous values.
+Slots release when the enclosing transaction ends. Streaming report rows
+are staged before sending HTTP 200, spilling past 1 MiB to private temporary
+storage. Monitor temporary disk space, report 503s, worker saturation and
+pg_stat_activity. Roll back the web change as a unit if needed.
+
+The budget starts inside the handler. Queueing, authentication, Python CPU
+between checks, database driver fetches, rendering and delivery have no
+end-to-end timer here. A disconnect does not reliably cancel WSGI work.
+Admission control limits concurrent heavy computation, but cannot reserve
+a worker during authentication or guarantee a storefront latency bound.
+
 ## Production runtime hardening
 
 - Docker liveness probes on `/healthz/` are intentionally exempt from HTTP-to-HTTPS redirects; all other routes remain HTTPS-only.
