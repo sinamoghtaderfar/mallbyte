@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { page } from "@/test/page";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -120,12 +121,12 @@ function makeShipmentDetail(
 describe("AdminShipmentsList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockedGetShipments.mockResolvedValue([]);
+    mockedGetShipments.mockResolvedValue(page([]));
     mockedGetEligibleShipmentOrders.mockResolvedValue({ count: 0, next: null, previous: null, results: [] });
   });
 
   it("renders shipment summaries, eligible orders, and existing shipments", async () => {
-    mockedGetShipments.mockResolvedValue([
+    mockedGetShipments.mockResolvedValue({ ...page([
       makeShipment(),
       makeShipment({
         id: 2,
@@ -141,7 +142,7 @@ describe("AdminShipmentsList", () => {
         status: "delivered",
         status_display: "Delivered",
       }),
-    ]);
+    ]), count: 13, summary: { records: 13, pending: 1, in_transit: 1, delivered: 11 } });
     mockedGetEligibleShipmentOrders.mockResolvedValue({ count: 1, next: null, previous: null, results: [makeEligibleOrder()] });
 
     render(<AdminShipmentsList />);
@@ -154,15 +155,16 @@ describe("AdminShipmentsList", () => {
     expect(screen.getByText("SHP-20260917-BBB222")).toBeInTheDocument();
     expect(screen.getByText("SHP-20260917-CCC333")).toBeInTheDocument();
 
-    expect(screen.getByText("Total shipments").parentElement).toHaveTextContent(
-      "3",
+    const summary = within(screen.getByLabelText("Shipment summary"));
+    expect(summary.getByText("Total shipments").parentElement).toHaveTextContent(
+      "13",
     );
-    expect(screen.getAllByText("Pending")[0].parentElement).toHaveTextContent(
+    expect(summary.getByText("Pending").parentElement).toHaveTextContent(
       "1",
     );
-    expect(screen.getByText("In transit").parentElement).toHaveTextContent("1");
-    expect(screen.getAllByText("Delivered")[0].parentElement).toHaveTextContent(
-      "1",
+    expect(summary.getByText("In transit").parentElement).toHaveTextContent("1");
+    expect(summary.getByText("Delivered").parentElement).toHaveTextContent(
+      "11",
     );
 
     expect(screen.getAllByRole("link", { name: "Manage" })[0]).toHaveAttribute(
@@ -184,8 +186,8 @@ describe("AdminShipmentsList", () => {
     });
 
     mockedGetShipments
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([createdShipment]);
+      .mockResolvedValueOnce(page([]))
+      .mockResolvedValueOnce(page([createdShipment]));
     mockedGetEligibleShipmentOrders
       .mockResolvedValueOnce({ count: 1, next: null, previous: null, results: [eligibleOrder] })
       .mockResolvedValueOnce({ count: 0, next: null, previous: null, results: [] });
@@ -227,7 +229,7 @@ describe("AdminShipmentsList", () => {
   it("filters the shipment list by status", async () => {
     const user = userEvent.setup();
 
-    mockedGetShipments.mockResolvedValue([
+    mockedGetShipments.mockResolvedValue(page([
       makeShipment({
         id: 1,
         shipment_number: "SHP-PENDING",
@@ -240,7 +242,7 @@ describe("AdminShipmentsList", () => {
         status: "delivered",
         status_display: "Delivered",
       }),
-    ]);
+    ]));
 
     render(<AdminShipmentsList />);
 
@@ -250,7 +252,9 @@ describe("AdminShipmentsList", () => {
     const selects = screen.getAllByRole("combobox");
     const statusSelect = selects[1];
 
+    mockedGetShipments.mockResolvedValueOnce(page([makeShipment({status: "delivered", shipment_number: "SHP-DELIVERED"})]));
     await user.selectOptions(statusSelect, "delivered");
+    expect(mockedGetShipments).toHaveBeenLastCalledWith({ status: "delivered", page: 1, summary: 1 }, expect.any(AbortSignal));
 
     expect(screen.queryByText("SHP-PENDING")).not.toBeInTheDocument();
     expect(screen.getByText("SHP-DELIVERED")).toBeInTheDocument();
@@ -337,7 +341,7 @@ describe("AdminShipmentsList", () => {
   });
 
   it("retries a failed later eligible page while keeping existing shipments usable", async () => {
-    mockedGetShipments.mockResolvedValue([makeShipment()]);
+    mockedGetShipments.mockResolvedValue(page([makeShipment()]));
     mockedGetEligibleShipmentOrders.mockResolvedValueOnce(firstPage).mockRejectedValueOnce(new Error("Eligible page failed")).mockResolvedValueOnce(lastPage);
     render(<AdminShipmentsList />);
     await screen.findByText("ELIGIBLE-1");

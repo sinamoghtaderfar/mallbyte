@@ -6,22 +6,22 @@ import { useAuthStore } from "@/features/auth/auth-store";
 import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import { getSessionGeneration, isCurrentSession, subscribeToSessionInvalidation } from "@/lib/auth/session-storage";
-import { getReturnsPage } from "../api";
+import { type Availability, getReturnsPage } from "../api";
 import type { ReturnListItem } from "../types";
 
-type History = { returns: ReturnListItem[]; count: number; complete: boolean; loading: boolean; error: string; attempted: boolean };
+type History = { availability?: Availability | null; returns: ReturnListItem[]; count: number; complete: boolean; loading: boolean; error: string; attempted: boolean };
 type SharedHistory = History & { ensureLoaded: () => void };
 const initial: History = { returns: [], count: 0, complete: false, loading: false, error: "", attempted: false };
 const Context = createContext<SharedHistory | null>(null);
 
 /** One history query per order page, with explicit bounded continuation. */
-export function OrderReturnHistory({ children }: { children: ReactNode }) {
+export function OrderReturnHistory({ children, order }: { children: ReactNode; order?: number }) {
   const userId = useAuthStore((state) => state.user?.id);
   const authenticated = useAuthStore((state) => state.isAuthenticated);
-  return <HistoryProvider key={`${userId}:${authenticated}:${getSessionGeneration()}`}>{children}</HistoryProvider>;
+  return <HistoryProvider order={order} key={`${userId}:${authenticated}:${getSessionGeneration()}:${order ?? "all"}`}>{children}</HistoryProvider>;
 }
 
-function HistoryProvider({ children }: { children: ReactNode }) {
+function HistoryProvider({ children, order }: { children: ReactNode; order?: number }) {
   const t = useTranslations("returns.history");
   const format = useFormat();
   const [history, setHistory] = useState<History>(initial);
@@ -41,12 +41,14 @@ function HistoryProvider({ children }: { children: ReactNode }) {
     publish({ ...snapshot.current, loading: true, error: "", attempted: true });
     const operation = (async () => {
       try {
-        const result = await getReturnsPage(page, abort.signal);
+        const result = order === undefined
+          ? await getReturnsPage(page, abort.signal)
+          : await getReturnsPage(page, abort.signal, order);
         if (request.current !== id || !isCurrentSession(session)) return;
         const rows = new Map(snapshot.current.returns.map((item) => [item.id, item]));
         result.results.forEach((item) => rows.set(item.id, item));
         nextPage.current = result.next ? page + 1 : null;
-        publish({ returns: [...rows.values()], count: result.count, complete: !result.next, loading: false, error: "", attempted: true });
+        publish({ availability: result.availability, returns: [...rows.values()], count: result.count, complete: !result.next, loading: false, error: "", attempted: true });
       } catch (reason) {
         if (request.current === id && isCurrentSession(session)) publish({ ...snapshot.current, loading: false, error: getApiErrorMessage(reason) });
       } finally {
@@ -54,7 +56,7 @@ function HistoryProvider({ children }: { children: ReactNode }) {
       }
     })();
     pending.current = operation;
-  }, [publish]);
+  }, [publish, order]);
   const ensureLoaded = useCallback(() => {
     if (!snapshot.current.attempted) loadPage();
   }, [loadPage]);

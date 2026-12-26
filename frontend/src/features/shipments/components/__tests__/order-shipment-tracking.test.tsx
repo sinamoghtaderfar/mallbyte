@@ -1,3 +1,4 @@
+import { page } from "@/test/page";
 import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -75,7 +76,7 @@ describe("OrderShipmentTracking", () => {
   });
 
   it("shows the seller, tracking number, carrier and events", async () => {
-    mockedGetOrderShipments.mockResolvedValue([makeShipment()]);
+    mockedGetOrderShipments.mockResolvedValue(page([makeShipment()]));
 
     render(<OrderShipmentTracking orderId={9} />);
 
@@ -99,11 +100,11 @@ describe("OrderShipmentTracking", () => {
 
     expect(screen.getByText("Package prepared")).toBeInTheDocument();
 
-    expect(mockedGetOrderShipments).toHaveBeenCalledWith(9);
+    expect(mockedGetOrderShipments).toHaveBeenCalledWith({ order: 9, page: 1 }, expect.any(AbortSignal));
   });
 
   it("shows two separate shipments for two sellers", async () => {
-    mockedGetOrderShipments.mockResolvedValue([
+    mockedGetOrderShipments.mockResolvedValue(page([
       makeShipment(),
 
       makeShipment({
@@ -117,7 +118,7 @@ describe("OrderShipmentTracking", () => {
         tracking_url: "https://tracking.example.com/DHL-999",
         events: [],
       }),
-    ]);
+    ]));
 
     render(<OrderShipmentTracking orderId={9} />);
 
@@ -133,7 +134,7 @@ describe("OrderShipmentTracking", () => {
   });
 
   it("shows an empty state when no shipment exists", async () => {
-    mockedGetOrderShipments.mockResolvedValue([]);
+    mockedGetOrderShipments.mockResolvedValue(page([]));
 
     render(<OrderShipmentTracking orderId={9} />);
 
@@ -143,7 +144,7 @@ describe("OrderShipmentTracking", () => {
   });
 
   it("shows delivered shipment information", async () => {
-    mockedGetOrderShipments.mockResolvedValue([
+    mockedGetOrderShipments.mockResolvedValue(page([
       makeShipment({
         status: "delivered",
         status_display: "Delivered",
@@ -161,7 +162,7 @@ describe("OrderShipmentTracking", () => {
           },
         ],
       }),
-    ]);
+    ]));
 
     render(<OrderShipmentTracking orderId={9} />);
 
@@ -173,7 +174,7 @@ describe("OrderShipmentTracking", () => {
   });
 
   it("renders Persian labels with an RTL transition and isolated tracking number", async () => {
-    mockedGetOrderShipments.mockResolvedValue([makeShipment()]);
+    mockedGetOrderShipments.mockResolvedValue(page([makeShipment()]));
     const wrapper = ({ children }: { children: ReactNode }) => (
       <NextIntlClientProvider locale="fa" messages={{ common: faCommon, shipping: faShipping }} onError={(error) => { throw error; }}>
         {children}

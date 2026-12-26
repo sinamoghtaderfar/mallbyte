@@ -1,3 +1,4 @@
+import { page } from "@/test/page";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -194,11 +195,11 @@ describe("AdminInventoryList", () => {
       is_superuser: false,
     };
 
-    mockedGetWarehouses.mockResolvedValue([makeWarehouse()]);
+    mockedGetWarehouses.mockResolvedValue(page([makeWarehouse()]));
 
-    mockedGetStocks.mockResolvedValue([makeStock()]);
+    mockedGetStocks.mockResolvedValue(stockPage([makeStock()]));
 
-    mockedGetStockMovements.mockResolvedValue([]);
+    mockedGetStockMovements.mockResolvedValue(page([]));
 
     // Default user: Inventory Manager.
     mockedGetMyPermissions.mockResolvedValue({
@@ -248,16 +249,16 @@ describe("AdminInventoryList", () => {
   it("refetches stock and movements after an adjustment", async () => {
     const user = userEvent.setup();
 
-    mockedGetStocks.mockResolvedValueOnce([makeStock()]).mockResolvedValueOnce([
+    mockedGetStocks.mockResolvedValueOnce(stockPage([makeStock()])).mockResolvedValueOnce(stockPage([
       makeStock({
         quantity: 23,
         available_quantity: 23,
       }),
-    ]);
+    ]));
 
     mockedGetStockMovements
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([makeMovement()]);
+      .mockResolvedValueOnce(page([]))
+      .mockResolvedValueOnce(page([makeMovement()]));
 
     render(<AdminInventoryList />);
 
@@ -355,3 +356,7 @@ describe("AdminInventoryList", () => {
     ).toBeInTheDocument();
   });
 });
+function stockPage(results: StockListItem[]) {
+  const total = results[0].quantity;
+  return { ...page(results), summary: {records: 1, total, available: total, reserved: 0, low: 0} };
+}

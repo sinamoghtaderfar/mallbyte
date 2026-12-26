@@ -547,3 +547,19 @@ class StockAPIHardeningTests(APITestCase):
         )
 
         self.assert_original_stock()
+
+    def test_summary_is_global_and_pages_are_stable(self):
+        other = Stock.objects.create(product=self.product, warehouse=self.branch, quantity=18,
+                                     reserved_quantity=15, low_stock_threshold=5)
+        ids = []
+        for page in [1, 2]:
+            response = self.client.get(STOCKS_URL, {"summary": "1", "page_size": 1, "ordering": "quantity", "page": page})
+            self.assertEqual(response.data["count"], 2)
+            ids.append(response.data["results"][0]["id"])
+            self.assertEqual(response.data["summary"], {"total": 36, "reserved": 17, "available": 19, "low": 1, "records": 2})
+        self.assertEqual(ids, [self.stock.pk, other.pk])
+        result = self.client.get(STOCKS_URL, {"search": "BRANCH", "low_stock": "true", "summary": "1"})
+        self.assertEqual(result.data["count"], 1)
+        self.assertEqual(result.data["summary"]["records"], 2)
+        self.authenticate(self.seller)
+        self.assertEqual(self.client.get(STOCKS_URL, {"summary": "1"}).status_code, 403)

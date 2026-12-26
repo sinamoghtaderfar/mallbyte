@@ -22,9 +22,9 @@ export async function getOrders(page = 1, status?: string) {
   return response.data;
 }
 
-export async function getOrder(orderId: string) {
+export async function getOrder(orderId: string, signal?: AbortSignal) {
   const response = await apiClient.get<OrderDetail>(
-    `${API_ENDPOINTS.orders.orders}${orderId}/`,
+    `${API_ENDPOINTS.orders.orders}${orderId}/`, { signal },
   );
 
   return response.data;

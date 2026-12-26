@@ -6,12 +6,6 @@ import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/layout/site-shell";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { AccessDenied } from "@/features/auth/components/access-denied";
-import {
-  getStocks,
-  getWarehouses,
-  type StockListItem,
-  type WarehouseListItem,
-} from "@/features/inventory/api";
 import { StockTransfersPanel } from "@/features/inventory/components/stock-transfers-panel";
 import { getMyPermissions } from "@/features/rbac/api";
 import { getApiErrorMessage } from "@/lib/api/errors";
@@ -21,8 +15,7 @@ type AccessResult =
       userId: number;
       isSuperuser: boolean;
       status: "granted";
-      stocks: StockListItem[];
-      warehouses: WarehouseListItem[];
+      permissions: string[];
       error: "";
     }
   | {
@@ -60,12 +53,6 @@ export default function WarehouseTransfersPage() {
 
   const error = currentResult?.error ?? "";
 
-  const stocks =
-    currentResult?.status === "granted" ? currentResult.stocks : [];
-
-  const warehouses =
-    currentResult?.status === "granted" ? currentResult.warehouses : [];
-
   useEffect(() => {
     if (!bootstrapped || authLoading || !authenticated || userId == null) {
       return;
@@ -96,19 +83,11 @@ export default function WarehouseTransfersPage() {
           return;
         }
 
-        const [stockData, warehouseData] = await Promise.all([
-          getStocks(),
-          getWarehouses(),
-        ]);
-
-        if (cancelled) return;
-
         setAccessResult({
           userId: requestedUserId,
           isSuperuser: requestedIsSuperuser,
           status: "granted",
-          stocks: stockData,
-          warehouses: warehouseData,
+          permissions: myPermissions.permissions,
           error: "",
         });
       } catch (caughtError) {
@@ -129,32 +108,6 @@ export default function WarehouseTransfersPage() {
       cancelled = true;
     };
   }, [authenticated, bootstrapped, authLoading, userId, isSuperuser]);
-
-  async function refreshInventory() {
-    if (!authenticated || userId == null || access !== "granted") {
-      return;
-    }
-
-    const requestedUserId = userId;
-    const requestedIsSuperuser = isSuperuser;
-
-    const stockData = await getStocks();
-
-    setAccessResult((previous) => {
-      if (
-        previous?.status !== "granted" ||
-        previous.userId !== requestedUserId ||
-        previous.isSuperuser !== requestedIsSuperuser
-      ) {
-        return previous;
-      }
-
-      return {
-        ...previous,
-        stocks: stockData,
-      };
-    });
-  }
 
   return (
     <SiteShell>
@@ -196,9 +149,7 @@ export default function WarehouseTransfersPage() {
 
           <StockTransfersPanel
             key={`${userId}-${isSuperuser}`}
-            stocks={stocks}
-            warehouses={warehouses}
-            onInventoryChanged={refreshInventory}
+            permissions={currentResult?.status === "granted" ? currentResult.permissions : []}
           />
         </main>
       )}

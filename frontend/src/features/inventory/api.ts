@@ -1,4 +1,4 @@
-import type { AxiosResponse } from "axios";
+import { listPage, type ListParams } from "@/lib/api/list-page";
 
 import { apiClient } from "@/lib/api/client";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
@@ -161,40 +161,12 @@ export type CreateStockMovementPayload = {
   notes?: string;
 };
 
-type PaginatedResponse<T> = {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: T[];
-};
+type StockSummary = { records: number; total: number; available: number; reserved: number; low: number };
 
-async function getAllPages<T>(url: string): Promise<T[]> {
-  const items: T[] = [];
-  let nextUrl: string | null = url;
-
-  while (nextUrl !== null) {
-    const requestUrl: string = nextUrl;
-
-    const response: AxiosResponse<T[] | PaginatedResponse<T>> =
-      await apiClient.get<T[] | PaginatedResponse<T>>(requestUrl);
-
-    if (Array.isArray(response.data)) {
-      items.push(...response.data);
-      break;
-    }
-
-    items.push(...response.data.results);
-    nextUrl = response.data.next;
-  }
-
-  return items;
+export function getWarehouses(params?: ListParams, signal?: AbortSignal) {
+  return listPage<WarehouseListItem>(API_ENDPOINTS.inventory.activeWarehouses, params, signal);
 }
 
-export async function getWarehouses() {
-  return getAllPages<WarehouseListItem>(
-    API_ENDPOINTS.inventory.activeWarehouses,
-  );
-}
 export async function getMyWarehouseIds(): Promise<number[]> {
   const response = await apiClient.get<{
     warehouse_ids: number[];
@@ -202,14 +174,12 @@ export async function getMyWarehouseIds(): Promise<number[]> {
 
   return response.data.warehouse_ids;
 }
-export async function getStocks() {
-  return getAllPages<StockListItem>(API_ENDPOINTS.inventory.stocks);
+export function getStocks(params?: ListParams, signal?: AbortSignal) {
+  return listPage<StockListItem, StockSummary>(API_ENDPOINTS.inventory.stocks, params, signal);
 }
 
-export async function getStockMovements() {
-  return getAllPages<StockMovementListItem>(
-    API_ENDPOINTS.inventory.stockMovements,
-  );
+export function getStockMovements(params?: ListParams, signal?: AbortSignal) {
+  return listPage<StockMovementListItem>(API_ENDPOINTS.inventory.stockMovements, params, signal);
 }
 
 export async function createStockMovement(payload: CreateStockMovementPayload) {
@@ -221,10 +191,8 @@ export async function createStockMovement(payload: CreateStockMovementPayload) {
   return response.data;
 }
 
-export async function getStockTransfers() {
-  return getAllPages<StockTransferListItem>(
-    API_ENDPOINTS.inventory.stockTransfers,
-  );
+export function getStockTransfers(params?: ListParams, signal?: AbortSignal) {
+  return listPage<StockTransferListItem>(API_ENDPOINTS.inventory.stockTransfers, params, signal);
 }
 
 export async function createStockTransfer(payload: CreateStockTransferPayload) {
