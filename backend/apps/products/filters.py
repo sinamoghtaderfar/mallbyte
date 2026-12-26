@@ -6,7 +6,7 @@ from django_filters import rest_framework as filters
 
 from apps.inventory.models import Stock
 from apps.localization.models import TranslationStatus
-from apps.localization.search import SearchFold, fold_search_text
+from apps.localization.search import fold_search_text
 
 from .models import Brand, Category, Product, ProductTranslation
 
@@ -83,19 +83,17 @@ class ProductFilter(filters.FilterSet):
     def filter_search(self, queryset, name, value):
         """Folded substring search over the original text and every published translation.
 
-        Each branch is an independent subquery, so each can use its own expression
-        index; the catalog query itself only probes the resulting id sets.
+        Each branch is an independent subquery over stored text. The outer
+        queryset enforces visibility and counts each product only once.
         """
         term = fold_search_text(value)
         if not term:
             return queryset
-        own_text = Product.objects.alias(
-            _search_name=SearchFold("name"), _search_sku=SearchFold("sku"),
-        ).filter(
-            Q(_search_name__contains=term) | Q(description_folded__contains=term) | Q(_search_sku__contains=term)
-        ).values("pk")
-        brands = Brand.objects.alias(_search_name=SearchFold("name")).filter(_search_name__contains=term).values("pk")
-        translations = ProductTranslation.objects.filter(status=TranslationStatus.PUBLISHED).alias(
-            _search_name=SearchFold("name"),
-        ).filter(Q(_search_name__contains=term) | Q(description_folded__contains=term)).values("product_id")
-        return queryset.filter(Q(pk__in=own_text) | Q(brand_id__in=brands) | Q(pk__in=translations))
+        own_text = Product.objects.filter(
+            Q(name_folded__contains=term) | Q(description_folded__contains=term) | Q(sku_folded__contains=term)
+        ).order_by().values("pk")
+        brands = Product.objects.filter(brand__name_folded__contains=term).order_by().values("pk")
+        translations = ProductTranslation.objects.filter(status=TranslationStatus.PUBLISHED).filter(
+            Q(name_folded__contains=term) | Q(description_folded__contains=term)
+        ).order_by().values("product_id")
+        return queryset.filter(pk__in=own_text.union(brands, translations))
