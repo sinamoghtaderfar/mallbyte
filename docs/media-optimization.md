@@ -76,7 +76,7 @@ Then set `UPLOAD_LIMITS_ENABLED=true` for the web service and deploy it. The cou
 
 **What remains.** The limits bound the work of one account in an hour. They do not bound the work of one moment.
 
-- One account can still occupy all web workers for most of a minute. Its requests wait for each other on its database lock, and each waiting request holds a worker. On 27 December 2026 one account uploaded over four connections without a pause while a customer read the catalog. With ordinary photos the customer's median wait fell from about 380 ms without limits to about 180 ms with them. With 16-megapixel WebP images it was more than 3 seconds in the first minute either way, because 20 of those take about 46 seconds to check.
+- One account can still occupy all web workers for most of a minute. Its requests wait for each other on its database lock, and each waiting request holds a worker. On 27 December 2026 one account uploaded over four connections without a pause while a customer read the catalog. With ordinary photos the customer's median wait fell from about 380 ms without limits to about 180 ms with them. With 16-megapixel WebP images it was more than 3 seconds in the first minute either way, because the web service needs 41 to 44 seconds for 20 of those.
 - Several accounts can make all workers decode large images at once. Each worker then needs the [memory for decoding](#admission-of-new-uploads). One request with twelve 16-megapixel WebP images took 23 seconds, and up to 47 seconds when three workers did the same. Gunicorn stops a worker after 60 seconds.
 - An import of 1,000 rows occupied a worker for 37 seconds.
 - A refused request has already been received and parsed, up to 15 MiB. The gateway does not limit the number of requests.
