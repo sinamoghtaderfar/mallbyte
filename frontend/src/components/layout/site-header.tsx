@@ -16,6 +16,7 @@ import { NotificationBell } from "@/features/notifications/components/notificati
 import { CmsNavLinks } from "@/features/content/components/cms-nav-links";
 import { getMyPermissions } from "@/features/rbac/api";
 import { getApiErrorMessage } from "@/lib/api/errors";
+import { useFrameVersion, useOpenOnPage } from "./use-frame-state";
 
 const commonLinks = [
   { href: "/", labelKey: "home" },
@@ -58,7 +59,8 @@ export function SiteHeader() {
   const authenticated = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.isBootstrapped);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useOpenOnPage();
+  const frameVersion = useFrameVersion();
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState("");
   const [access, setAccess] = useState<Access | null>(null);
@@ -79,7 +81,7 @@ export function SiteHeader() {
       })
       .catch(() => { if (active) setAccess({ userId: current, finance: false, cms: false }); });
     return () => { active = false; };
-  }, [authenticated, bootstrapped, userId]);
+  }, [authenticated, bootstrapped, frameVersion, userId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -90,7 +92,7 @@ export function SiteHeader() {
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [mobileOpen]);
+  }, [mobileOpen, setMobileOpen]);
 
   const workspaceLinks = [
     ...(authenticated && isSellerUser(user) ? [{ href: "/seller/dashboard", label: t("workspaceLinks.seller") }] : []),
@@ -141,7 +143,7 @@ export function SiteHeader() {
         </> : bootstrapped ? <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}>{signIn}</Link>
           // Nothing is known about the visitor yet: only keep the place, so the controls beside it stay where they are.
           : <span aria-hidden="true" className={buttonStyles({ variant: "primary", size: "small", className: "invisible ms-1 rounded-full px-4" })}>{signIn}</span>}
-        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen((v) => !v)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
+        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen(!mobileOpen)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
       </div>
     </div>
     <div className="hidden lg:block">

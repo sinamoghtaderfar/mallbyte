@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import { useFormat } from "@/i18n/use-format";
+import { useFrameVersion } from "@/components/layout/use-frame-state";
 import { workspaceFor } from "@/components/layout/workspace-nav";
 import { Brand } from "@/components/layout/brand";
 import { useEffect, useState } from "react";
@@ -23,13 +24,14 @@ export function CmsFooter() {
   const format = useFormat();
   const year = format.number(new Date().getFullYear(), { useGrouping: false });
   const [items, setItems] = useState<NavigationItem[]>([]);
+  const frameVersion = useFrameVersion();
   useEffect(() => {
     let active = true;
     void fetchPublicNavigation("footer")
       .then((menus) => { if (active) setItems(publicNavigationItems(menus)); })
       .catch(() => { /* Keep the static fallback footer on public API failures. */ });
     return () => { active = false; };
-  }, []);
+  }, [frameVersion]);
   const fallback = [{ id: -1, label: t("fallback.products"), url: "/products", open_in_new_tab: false }, { id: -2, label: t("fallback.faq"), url: "/faq", open_in_new_tab: false }, { id: -3, label: t("fallback.support"), url: "/support", open_in_new_tab: false }];
   const links = items.length ? items : fallback;
   const pathname = usePathname() ?? "";

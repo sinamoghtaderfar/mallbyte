@@ -8,6 +8,7 @@ It covers:
 - Email OTP -> privileged MFA enrollment -> TOTP -> one-time recovery-code display
 - Existing privileged account recovery-code login
 - Cumulative layout shift of cart, checkout, profile, orders and the workspace start pages while they load, on a phone and a desktop, in English and Persian
+- The shared page frame while the pages of one area change: the same header and footer, no repeated request, closed menus, the scroll position, a sign-out in another tab and a sign-in with another account
 
 These checks test the browser integration contract only. They do **not** test Django's OTP delivery, database transactions, real payments, email provider, Celery, or staging infrastructure. Those require a seeded, isolated end-to-end environment and separate live-service tests.
 

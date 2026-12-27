@@ -4,6 +4,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 
+import { countChange } from "@/lib/api/changes";
 import { API_ENDPOINTS } from "@/lib/api/endpoints";
 import { apiLocale } from "@/lib/api/localization";
 import { getPublicApiBaseUrl } from "@/lib/api/origin";
@@ -118,6 +119,7 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => {
+    countChange(response.config);
     assertCurrentSession(
       (response.config as SessionRequest)._sessionGeneration!,
     );
@@ -126,6 +128,7 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const request = error.config as SessionRequest | undefined;
     if (!request) return Promise.reject(error);
+    countChange(request);
     assertCurrentSession(request._sessionGeneration!);
 
     if (

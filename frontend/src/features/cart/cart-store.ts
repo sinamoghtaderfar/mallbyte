@@ -21,6 +21,7 @@ type CartState = {
   setCart: (cart: Cart | null) => void;
   clearCartState: () => void;
   loadCart: () => Promise<void>;
+  refreshCart: () => Promise<void>;
   addProduct: (payload: AddToCartPayload) => Promise<void>;
   updateItem: (id: number, payload: UpdateCartItemPayload) => Promise<void>;
   removeItem: (id: number) => Promise<void>;
@@ -120,6 +121,26 @@ export const useCartStore = create<CartState>((set) => {
           set({ needsReload: true });
           throw error;
         }
+      }
+    },
+    // Follow changes from elsewhere, for the header. A request or change of the page goes first,
+    // and a failure leaves the known cart usable: nobody asked for this request.
+    refreshCart: async () => {
+      const reset = resetVersion;
+      const session = getSessionGeneration();
+      const version = revision;
+      const read = readVersion;
+      try {
+        const cart = await api.getCart();
+        if (
+          reset === resetVersion &&
+          version === revision &&
+          read === readVersion &&
+          isCurrentSession(session)
+        )
+          publish(cart);
+      } catch {
+        /* The next return to the tab asks again. */
       }
     },
     addProduct: (payload) => mutate(() => api.addToCart(payload)),
