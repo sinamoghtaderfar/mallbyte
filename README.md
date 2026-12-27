@@ -71,6 +71,7 @@ Each application owns its dependencies and image build context. Run service-spec
 | `FRONTEND_PORT`, `API_PORT` | Default to `3000` and `8000`. Compose derives published ports, browser URLs and the allowed CORS origin from these values. Match SSH forwarding to any overrides. |
 | `NEXT_PUBLIC_API_BASE_URL` | Browser-reachable Django origin. Compose sets this to `http://localhost:<API_PORT>`. Production images embed their public HTTPS origin at build time. |
 | `INTERNAL_API_BASE_URL` | Runtime origin for server-rendered CMS reads. Local containers use `http://web:8000`. Outside Compose it falls back to the public origin. |
+| `UPLOAD_LIMITS_ENABLED` | `false`. When it is on, one account can upload 20 images a minute, 200 images, 30 support attachments and 6 product imports an hour, and a product can have 12 images. Five more settings change these numbers. [Upload limits](docs/media-optimization.md#upload-limits) |
 | Mail and authentication | Root Compose uses the 120-second default. The separate backend Docker example sets 300 seconds. Local OTP mail goes to the Django console backend. Follow `docker compose logs -f web` privately while signing in. The API enforces roles and privileged MFA and issues an HttpOnly refresh cookie under `/api/auth/`. |
 | Redis | Database 0 carries the broker, 1 the Django cache and 2 task results. Services use Compose DNS; database and cache access are available through `docker compose exec`. |
 

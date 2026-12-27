@@ -8,6 +8,8 @@ Authenticated profile updates at `PATCH /api/auth/profile/` accept `avatar` for 
 
 For `POST /api/support/tickets/{id}/attachments/` and `POST /api/returns/requests/{id}/attachments/`, submit multipart `file`. JPEG and PNG evidence uses the same size, dimension, single-frame and JPEG structure limits, and its original bytes are kept. PDF and plain UTF-8 text remain available. A successful upload returns 201 with an authorized download link. An invalid file returns 400 against the field. No public media URL is issued. Missing credentials and unrelated records retain the endpoint's existing denials.
 
+With the [upload limits](../../docs/media-optimization.md#upload-limits) on, every route that takes files can also return 429, with a translated `detail` and `Retry-After` in seconds. A request with more files than a limit allows returns 400 with `detail`. An image for a product that is full returns 400 with `images`. `CORS_EXPOSE_HEADERS` does not list `Retry-After`, so a browser on another origin cannot read it, and the text names the minutes. Return evidence has its own limit and returns 429 with the text of the framework.
+
 ## Original schema repair
 
 The initial schema command on the quality branch reported 514 warnings (210
