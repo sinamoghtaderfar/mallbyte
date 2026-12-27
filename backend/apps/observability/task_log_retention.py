@@ -6,11 +6,11 @@ of the approved policy. Deletion is off until OBSERVABILITY_TASK_LOG_RETENTION_E
 """
 import logging
 import math
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import connection, transaction
+from django.db import Error, connection, transaction
 from django.db.models import Count, Min, Q
 from django.utils import timezone
 
@@ -65,7 +65,15 @@ def single_run():
     try:
         with session.cursor() as cursor:
             cursor.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_KEY])
-            yield cursor.fetchone()[0]
+            alone = cursor.fetchone()[0]
+            try:
+                yield alone
+            finally:
+                if alone:
+                    # PostgreSQL ends a closed session a moment later, and until then the next run would find the lock.
+                    # A session that is gone holds none.
+                    with suppress(Error):
+                        cursor.execute("SELECT pg_advisory_unlock(%s)", [LOCK_KEY])
     finally:
         session.close()
 
