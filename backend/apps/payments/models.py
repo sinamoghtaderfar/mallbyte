@@ -124,7 +124,6 @@ class Payment(StatusTransitionMixin, models.Model):
         verbose_name_plural = "Payments"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["payment_number"]),
             models.Index(fields=["order", "-created_at"]),
             models.Index(fields=["user", "-created_at"]),
             models.Index(fields=["provider"]),
