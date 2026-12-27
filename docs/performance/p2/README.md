@@ -23,7 +23,7 @@
 
 What a user or an operator notices:
 
-- **Exports no longer fill the memory.** The largest one needs 171 MiB instead of 1,266 MiB. Before, two catalog exports in a row killed workers of the API, and the visitor got an error (PERF-12).
+- **Exports no longer fill the memory,** except the payments export. The one that needed most takes 171 MiB instead of 1,266 MiB. Before, two catalog exports in a row killed workers of the API, and the visitor got an error (PERF-12).
 - **Pages stay in place while they load.** The largest layout shift of the named private pages is 0.012 instead of 0.808, and usually 0.004 or less (PERF-21).
 - **A step between two account or seller pages asks for less:** five requests fewer, for example 2 instead of 7 (PERF-22).
 - **Lists and files are small on the way.** One hundred products take 2.8 kB instead of 59.7 kB, and the CSV file of the catalog 1.1 MB instead of 8.0 MB (PERF-14).
@@ -180,7 +180,7 @@ One request at a time on L, through the complete Django stack. This is a selecti
 | search, one product | 7 | 2.9 / 2.5 s | 65 / 72 ms | 60 / 82 ms |
 | product detail | 14 | 50 / 59 ms | 36 / 38 ms | 41 / 42 ms |
 
-P0 and P1 make the reports of the platform 11 to 23 times faster, mostly because JIT is off (#44), and the lists and searches of the storefront 7 to 40 times (#50, #51). P2 does not shorten them further. Its dashboard sends 38 statements instead of 139, but the time goes into the refund evidence (PERF-02).
+P0 and P1 make the reports of the platform 11 to 23 times faster, mostly because JIT is off (#44), and the lists and searches of the storefront 2 to 40 times (#50, #51). P2 does not shorten them further. Its dashboard sends 38 statements instead of 139, but the time goes into the refund evidence (PERF-02).
 
 Times above 60 seconds exist only in this measurement. In operation the web server stops its worker after 60 seconds, and the visitor gets an error.
 
@@ -309,7 +309,7 @@ PERF-13 asks about more than these times:
 | --- | --- |
 | Reports of a killed worker | Three starts at most. Before, a start every 35 minutes without end. A real worker with a limit of three seconds showed both. |
 | Retries after an error | Storage and database errors: three, after 1, 2 and 4 minutes. Any other error ends the report at once. Unchanged. |
-| Time limit | 30 minutes for every task. A shorter one for reports needs PERF-03 first, because the payments report of all years on L is not done after ten minutes. |
+| Time limit | 30 minutes for every task. A shorter one for reports needs PERF-03 first, because the payments report of all years on L is not done after more than nine minutes. |
 | Double messages | A row lock and a claim of 35 minutes. A second message ends at once, and a worker that lost its claim cannot publish. Covered by tests. |
 | Routing | One queue. A schedule with several report types can occupy every process of the worker. |
 | Memory | 380 MiB at the peak of the measurement. A second worker needs about 240 MB more while it is idle, as the audit measured. |
@@ -375,7 +375,7 @@ All ten pull requests of P0 and P1 and all nine of P2 were merged on a local cop
 | #49 (P1) and #57 (P2) | The text merges, but a test failed. The time limit of #49 adds four statements to every report, and the dashboard then passed its limit of 40. | Corrected in #57 with a second commit |
 | #58 (P2) with the rest of P2 | Every check passed, but the comparison of the complete versions showed that private pages started up to 0.2 seconds later on the desktop. The new placeholders had the moving shine of the loading state, and the browser paints it on the thread that starts the page. | Corrected in #58 with a second commit, and merged into #61. [Measured again](#layout-shift-and-loading). |
 | #51 and #52, both P1, with the remediation | #51 and #38 change the same import lines in `apps/products/models.py`. #52 and #36 do so in `apps/returns/views.py`, and both add a test at the same place in `apps/shipping/tests/test_multiseller_shipping.py`. | Found by trial merges. The second one to be merged keeps both sides. |
-| #44 and #49, both P1 | On L the reconciliation report needs 15 to 16 seconds without JIT, and the time limit ends it after 12. The staff member sees a readable error (503) instead of the report. On `main` it takes 95 seconds. | As the runbook of #49 describes. PERF-02 is the correction. On M the report takes 2.6 to 2.8 seconds, the first time 5.1. |
+| #44 and #49, both P1 | On L the reconciliation report needs 15 to 16 seconds without JIT, and the time limit ends it after 12. The staff member sees a readable error (503) instead of the report. On `main` it takes 96 seconds. | As the runbook of #49 describes. PERF-02 is the correction. On M the report takes 2.6 to 2.8 seconds, the first time 5.1. |
 
 No pull request of P2 conflicts in text with any other open pull request, #36 to #40 included.
 

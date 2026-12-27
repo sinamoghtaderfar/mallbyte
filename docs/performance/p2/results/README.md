@@ -9,7 +9,7 @@ These files hold selected fields of the raw results. The raw files contain sign-
 | `visible.json` | First visits: when header and heading become visible, when the session request starts and when the last answer arrives. Every visit in milliseconds. `series` separates the phone from the desktop and the measurements before the correction of #58 from those after it, because only visits of one series ran in alternating order. |
 | `load.json` | Load runs of 30 seconds after 8 seconds of warm-up, three for each version and number of users |
 | `queue.json` | Waiting time of short background tasks while two reports run, with the memory of the worker |
-| `exports.json` | Every export alone in its own process, before and after PERF-12, with memory, size and checksum |
+| `exports.json` | Every export alone in its own process, before and after PERF-12, with memory, size and checksum. The rows with a commit were measured at that commit. The others are older than the last edits of #60, which changed only the Excel export. |
 | `uploads.json` | Time and memory of single upload requests with the code of #38, for the [proposal](../PROPOSAL_UPLOAD_LIMITS.md) and the [issue about WebP pictures](../ISSUE_WEBP_UPLOAD_MEMORY.md) |
 | `combined.json` | Exports through the gateway, answer sizes, database storage and parallel checkouts of the three versions |
 | `findings.json` | PERF-14 answer sizes, PERF-16 migration times, PERF-21 layout shift of 40 private pages and, for the final commit too, of seven, PERF-22 steps between pages |
