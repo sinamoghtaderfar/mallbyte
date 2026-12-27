@@ -126,16 +126,3 @@ def count_choices(field_name, choices):
 def choice_counts(row, field_name, choices):
     """Every choice with its count from ``count_choices``, also when no row has that value."""
     return {value: row[f"{field_name}__{value}"] for value, _label in choices}
-
-
-def values_count(queryset, field_name):
-    rows = (
-        queryset.values(field_name)
-        .annotate(count=Count("id"))
-        .order_by(field_name)
-    )
-
-    return {
-        row[field_name] or "unknown": row["count"]
-        for row in rows
-    }
