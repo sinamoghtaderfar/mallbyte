@@ -15,7 +15,6 @@ from apps.analytics.services.common import (
     money,
     number,
     percent_change,
-    values_count,
 )
 from apps.content.models import Announcement, Banner, ContentPage, FAQItem
 from apps.inventory.models import Stock
@@ -29,41 +28,18 @@ from apps.support.models import SupportTicket
 User = get_user_model()
 
 
-def get_sales_summary(start_at, end_at):
-    successful_payments = Payment.objects.filter(
-        status=Payment.StatusChoices.SUCCESS,
-    )
-    successful_payments = filter_by_date_range(
-        successful_payments,
-        "created_at",
-        start_at,
-        end_at,
-    )
-
-    paid_orders = Order.objects.filter(
-        payment_status=Order.PaymentStatusChoices.PAID,
-    )
-    paid_orders = filter_by_date_range(
-        paid_orders,
-        "created_at",
-        start_at,
-        end_at,
-    )
-
-    total_revenue = successful_payments.aggregate(
-        total=Sum("amount")
-    )["total"] or Decimal("0")
-
-    orders_count = paid_orders.count()
+def get_sales_summary(orders, payments):
+    """Sales from the order and payment summaries of the same range, which hold both figures."""
+    orders_count = orders["by_payment_status"][Order.PaymentStatusChoices.PAID]
 
     average_order_value = (
-        total_revenue / orders_count
+        Decimal(payments["successful_amount"]) / orders_count
         if orders_count
         else Decimal("0")
     )
 
     return {
-        "total_revenue": money(total_revenue),
+        "total_revenue": payments["successful_amount"],
         "paid_orders_count": orders_count,
         "average_order_value": money(average_order_value),
     }
@@ -94,21 +70,33 @@ def get_payment_summary(start_at, end_at):
     payments = Payment.objects.all()
     payments = filter_by_date_range(payments, "created_at", start_at, end_at)
 
-    row = payments.aggregate(
-        total=Count("pk"),
-        successful_amount=Sum("amount", filter=Q(status=Payment.StatusChoices.SUCCESS)),
-        refunded_amount=Sum("amount", filter=Q(status=Payment.StatusChoices.REFUNDED)),
-        **count_choices("status", Payment.StatusChoices.choices),
+    # One row per provider. Together they hold the totals of the range.
+    rows = list(
+        payments.values("provider")
+        .annotate(
+            count=Count("pk"),
+            successful_amount=Sum("amount", filter=Q(status=Payment.StatusChoices.SUCCESS)),
+            refunded_amount=Sum("amount", filter=Q(status=Payment.StatusChoices.REFUNDED)),
+            **count_choices("status", Payment.StatusChoices.choices),
+        )
+        .order_by("provider")
     )
-    by_status = choice_counts(row, "status", Payment.StatusChoices.choices)
+
+    def total(name):
+        return sum(number(row[name]) for row in rows)
+
+    by_status = {
+        value: total(f"status__{value}")
+        for value, _label in Payment.StatusChoices.choices
+    }
 
     return {
-        "total_payments": row["total"],
-        "successful_amount": money(row["successful_amount"]),
-        "refunded_amount": money(row["refunded_amount"]),
+        "total_payments": total("count"),
+        "successful_amount": money(total("successful_amount")),
+        "refunded_amount": money(total("refunded_amount")),
         "failed_payments": by_status[Payment.StatusChoices.FAILED],
         "by_status": by_status,
-        "by_provider": values_count(payments, "provider"),
+        "by_provider": {row["provider"] or "unknown": row["count"] for row in rows},
     }
 
 
@@ -325,6 +313,8 @@ def get_dashboard_analytics(*, period="month", start_date=None, end_date=None):
         start_date=start_date,
         end_date=end_date,
     )
+    orders = get_order_summary(start_at, end_at)
+    payments = get_payment_summary(start_at, end_at)
 
     return {
         "filters": {
@@ -332,12 +322,12 @@ def get_dashboard_analytics(*, period="month", start_date=None, end_date=None):
             "start_at": start_at.isoformat() if start_at else None,
             "end_at": end_at.isoformat() if end_at else None,
         },
-        "sales": get_sales_summary(start_at, end_at),
+        "sales": get_sales_summary(orders, payments),
         "financial": get_reporting_financial(
             period=period, start_date=start_date, end_date=end_date,
         ),
-        "orders": get_order_summary(start_at, end_at),
-        "payments": get_payment_summary(start_at, end_at),
+        "orders": orders,
+        "payments": payments,
         "products": get_product_inventory_summary(start_at, end_at),
         "customers": get_customer_summary(start_at, end_at),
         "reviews": get_review_summary(start_at, end_at),

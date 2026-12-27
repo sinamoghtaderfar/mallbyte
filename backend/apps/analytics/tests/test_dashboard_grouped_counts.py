@@ -1,5 +1,5 @@
 """The platform dashboard reads its counts in few statements without changing a figure (PERF-15)."""
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from itertools import cycle
 from unittest.mock import patch
@@ -15,12 +15,12 @@ from apps.accounts.mfa_models import AdminMFADevice
 from apps.analytics.services import (
     get_content_summary,
     get_customer_summary,
+    get_dashboard_analytics,
     get_order_summary,
     get_payment_summary,
     get_product_inventory_summary,
     get_return_summary,
     get_review_summary,
-    get_sales_summary,
     get_support_summary,
     get_trend_summary,
 )
@@ -187,6 +187,25 @@ class DashboardGroupedCountTests(TestCase):
                     [money(returns.aggregate(total=Sum(field))["total"]) for field in ("total_requested_amount", "total_approved_amount")],
                 )
 
+    def test_sales_figures_equal_separate_queries(self):
+        """Sales repeat figures of the orders and the payments, so the dashboard need not read them twice."""
+        day = date(2026, 6, 3)
+        cases = {
+            "month": ({"period": "month"}, (START, NOW)),
+            "all time": ({"period": "all"}, (None, None)),
+            "one day": ({"start_date": day, "end_date": day}, (datetime(2026, 6, 3, tzinfo=UTC), datetime(2026, 6, 4, tzinfo=UTC) - TICK)),
+            "no paid order": ({"start_date": date(2001, 1, 1), "end_date": date(2001, 1, 1)}, (datetime(2001, 1, 1, tzinfo=UTC), datetime(2001, 1, 1, tzinfo=UTC))),
+        }
+        for name, (query, bounds) in cases.items():
+            with self.subTest(range=name):
+                revenue = in_range(Payment.objects.filter(status="success"), "created_at", *bounds).aggregate(total=Sum("amount"))["total"] or Decimal(0)
+                paid = in_range(Order.objects.filter(payment_status="paid"), "created_at", *bounds).count()
+                self.assertEqual(paid > 0, name != "no paid order")
+                with patch("django.utils.timezone.now", return_value=NOW):
+                    self.assertEqual(get_dashboard_analytics(**query)["sales"], {
+                        "total_revenue": money(revenue), "paid_orders_count": paid, "average_order_value": money(revenue / paid if paid else 0),
+                    })
+
     def test_catalog_customer_and_content_figures_equal_separate_queries(self):
         available = Stock.objects.annotate(available=F("quantity") - F("reserved_quantity"))
         for name, (start_at, end_at) in RANGES.items():
@@ -226,7 +245,7 @@ class DashboardGroupedCountTests(TestCase):
             User.objects.filter(pk=self.admin.pk).update(date_joined=NOW + TICK)
             self.assertEqual(get_trend_summary(START, NOW), {
                 # The same revenue as the sales figures of the two ranges.
-                "revenue_change_percent": percent(*(get_sales_summary(*bounds)["total_revenue"] for bounds in ((START, NOW), previous))),
+                "revenue_change_percent": percent(*(get_payment_summary(*bounds)["successful_amount"] for bounds in ((START, NOW), previous))),
                 "orders_change_percent": change(Order.objects.all(), "created_at", lambda rows: rows.count()),
                 "users_change_percent": "100.00",
             })

@@ -24,7 +24,6 @@ from apps.analytics.services.common import (  # noqa: F401
     money,
     number,
     percent_change,
-    values_count,
 )
 from apps.analytics.services.exports import (  # noqa: F401
     build_csv_export_data,
@@ -63,7 +62,6 @@ __all__ = [
     "get_scheduled_report_date_range",
     "get_previous_date_range",
     "filter_by_date_range",
-    "values_count",
     "get_sales_summary",
     "get_order_summary",
     "get_payment_summary",
