@@ -268,6 +268,7 @@ Data ownership is per app by convention; orchestrating code writes across apps i
 | Celery results | `CELERY_RESULT_BACKEND` (local db 2) | Celery default expiry; production does not store task results in observability rows |
 | Django cache | `CACHES["default"]`, Redis whenever configured or `DEBUG` is false (`backend/config/settings/cache.py`) | See below |
 | DRF throttles | Default cache | Rate window |
+| Upload limits | `upload_limit:<kind>:<user id>:<period>:<slice>` in the default cache, only when the limits are on (`backend/apps/mediaopt/limits.py`) | 65 s for the minute, 65 min for the hour |
 | Observability metrics | `cache.get_or_set(key, collect, 30)` (`backend/apps/observability/metrics.py:35`) | 30 s TTL, no invalidation needed |
 | Pending email verification | `email_verify_<user id>` holds the token hash, target email and `auth_version` (`backend/apps/accounts/utils.py:8-54`) | 1 h TTL, deleted on use, or on delivery failure while still that request's proof; the only copy (ARCH-012) |
 

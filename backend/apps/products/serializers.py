@@ -9,6 +9,7 @@ from rest_framework import serializers
 from apps.content.validators import validate_image_upload
 from apps.localization.content import active_language
 from apps.localization.serializers import LocalizedContentMixin
+from apps.mediaopt.limits import too_many_images
 from apps.mediaopt.serializers import PublicImageSerializer, VariantField, VariantSerializer
 from apps.mediaopt.services import variants
 
@@ -145,6 +146,14 @@ class BrandSerializer(LocalizedContentMixin, PublicImageSerializer):
     def create(self, validated_data):
         return super().create(with_original_language(validated_data))
 
+class ProductImageListSerializer(serializers.ListSerializer):
+    def to_internal_value(self, data):
+        # Counted before the first image is decoded.
+        if isinstance(data, list) and (message := too_many_images(len(data))):
+            raise serializers.ValidationError([message])
+        return super().to_internal_value(data)
+
+
 class ProductImageSerializer(PublicImageSerializer):
     """Serializer for ProductImage model"""
     
@@ -152,6 +161,7 @@ class ProductImageSerializer(PublicImageSerializer):
 
     class Meta:
         model = ProductImage  
+        list_serializer_class = ProductImageListSerializer
         fields = ['image_variants', 'id', 'image', 'alt_text', 'is_main', 'order', 'created_at']
         read_only_fields = ['id', 'created_at']
 

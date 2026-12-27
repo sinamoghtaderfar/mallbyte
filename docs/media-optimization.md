@@ -35,6 +35,55 @@ Support and return evidence use the same checks for JPEG and PNG. Private files 
 
 **Dependency boundary.** On 23 December 2026 the [Pillow maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) identifies 13.1.0, while the [reviewed advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) lists no released patch. The application does not invoke ImageMath division or modulo on uploads. Continue auditing Pillow and test a stable patched release independently. These controls do not patch Pillow.
 
+## Upload limits
+
+One account can upload a limited number of files, and one product can have a limited number of images. [These limits](../backend/apps/mediaopt/limits.py) bound what one account can take from the web workers, the encoder and the storage. They are off until `UPLOAD_LIMITS_ENABLED` is on in the web service.
+
+| Environment variable | Default | Accepted values | What it limits |
+|---|---:|---:|---|
+| `UPLOAD_LIMITS_ENABLED` | false | true/false, yes/no, on/off, 1/0 | Switches all limits below |
+| `UPLOAD_IMAGES_PER_MINUTE` | 20 | 1 to 1000 | Images from one account, for products, the store, the profile, the catalog and the CMS together |
+| `UPLOAD_IMAGES_PER_HOUR` | 200 | 1 to 10000 | The same images |
+| `UPLOAD_IMAGES_PER_PRODUCT` | 12 | 1 to 100 | Images of one product |
+| `UPLOAD_ATTACHMENTS_PER_HOUR` | 30 | 1 to 1000 | Support attachments from one account |
+| `UPLOAD_IMPORTS_PER_HOUR` | 6 | 1 to 100 | Product import files from one account |
+
+Return evidence keeps its own limit of 20 files an hour, which is always on. The limits of 8 MiB for an image and 15 MiB for a request stay as they are.
+
+**Counting.** The limits count files, not requests. Every file of a request counts, whatever its field is called, and it counts before any image is decoded. An upload that fails its checks counts, for example an image for a full product or for a product of another seller. A request that gets 429 does not count, nor does one with more files than a limit allows, nor one without a valid sign-in or without the role for the route. Deleting an image gives nothing back. The limits belong to the account and not to its network address. Staff accounts have the same numbers.
+
+**Periods.** A limit holds for any minute or any hour, not for the hour on the clock. The counters work in twelve slices, so a file can count up to five seconds or five minutes longer.
+
+**Answers.** An account that has reached a limit gets 429. `Retry-After` gives the seconds until the upload fits, and the message gives the minutes. A request with more files than a limit allows would never fit, so it gets 400. An image for a full product also gets 400, with the message under `images`. The messages exist in all four languages, and the web client shows them next to the form.
+
+**Existing products.** A product that already has more images keeps them. They can be described, reordered, replaced and deleted. A new one is accepted once the product is below the limit. A list of images that replaces those of a product can never be longer than the limit.
+
+**New routes.** The image limit is the default throttle of the API. A view with throttles of its own has to add an upload throttle if it takes files. [A test](../backend/apps/mediaopt/test_upload_limits.py) goes through all routes and fails for one that takes files without a limit. Django admin has no upload limit. Production does not mount it.
+
+**Switching on and off.** Compare the numbers with the real catalog first. These queries only read. They give the largest number and the 99th percentile of images per product, and of images per account and hour in the last 90 days, without deleted images:
+
+```sql
+SELECT max(n), percentile_disc(0.99) WITHIN GROUP (ORDER BY n)
+FROM (SELECT count(*) AS n FROM products_productimage GROUP BY product_id) AS per_product;
+
+SELECT max(n), percentile_disc(0.99) WITHIN GROUP (ORDER BY n)
+FROM (SELECT count(*) AS n FROM products_productimage i JOIN products_product p ON p.id = i.product_id
+      WHERE i.created_at > now() - interval '90 days'
+      GROUP BY p.seller_id, date_trunc('hour', i.created_at)) AS per_hour;
+```
+
+Then set `UPLOAD_LIMITS_ENABLED=true` for the web service and deploy it. The counters are in the Django cache. Without Redis an upload then fails with 500, like a request for a sign-in code. Counting starts again if Redis loses its data. Set the variable to `false` and deploy to switch the limits off. Neither step changes stored data.
+
+**What remains.** The limits bound the work of one account in an hour. They do not bound the work of one moment.
+
+- One account can still occupy all web workers for most of a minute. Its requests wait for each other on its database lock, and each waiting request holds a worker. On 27 December 2026 one account uploaded over four connections without a pause while a customer read the catalog. With ordinary photos the customer's median wait fell from about 380 ms without limits to about 180 ms with them. With 16-megapixel WebP images it was more than 3 seconds in the first minute either way, because 20 of those take about 46 seconds to check.
+- Several accounts can make all workers decode large images at once. Each worker then needs the [memory for decoding](#admission-of-new-uploads). One request with twelve 16-megapixel WebP images took 23 seconds, and up to 47 seconds when three workers did the same. Gunicorn stops a worker after 60 seconds.
+- An import of 1,000 rows occupied a worker for 37 seconds.
+- A refused request has already been received and parsed, up to 15 MiB. The gateway does not limit the number of requests.
+- One account can store up to 1.7 GB of images in an hour, and nothing limits its total. The encoder works through the images of all accounts one after another.
+
+These limits do not change the checks of an image, and they are no answer to the Pillow advisory described above.
+
 ## Upload, delivery and recovery
 
 1. A genuine public field upload registers its source with an object, field and policy version. The database enforces uniqueness across that tuple. Celery dispatch waits for commit. A rolled-back transaction schedules no work.

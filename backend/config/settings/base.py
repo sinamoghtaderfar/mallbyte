@@ -17,7 +17,7 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-from config.media_settings import media_settings
+from config.media_settings import media_settings, upload_settings
 from config.openapi_settings import ENUM_NAME_OVERRIDES
 
 from .cache import build_cache_settings
@@ -199,6 +199,8 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.common.api_errors.api_exception_handler",
+    # Views with throttles of their own that take files must add an upload throttle to them.
+    "DEFAULT_THROTTLE_CLASSES": ("apps.mediaopt.limits.UploadThrottle",),
 }
 SPECTACULAR_SETTINGS = {"ENUM_NAME_OVERRIDES": ENUM_NAME_OVERRIDES}
 # Reate limit settings for throttling
@@ -390,3 +392,4 @@ if SELLER_OFFBOARDING_RETURN_HOLD_DAYS < 0:
 
 # Read the same bounded settings as the host's rendered-Compose preflight.
 globals().update(media_settings(os.environ))
+globals().update(upload_settings(os.environ))
