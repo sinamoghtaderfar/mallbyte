@@ -7,7 +7,7 @@ from django.utils.text import slugify
 
 from apps.localization.models import original_language_field
 from apps.localization.search import SearchFold
-from apps.mediaopt.fields import MediaManifestField
+from apps.mediaopt.fields import MediaManifestField, public_image_field
 
 User = get_user_model()
 
@@ -27,7 +27,7 @@ class Category(models.Model):
     )
     description = models.TextField(blank=True, verbose_name="Description")
     original_language = original_language_field()
-    image = models.ImageField(upload_to='categories/', null=True, blank=True)
+    image = public_image_field(upload_to='categories/', null=True, blank=True)
     is_active = models.BooleanField(default=True)
     order = models.IntegerField(default=0, verbose_name="Display Order")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -59,7 +59,7 @@ class Brand(models.Model):
         output_field=SearchVectorField(), db_persist=True,
     )
     slug = models.SlugField(unique=True)
-    logo = models.ImageField(upload_to='brands/', null=True, blank=True)
+    logo = public_image_field(upload_to='brands/', null=True, blank=True)
     description = models.TextField(blank=True)
     original_language = original_language_field()
     website = models.URLField(blank=True)
@@ -318,7 +318,7 @@ class ProductImage(models.Model):
         related_name='images',
         verbose_name="Product"
     )
-    image = models.ImageField(upload_to='products/', verbose_name="Image")
+    image = public_image_field(upload_to='products/', verbose_name="Image")
     alt_text = models.CharField(max_length=255, blank=True, verbose_name="Alt Text")
     is_main = models.BooleanField(default=False, verbose_name="Main Image")
     order = models.IntegerField(default=0, verbose_name="Display Order")

@@ -2,7 +2,6 @@ from datetime import timedelta
 from decimal import Decimal
 from typing import cast
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -10,6 +9,7 @@ from rest_framework.test import APIClient, APITestCase
 
 from apps.accounts.models import User
 from apps.content.models import Announcement, Banner, ContentPage, FAQCategory, FAQItem
+from apps.content.tests.images import image
 from apps.inventory.models import Stock, Warehouse
 from apps.orders.models import Order, OrderItem
 from apps.payments.models import Payment
@@ -263,11 +263,7 @@ class DashboardAnalyticsAPITests(APITestCase):
         Banner.objects.create(
             title="Analytics Banner",
             subtitle="Analytics banner subtitle.",
-            image=SimpleUploadedFile(
-                "analytics-banner.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_HERO,
             status=Banner.StatusChoices.PUBLISHED,
             published_at=timezone.now(),

@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from apps.common.state_machine import StatusTransitionMixin
+from apps.support.attachment_validation import evidence_field
 from apps.support.storage import PrivateMediaStorage
 
 
@@ -335,7 +336,7 @@ class ReturnAttachment(TimeStampedModel):
         default=AttachmentType.OTHER,
     )
 
-    file = models.FileField(upload_to=return_file_upload_path, storage=PrivateMediaStorage())
+    file = evidence_field(upload_to=return_file_upload_path, storage=PrivateMediaStorage())
     caption = models.CharField(max_length=255, blank=True)
 
     class Meta:
@@ -356,7 +357,7 @@ class ReturnShipment(TimeStampedModel):
     tracking_number = models.CharField(max_length=120, blank=True, db_index=True)
     tracking_url = models.URLField(blank=True)
 
-    shipping_label = models.FileField(
+    shipping_label = evidence_field(
         upload_to=return_file_upload_path,
         storage=PrivateMediaStorage(),
         blank=True,
