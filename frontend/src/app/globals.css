@@ -305,6 +305,11 @@
     animation: var(--animate-shimmer);
     border-radius: 0.5rem;
   }
+  /* The shine moves a background, which the main thread paints again for every frame. */
+  .mb-skeleton-still {
+    background: var(--skeleton);
+    animation: none;
+  }
 
   .mb-table {
     width: 100%;
