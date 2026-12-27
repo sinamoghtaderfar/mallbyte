@@ -130,3 +130,16 @@ for (const [device, viewport] of Object.entries(viewports)) {
     });
   });
 }
+
+// The moving shine of a placeholder is painted by the thread that also starts the page. A waiting page
+// stands still, so that the session check begins as early as possible. Cart and checkout show the
+// placeholder of their own data at once and keep its shine.
+for (const { name, path, user } of privatePages.filter((page) => !["/cart", "/checkout"].includes(page.path))) {
+  test(`the ${name} stands still until the session check has answered`, async ({ page }) => {
+    await visitAs(page, user, { "/api/auth/token/refresh/": later({ access: "browser-test-access" }, 200, 5_000) });
+    await page.goto(`/en${path}`);
+    await expect(page.getByRole("status").filter({ hasText: /^Checking/ })).toBeVisible();
+    const moving = await page.evaluate(() => document.getAnimations().filter((one) => one.playState === "running").map((one) => (one as CSSAnimation).animationName));
+    expect(moving).toEqual([]);
+  });
+}
