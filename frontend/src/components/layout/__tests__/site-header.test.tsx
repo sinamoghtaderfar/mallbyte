@@ -1,7 +1,7 @@
 import type { ComponentProps, MouseEvent } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { logout } from "@/features/auth/api";
 import { useAuthStore } from "@/features/auth/auth-store";
@@ -56,6 +56,7 @@ beforeEach(() => {
   vi.mocked(getMyPermissions).mockResolvedValue(permissionResult(customer.id));
   vi.mocked(logout).mockReset();
 });
+afterEach(() => { vi.useRealTimers(); });
 
 describe("shared marketplace navigation", () => {
   it("groups both native preferences outside the primary navigation and labels every language in English", () => {
@@ -150,6 +151,41 @@ describe("shared marketplace navigation", () => {
     const main = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(main).queryByRole("link", { name: "Finance" })).not.toBeInTheDocument();
     expect(within(main).queryByRole("link", { name: "CMS" })).not.toBeInTheDocument();
+  });
+
+  it("closes the mobile menu when another page opens", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<SiteHeader />);
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();
+
+    // The browser's back button changes the page without a click in the menu.
+    navigation.pathname = "/orders";
+    rerender(<SiteHeader />);
+    expect(screen.queryByRole("navigation", { name: "Mobile navigation" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+    navigation.pathname = "/products";
+    rerender(<SiteHeader />);
+    expect(screen.queryByRole("navigation", { name: "Mobile navigation" })).not.toBeInTheDocument();
+  });
+
+  it("keeps its permissions while pages change, and asks again after five minutes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    useAuthStore.setState({ user: customer, isAuthenticated: true });
+    vi.mocked(getMyPermissions).mockResolvedValue(permissionResult(customer.id, ["view_platform_analytics"]));
+    const { rerender } = render(<SiteHeader />);
+    const open = (pathname: string) => { navigation.pathname = pathname; rerender(<SiteHeader />); };
+    expect(await screen.findByRole("link", { name: "Finance" })).toBeInTheDocument();
+    open("/orders");
+    open("/profile");
+    expect(getMyPermissions).toHaveBeenCalledTimes(1);
+
+    // The permission is withdrawn. The next page after five minutes shows it.
+    vi.mocked(getMyPermissions).mockResolvedValue(permissionResult(customer.id));
+    vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+    open("/orders");
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Finance" })).not.toBeInTheDocument());
+    expect(getMyPermissions).toHaveBeenCalledTimes(2);
   });
 
   it("offers a sign-in only after the session check, and keeps its place before", () => {

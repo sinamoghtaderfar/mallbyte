@@ -60,6 +60,9 @@ Legacy markup uses the CSS recipes `.mb-control`, `.mb-select`, `.mb-btn` (`-pri
 ## Layout and frames
 
 - Storefront pages use `.mb-container` (88rem max, 16/24/32px gutters).
+- `SiteShell` renders the header, the menus and the footer. The areas `(customer)`, `(seller)`, `(admin)/admin` and `products` render it once, in their layout, so it stays in place while their pages change. A page of these areas must not render its own; `src/components/layout/__tests__/area-frames.test.ts` checks this. Every other page with a frame renders `SiteShell` itself. The seller layout also keeps its pages rendered on request, because the browser fetches prerendered pages in advance with all their scripts.
+- State in the frame outlives a page. Menus use `useOpenOnPage`, which closes them on the next page. Effects that load frame data depend on `useFrameVersion`, which changes with the first page after five minutes. The cart and the unread notifications are also read again when the visitor returns to the tab, and the unread notifications with the first page after a change made in this tab.
+- `GlobalBanner` is the first element of every page that shows announcements.
 - `ShellFrame` (inside `SiteShell`) chooses the frame from the route: customer account routes get the account sidebar (horizontal rail below `lg`); seller workspace routes and admin/warehouse routes get `WorkspaceShell` with grouped navigation from `workspace-nav.ts`. Chrome is only shown to identities whose role matches; route guards and the API still make every access decision.
 - Inside frames, the frame owns spacing; legacy page `<main>` padding is neutralised in CSS.
 - Wide tables scroll inside their own container; on small screens they keep a 42rem minimum rather than crushing columns.
