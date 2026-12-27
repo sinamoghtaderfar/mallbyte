@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { SiteShell } from "@/components/layout/site-shell";
+import { GlobalBanner } from "@/features/content/components/storefront-banners";
 import { ProductDetail } from "@/features/products/components/product-detail";
 import type { ProductDetail as Product } from "@/features/products/types";
 import { routing } from "@/i18n/routing";
@@ -53,10 +53,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProductDetailPage() {
   return (
-    <SiteShell promotions>
+    <>
+      <GlobalBanner />
       <main className="mb-container pb-24 pt-8 sm:pt-10">
         <ProductDetail />
       </main>
-    </SiteShell>
+    </>
   );
 }
