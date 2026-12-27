@@ -1,6 +1,23 @@
 # Proposal: retention of the task log (PERF-17)
 
-**Status:** proposal of 27 December 2026. Nothing in this document is implemented or active, no row was deleted, and no schedule changed. It needs the owner's decision about the period.
+**Status:** approved on 27 December 2026 and built in the draft pull request [#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64). It is not merged and switched off by default, and no real row was deleted. Everything from [decisions needed](#decisions-needed) on is the proposal as the owner read it. The code differs from it in the points below.
+
+## Approved, and built differently
+
+The owner approved questions 1 to 3: 30 days for successful tasks, 90 days for failed ones, daily, in batches of 5,000 rows, off by default. Question 4, the first run on real rows, needs an approval of its own and a verified backup. So does `VACUUM FULL`.
+
+| Proposal | #64 | Reason |
+| --- | --- | --- |
+| An empty period means that nothing is deleted | One switch, `OBSERVABILITY_TASK_LOG_RETENTION_ENABLED`, and two periods with a default: `OBSERVABILITY_TASK_LOG_RETENTION_DAYS` and `OBSERVABILITY_FAILED_TASK_LOG_RETENTION_DAYS` | Activation is one clear step, and the approved periods are the defaults |
+| Everything except failed tasks goes after 30 days | Only tasks that succeeded. Running, waiting, retried, revoked and unknown ones stay, and so does a row without an end. | The approval covers successful and failed tasks only |
+| Counted from the creation of the row | Counted from the end of the task | A task that started long ago and ended today is not old |
+| All tasks | The rows of the two financial audit tasks stay always | They show that a financial audit ran, or why it did not |
+| Rows are read first and deleted afterwards by number | Each batch locks its rows and checks the complete condition again in the statement that deletes them | A task can start again between the two steps |
+| Two runs at the same time wait for each other | The second one ends at once and says so | Waiting would only repeat the work |
+| The task log keeps the result of each run | Each run writes its numbers to the log of the worker | Production stores no results of tasks, so the statement under [monitoring](#monitoring) was wrong |
+| The cleanup of the request log could change too | Unchanged | It was not part of the approval |
+
+Final measurements with 1,261,440 synthetic rows: 1,148,827 rows deleted in 230 batches and 55 seconds, with 1.8 MiB more memory. A run that was killed after 205,000 rows was completed by the next one. The [report](README.md#retention-of-task-logs-perf-17) has the details, and the [runbook](https://github.com/sinamoghtaderfar/mallbyte/blob/54f8cdb4341804032dc6bbcb7d66715773b87b17/backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md) in #64 has the steps for operators. The queries below fit the old rules, so use those of the runbook.
 
 [PERF-17](../FINDINGS_REGISTER.md#perf-17) found that the platform writes a row for every background task and never deletes one. The nightly cleanup covers request logs, health snapshots, resolved errors and the audit log, but not this table.
 

@@ -2,22 +2,25 @@
 
 27 December 2026. This report covers the twelve findings with priority P2 of the [performance audit](../README.md). It records what was built, measured and left open. The audit itself and its evidence are unchanged.
 
+In the evening of that day the owner approved three more tasks: the correction of #38, PERF-17 and PERF-19. This version contains them. The section [approved follow-up](#approved-follow-up) collects their results. The measurements of the other findings are older and were not repeated.
+
 | | |
 | --- | --- |
 | Audit | [#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43) at `d9cb9fa1` |
 | Application baseline | `main` at `4cd0cfdc0ad24e6bad92b383d18b398289ff1a13` |
 | P0 and P1 | #44 to #53, draft pull requests, unchanged by this work |
-| P2 | #54 to #62, draft pull requests |
-| Merged or deployed | Nothing |
+| P2 | #54 to #62, #64 and #65, draft pull requests |
+| Remediation of uploads | #38, corrected with two new commits, still a draft |
+| Merged, deployed or switched on | Nothing |
 
 ## Summary
 
 | State | Findings | Count |
 | --- | --- | ---: |
-| Done, every acceptance criterion met | PERF-14, PERF-15, PERF-21, PERF-22, PERF-23, PERF-24 | 6 |
+| Done, every acceptance criterion met | PERF-14, PERF-15, PERF-17, PERF-21, PERF-22, PERF-23, PERF-24 | 7 |
+| Built and tested, has to wait for #38 | PERF-19 | 1 |
 | Partly done, the rest is blocked | PERF-12, PERF-13, PERF-16 | 3 |
 | Blocked by another pull request | PERF-06 | 1 |
-| Waiting for the owner's approval | PERF-17, PERF-19 | 2 |
 | No longer justified by measurements | None | 0 |
 | **Total** | | **12** |
 
@@ -30,10 +33,11 @@ What a user or an operator notices:
 - **Failures do less harm.** An error page of the gateway is no longer shown letter by letter (PERF-23), and a product stays in search engines while the API is busy (PERF-24).
 - **A broken report ends.** A scheduled report that kills its worker was started again every 35 minutes for ever. Now the third attempt is the last one (PERF-13).
 - **The database works less.** A dashboard sends 34 statements instead of 135 (PERF-15). 19 duplicate indexes are gone, so new payments and shipments write 7 to 10 % less log (PERF-16). Neither shortens a request noticeably.
+- **Two protections are ready and switched off.** The platform can delete old task logs (PERF-17), and it can limit uploads (PERF-19). Each needs a decision of its own before it is switched on.
 
 What P2 does not change: the time of the slow reports and dashboards, and the time that short tasks wait behind them. PERF-01 (#44) shortens the reports, and PERF-02, PERF-03 and PERF-06 are still open.
 
-**Nothing here is ready for release.** The release gate is red on every pull request because of two known vulnerabilities in Python packages, and Pillow has no fixed release. The measurements also found a [memory problem in #38](ISSUE_WEBP_UPLOAD_MEMORY.md), the open remediation of uploads, which should be corrected before its merge. See [what blocks every merge](#what-blocks-every-merge).
+**Nothing here is ready for release.** The release gate is red on every pull request because of two known vulnerabilities in Python packages, and Pillow has no fixed release. The measurements also found a [memory problem in #38](ISSUE_WEBP_UPLOAD_MEMORY.md), the open remediation of uploads. It is corrected there. See [what blocks every merge](#what-blocks-every-merge).
 
 ## Findings
 
@@ -47,8 +51,8 @@ What P2 does not change: the time of the slow reports and dashboards, and the ti
 | [PERF-14](../FINDINGS_REGISTER.md#perf-14) | The API sends its answers uncompressed | **Done** | [#55](https://github.com/sinamoghtaderfar/mallbyte/pull/55) | `fix/gateway-response-compression` | `1dad2118` | #47 |
 | [PERF-15](../FINDINGS_REGISTER.md#perf-15) | The dashboard sends 135 statements | **Done** | [#57](https://github.com/sinamoghtaderfar/mallbyte/pull/57) | `refactor/grouped-dashboard-counts` | `b3413c77` | Nothing |
 | [PERF-16](../FINDINGS_REGISTER.md#perf-16) | 22 indexes exist twice | **Partly done**, 19 of 22 | [#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59) | `refactor/remove-duplicate-indexes` | `978e5bcd` | Nothing. The other three need #36 and #51. |
-| [PERF-17](../FINDINGS_REGISTER.md#perf-17) | The task log is never cleaned up | **Waits for the owner's approval** | [Proposal](PROPOSAL_TASK_LOG_RETENTION.md) | None | None | The retention period |
-| [PERF-19](../FINDINGS_REGISTER.md#perf-19) | Uploads have no limit | **Waits for the owner's approval** and for #38 | [Proposal](PROPOSAL_UPLOAD_LIMITS.md) | None | None | The numbers, and #38 |
+| [PERF-17](../FINDINGS_REGISTER.md#perf-17) | The task log is never cleaned up | **Done**, switched off | [#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64) | `feat/task-log-retention` | `54f8cdb4` | Nothing. Switching it on needs an approval of its own. |
+| [PERF-19](../FINDINGS_REGISTER.md#perf-19) | Uploads have no limit | **Built and tested**, switched off, has to wait for #38 | [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65) | `feat/upload-limits` | `3fd10646` | #38. Switching it on needs an approval of its own. |
 | [PERF-21](../FINDINGS_REGISTER.md#perf-21) | Private pages jump while they load | **Done** | [#58](https://github.com/sinamoghtaderfar/mallbyte/pull/58) | `fix/session-bootstrap-layout-stability` | `6c051de4` | #46, #48 |
 | [PERF-22](../FINDINGS_REGISTER.md#perf-22) | Each page builds its own header and footer | **Done** | [#61](https://github.com/sinamoghtaderfar/mallbyte/pull/61) | `refactor/persistent-page-frames` | `1cf3a2a9` | #46, #48, #58 |
 | [PERF-23](../FINDINGS_REGISTER.md#perf-23) | An HTML error page is shown letter by letter | **Done** | [#54](https://github.com/sinamoghtaderfar/mallbyte/pull/54) | `fix/readable-api-error-messages` | `60ba668f` | Nothing |
@@ -65,6 +69,8 @@ No finding turned out to be unnecessary: every original problem was reproduced a
 | PERF-14 | The gateway compresses JSON and CSV above 1,000 bytes below `/api`, and nothing below `/api/auth`. The gateway workflow checks both rules. |
 | PERF-15 | Each summary of the dashboard reads its table with one statement that counts all states at once |
 | PERF-16 | Nine migrations remove 19 indexes without blocking reads or writes. A new test fails when a table holds the same index twice. |
+| PERF-17 | The daily cleanup can also delete finished tasks from the task log: successful ones 30 days after their end, failed ones after 90 days, at most 5,000 rows in one transaction. A command previews a run. |
+| PERF-19 | One throttle counts the uploaded files of an account on every route that takes files, and a product can have a limited number of images. The texts exist in four languages. |
 | PERF-21 | The address alone decides a waiting frame with the size of the later page. Shared placeholders replace the single text line of the route guards, and they stand still while the session is checked. |
 | PERF-22 | The layouts of the account area, the seller area and the catalog hold header, menus and footer, so these stay in place between pages. Fixed rules say when menus, cart and counters are read again. |
 | PERF-23 | The web client takes an error message only from a JSON object or list. Everything else leads to the general message in the language of the page. |
@@ -79,6 +85,8 @@ No finding turned out to be unnecessary: every original problem was reproduced a
 | PERF-14 | JSON over 1 kB is compressed, authentication answers are not, bodies stay equal | 20 products 11,972 to 950 bytes, 100 products 59,666 to 2,847, catalog CSV 8.0 to 1.1 MB. 19 answers identical after decompression. | Met |
 | PERF-15 | 40 statements or fewer with an identical body | 135 to 34 statements, and 38 together with the time limit of #49. 13 bodies on M and on L are the same. | Met |
 | PERF-16 | The copies are gone, no constraint is lost, the migration check is clean, no request gets slower | 22 to 3 pairs, 14.0 MB less on L, 518 constraints identical, 82 requests with the same statements, answers and, where the time was in doubt, the same plans and pages | Partly met |
+| PERF-17 | Rows older than the retention are gone after one cleanup, whose memory does not grow with the table | 1,148,827 rows in 230 batches and 55 seconds, 1.8 MiB more memory, every other row kept | Met |
+| PERF-19 | The request over the limit answers 429 or 400, and ordinary seller work never reaches a limit | Real requests in four languages get 429 with `Retry-After` or 400. Twelve products with five images each in an hour, and thirty photos in two minutes, were all accepted. | Met on the branch. The merge waits for #38. |
 | PERF-21 | Layout shift of 0.1 or less on the named pages, on 390 and 1440 pixels | Largest value 0.012 instead of 0.808, usually 0.004 or less. All 40 private pages: 34 desktop and 29 phone pages above 0.1 became 0 and 1. | Met |
 | PERF-22 | A click between two account pages sends no header or menu request | Orders to profile sends 2 requests instead of 7. Each of seven steps inside an area sends exactly five requests less. | Met |
 | PERF-23 | An HTML answer shows the general message in four languages, structured errors keep their text | 41 unit tests and a browser test in four languages | Met |
@@ -94,6 +102,7 @@ No finding turned out to be unnecessary: every original problem was reproduced a
 | First visit of a seller page (PERF-22) | **Slower:** the content appears about 0.1 seconds later on the desktop, and 0.3 seconds later on the dashboard with the phone profile. In return the header appears 0.4 seconds earlier on the desktop. |
 | First visit of a customer's order list (PERF-21) | **Slightly slower:** 0.02 to 0.11 seconds in every round of the comparison of #58 with its base. The comparison of the complete versions does not confirm it: two rounds slower, two faster. |
 | Gateway (PERF-14) | **More work:** 0.58 instead of 0.26 ms of CPU time for a list of 20 products, 13.8 instead of 6.6 ms for a CSV file of a month |
+| Uploads (PERF-19), only when the limits are on | **More work:** 3 ms for one upload. **New dependency:** an upload fails while Redis is not reachable. |
 | Catalog export (PERF-12) | **New refusal:** a third report or export at the same moment gets a readable 503, as every other report since #49. The web client does not use this export. |
 
 ### Tests and CI
@@ -107,6 +116,8 @@ Every implemented finding started with a test that failed for the expected reaso
 | PERF-14 | 5 checks of the gateway script | All passed | A deliberate mistake in the configuration makes 6 checks fail. The recovery test of PERF-09 passed. |
 | PERF-15 | 137 statements against a limit of 40, and 43 together with #49 | All 212 analytics tests passed | 228 tests passed in a trial merge with #36 |
 | PERF-16 | 19 pairs listed | 61 tests passed | Forward, backward and forward again on a copy of L beside other sessions |
+| PERF-17 | The file with the tests could not be loaded, because the code did not exist. For the correction 1 of 2 new tests. | All 27 passed | 1,436 backend tests at the first commit, 120 of the app at the second. Each of 17 rules was removed once, and a test noticed it every time. |
+| PERF-19 | 34 of 40 tests against an empty implementation. The other six describe behavior that stays. | All 43 passed | 1,493 backend tests, 1,076 unit tests of the frontend, 17 tests of the host script. Each of 32 rules was removed once, and a test noticed it every time. |
 | PERF-21 | 14 of 42 unit tests, 37 of 44 browser tests. For the correction 10 of 10 unit tests and 4 of 4 browser tests. | All passed | 1,113 unit tests and 127 browser tests at the final commit, each in one run |
 | PERF-22 | 40 of 93 unit tests, 4 of 8 browser tests | All passed | 1,186 unit tests and 135 browser tests at the final commit. 47 pages on two screen sizes show the same text, structure and places as before. |
 | PERF-23 | 20 of 41 unit tests, 1 browser test | All passed | 1,104 unit tests |
@@ -125,8 +136,11 @@ Every implemented finding started with a test that failed for the expected reaso
 | [#60](https://github.com/sinamoghtaderfar/mallbyte/pull/60) | PERF-12 | `fdb138f1cbb1aa299fd4798a58334cdc10432ee4` | [10 passed, 2 failed](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52032644966) |
 | [#61](https://github.com/sinamoghtaderfar/mallbyte/pull/61) | PERF-22 | `1cf3a2a9f7bd1c1a0f38a8d67153f411cb4150ce` | [10 passed, 2 failed](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52084237745) |
 | [#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62) | PERF-13 | `d9fd4581eaa3152948ef9fef728bd4fd514e4540` | [10 passed, 2 failed](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52072238085) |
+| [#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64) | PERF-17 | `54f8cdb4341804032dc6bbcb7d66715773b87b17` | [10 passed, 2 failed](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52178641037) |
+| [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65) | PERF-19 | `3fd106468c2ffa6197c412dd1c7d3c6ba87b76e6` | [10 passed, 2 failed](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52182598399) |
+| [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) | Remediation, corrected | `466dde3c45911177f7fe636a79f3498ae70cee0f` | [10 passed, 2 failed](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52166051310) |
 
-In every run the two failed jobs are the same: `dependency-security`, and because of it the Mallbyte CI Gate. The audit names the same two advisories each time, see the [release plan](#what-blocks-every-merge). All nine are open drafts without a merge conflict.
+In every run the two failed jobs are the same: `dependency-security`, and because of it the Mallbyte CI Gate. The audit names the same two advisories each time, see the [release plan](#what-blocks-every-merge). All of them are open drafts, and each one merges into `main` without a conflict. #65 contains the commits of #38. For the other open pull requests see [conflicts](#conflicts).
 
 ### Remaining risks
 
@@ -137,6 +151,8 @@ In every run the two failed jobs are the same: `dependency-security`, and becaus
 | PERF-14 | Whether an outer proxy already compresses was not verifiable. The runbook has the commands for the real host. Real lists will save less than the synthetic ones, which repeat many texts. |
 | PERF-15 | No noticeable gain with the server's default JIT setting. That needs #44 and PERF-02. The platform breakdown still sends 81 statements. |
 | PERF-16 | Three copies remain until #36 and #51 are merged. A migration step waits for long reports on the same table. |
+| PERF-17 | The files of the table do not shrink. The first run writes about 0.5 GB of write-ahead log for a year of rows. The cleanup of the request log still deletes in one transaction. |
+| PERF-19 | One account can still occupy all web workers for most of a minute, and several accounts can do so together. See the [plan](PLAN_UPLOAD_LIMITS.md#risks-that-remain-with-the-limits-on). |
 | PERF-21 | A published global banner still moves cart and checkout by 0.16 on the phone. The staff's stock page (`/admin/inventory`) stays at 0.102 on the phone. |
 | PERF-22 | A withdrawn permission disappears from the header within five minutes and one step, not with the next step. The API still refuses at once. A step between two areas builds a new frame, and the search in the header loads the page completely. The first visit of a seller page shows its content later, see the table above. |
 | PERF-23 | A text that the API itself puts into `detail` is shown as it is |
@@ -365,7 +381,7 @@ The failed requests are reports. The time limit of #49 lets two of them run at t
 
 ## Integrated validation
 
-All ten pull requests of P0 and P1 and all nine of P2 were merged on a local copy of `main`, in the order of the [release plan](#order). This candidate was never pushed. It does not contain #36 to #40, so it proves nothing about the changes to seller ownership, uploads and packages.
+All ten pull requests of P0 and P1 and all nine of P2 were merged on a local copy of `main`, in the order of the [release plan](#order). This candidate was never pushed. It does not contain #36 to #40, so it proves nothing about the changes to seller ownership, uploads and packages. A [second candidate](#second-candidate) also contains #38, #64 and #65.
 
 ### Conflicts
 
@@ -377,7 +393,7 @@ All ten pull requests of P0 and P1 and all nine of P2 were merged on a local cop
 | #51 and #52, both P1, with the remediation | #51 and #38 change the same import lines in `apps/products/models.py`. #52 and #36 do so in `apps/returns/views.py`, and both add a test at the same place in `apps/shipping/tests/test_multiseller_shipping.py`. | Found by trial merges. The second one to be merged keeps both sides. |
 | #44 and #49, both P1 | On L the reconciliation report needs 15 to 16 seconds without JIT, and the time limit ends it after 12. The staff member sees a readable error (503) instead of the report. On `main` it takes 96 seconds. | As the runbook of #49 describes. PERF-02 is the correction. On M the report takes 2.6 to 2.8 seconds, the first time 5.1. |
 
-No pull request of P2 conflicts in text with any other open pull request, #36 to #40 included.
+#54 to #62 and #64 conflict in text with no other open pull request, #36 to #40 included. #65 conflicts only with #51, in the import lines of `products/models.py`, as #38 does, and of `products/views.py`. Both sides stay, except `SearchFold` in `products/views.py`, which #51 no longer uses there.
 
 ### Checks on the candidate
 
@@ -411,7 +427,7 @@ GitHub Actions ran for each pull request alone. It did not run for the candidate
 | Inventory, shipments, returns | Inventory, shipping, returns | Staff lists, detail pages | Purchase scenario, requests on L |
 | Administration, roles, sign-in, sessions | Accounts, roles | Sign-in with a second factor, session expiry, sign-out in another tab | Purchase scenario (approval, refused access, a recovered session, sign-out), page loads on M |
 | Financial reports and exports | Analytics, settlements | None | Purchase scenario (sale, refund, five files), requests and exports on L |
-| Uploads | Media, support and return files | Forms only | Purchase scenario with product pictures and private evidence. The new checks of #38 are not part of the candidate, see [PERF-19](PROPOSAL_UPLOAD_LIMITS.md). |
+| Uploads | Media, support and return files | Forms only | Purchase scenario with product pictures and private evidence, without the checks of #38. The second candidate contains them, see [approved follow-up](#second-candidate). |
 | Background tasks | Tasks of every app | None | Purchase scenario (picture versions, two reports), reports beside short tasks in a real worker |
 | Layout on 390 and 1440 pixels, right to left | None | 40 private pages, Persian storefront | Layout shift on M |
 
@@ -428,7 +444,7 @@ The release gate is red on every open pull request, for one reason: the audit of
 
 No P2 change touches the audit, the workflow or the gate. Passing tests of a pull request do not make it ready for release.
 
-**#38 needs a correction before its merge.** With its code every large WebP picture keeps about 125 MiB of memory until the request ends. One request of a seller with eight pictures, 6.7 MB together, needs 1,356 MiB, more than all three web workers had in the audit. This was found while the costs for PERF-19 were measured. #38 was not changed. A [separate issue](ISSUE_WEBP_UPLOAD_MEMORY.md) holds the reproduction, the cause, the impact, the proposed correction and the regression tests it needs.
+**The memory problem of #38 is corrected.** With the old code every large WebP picture kept about 125 MiB of memory until the request ended, and one request with twelve of them ended a process with 1,536 MiB. The same request now needs 449 MiB. The [issue](ISSUE_WEBP_UPLOAD_MEMORY.md) has the evidence, the cause and the correction. This has nothing to do with the advisory of Pillow, which still blocks #38 and every other merge.
 
 ### Order
 
@@ -444,6 +460,8 @@ flowchart TD
   R --> P23[#54 PERF-23]
   R --> P24[#56 PERF-24]
   R --> P15[#57 PERF-15]
+  R --> P17[#64 PERF-17]
+  R --> P19["#65 PERF-19 upload limits, contains #38"]
   R --> P16["#59 PERF-16 indexes"] --> P13["#62 PERF-13 restart limit"]
 ```
 
@@ -460,35 +478,144 @@ After every merge the next pull request needs a new CI run on the new `main`, be
 | #59 | One migration in each of nine apps | No lock that blocks readers or writers. Each step waits for transactions that already use the table. |
 | #62 | `analytics.0005` | One new column with a constant default. A short exclusive lock on the table of generated reports. |
 
-Except for #59 before #62, the migrations change different apps, so their order is free. The three duplicate indexes that remain in `orders` and `products` can go only after #36 and #51.
+#64 and #65 have no migration. Except for #59 before #62, the migrations change different apps, so their order is free. The three duplicate indexes that remain in `orders` and `products` can go only after #36 and #51.
 
 ### Before a release
 
 1. The security step and the remediation come first. #36 also decides the order of the financial work: PERF-02, PERF-03 and PERF-06 build on its ownership rules.
-2. Build a new candidate from the merged `main` and repeat the [integrated validation](#integrated-validation), because the one in this report did not contain #36 to #40. The financial reports need the closest look, since #36 changes who owns a sold line.
+2. Build a new candidate from the merged `main` and repeat the [integrated validation](#integrated-validation), because no candidate of this report contained #36, #37, #39 or #40. The financial reports need the closest look, since #36 changes who owns a sold line.
 3. Run the migrations on a copy of the production database. The times in the table above come from synthetic data on a laptop.
 4. Check the compression on the real host with the commands of the gateway runbook in #55. An outer proxy may compress as well.
-5. Merging, marking a draft as ready and deploying each need the owner's approval.
+5. Give the web service at least 1.5 GiB for three workers, because #38 decodes every picture there.
+6. Leave both new switches off during the release. Task logs: read the preview, take a verified backup, then follow the [runbook](https://github.com/sinamoghtaderfar/mallbyte/blob/54f8cdb4341804032dc6bbcb7d66715773b87b17/backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md). Upload limits: follow the [plan](PLAN_UPLOAD_LIMITS.md#way-to-activation).
+7. Merging, marking a draft as ready, deploying and each of the two switches need the owner's approval.
 
 ### Rollback
 
-Every P2 pull request can be reverted alone, in the opposite order of its stack. Two of them change the database. The rollback of PERF-16 builds the indexes again without blocking writes (35 seconds on L). The new column of PERF-13 can stay, because older code creates reports without knowing it. No P2 change deletes or rewrites data.
+Every P2 pull request can be reverted alone, in the opposite order of its stack. Two of them change the database. The rollback of PERF-16 builds the indexes again without blocking writes (35 seconds on L). The new column of PERF-13 can stay, because older code creates reports without knowing it. PERF-17 and PERF-19 can be switched off again without a release of code. No P2 change deletes or rewrites data by itself. When PERF-17 is switched on, it deletes old task logs, and these return only from a backup.
+
+## Approved follow-up
+
+The owner decided the three open questions of this report on 27 December 2026.
+
+| Task | Approved | State |
+| --- | --- | --- |
+| #38 | A new commit that releases the memory of a checked WebP picture | Done in #38. The advisory of Pillow is a separate matter and stays open. |
+| PERF-17 | Successful tasks 30 days, failed tasks 90 days, unfinished ones always, daily, at most 5,000 rows in a batch, off by default | Done in #64, switched off |
+| PERF-19 | 20 images a minute and 200 an hour for each account, 12 for each product, 30 attachments and 6 imports an hour, return evidence and file sizes as before, the same for staff | Built in #65, switched off, waits for #38. See the [plan](PLAN_UPLOAD_LIMITS.md). |
+
+### Correction of #38
+
+`e93fb135` holds the correction and its tests. `466dde3c` repairs one of the new tests, which depended on the environment, as CI showed. It changes no application code.
+
+The checked upload now keeps only its encoded bytes and the name of its format. The opened picture stays inside the check, and no name inside Pillow is used. The measurements also found a second path: a refused picture stayed in memory through the chain of its error message. That is corrected too.
+
+One request that creates one product, alone in a process with 162 MiB before it and a limit of 1,536 MiB:
+
+| Pictures | Before, `cab23825` | After, `e93fb135` |
+| --- | ---: | ---: |
+| 1 WebP, 16 megapixels | 440 MiB | 413 MiB |
+| 4 | 854 MiB | 424 MiB |
+| 8 | 1,357 MiB | 433 MiB |
+| **12** | **Killed at the limit** | **449 MiB**, 23 s, twelve stored |
+| 12 damaged WebP | 895 MiB, 400 | 223 MiB, 400 |
+| 12 JPEG, 6 megapixels | 249 MiB | 249 MiB |
+| 12 PNG cutouts, 16 megapixels | 298 MiB | 298 MiB |
+
+Requests from several sellers at the same moment, in the production image with three workers:
+
+| Requests | Memory limit of the service | Before | After |
+| --- | ---: | --- | --- |
+| 1 with 12 WebP | 1 GiB | 502, a worker was killed | not measured alone |
+| 3 with 4 WebP each | 1 GiB | One 201, two 502 | not measured |
+| 3 with 12 WebP each | 1 GiB | not measured | Two 201, one 502 |
+| 3 with 12 WebP each | 1.5 GiB | not measured | Three 201 in 42 to 47 s, 1,088 MiB together |
+| 3 with 12 WebP each | 2 GiB | not measured | Three 201 in 42 to 44 s, 1,111 MiB together |
+| 3 with 12 damaged WebP each | 1 GiB | One 400, two 502 | Three 400, 546 MiB together |
+
+Decoding one such picture still needs about 250 MiB in its worker at that moment. Three workers therefore need 1.5 GiB. All values are in [`results/webp-memory.json`](results/webp-memory.json).
+
+### Retention of task logs (PERF-17)
+
+- Unfinished tasks stay, whatever their age. Revoked tasks stay too, because the approval does not name them, and so do rows without an end.
+- The rows of the two financial audit tasks stay always. Orders, payments, settlements, security notices and the audit log are other tables and are not touched.
+- A batch locks its rows and checks the complete condition again in the statement that deletes them. A task that started again in the meantime keeps its row.
+- Only one cleanup runs at a time. An interrupted one keeps what it finished, and the next one continues.
+- #64 has a second commit. With the first one, a cleanup that started directly after another could be refused, because PostgreSQL frees the lock of a closed session a moment later. Now each run frees its lock itself.
+
+Measured at the first commit, with 1,261,440 synthetic rows (804 MB), while another process wrote task logs:
+
+| | Result |
+| --- | --- |
+| Preview | 1.5 s |
+| First cleanup | 1,148,827 rows, 230 batches, 55 s, 1.8 MiB more memory, 472 MB write-ahead log |
+| Batch | Median 215 ms, slowest 591 ms |
+| Writes of the other process | Median 10 ms, slowest 47 ms. 4,647 old tasks were delivered again, and all of them kept a row. |
+| Ordinary day | 3,450 rows in 0.3 s |
+| Killed after 205,000 rows | 41 complete batches, no lock left. The next run deleted the other 946,791 rows. |
+
+The files keep their size: 804 MB before, 808 MB after the cleanup and `VACUUM`. New rows use the space. `VACUUM FULL` was not run and needs an approval of its own. All values are in [`results/task-log-retention.json`](results/task-log-retention.json).
+
+### Upload limits (PERF-19)
+
+The [plan](PLAN_UPLOAD_LIMITS.md) has the routes, the way to activation, the regression tests and the remaining risks. All values are in [`results/upload-limits.json`](results/upload-limits.json).
+
+| | Limits off | Limits on |
+| --- | ---: | ---: |
+| One request with twelve WebP pictures of 16 megapixels | 201, 449 MiB | 201, 450 MiB |
+| The same when the limit is used up | | 429 after 0.2 s, 182 MiB |
+| One small picture | 36.0 ms | 39.3 ms |
+| A customer's wait while one account uploads ordinary photos without a pause, median | 383 and 381 ms | 189 and 168 ms |
+| The same with the most expensive pictures, first minute | 3.6 s | 3.3 s |
+
+The last line is the limit of this change: it bounds the work of one account in an hour, not in a moment. The twenty most expensive pictures that a minute allows keep the web service busy for 41 to 44 seconds.
+
+#65 has a second commit too. It corrects this number in the documentation, which was calculated before it was measured.
+
+### Second candidate
+
+The first candidate was merged locally with the corrected #38, #64 and #65 (`da2fdd01`, never pushed). It still has none of #36, #37, #39 and #40. The second commit of #65 is younger and changes one sentence of the documentation.
+
+| Check | Result |
+| --- | --- |
+| Merge | Conflicts only in the import lines of `products/models.py` and `products/views.py`, both with #51, as [expected](#conflicts) |
+| Complete backend suite on PostgreSQL 16 and Redis 7, in four parts with a database each | All 1,585 tests passed. The test settings used a fast password hash to save time. |
+| `check`, `makemigrations --check`, OpenAPI with `--fail-on-warn`, translation catalogs, Ruff | Passed |
+| Unit tests of the frontend | All 1,259 in 136 files passed. In an earlier run beside other work, three of them ran into their time limits. |
+| ESLint, TypeScript for the application and for the browser tests | No error, the same ten warnings as before |
+| Production build | Passed |
+| Browser tests in Chromium with one worker | All 142 passed |
+| Compose file and server script | Passed |
+| Development stack from its own images, with the upload limits and the retention of task logs switched on: the steps of `monorepo-ci`, then one purchase from the application of two sellers to the refund, with product pictures and private evidence | All [46 checks](results/full-stack-2.json) of the purchase passed, and no service logged an error |
+| Both policies in that stack: images over HTTP as a seller and as staff, with answers in four languages, and the daily cleanup through the task worker | All [18 checks](results/full-stack-2.json) passed |
+
+Not repeated for this candidate: the measurements of the [performance comparison](#performance-comparison) and the checks of the gateway and the operations scripts, whose files are the same. Compared with the first one it changes eight texts and one test of the frontend.
 
 ## Decisions for the owner
 
-| Finding | Question | Prepared |
-| --- | --- | --- |
-| PERF-17 | How long are task logs kept, and may the platform delete them? | [Proposal](PROPOSAL_TASK_LOG_RETENTION.md). Nothing is deleted and no schedule changed. |
-| PERF-19 | How many pictures and product imports may an account send, and how many pictures may a product have? | [Proposal](PROPOSAL_UPLOAD_LIMITS.md). No limit is active. It also waits for #38. |
-| #38 | May this pull request be corrected, so that a checked WebP picture releases its memory? | [Issue](ISSUE_WEBP_UPLOAD_MEMORY.md) with evidence, cause, correction and tests. #38 was not changed. |
+No question of P2 is open. These steps still need an approval of their own:
 
-The numbers in both proposals are suggestions. Neither is approved, and the correction of #38 has not begun.
+| Step | Why |
+| --- | --- |
+| Merging any pull request, and marking one as ready | The gate is red until Pillow has a fixed release |
+| Switching on the retention of task logs | The first run deletes old rows for good. It needs the preview and a verified backup. |
+| `VACUUM FULL` on the task log | It blocks the table |
+| Switching on the upload limits | The numbers have to be compared with the real catalog first |
+
+These follow-ups were found on the way and are not approved:
+
+| Follow-up | Effect |
+| --- | --- |
+| Delete the request log in batches, like the task log | 422 MiB less memory in the daily cleanup |
+| Limit simultaneous uploads in the gateway, or decode one large picture at a time | Bounds the first minute of one account, or the memory of all workers. See the [plan](PLAN_UPLOAD_LIMITS.md#risks-that-remain-with-the-limits-on). |
+| Run product imports in the task worker | An import of 1,000 rows no longer occupies a web worker for 37 seconds |
+| Free the lock of `initialize_platform` with a statement, as #64 does | A test on `main` no longer depends on the load of the computer, see [found on the way](#found-on-the-way) |
 
 ## What remains
 
 **Of P1.** PERF-02 and PERF-03 (refund evidence and payments export) wait for #36. PERF-04 and PERF-25 are only partly resolved: two catalog requests and the first display after a restart still miss their limits.
 
-**Of P2.** See the matrix above. After #36: PERF-06, the payments part of PERF-12 and two of the three indexes of PERF-16. After PERF-02 and PERF-03: the open part of PERF-13, starting with a new measurement and not with a second queue.
+**Of P2.** See the matrix above. After a fixed Pillow release and #38: the merge of PERF-19. After #36: PERF-06, the payments part of PERF-12 and two of the three indexes of PERF-16. After PERF-02 and PERF-03: the open part of PERF-13, starting with a new measurement and not with a second queue.
 
 **Of P3.** Unchanged from the [roadmap](../OPTIMIZATION_ROADMAP.md#p3-optional). No criterion of P2 needed any of it. One item gained weight during this work: the start page of the administrator loads 467 kB of JavaScript on a desktop, twice as much as an account page with 219 kB. These pages are prerendered, and the browser fetches every linked one with its scripts in advance. Loading the chart library after the page, the first item of P3, removes about 109 kB of it.
 
@@ -519,6 +646,7 @@ These observations belong to no finding of the audit. None was changed.
 | The home page and the product page still move while they load, by up to 0.13 and 0.31 | Yes |
 | A control character in a product name makes the Excel export fail with status 500 | Yes |
 | Top products with equal sales change places between two equal requests | Yes |
+| A test of the command `initialize_platform` can fail on a busy computer. It expects that the lock of a closed database session is free at once, and PostgreSQL frees it a moment later: in 63 of 653 attempts it was still held, for up to 9 ms. It failed once in this work, when three parts of the backend suite ran at the same time, and passed alone. | Yes, the same test and command |
 | When a worker process is killed, its SQL statement goes on in PostgreSQL. After one killed report on M that took another 12 seconds. The server can look for lost clients during a statement (`client_connection_check_interval`), which is off by default. | Yes |
 | The moving shine of the loading placeholders delays the storefront. With the shine switched off, the first products of a first visit on the desktop were visible after 0.81 instead of 1.01 seconds on the home page and after 0.85 instead of 1.13 seconds on the product list (10 visits each, earlier in both rounds). A shine that moves a layer instead of a background would not need the thread that starts the page. | The same style. Measured only with the candidate. |
 | A private page asks for the session only after the browser has loaded and prepared all scripts: after 0.3 to 0.8 seconds on the desktop and 3 to 4 seconds on the phone with a slow network. Everything private waits for that answer. | Yes |

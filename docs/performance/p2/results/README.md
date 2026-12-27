@@ -11,9 +11,13 @@ These files hold selected fields of the raw results. The raw files contain sign-
 | `queue.json` | Waiting time of short background tasks while two reports run, with the memory of the worker |
 | `exports.json` | Every export alone in its own process, before and after PERF-12, with memory, size and checksum. The rows with a commit were measured at that commit. The others are older than the last edits of #60, which changed only the Excel export. |
 | `uploads.json` | Time and memory of single upload requests with the code of #38, for the [proposal](../PROPOSAL_UPLOAD_LIMITS.md) and the [issue about WebP pictures](../ISSUE_WEBP_UPLOAD_MEMORY.md) |
+| `webp-memory.json` | Memory of upload requests with #38 before and after its correction: 28 single requests, each in a process of its own, and several requests at the same moment on three workers, for the [issue about WebP pictures](../ISSUE_WEBP_UPLOAD_MEMORY.md#resolution) |
+| `task-log-retention.json` | PERF-17: preview, first cleanup of a year, an ordinary day, a killed run and its continuation on synthetic rows, and a real worker with the switch off and on. `expired` counts the rows that are due, `audit` the rows of the financial audit tasks. |
+| `upload-limits.json` | PERF-19 with the limits off and on: twelve large pictures, the cost of counting, answers in four languages, parallel requests, an ordinary seller, a customer beside an account that uploads without a pause, the first twenty large pictures of an account, and uploads without Redis |
 | `combined.json` | Exports through the gateway, answer sizes, database storage and parallel checkouts of the three versions |
 | `findings.json` | PERF-14 answer sizes, PERF-16 migration times, PERF-21 layout shift of 40 private pages and, for the final commit too, of seven, PERF-22 steps between pages |
 | `full-stack.json` | The check of the complete stack: services, steps of the workflow `monorepo-ci`, and the 46 checks of one purchase from the application of two sellers to the refund |
+| `full-stack-2.json` | The same check of the second candidate, with the upload limits and the retention of task logs switched on, and 18 checks of these two |
 | `ci.json` | GitHub Actions at the commit of each pull request, job by job, with the advisories that the failed audit names |
 
 ## All requests on L

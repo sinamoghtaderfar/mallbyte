@@ -1,6 +1,48 @@
 # Issue: WebP uploads keep their memory in pull request #38
 
-**Status:** open. Found on 27 December 2026, while the costs for [PERF-19](PROPOSAL_UPLOAD_LIMITS.md) were measured. It concerns [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) at `cab2382587daf28264006ead41ed8800633c0d1a`, and not `main`. Nothing was changed in #38. The correction needs the owner's approval.
+**Status:** corrected in [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) on 27 December 2026 with `e93fb1357b79f02fdc7ad1a82b2f0d48b69c67fc`. #38 is still a draft and not merged. The owner approved the correction on the same day.
+
+The problem was found on 27 December 2026, while the costs for [PERF-19](PROPOSAL_UPLOAD_LIMITS.md) were measured. It concerned #38 at `cab2382587daf28264006ead41ed8800633c0d1a`, and not `main`. The next section describes the correction. Everything from [evidence](#evidence) on is the original report and speaks about `cab23825`.
+
+This is not the open advisory of Pillow (GHSA-rr9w-vmjp-9cg9). The correction does not resolve that advisory, which still blocks #38 and every other merge.
+
+## Resolution
+
+| Commit | Content |
+| --- | --- |
+| `e93fb1357b79f02fdc7ad1a82b2f0d48b69c67fc` | The correction, eight tests and the documentation of the memory that the web service needs |
+| `466dde3c45911177f7fe636a79f3498ae70cee0f` | One line of a new test. CI showed that the test depended on the environment. No application code. |
+
+The second form of the [proposed correction](#proposed-correction) was built, the one without a private name of Pillow. The picture is opened, checked and decoded inside one function, which returns only the format and the pixels. The upload keeps its encoded bytes and a small object with the name of the format.
+
+**A second path appeared while it was built.** A refused picture stayed in memory as well. Django's `ValidationError` refers to itself, so the chained error kept the opened picture until the garbage collector ran. Twelve damaged WebP files of 678 bytes each were enough for 730 MiB. The refusal is now raised after the handler, and the type and text of the original error stay in its message.
+
+One request with one new product, in a process of its own that uses 162 MiB before the request and may use 1,536 MiB:
+
+| Pictures in the request | `cab23825` | `e93fb135` |
+| --- | ---: | ---: |
+| 1 WebP, 16 megapixels | 440 MiB | 413 MiB |
+| 2 | 602 MiB | 418 MiB |
+| 4 | 854 MiB | 424 MiB |
+| 8 | 1,357 MiB | 433 MiB |
+| **12** | Ended at the limit | **449 MiB**, 201, twelve stored, 23.4 s |
+| 12 damaged WebP | 895 MiB, 400 | 223 MiB, 400 |
+| 12 WebP with two frames | 167 MiB, 400 | 165 MiB, 400 |
+| 12 WebP that are cut off | 182 MiB, 400 | 173 MiB, 400 |
+| 8 JPEG, 16 megapixels | 338 MiB | 338 MiB |
+| 12 PNG with transparency, 16 megapixels | 298 MiB | 298 MiB |
+
+Three such requests at the same moment, in the production image with three workers: with a limit of 1.5 GiB all three were stored, with 1,088 MiB together and after 42 to 47 seconds. With 1 GiB one worker was ended. Decoding one picture still needs about 250 MiB in its worker, so the web service needs at least 1.5 GiB. The numbers are in [`results/webp-memory.json`](results/webp-memory.json).
+
+| Required test | Result |
+| --- | --- |
+| Four large WebP pictures in a list | Passes. Failed on `cab23825` with 366 MiB of growth. |
+| The same with JPEG | Passes, before and after |
+| The upload does not refer to an opened picture, its format is still readable | Passes. Counted with the garbage collector switched off, for JPEG, PNG and WebP, accepted and refused. |
+| Wrong extension, also nested and as banner | Passes, before and after |
+| One request with twelve large WebP pictures | Passes: 201, twelve stored, 449 MiB. It is a unit test now, with a process of its own. On `cab23825` that process was killed. |
+| Cut-off and animated WebP files, and the memory afterwards | Passes: refused, with 173 and 165 MiB at the peak |
+| All tests of #38 | Pass: 1,450 tests in the complete suite, locally and in [CI](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52166051310) |
 
 #38 checks every uploaded picture in the web worker, which `main` does not do. For a WebP picture of 16 megapixels, the checked picture then keeps about 125 MiB of memory until the request ends. One request with eight such pictures, 6.7 MB together, needs 1,356 MiB. The checks themselves are right and have to stay.
 
@@ -133,3 +175,5 @@ The fifth test takes about 25 seconds and needs its own process. It fits better 
 ## Decision needed
 
 May #38 be corrected this way? Until then it should not be merged, although all of its own tests pass.
+
+Answered on 27 December 2026: approved, see [resolution](#resolution).

@@ -1,6 +1,8 @@
 # Proposal: limits for picture and file uploads (PERF-19)
 
-**Status:** proposal of 27 December 2026. Nothing in this document is implemented or active. It needs two things first: the owner's decision about the numbers below, and the merge of [pull request #38](https://github.com/sinamoghtaderfar/mallbyte/pull/38), which changes the same upload code. While the costs were measured, [a problem in #38](#correct-first-in-38) appeared that should be corrected before that merge.
+**Status:** approved on 27 December 2026 with every suggested number and built in the draft pull request [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65). It is not merged, switched off by default, and waits for the merge of [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38). The [implementation and test plan](PLAN_UPLOAD_LIMITS.md) lists the differences from this proposal, the way to activation and the remaining risks. The [problem in #38](#correct-first-in-38) that appeared during the measurements is corrected.
+
+The rest of this document is the proposal as the owner read it.
 
 [PERF-19](../FINDINGS_REGISTER.md#perf-19) found that one signed-in account can keep the web workers and the picture encoder busy, because neither the number of uploads nor the number of pictures of a product is limited.
 
