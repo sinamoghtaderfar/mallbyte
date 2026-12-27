@@ -137,7 +137,7 @@ In every run the two failed jobs are the same: `dependency-security`, and becaus
 | PERF-14 | Whether an outer proxy already compresses was not verifiable. The runbook has the commands for the real host. Real lists will save less than the synthetic ones, which repeat many texts. |
 | PERF-15 | No noticeable gain with the server's default JIT setting. That needs #44 and PERF-02. The platform breakdown still sends 81 statements. |
 | PERF-16 | Three copies remain until #36 and #51 are merged. A migration step waits for long reports on the same table. |
-| PERF-21 | A published global banner still moves cart and checkout by 0.16 on the phone. The seller's stock management stays at 0.102 on the phone. |
+| PERF-21 | A published global banner still moves cart and checkout by 0.16 on the phone. The staff's stock page (`/admin/inventory`) stays at 0.102 on the phone. |
 | PERF-22 | A withdrawn permission disappears from the header within five minutes and one step, not with the next step. The API still refuses at once. A step between two areas builds a new frame, and the search in the header loads the page completely. The first visit of a seller page shows its content later, see the table above. |
 | PERF-23 | A text that the API itself puts into `detail` is shown as it is |
 | PERF-24 | The sitemap still leaves out products for up to an hour when the API fails while it is built. A missing product still answers with status 200 and `noindex`. |
