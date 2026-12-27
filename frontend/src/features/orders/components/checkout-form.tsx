@@ -63,6 +63,17 @@ function mapAddressToCheckoutForm(
   };
 }
 
+/** The places of the loaded checkout: heading, address and summary. */
+function CheckoutPlaceholder({ label }: { label: string }) {
+  return (
+    <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <span className="sr-only">{label}</span>
+      <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
+      <Skeleton className="h-80 rounded-2xl" />
+    </div>
+  );
+}
+
 export function CheckoutForm() {
   const t = useTranslations("checkout");
   const format = useFormat();
@@ -322,13 +333,7 @@ export function CheckoutForm() {
   }
 
   if (isLoading) {
-    return (
-      <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <span className="sr-only">{t("loading")}</span>
-        <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
-        <Skeleton className="h-80 rounded-2xl" />
-      </div>
-    );
+    return <CheckoutPlaceholder label={t("loading")} />;
   }
 
   if (error && !cart) {
