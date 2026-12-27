@@ -4,6 +4,7 @@ import re
 import struct
 from io import BytesIO
 from pathlib import PurePosixPath
+from types import SimpleNamespace
 from uuid import uuid4
 
 from django import forms
@@ -163,7 +164,7 @@ def _render(im, fmt):
 
 
 def _encode_public(pixels, fmt):
-    """Retry once at a lower quality before refusing a photo that only quality 95 makes too large."""
+    """Retry once at a lower quality before refusing a photo that only quality 95 makes too large. None if nothing fits."""
     for quality in (95, 80):
         buf = BytesIO()
         options = {} if fmt == "PNG" else {"quality": quality}
@@ -174,60 +175,82 @@ def _encode_public(pixels, fmt):
             return buf.getvalue()
         if fmt == "PNG" or buf.tell() > 2 * MAX_BYTES:
             break
-    raise ValidationError(_("Maximum public image size is 8 MiB."))
+    return None
 
 
 class _PublicUpload(SimpleUploadedFile):
     """Only locally encoded bytes are eligible to skip a second encode."""
 
 
+def _decode(raw, name, mime, public):
+    """Check and decode one picture. Returns the format and, for public files, the pixels to store.
+
+    The opened picture must not leave this function. Pillow's WebP decoder holds two whole canvases
+    until the image object is gone. Neither close() nor the end of a with block frees them.
+    """
+    with inspect_image(BytesIO(raw), name) as im:
+        fmt = im.format
+        if mime and mime.lower() not in (Image.MIME[fmt], "application/octet-stream"):
+            raise ValueError("Content type mismatch")
+        if getattr(im, "n_frames", 1) != 1 or getattr(im, "is_animated", False):
+            raise ValueError("Multiple frames")
+        if fmt == "PNG" and not raw.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"):
+            raise ValueError("Incomplete PNG")
+        im.verify()
+    # verify() alone does not read the JPEG pixel stream. Reopen after verify.
+    with inspect_image(BytesIO(raw), name) as im:
+        im.load()
+        # Rebuild public pixels only. Never copy EXIF, comments, filenames
+        # or bytes following the image into public storage.
+        return fmt, _render(im, fmt) if public else None
+
+
+def _check(data, name, public):
+    if data.size > MAX_BYTES:
+        raise ValueError("size")
+    data.seek(0)
+    raw = data.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("size")
+    fmt, pixels = _decode(raw, name, getattr(data, "content_type", None), public)
+    if not public:
+        return data
+    body = _encode_public(pixels, fmt)
+    if body is None:
+        return None
+    clean = _PublicUpload(uuid4().hex + FORMATS[fmt][0], body, Image.MIME[fmt])
+    # Content validators read image.format, and a request keeps all of its files until it ends.
+    clean.image = SimpleNamespace(format=fmt)
+    return clean
+
+
 def checked_raster(data, name, *, public):
-    """Verify structure and decode a bounded single frame. Keep evidence byte-exact."""
+    """Verify structure and decode a bounded single frame. Keep evidence byte-exact.
+
+    Returns None for a valid public picture that is too large after encoding.
+    """
     try:
-        if data.size > MAX_BYTES:
-            raise ValueError("size")
-        data.seek(0)
-        raw = data.read(MAX_BYTES + 1)
-        if not raw or len(raw) > MAX_BYTES:
-            raise ValueError("size")
-        with inspect_image(BytesIO(raw), name) as im:
-            fmt = im.format
-            mime = getattr(data, "content_type", None)
-            if mime and mime.lower() not in (Image.MIME[fmt], "application/octet-stream"):
-                raise ValueError("Content type mismatch")
-            if getattr(im, "n_frames", 1) != 1 or getattr(im, "is_animated", False):
-                raise ValueError("Multiple frames")
-            if fmt == "PNG" and not raw.endswith(b"\0\0\0\0IEND\xaeB\x60\x82"):
-                raise ValueError("Incomplete PNG")
-            im.verify()
-        # verify() alone does not read the JPEG pixel stream. Reopen after verify.
-        with inspect_image(BytesIO(raw), name) as im:
-            im.load()
-            if not public:
-                return data
-            # Rebuild public pixels only. Never copy EXIF, comments, filenames
-            # or bytes following the image into public storage.
-            pixels = _render(im, fmt)
-            # Release the decoded source before encoding, and before the next
-            # image in a nested upload. Content validators still read image.format.
-            im.close()
-            clean = _PublicUpload(uuid4().hex + FORMATS[fmt][0], _encode_public(pixels, fmt), Image.MIME[fmt])
-            clean.image = im
-            return clean
+        return _check(data, name, public)
     except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning,
             SyntaxError, EOFError, OverflowError, struct.error) as exc:
-        raise ValueError("Invalid raster") from exc
+        reason = f"{type(exc).__name__}: {exc}"
     finally:
         data.seek(0)
+    # Raised after the handler, so the original error is not chained. Django's ValidationError refers
+    # to itself: with a chain, file, pixels and decoder would stay until the garbage collector runs.
+    raise ValueError(f"Invalid raster ({reason})")
 
 
 def validate_upload(data, name=None):
     if data.size > MAX_BYTES:
         raise ValidationError(_("Maximum public image size is 8 MiB."))
     try:
-        return checked_raster(data, name or data.name, public=True)
+        clean = checked_raster(data, name or data.name, public=True)
     except ValueError as exc:
         raise ValidationError(_("Invalid public raster image or image dimensions.")) from exc
+    if clean is None:
+        raise ValidationError(_("Maximum public image size is 8 MiB."))
+    return clean
 
 
 class PublicImageField(serializers.ImageField):

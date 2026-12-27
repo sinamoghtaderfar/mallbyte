@@ -18,7 +18,7 @@ from apps.accounts.models import Profile, User
 from apps.accounts.serializers import ProfileSerializer, SellerUpdateSerializer
 from apps.content.serializers import BannerSerializer
 from apps.products.models import Category
-from apps.products.serializers import BrandSerializer, CategorySerializer, ProductImageSerializer
+from apps.products.serializers import BrandSerializer, CategorySerializer, ProductCreateUpdateSerializer, ProductImageSerializer
 from apps.returns.customer_workflows import EvidenceInput
 from apps.returns.models import ReturnAttachment
 from apps.support.models import TicketAttachment
@@ -353,6 +353,19 @@ class UploadPolicyTests(SimpleTestCase):
                 data = ProfileSerializer(data={"avatar": upload(blob, name, mime)}, partial=True)
                 self.assertFalse(data.is_valid())
                 self.assertIn("avatar", data.errors)
+
+    def test_extension_must_match_the_content_on_nested_and_banner_uploads(self):
+        for fmt, name, mime in (
+            ("JPEG", "photo.webp", None), ("WEBP", "photo.jpg", None), ("PNG", "photo.jpg", "image/jpeg"), ("WEBP", "photo.png", "image/webp"),
+        ):
+            for label, data in (
+                ("product", ProductCreateUpdateSerializer(data={"images": [{"image": upload(raster(fmt), name, mime)}]}, partial=True)),
+                ("banner", BannerSerializer(data={"image": upload(raster(fmt), name, mime)}, partial=True)),
+                ("mobile banner", BannerSerializer(data={"mobile_image": upload(raster(fmt), name, mime)}, partial=True)),
+            ):
+                with self.subTest(route=label, content=fmt, name=name):
+                    self.assertFalse(data.is_valid())
+                    self.assertEqual(len(data.errors), 1)
 
     def test_declared_size_checked_before_open(self):
         data = upload(raster())
