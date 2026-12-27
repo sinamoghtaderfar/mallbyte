@@ -1,4 +1,5 @@
 """Retention of the Celery task log: what is deleted, what always stays, and what happens when a run is disturbed."""
+import time
 import tracemalloc
 import uuid
 from datetime import timedelta
@@ -21,6 +22,8 @@ from apps.observability.tasks import cleanup_observability_logs
 Status = CeleryTaskLog.StatusChoices
 ACTIVE = override_settings(OBSERVABILITY_TASK_LOG_RETENTION_ENABLED=True)
 MICROSECOND = timedelta(microseconds=1)
+# The sessions that hold the lock of a run in this database. Other databases on the same server are left alone.
+HOLDERS = "FROM pg_locks WHERE locktype = 'advisory' AND objid = %s AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
 
 
 def add(status, age_days, count=1, name="apps.orders.tasks.expire_pending_orders", created=None, **fields):
@@ -234,6 +237,16 @@ class TaskLogRetentionDisturbanceTests(TransactionTestCase):
         self.other = connection.copy(alias="other_session")
         self.addCleanup(self.other.close)
 
+    def wait_until_the_lock_is_free(self):
+        """PostgreSQL ends a closed session a moment after the client."""
+        with connection.cursor() as cursor:
+            for _ in range(500):
+                cursor.execute(f"SELECT count(*) {HOLDERS}", [retention.LOCK_KEY])
+                if not cursor.fetchone()[0]:
+                    return
+                time.sleep(0.01)
+        self.fail("The lock of the closed session is still held")
+
     def test_interrupted_run_keeps_its_batches_and_the_next_run_finishes(self):
         add(Status.SUCCESS, 31, 7)
         calls, real = [], retention.delete_batch
@@ -269,7 +282,40 @@ class TaskLogRetentionDisturbanceTests(TransactionTestCase):
             call_command("cleanup_task_logs")
         self.assertEqual(CeleryTaskLog.objects.count(), 3)
         self.other.close()  # The other run ended, or its process was killed.
+        self.wait_until_the_lock_is_free()
         self.assertEqual(retention.cleanup_task_logs()["success"], 3)
+
+    def test_a_run_frees_its_lock_before_its_session_ends(self):
+        # PostgreSQL ends a closed session a moment later. A run that follows at once must not depend on that moment.
+        copy, close = connection.copy, []
+
+        def session_that_stays_open(*args, **kwargs):
+            session = copy(*args, **kwargs)
+            close.append(session.close)
+            session.close = lambda: None
+            self.addCleanup(close[-1])
+            return session
+
+        with patch.object(connection, "copy", session_that_stays_open):
+            for run in ("first", "second"):
+                with self.subTest(run=run):
+                    add(Status.SUCCESS, 31)
+                    self.assertEqual(retention.cleanup_task_logs(), {"status": "completed", "success": 1, "failure": 0})
+        self.assertEqual(len(close), 2)
+
+    def test_a_run_that_lost_the_session_of_its_lock_still_reports_its_work(self):
+        add(Status.SUCCESS, 31, 2)
+        ended, real = [], retention.delete_batch
+
+        def lose_the_session(rows):
+            with connection.cursor() as cursor:
+                cursor.execute(f"SELECT pg_terminate_backend(pid) {HOLDERS}", [retention.LOCK_KEY])
+                ended.extend(cursor.fetchall())
+            return real(rows)
+
+        with patch.object(retention, "delete_batch", lose_the_session):
+            self.assertEqual(retention.cleanup_task_logs(), {"status": "completed", "success": 2, "failure": 0})
+        self.assertEqual(ended, [(True,)])
 
     def test_the_lock_is_free_after_an_error(self):
         add(Status.SUCCESS, 31)
