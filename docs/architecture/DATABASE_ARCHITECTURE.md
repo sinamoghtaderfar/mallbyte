@@ -281,6 +281,7 @@ There is no catalog, CMS or permission cache. `clear_user_permissions_cache` del
 | Sellers | Offboarding cases with stages; products deactivated, roles revoked, return hold days configurable | `backend/apps/accounts/offboarding.py`, [docs/seller-offboarding.md](../seller-offboarding.md) |
 | Request logs, health snapshots, resolved error logs | Deleted after `OBSERVABILITY_LOG_RETENTION_DAYS` (default 30) by the cleanup task; unresolved error logs are kept | `backend/apps/observability/services.py:728-748` |
 | Audit log | Deleted after `OBSERVABILITY_AUDIT_RETENTION_DAYS` (default 365) | same function |
+| Celery task log | Kept, unless `OBSERVABILITY_TASK_LOG_RETENTION_ENABLED` is on: then successful tasks go 30 days and failed ones 90 days after their end. Other statuses and financial audit runs stay | `backend/apps/observability/task_log_retention.py`, [runbook](../../backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md) |
 | Orders, payments, ledger, returns, stock movements | Kept indefinitely; no archival job exists | no cleanup code found |
 | OTP rows, notifications, cart rows | No cleanup job found | `grep -rn "cleanup\|purge\|retention" backend/apps` |
 | Backups | `pg_dump --format=custom` scripts and staging restore | `backend/ops/postgres-backup.sh:34`, [backend/docs/STAGING_AND_RECOVERY.md](../../backend/docs/STAGING_AND_RECOVERY.md) |

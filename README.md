@@ -73,6 +73,7 @@ Each application owns its dependencies and image build context. Run service-spec
 | `INTERNAL_API_BASE_URL` | Runtime origin for server-rendered CMS reads. Local containers use `http://web:8000`. Outside Compose it falls back to the public origin. |
 | Mail and authentication | Root Compose uses the 120-second default. The separate backend Docker example sets 300 seconds. Local OTP mail goes to the Django console backend. Follow `docker compose logs -f web` privately while signing in. The API enforces roles and privileged MFA and issues an HttpOnly refresh cookie under `/api/auth/`. |
 | Redis | Database 0 carries the broker, 1 the Django cache and 2 task results. Services use Compose DNS; database and cache access are available through `docker compose exec`. |
+| `OBSERVABILITY_TASK_LOG_RETENTION_ENABLED` | `false`. When it is on, the daily cleanup also deletes successful tasks from the task log after `OBSERVABILITY_TASK_LOG_RETENTION_DAYS` (30) and failed ones after `OBSERVABILITY_FAILED_TASK_LOG_RETENTION_DAYS` (90). [Runbook](backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md) |
 
 Local root credentials and machine-specific QA outputs are ignored. Production requires independent secrets, HTTPS, secure cookies, explicit origins and external PostgreSQL/Redis. Public frontend build arguments are visible to browsers. [Deployment configuration and secret names](docs/deployment.md)
 
