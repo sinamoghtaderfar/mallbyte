@@ -37,7 +37,7 @@ Non-API routes: `/` (API home), `/healthz/` (liveness), `/admin/` only when `DJA
 | Versioning | None. Frontend and backend release together | [ADR-0001](adr/0001-modular-monolith.md) |
 | Pagination | `StandardPageNumberPagination`, `page_size` 20, client `page_size` up to 100 | `backend/config/pagination.py` |
 | Default permission | `IsAuthenticated`; public endpoints opt in with `AllowAny` | `backend/config/settings/base.py` `REST_FRAMEWORK` |
-| Throttling | Scoped rates for auth, OTP, MFA, password reset, AI and ops endpoints; stricter values in production | `backend/config/settings/base.py`, `backend/config/settings/production.py` |
+| Throttling | Scoped rates for auth, OTP, MFA, password reset, AI and ops endpoints; stricter values in production. The default throttle counts uploaded files per account when the [upload limits](../media-optimization.md#upload-limits) are on | `backend/config/settings/base.py`, `backend/config/settings/production.py`, `backend/apps/mediaopt/limits.py` |
 | Language | `RequestLanguageMiddleware` selects `lang` parameter, `Accept-Language`, account language, then English; translated output varies by language | `backend/apps/localization/middleware.py` |
 | Idempotency | `Idempotency-Key` on checkout; `idempotency_key` and gateway references on signed financial events | `backend/apps/orders/serializers.py:700-729`, `backend/apps/settlements/models.py:54,149` |
 | Exports | CSV and spreadsheet values pass through `safe_spreadsheet_value` | `backend/apps/common/exports.py` |

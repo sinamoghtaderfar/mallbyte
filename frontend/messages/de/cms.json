@@ -155,7 +155,7 @@
   },
   "fieldHelp": {
     "plainTextContent": "HTML wird nicht ausgeführt. Trennen Sie Absätze durch Zeilenumbrüche.",
-    "bannerImage": "JPEG, PNG oder WebP; max. 8 MB. Beim Erstellen erforderlich.",
+    "bannerImage": "Ein statisches JPEG-, PNG- oder WebP-Bild mit maximal 8 MiB, 8.192 Pixeln pro Seite und 16 Megapixeln ist für ein neues Banner erforderlich.",
     "targetCategory": "Optional für Kategorie- und Produktdetail-Banner.",
     "targetProduct": "Optional für Produktdetail-Banner. Wählen Sie ein Produkt oder eine Kategorie.",
     "bannerLink": "Relativer Pfad oder https://-URL."

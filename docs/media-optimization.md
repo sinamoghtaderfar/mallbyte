@@ -1,6 +1,6 @@
 # Public image optimization
 
-Mallbyte stores uploaded originals in Django storage. Previously a product card, gallery thumbnail and cart line could each request a 2,400-pixel JPEG. The optional pipeline creates smaller WebP files in the same public store. Existing API image fields keep their meaning. Newly generated root development environments enable upload optimization and bounded historical discovery. Existing installations with absent flags and the staging/production templates default to disabled.
+Mallbyte stores public image sources in Django storage. New uploads are normalized before storage. Previously a product card, gallery thumbnail and cart line could each request a 2,400-pixel JPEG. The optional pipeline creates smaller WebP files in the same public store. Existing API image fields keep their meaning. Newly generated root development environments enable upload optimization and bounded historical discovery. Existing installations with absent flags and the staging/production templates default to disabled.
 
 ## Images and policy v1
 
@@ -13,9 +13,76 @@ Mallbyte stores uploaded originals in Django storage. Previously a product card,
 | CMS banner desktop | 320, 640, 1200, 1920 | 90 |
 | CMS banner mobile | 320, 640, 1200 | 90 |
 
-The API checks raster content, filename extension, declared MIME type, file size (8 MiB), maximum edge (8,192 px) and decoded pixel count (16 million). JPEG, PNG and WebP are supported. Django's CMS banner upload form uses the same checks. Generic binary MIME is accepted when the bytes and extension agree. Existing seller ownership, moderation, CMS publishing and privileged-session checks still govern writes.
+## Admission of new uploads
 
-Pillow applies EXIF orientation, preserves alpha, resizes with Lanczos, clears metadata and encodes with method 4. Every output preserves its aspect ratio. A source narrower than a slot can fill that slot at its actual width once. Only derivatives smaller than the original are stored. Animation retains the original playback. No remote URL fetch, SVG rendering, video processing or private-file scan takes place. Original uploads and their metadata retain the application's existing access rules. Derivatives contain no source EXIF or GPS data.
+The [shared policy](../backend/apps/mediaopt/policy.py) accepts a single static JPEG, PNG or WebP of at most 8 MiB, 8,192 pixels per edge and 16 million pixels. The extension selects the permitted decoder. An explicit image MIME must match the bytes. Missing or generic binary MIME still requires a matching decoder and extension. The policy checks actual byte length, verifies structure, reopens and loads the image. A truncated JPEG can pass verification alone. WebP can allocate a canvas during open, so the policy checks its header first. Test the Pillow-specific header reader and the canvas regression on each Pillow upgrade.
+
+**JPEG structure.** Each scan makes the decoder revisit every block, however few bytes the scan holds, so byte size and dimensions do not bound decoding time. Before any decoder runs, the policy follows the marker segments as libjpeg does and refuses a file with more than 64 scans or 512 segments. Standard progressive files have at most 18 scans, and 8 MiB of full-size metadata is 129 segments. Only Huffman-coded frames (SOF0 to SOF2) are accepted. Browsers do not display arithmetic-coded or lossless frames, and each of their scans costs several times more. The policy also refuses reserved markers, impossible segment lengths and a missing end marker. Bytes after the end marker are ignored. The check applies to public uploads, private evidence and the optimizer. Repeat its regressions on each Pillow upgrade, because the bundled libjpeg determines how markers are read.
+
+On 24 December 2026, with Pillow 13.0.0 on the development host, a 4,000 × 4,000 file of 113 KiB with 1,006 scans took 18 seconds before this check. It is now refused in less than one millisecond. The slowest accepted file found, with 64 scans at the same dimensions, decoded in 1.4 seconds.
+
+The public policy covers every field above and profile avatars, even with optimization disabled. DRF, the profile and CMS admin forms and new field-file writes use the same policy. Nested product uploads use the product image serializer. The server applies EXIF orientation, preserves transparency and re-encodes in the same format, without copying original metadata, into a UUID filename. Avatars stay outside the optimization and discovery registry. Existing permissions still govern writes. Never assign a client-supplied path directly to a model or use a raw storage write as an upload endpoint.
+
+**Stored pixels.** An embedded ICC profile is applied and then dropped with the other metadata, so stored colours are sRGB. A profile that LittleCMS cannot use is ignored, as is one with multi-process elements, whose evaluation cost has no limit. Their pixels are read as sRGB. Grey and palette PNG files keep their layout. 16-bit grey is scaled to 8 bits. The encoded file must also fit 8 MiB. JPEG and WebP are encoded at quality 95, with one retry at quality 80 when the first result is too large. PNG has no retry. A file that still exceeds the limit is refused with the size message.
+
+**Memory.** A request keeps all of its files until it ends, so a checked public picture holds only its encoded bytes and the name of its format. Pillow's WebP decoder occupies two whole canvases, 122 MiB at 16 million pixels, until the opened image object is gone. Closing the file does not free them. No opened image may leave the policy module, neither on the checked file nor through a chained exception. Django's `ValidationError` refers to itself, so a chained traceback keeps its images until the garbage collector runs. [Regression tests](../backend/apps/mediaopt/test_upload_memory.py) watch both paths without using names inside Pillow.
+
+On 27 December 2026, with Pillow 13.0.0, one product request with twelve 16-megapixel WebP pictures peaked at 449 MiB, in a process that used 162 MiB before it. Decoding one such picture needs about 250 MiB of that, however many the request holds. Three Gunicorn workers that handled three of these requests at the same moment used 1,111 MiB together. A web service limited to 1 GiB lost a worker, and that request failed with 502. The same requests passed with 1.5 GiB. Give the web service at least that much for three workers, and more for additional ones.
+
+Support and return evidence use the same checks for JPEG and PNG. Private files keep their original bytes, including any sensitive metadata, behind authorized downloads. Their separate PDF and UTF-8 text rules remain in force. See [the HTTP contract](../backend/docs/OPENAPI_CONTRACTS.md#image-uploads).
+
+**Existing files and workers.** No historical source is rewritten. Historical animation keeps its original playback without new derivatives. Worker output uses EXIF orientation, the same sRGB conversion, alpha, Lanczos resizing, cleared metadata and WebP method 4. Derivatives published before the sRGB conversion are not regenerated. The policy version covers widths and encoder settings, which are unchanged. Every output preserves its aspect ratio. A source narrower than a slot can fill that slot at its actual width once. Only smaller derivatives are stored. No remote URL fetch, SVG rendering, video processing or private-file scan takes place. Server-generated product QR codes and MFA images do not take uploaded pixels as input.
+
+**Dependency boundary.** On 23 December 2026 the [Pillow maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) identifies 13.1.0, while the [reviewed advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) lists no released patch. The application does not invoke ImageMath division or modulo on uploads. Continue auditing Pillow and test a stable patched release independently. These controls do not patch Pillow.
+
+## Upload limits
+
+One account can upload a limited number of files, and one product can have a limited number of images. [These limits](../backend/apps/mediaopt/limits.py) bound what one account can take from the web workers, the encoder and the storage. They are off until `UPLOAD_LIMITS_ENABLED` is on in the web service.
+
+| Environment variable | Default | Accepted values | What it limits |
+|---|---:|---:|---|
+| `UPLOAD_LIMITS_ENABLED` | false | true/false, yes/no, on/off, 1/0 | Switches all limits below |
+| `UPLOAD_IMAGES_PER_MINUTE` | 20 | 1 to 1000 | Images from one account, for products, the store, the profile, the catalog and the CMS together |
+| `UPLOAD_IMAGES_PER_HOUR` | 200 | 1 to 10000 | The same images |
+| `UPLOAD_IMAGES_PER_PRODUCT` | 12 | 1 to 100 | Images of one product |
+| `UPLOAD_ATTACHMENTS_PER_HOUR` | 30 | 1 to 1000 | Support attachments from one account |
+| `UPLOAD_IMPORTS_PER_HOUR` | 6 | 1 to 100 | Product import files from one account |
+
+Return evidence keeps its own limit of 20 files an hour, which is always on. The limits of 8 MiB for an image and 15 MiB for a request stay as they are.
+
+**Counting.** The limits count files, not requests. Every file of a request counts, whatever its field is called, and it counts before any image is decoded. An upload that fails its checks counts, for example an image for a full product or for a product of another seller. A request that gets 429 does not count, nor does one with more files than a limit allows, nor one without a valid sign-in or without the role for the route. Deleting an image gives nothing back. The limits belong to the account and not to its network address. Staff accounts have the same numbers.
+
+**Periods.** A limit holds for any minute or any hour, not for the hour on the clock. The counters work in twelve slices, so a file can count up to five seconds or five minutes longer.
+
+**Answers.** An account that has reached a limit gets 429. `Retry-After` gives the seconds until the upload fits, and the message gives the minutes. A request with more files than a limit allows would never fit, so it gets 400. An image for a full product also gets 400, with the message under `images`. The messages exist in all four languages, and the web client shows them next to the form.
+
+**Existing products.** A product that already has more images keeps them. They can be described, reordered, replaced and deleted. A new one is accepted once the product is below the limit. A list of images that replaces those of a product can never be longer than the limit.
+
+**New routes.** The image limit is the default throttle of the API. A view with throttles of its own has to add an upload throttle if it takes files. [A test](../backend/apps/mediaopt/test_upload_limits.py) goes through all routes and fails for one that takes files without a limit. Django admin has no upload limit. Production does not mount it.
+
+**Switching on and off.** Compare the numbers with the real catalog first. These queries only read. They give the largest number and the 99th percentile of images per product, and of images per account and hour in the last 90 days, without deleted images:
+
+```sql
+SELECT max(n), percentile_disc(0.99) WITHIN GROUP (ORDER BY n)
+FROM (SELECT count(*) AS n FROM products_productimage GROUP BY product_id) AS per_product;
+
+SELECT max(n), percentile_disc(0.99) WITHIN GROUP (ORDER BY n)
+FROM (SELECT count(*) AS n FROM products_productimage i JOIN products_product p ON p.id = i.product_id
+      WHERE i.created_at > now() - interval '90 days'
+      GROUP BY p.seller_id, date_trunc('hour', i.created_at)) AS per_hour;
+```
+
+Then set `UPLOAD_LIMITS_ENABLED=true` for the web service and deploy it. The counters are in the Django cache. Without Redis an upload then fails with 500, like a request for a sign-in code. Counting starts again if Redis loses its data. Set the variable to `false` and deploy to switch the limits off. Neither step changes stored data.
+
+**What remains.** The limits bound the work of one account in an hour. They do not bound the work of one moment.
+
+- One account can still occupy all web workers for most of a minute. Its requests wait for each other on its database lock, and each waiting request holds a worker. On 27 December 2026 one account uploaded over four connections without a pause while a customer read the catalog. With ordinary photos the customer's median wait fell from about 380 ms without limits to about 180 ms with them. With 16-megapixel WebP images it was more than 3 seconds in the first minute either way, because the web service needs 41 to 44 seconds for 20 of those.
+- Several accounts can make all workers decode large images at once. Each worker then needs the [memory for decoding](#admission-of-new-uploads). One request with twelve 16-megapixel WebP images took 23 seconds, and up to 47 seconds when three workers did the same. Gunicorn stops a worker after 60 seconds.
+- An import of 1,000 rows occupied a worker for 37 seconds.
+- A refused request has already been received and parsed, up to 15 MiB. The gateway does not limit the number of requests.
+- One account can store up to 1.7 GB of images in an hour, and nothing limits its total. The encoder works through the images of all accounts one after another.
+
+These limits do not change the checks of an image, and they are no answer to the Pillow advisory described above.
 
 ## Upload, delivery and recovery
 
