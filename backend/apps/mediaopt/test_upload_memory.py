@@ -160,7 +160,8 @@ class UploadMemoryTests(SimpleTestCase):
 def product_request(picture, count=12):
     """Create one product with copies of one picture and print what that took. Everything is rolled back."""
     raw = Path(picture).read_bytes()
-    with tempfile.TemporaryDirectory() as root, override_settings(MEDIA_ROOT=root, MEDIA_OPTIMIZATION_ENABLED=False), transaction.atomic():
+    # Only the test runner allows the host name of the test client. A process of its own has to allow it itself.
+    with tempfile.TemporaryDirectory() as root, override_settings(ALLOWED_HOSTS=["testserver"], MEDIA_ROOT=root, MEDIA_OPTIMIZATION_ENABLED=False), transaction.atomic():
         user = User.objects.create_user(email="upload-memory@example.test", full_name="Upload memory", is_seller=True)
         Seller.objects.create(user=user, store_name="Upload memory", store_slug="upload-memory", status="approved")
         category = Category.objects.create(name="Upload memory", slug="upload-memory")
