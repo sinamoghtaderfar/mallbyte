@@ -35,6 +35,8 @@ const afterPermissions = guards.slice(4);
 function expectPlaceholder(container: HTMLElement) {
   expect(screen.getByRole("status")).toHaveTextContent(/^(Checking|Loading)/);
   expect(container.querySelectorAll('.mb-skeleton[aria-hidden="true"]').length).toBeGreaterThan(2);
+  // A moving shine would take time from the browser while it starts the page.
+  expect(container.querySelectorAll(".mb-skeleton:not(.mb-skeleton-still)")).toHaveLength(0);
   expect(screen.queryByText("Private page")).not.toBeInTheDocument();
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
 }

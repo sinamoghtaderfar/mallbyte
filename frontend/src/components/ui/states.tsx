@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, OctagonAlert } from "lucide-react";
 
-export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`mb-skeleton ${className}`} />;
+/** `still` leaves out the moving shine, for places that wait while the browser starts the page. */
+export function Skeleton({ className = "", still = false }: { className?: string; still?: boolean }) {
+  return <div aria-hidden="true" className={`mb-skeleton ${still ? "mb-skeleton-still " : ""}${className}`} />;
 }
 
 /** Keeps the place of a page while a guard waits. The label says what is checked, never what the page holds. */
 export function PagePlaceholder({ label }: { label: string }) {
   return <div className="grid gap-4">
     <p role="status" className="text-sm text-muted">{label}</p>
-    <Skeleton className="h-10 w-48" />
-    {[0, 1, 2].map((row) => <Skeleton key={row} className="h-28 rounded-2xl" />)}
+    <Skeleton still className="h-10 w-48" />
+    {[0, 1, 2].map((row) => <Skeleton still key={row} className="h-28 rounded-2xl" />)}
   </div>;
 }
 
