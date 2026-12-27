@@ -304,5 +304,6 @@ flowchart LR
 _Source: [diagrams/dataflow-observability.mmd](diagrams/dataflow-observability.mmd)_
 
 - Retention: request logs, health snapshots and resolved error logs 30 days, audit log 365 days by default (`OBSERVABILITY_LOG_RETENTION_DAYS`, `OBSERVABILITY_AUDIT_RETENTION_DAYS`), applied by the cleanup task that `setup_observability_scheduler` installs.
+- The same task can delete finished tasks from the Celery task log. This is off by default: [task log retention](../../backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md).
 - Production disables storing tracebacks, exception messages and task results (`backend/config/settings/production.py`, end of file).
 - Analytics reads operational tables directly; there is no separate reporting store. Generated report files go to private storage (`backend/apps/analytics/models.py:299-302`).
