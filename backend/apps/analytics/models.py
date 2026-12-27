@@ -120,8 +120,6 @@ class AnalyticsReportSchedule(models.Model):
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["is_active", "next_run_at"]),
-            models.Index(fields=["frequency"]),
-            models.Index(fields=["period"]),
         ]
 
     def __str__(self):
@@ -328,9 +326,6 @@ class AnalyticsGeneratedReport(models.Model):
         verbose_name_plural = "Analytics Generated Reports"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["status"]),
-            models.Index(fields=["report_type"]),
-            models.Index(fields=["period"]),
             models.Index(fields=["-created_at"]),
         ]
 
