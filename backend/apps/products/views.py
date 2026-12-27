@@ -1,4 +1,3 @@
-import csv
 import zipfile
 
 import pandas as pd
@@ -7,7 +6,7 @@ from django.db import transaction
 from django.db.models import F, FloatField, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.deletion import ProtectedError
 from django.db.models.functions import Coalesce
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -21,7 +20,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.commercial_access import require_commercial_access
-from apps.common.exports import safe_spreadsheet_value
+from apps.common.exports import ROWS_PER_FETCH, csv_lines, safe_spreadsheet_value
+from apps.common.report_deadlines import bounded_report
 from apps.content.models import Banner
 from apps.localization.content import active_language, published_translations_prefetch
 from apps.localization.models import TranslationStatus
@@ -600,9 +600,11 @@ class ProductExportView(generics.GenericAPIView):
 
     permission_classes = [IsAuthenticated, IsProductAdmin]
 
+    @bounded_report(export=True)
     def get(self, request):
         format_type = request.query_params.get("export_format", "csv")
-        products = catalog_queryset(Product.objects.all())
+        # The file has no pictures and no translations.
+        products = catalog_queryset(Product.objects.all()).prefetch_related(None).iterator(chunk_size=ROWS_PER_FETCH)
 
         if format_type == "csv":
             return self.export_csv(products)
@@ -612,37 +614,31 @@ class ProductExportView(generics.GenericAPIView):
             return Response({"error": _("Invalid format. Use csv or excel")}, status=400)
 
     def export_csv(self, products):
-        response = HttpResponse(content_type="text/csv")
-        response["Content-Disposition"] = 'attachment; filename="products.csv"'
-
-        writer = csv.writer(response)
-        writer.writerow(
+        headers = [
+            "ID",
+            "Name",
+            "Price",
+            "Stock",
+            "Status",
+            "Category",
+            "Brand",
+            "Created At",
+        ]
+        rows = (
             [
-                "ID",
-                "Name",
-                "Price",
-                "Stock",
-                "Status",
-                "Category",
-                "Brand",
-                "Created At",
+                product.id,
+                product.name,
+                product.price,
+                product.stock,
+                product.status,
+                product.category.name if product.category else "-",
+                product.brand.name if product.brand else "-",
+                product.created_at,
             ]
+            for product in products
         )
-
-        for product in products:
-            writer.writerow(
-                [safe_spreadsheet_value(value) for value in [
-                    product.id,
-                    product.name,
-                    product.price,
-                    product.stock,
-                    product.status,
-                    product.category.name if product.category else "-",
-                    product.brand.name if product.brand else "-",
-                    product.created_at,
-                ]]
-            )
-
+        response = StreamingHttpResponse(csv_lines(headers, rows), content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="products.csv"'
         return response
 
     def export_excel(self, products):
@@ -651,9 +647,9 @@ class ProductExportView(generics.GenericAPIView):
         )
         response["Content-Disposition"] = 'attachment; filename="products.xlsx"'
 
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "Products"
+        # Rows go to a temporary file, not into a grid of cells in memory.
+        wb = Workbook(write_only=True)
+        ws = wb.create_sheet("Products")
 
         ws.append(
             [
@@ -668,19 +664,25 @@ class ProductExportView(generics.GenericAPIView):
             ]
         )
 
-        for product in products:
-            ws.append(
-                [safe_spreadsheet_value(value) for value in [
-                    product.id,
-                    product.name,
-                    product.price,
-                    product.stock,
-                    product.status,
-                    product.category.name if product.category else "-",
-                    product.brand.name if product.brand else "-",
-                    product.created_at.strftime("%Y-%m-%d %H:%M:%S"),
-                ]]
-            )
+        try:
+            for product in products:
+                ws.append(
+                    [safe_spreadsheet_value(value) for value in [
+                        product.id,
+                        product.name,
+                        product.price,
+                        product.stock,
+                        product.status,
+                        product.category.name if product.category else "-",
+                        product.brand.name if product.brand else "-",
+                        product.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                    ]]
+                )
+        except BaseException:
+            # Close the query while its savepoint exists. The library removes only the file of a finished workbook.
+            products.close()
+            ws._writer.cleanup()
+            raise
 
         wb.save(response)
         return response

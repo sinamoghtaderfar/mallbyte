@@ -1,11 +1,13 @@
 from unittest.mock import patch
 
 from django.db import connection
+from django.http import StreamingHttpResponse
 from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import User
+from apps.common.report_deadlines import bounded_report
 
 
 @override_settings(REPORT_READ_MS=160, REPORT_LOCK_MS=60)
@@ -73,10 +75,6 @@ class ReportDeadlineTests(APITestCase):
 
     @override_settings(REPORT_EXPORT_MS=140)
     def test_late_csv_query_fails_before_headers_or_rows_are_sent(self):
-        from django.http import StreamingHttpResponse
-
-        from apps.common.report_deadlines import bounded_report
-
         def rows():
             yield b"header\r\n"
             with connection.cursor() as cursor:
@@ -92,6 +90,50 @@ class ReportDeadlineTests(APITestCase):
         self.assertEqual(result.status_code, 503)
         self.assertFalse(result.streaming)
         self.assertEqual(before, self.snapshot())
+
+    def download(self, rows, clock):
+        """Stream rows under a clock that only the rows move."""
+        @bounded_report(export=True)
+        def stream(view, request):
+            return StreamingHttpResponse(rows(), content_type="text/csv")
+
+        with patch("apps.common.report_deadlines.monotonic", side_effect=lambda: clock[0]):
+            return stream(None, None)
+
+    @override_settings(REPORT_EXPORT_MS=45000)
+    def test_each_fetch_gets_only_the_time_that_is_left(self):
+        for number in range(3):
+            User.objects.create_user(email=f"row-{number}@example.test")
+        clock, limits = [0.0], []
+
+        def rows():
+            for user in User.objects.order_by("pk").iterator(chunk_size=1):
+                # The driver fetches rows without passing through Django, as this cursor does.
+                with connection.connection.cursor() as cursor:
+                    cursor.execute("SELECT setting::integer FROM pg_settings WHERE name = 'statement_timeout'")
+                    limits.append(cursor.fetchone()[0])
+                clock[0] += 14
+                yield user.email
+
+        before = self.snapshot()
+        self.assertEqual(self.download(rows, clock).status_code, 503)
+        self.assertEqual(limits, [45000, 31000, 17000, 3000])
+        self.assertEqual(self.snapshot(), before)
+
+    @override_settings(REPORT_EXPORT_MS=45000)
+    def test_a_deadline_between_two_fetches_closes_the_query_with_its_savepoint(self):
+        User.objects.create_user(email="second@example.test")
+        clock = [0.0]
+
+        def rows():
+            for user in User.objects.order_by("pk").iterator(chunk_size=1):
+                clock[0] += 60
+                yield user.email
+
+        before = self.snapshot()
+        self.assertEqual(self.download(rows, clock).status_code, 503)
+        # Closing the cursor after the savepoint is gone would break the transaction of the request.
+        self.assertEqual(self.snapshot(), before)
 
     @override_settings(REPORT_READ_MS=400)
     def test_lock_wait_is_bounded_and_connection_recovers(self):

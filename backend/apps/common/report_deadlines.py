@@ -50,36 +50,50 @@ def _run(handler, deadline):
                     [str(statement), str(lock)],
                 )
 
+        def renew():
+            ms = _remaining(deadline)
+            limits(min(ms, previous["statement_timeout"] or ms),
+                   min(ms, settings.REPORT_LOCK_MS, previous["lock_timeout"] or ms))
+
         def bound(execute, sql, params, many, context):
             # Leave Django free to unwind an aborted savepoint.
             if isinstance(sql, str) and sql.lstrip()[:10].upper().startswith(("ROLLBACK", "RELEASE", "SAVEPOINT")):
                 return execute(sql, params, many, context)
-            ms = _remaining(deadline)
-            limits(min(ms, previous["statement_timeout"] or ms),
-                   min(ms, settings.REPORT_LOCK_MS, previous["lock_timeout"] or ms))
+            renew()
             return execute(sql, params, many, context)
 
         with connection.execute_wrapper(bound):
             response = handler()
             if response.streaming:
-                _stage_csv(response, deadline)
+                _stage_csv(response, deadline, renew)
             _remaining(deadline)
         # A caller such as the bearer middleware may own the outer transaction.
         limits(previous["statement_timeout"], previous["lock_timeout"])
         return response
 
 
-def _stage_csv(response, deadline):
+def _stage_csv(response, deadline, renew):
     # The DB iterator must finish before sending status 200. Keep at most
     # 1 MiB in memory, then use an anonymous temporary file for this response.
     output = SpooledTemporaryFile(max_size=1024 * 1024)
+    left = _remaining(deadline)
     try:
         for chunk in response.streaming_content:
-            _remaining(deadline)
             output.write(chunk)
+            # The driver fetches more rows of an open query without a call of
+            # the wrapper above, so the time limits are renewed here.
+            if left - _remaining(deadline) >= 1000:
+                renew()
+                left = _remaining(deadline)
+        # A download that breaks off is shorter than announced.
+        response["Content-Length"] = output.tell()
         output.seek(0)
         response.streaming_content = FileWrapper(output, blksize=65536)
     except BaseException:
+        # Close the query while its savepoint exists. response.close() would
+        # do that too, but it also ends the request and its connection.
+        for close in response._resource_closers:
+            close()
         output.close()
         raise
 

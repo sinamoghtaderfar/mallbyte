@@ -82,10 +82,10 @@ GET `/healthz/` is an intentionally minimal unauthenticated liveness endpoint. I
 ## Synchronous report protection
 
 Only the decorated GET handlers for analytics, reconciliation, balances,
-statements and settlement alerts use these PostgreSQL limits. Set positive
-integer environment values on the web service and restart workers to change
-them. No change to connection JIT, DNS resolution, upstream retries or worker
-counts is needed.
+statements, settlement alerts and the catalog export use these PostgreSQL
+limits. Set positive integer environment values on the web service and restart
+workers to change them. No change to connection JIT, DNS resolution, upstream
+retries or worker counts is needed.
 
 | Setting | Default | Scope |
 | --- | ---: | --- |
@@ -112,18 +112,31 @@ limits. The expensive refund evidence and payment export paths still need
 PERF-02 and PERF-03 after #36. A slow report may now fail visibly.
 
 Before each Django SQL execution, transaction-local timeouts shrink to the
-remaining budget, preserving stricter existing limits. Errors unwind the
-atomic block before a response is created. Success restores previous values.
-Slots release when the enclosing transaction ends. Streaming report rows
-are staged before sending HTTP 200, spilling past 1 MiB to private temporary
-storage. Monitor temporary disk space, report 503s, worker saturation and
+remaining budget, preserving stricter existing limits. While the rows of a file
+are read they shrink again about once per second, because the database driver
+fetches rows without a Django execution. Errors unwind the atomic block before
+a response is created. Success restores previous values. Slots release when the
+enclosing transaction ends. Monitor report 503s, worker saturation and
 pg_stat_activity. Roll back the web change as a unit if needed.
 
+CSV rows are read 1,000 at a time and staged, so memory does not grow with the
+file. The payments export is the exception until PERF-03. The Excel version of
+the catalog works the same way and holds only the compressed workbook in memory.
+HTTP 200 is sent only after the last row, with the length of the file: a failed
+export is an error answer, and a download that breaks off is shorter than
+announced. Staged files spill past 1 MiB to the temporary directory of the web
+container and end with the response. A scheduled report is staged in the
+temporary directory of the Celery worker before it is stored. In both containers
+keep room for one file per process: a slot ends with the transaction, but a file
+stays until the client has it. While a worker reads the rows of a scheduled
+report, PostgreSQL keeps the result of the query in its own temporary files:
+31 MiB for 100,000 orders and 262 MiB for 150,000 reviews of the benchmark data.
+
 The budget starts inside the handler. Queueing, authentication, Python CPU
-between checks, database driver fetches, rendering and delivery have no
-end-to-end timer here. A disconnect does not reliably cancel WSGI work.
-Admission control limits concurrent heavy computation, but cannot reserve
-a worker during authentication or guarantee a storefront latency bound.
+between checks, rendering and delivery have no end-to-end timer here. A
+disconnect does not reliably cancel WSGI work. Admission control limits
+concurrent heavy computation, but cannot reserve a worker during authentication
+or guarantee a storefront latency bound.
 
 ## Production runtime hardening
 
