@@ -1,0 +1,7 @@
+# Deferred dashboard plots
+
+The report pages now import the graphical components when rendered with data. Financial amounts, labels, empty states and the keyboard-accessible table stay in the initial component. Existing chart containers reserve space. No new store, cache, data request or third-party package is involved.
+
+A mocked Recharts factory exposed eager evaluation for empty amounts before this change. The new test and monitoring dashboard suite passed 17 tests. In the combined candidate, Next.js initial script tags for all six report routes omitted the Recharts wrapper in en, de, fa and tr. In standalone builds, gzip level 6 over the unique initial scripts on platform analytics fell from 364,782 to 258,673 bytes. The parent comparison is the P2 stack at da2fdd01, so smaller differences include other branches. The graph code still downloads for populated reports. Chromium with M data rendered the seller plot and both English and Persian platform plots. The admin landing page loaded no plot.
+
+To verify, fetch each locale of admin analytics, monitoring, finance and observability and seller analytics and finance from the production server. Inspect the scripts referenced by the document before hydration. Compare with the network waterfall after populated and empty responses. Test table disclosure and RTL. To roll back, revert the code change and rebuild the frontend. No stored data changes.
