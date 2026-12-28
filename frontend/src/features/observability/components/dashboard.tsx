@@ -3,16 +3,13 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations, type Messages } from "next-intl";
 import type { FormEvent, ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, AlertCircle, AlertTriangle, ArrowRight,
   ClipboardList, Clock3, FileClock, RefreshCw,
   Shield, ShieldAlert, Timer, TrendingUp, Zap,
 } from "lucide-react";
-import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer,
-  Tooltip, XAxis, YAxis,
-} from "recharts";
+
 
 import { Badge as UiBadge, humanize, type Tone } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -23,7 +20,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
-import { CHART_COLORS, chartTick, chartTooltipStyle, ToggleGroup } from "@/features/insights/components/insight-kit";
+import { ToggleGroup } from "@/features/insights/components/insight-kit";
 import { EMPTY_VALUE, type Formatters } from "@/i18n/format";
 import { useFormat } from "@/i18n/use-format";
 
@@ -33,6 +30,10 @@ import type {
   MediaPipeline, Metrics, RequestRow, TaskRow, WindowKey,
 } from "../types";
 import { useObservabilityAccess } from "./access";
+
+const TrafficPlot = lazy(() => import("./dashboard-plots").then((plots) => ({ default: plots.TrafficPlot })));
+const ResourcePlot = lazy(() => import("./dashboard-plots").then((plots) => ({ default: plots.ResourcePlot })));
+const PathPlot = lazy(() => import("./dashboard-plots").then((plots) => ({ default: plots.PathPlot })));
 
 const windows: WindowKey[] = ["1h", "6h", "24h", "7d"];
 type Tab = "overview" | "requests" | "errors" | "alerts" | "tasks" | "audit";
@@ -239,8 +240,6 @@ export function ObservabilityDashboard() {
 
   const healthy = health?.status === "healthy" && !health?.is_stale;
   const unit = (chunks:ReactNode) => <span className="ms-1 text-sm font-medium text-muted">{chunks}</span>;
-  const countTick = (value:number) => format.number(value);
-  const percentTick = (value:number) => format.percentPoints(value,0);
 
   return <main className="grid gap-6">
     <PageHeader eyebrow={t("dashboard.eyebrow")} title={t("dashboard.title")}
@@ -278,7 +277,7 @@ export function ObservabilityDashboard() {
       </section>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card><CardHeader title={t("dashboard.traffic.title")} description={t("dashboard.traffic.description")}/>
-          <div className="mt-5">{trend.length?<div className="h-64 min-w-0" dir="ltr" role="img" aria-label={t("dashboard.traffic.chartLabel")}><ResponsiveContainer width="100%" height="100%" minHeight={220}><AreaChart data={trend} margin={{top:8,right:8,left:0,bottom:0}}><CartesianGrid strokeDasharray="3 4" vertical={false} stroke={CHART_COLORS.grid}/><XAxis dataKey="time" tick={chartTick} tickLine={false} axisLine={{stroke:CHART_COLORS.grid}} minTickGap={40}/><YAxis allowDecimals={false} tick={chartTick} tickLine={false} axisLine={false} width={44} tickFormatter={countTick}/><Tooltip contentStyle={chartTooltipStyle} formatter={(value)=>format.number(value)}/><Area name={t("dashboard.traffic.series")} type="monotone" dataKey="requests" stroke={CHART_COLORS.ember} fill={CHART_COLORS.emberSoft} fillOpacity={0.45} strokeWidth={2} isAnimationActive={false}/></AreaChart></ResponsiveContainer></div>:<Empty message={t("dashboard.traffic.empty")}/>}</div>
+          <div className="mt-5">{trend.length?<div className="h-64 min-w-0" dir="ltr" role="img" aria-label={t("dashboard.traffic.chartLabel")}><Suspense fallback={<Skeleton className="h-full w-full" />}><TrafficPlot data={trend} /></Suspense></div>:<Empty message={t("dashboard.traffic.empty")}/>}</div>
         </Card>
         <Card><CardHeader title={t("dashboard.services.title")} description={health?.is_stale?t("dashboard.services.stale"):t("dashboard.services.latest")}/>
           <div className="mt-5">{health?<><ul className="grid gap-2"><ServicePill label="PostgreSQL" status={health.database_status} latency={health.database_latency_ms}/><ServicePill label="Redis" status={health.redis_status} latency={health.redis_latency_ms}/><ServicePill label="Celery Worker" status={health.celery_status}/><ServicePill label="Celery Beat" status={health.celery_beat_status}/></ul><p className="mt-4 border-t border-line pt-3 text-xs text-muted">{t.rich("dashboard.services.host",{host:health.hostname||EMPTY_VALUE,time:dateLabel(format,health.created_at),code:(chunks)=><Ltr className="font-mono">{chunks}</Ltr>})}</p></>:<Empty message={t("dashboard.services.empty")}/>}</div>
@@ -287,7 +286,7 @@ export function ObservabilityDashboard() {
       {metrics?.media_pipeline && <MediaStatus pipeline={metrics.media_pipeline}/>}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card><CardHeader title={t("dashboard.host.title")} description={t("dashboard.host.description")}/>
-          <div className="mt-5">{resourceTrend.length?<div className="h-64 min-w-0" dir="ltr" role="img" aria-label={t("dashboard.host.chartLabel")}><ResponsiveContainer width="100%" height="100%" minHeight={220}><AreaChart data={resourceTrend} margin={{top:8,right:8,left:0,bottom:0}}><CartesianGrid strokeDasharray="3 4" vertical={false} stroke={CHART_COLORS.grid}/><XAxis dataKey="time" tick={chartTick} tickLine={false} axisLine={{stroke:CHART_COLORS.grid}}/><YAxis domain={[0,100]} tickFormatter={percentTick} tick={chartTick} tickLine={false} axisLine={false} width={44}/><Tooltip contentStyle={chartTooltipStyle} formatter={(value)=>format.percentPoints(value,1)}/><Legend iconType="plainline" wrapperStyle={{fontSize:12}}/><Area name={t("dashboard.host.cpu")} type="monotone" dataKey="cpu" stroke={CHART_COLORS.ember} fill={CHART_COLORS.emberSoft} fillOpacity={0.3} isAnimationActive={false}/><Area name={t("dashboard.host.memory")} type="monotone" dataKey="memory" stroke={CHART_COLORS.ink} strokeDasharray="5 4" fill="transparent" isAnimationActive={false}/><Area name={t("dashboard.host.disk")} type="monotone" dataKey="disk" stroke={CHART_COLORS.neutral} strokeDasharray="2 3" fill="transparent" isAnimationActive={false}/></AreaChart></ResponsiveContainer></div>:<Empty message={t("dashboard.host.empty")}/>}</div>
+          <div className="mt-5">{resourceTrend.length?<div className="h-64 min-w-0" dir="ltr" role="img" aria-label={t("dashboard.host.chartLabel")}><Suspense fallback={<Skeleton className="h-full w-full" />}><ResourcePlot data={resourceTrend} /></Suspense></div>:<Empty message={t("dashboard.host.empty")}/>}</div>
         </Card>
         <Card><CardHeader title={t("dashboard.operations.title")} description={t("dashboard.operations.description")}/>
           <div className="mt-5 divide-y divide-line">
@@ -299,7 +298,7 @@ export function ObservabilityDashboard() {
         </Card>
       </div>
       <Card><CardHeader title={t("dashboard.paths.title")} description={t("dashboard.paths.description")}/>
-        <div className="mt-5">{metrics?.top_paths.length?<div className="h-72 min-w-0" dir="ltr"><ResponsiveContainer width="100%" height="100%" minHeight={240}><BarChart data={metrics.top_paths.slice(0,8)} layout="vertical" margin={{left:8,right:24}}><CartesianGrid strokeDasharray="3 4" horizontal={false} stroke={CHART_COLORS.grid}/><XAxis type="number" allowDecimals={false} tick={chartTick} tickLine={false} axisLine={false} tickFormatter={countTick}/><YAxis dataKey="path" type="category" width={180} tick={{...chartTick,fontSize:10}} tickLine={false} axisLine={false}/><Tooltip contentStyle={chartTooltipStyle} cursor={{fill:"rgb(18 18 17 / 0.04)"}} formatter={(value)=>format.number(value)}/><Bar name={t("dashboard.paths.series")} dataKey="count" fill={CHART_COLORS.ember} radius={[0,4,4,0]} isAnimationActive={false}/></BarChart></ResponsiveContainer></div>:<Empty message={t("dashboard.paths.empty")}/>}</div>
+        <div className="mt-5">{metrics?.top_paths.length?<div className="h-72 min-w-0" dir="ltr"><Suspense fallback={<Skeleton className="h-full w-full" />}><PathPlot data={metrics.top_paths} /></Suspense></div>:<Empty message={t("dashboard.paths.empty")}/>}</div>
       </Card>
     </div>}
 
