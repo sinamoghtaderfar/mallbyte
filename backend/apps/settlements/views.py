@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.analytics.permissions import CanViewPlatformAnalytics, CanViewSellerAnalytics
+from apps.common.report_deadlines import bounded_report
 from apps.orders.models import Order
 from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
@@ -99,6 +100,7 @@ def statement(seller_id):
 class SellerStatementView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
 
+    @bounded_report()
     def get(self, request):
         return Response(statement(request.user.pk))
 
@@ -111,6 +113,7 @@ class _CSVBuffer:
 class SellerStatementCSVView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
 
+    @bounded_report(export=True)
     def get(self, request):
         queryset = (SellerLedgerEntry.objects.filter(seller_id=request.user.pk)
                     .order_by("occurred_at", "pk")
@@ -130,6 +133,7 @@ class SellerStatementCSVView(APIView):
 class SettlementAlertsView(APIView):
     permission_classes = [IsAuthenticated, CanViewPlatformAnalytics]
 
+    @bounded_report()
     def get(self, request):
         # Security: aggregated operational metrics, no customer/bank details.
         paid_unallocated = Order.objects.filter(
