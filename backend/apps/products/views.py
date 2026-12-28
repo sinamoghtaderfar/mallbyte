@@ -1,7 +1,6 @@
 import zipfile
 from functools import partial
 
-import pandas as pd
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVectorField
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -14,7 +13,6 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
-from openpyxl import Workbook
 from rest_framework import filters, generics, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException
@@ -678,6 +676,8 @@ class ProductExportView(generics.GenericAPIView):
         return response
 
     def export_excel(self, products, *, checkpoint=None):
+        from openpyxl import Workbook
+
         response = HttpResponse(
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
@@ -745,6 +745,9 @@ class BulkProductUploadView(generics.CreateAPIView):
 
         if file.size > 8 * 1024 * 1024:
             return Response({"error": _("Maximum import size is 8 MB.")}, status=400)
+        # Resolving the API routes should not initialize a spreadsheet reader.
+        import pandas as pd
+
         try:
             if file.name.lower().endswith(".csv"):
                 df = pd.read_csv(file, nrows=1001)
