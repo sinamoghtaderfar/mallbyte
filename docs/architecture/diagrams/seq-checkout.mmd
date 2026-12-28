@@ -10,10 +10,11 @@ sequenceDiagram
     participant ST as Stock.reserve
     participant D as discounts.services
     C->>FE: confirm address and code
-    FE->>V: POST /api/orders/orders/checkout/ with Idempotency-Key
+    FE->>V: POST /api/orders/orders/checkout/
+    Note over FE,V: Current UI omits the optional replay key. API callers can provide it.
     V->>S: is_valid, save
     S->>DB: atomic, lock Cart
-    alt key already used by this user
+    alt API caller supplied a key already used by this user
         S->>DB: find Order by user and checkout_key
         S-->>V: same order, or 400 if fingerprint differs
     else new checkout

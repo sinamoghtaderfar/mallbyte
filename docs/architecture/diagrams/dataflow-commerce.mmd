@@ -1,4 +1,4 @@
-%% Data flow: cart to settlement (implemented). Dashed = only when SETTLEMENTS_LEDGER_ENABLED.
+%% Data flow: cart to settlement (implemented). Dashed edges show the ledger-enabled checkout, capture and signed bridge paths.
 flowchart LR
     cart[("Cart, CartItem")]
     order[("Order, OrderItem snapshot,<br/>SellerOrderFulfillment")]
@@ -24,10 +24,11 @@ flowchart LR
     order -->|"per seller"| ship
     ship -->|"aggregate status sync"| order
     order -->|"delivered items"| ret
-    ret -->|"signed refund confirmation"| cref
-    cref -.->|"seller reversal"| sle
+    ret -.->|"signed refund confirmation"| cref
+    cref -->|"seller reversal"| sle
     ret -->|"manual restock"| ledger
-    payout -.->|"payout debit"| sle
+    bridge["Signed payout bridge"] -.->|"verified confirmation"| payout
+    payout -->|"payout debit"| sle
     order --> hist
     pay -->|"payment_successful"| notif
     order --> notif

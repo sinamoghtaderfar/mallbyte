@@ -8,6 +8,10 @@ Mallbyte is a personal computer science and software engineering laboratory, not
 
 Start with [the current architecture](docs/architecture/CURRENT.md), [ports and origins](docs/ports-and-environments.md) and [role onboarding](docs/privileged-role-onboarding.md). For operations, see [server bootstrap](docs/server-bootstrap.md), [release verification](docs/deployment.md) and [recovery drills](backend/docs/STAGING_AND_RECOVERY.md). The [documentation audit](DOCUMENTATION_AUDIT_REPORT.md) separates historical evidence from current checks.
 
+## Product and engineering guides
+
+Start with the [product requirements and open decisions](docs/product/PRD.md), [customer, seller and system journeys](docs/product/APP_FLOW.md) and [design brief](docs/product/DESIGN_BRIEF.md). Follow a [requirement to its code and tests](docs/engineering/TRACEABILITY.md). The [technical requirements](docs/architecture/TRD.md) map the architecture, [operational data dictionary](docs/architecture/DATA_DICTIONARY.md) and [next engineering assessment](docs/architecture/ARCHITECTURE_ROADMAP.md#next-assessment). These guides distinguish the reviewed main revision from pending proposals.
+
 ## Start locally
 
 Use a Linux development host with Git, Python 3, Docker Engine running Linux containers, and the Docker Compose plugin. The bootstrap uses only the Python standard library. From the repository root on `main` (or a feature branch created from it), run:

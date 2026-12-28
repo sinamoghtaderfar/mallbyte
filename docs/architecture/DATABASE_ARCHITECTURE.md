@@ -4,6 +4,12 @@
 
 PostgreSQL and Redis usage at baseline `9f5f2cf`. Integrity rules for contributors are in `.claude/skills/mallbyte-database/SKILL.md`; this document describes the schema as built.
 
+## Operational schema at 4cd0cfdc
+
+The [dictionary](DATA_DICTIONARY.md) reconciles 98 explicit models and six implicit through tables to the offline state of 103 first-party migrations. The original 101-file count below predates [inventory history protection](../../backend/apps/inventory/migrations/0006_protect_product_history.py) and [OTP digest storage](../../backend/apps/accounts/migrations/0026_otp_code_hash.py). Named constraints and declared indexes retain their own counts. Six conditional search indexes depend on `pg_trgm`. Neither the migration graph nor ORM inspection establishes their presence on a deployed database.
+
+Read the ER diagrams as relationship summaries. Review [seller evidence](DOMAIN_MODEL.md#ownership-and-evidence) before deriving historical ownership from a product reference. Use [the recovery contract](TRD.md#trd-recovery-001) for rehearsal requirements.
+
 ## Schema organisation
 
 - One PostgreSQL 16 database, default `public` schema, Django-managed tables named `<app>_<model>`. `DEFAULT_AUTO_FIELD` is `BigAutoField`; `AUTH_USER_MODEL` is `accounts.User`.
