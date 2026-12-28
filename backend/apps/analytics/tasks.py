@@ -20,6 +20,10 @@ from apps.common.exports import safe_spreadsheet_value
 
 logger = logging.getLogger(__name__)
 
+# A report that is still "processing" when its claim expires has lost its worker, to the time limit or to the memory limit.
+MAX_REPORT_ATTEMPTS = 3
+INTERRUPTED_PREFIX = "WorkerInterrupted:"
+
 
 @shared_task(name="apps.analytics.tasks.analytics_ping")
 def analytics_ping():
@@ -36,6 +40,19 @@ def generate_analytics_report(self, generated_report_id):
             fresh_claim = (report.status == report.StatusChoices.PROCESSING and report.started_at
                            and report.started_at > timezone.now() - timedelta(minutes=35))
             if report.status == report.StatusChoices.SUCCESS or fresh_claim:
+                return {"report_id": str(report.id), "status": report.status, "rows_count": report.rows_count}
+            # Celery can retry even a failed lookup. Only the task that owned
+            # a failed generation may use its remaining retries past the limit.
+            retrying_claim = (
+                self.request.retries
+                and report.status == report.StatusChoices.FAILED
+                and report.task_id == self.request.id
+                and not report.error_message.startswith(INTERRUPTED_PREFIX)
+            )
+            if report.attempts >= MAX_REPORT_ATTEMPTS and not retrying_claim:
+                if report.status == report.StatusChoices.PROCESSING:
+                    report.mark_failed(f"{INTERRUPTED_PREFIX} report generation failed after {report.attempts} attempts.")
+                    logger.error("Analytics report %s given up after %s attempts.", report.pk, report.attempts)
                 return {"report_id": str(report.id), "status": report.status, "rows_count": report.rows_count}
             report.mark_processing(task_id=self.request.id)
             claim_started_at = report.started_at

@@ -162,7 +162,6 @@ class ReturnRequest(StatusTransitionMixin, TimeStampedModel):
         indexes = [
             models.Index(fields=["status", "-created_at"], name="return_status_created_idx"),
             models.Index(fields=["customer", "-created_at"], name="return_customer_created_idx"),
-            models.Index(fields=["order"], name="return_order_idx"),
         ]
         constraints = [
             models.CheckConstraint(
