@@ -94,14 +94,17 @@ during replacement.
 
 ### Response compression at the gateway (PERF-14)
 
-The gateway compresses JSON and CSV of the API with gzip when the client asks for it and the
-answer is longer than 1,000 bytes. nginx does this for the statuses 200, 403 and 404 only. It
-never compresses:
+The gateway enables gzip under `/api` for JSON and CSV. [nginx also includes
+HTML](https://nginx.org/en/docs/http/ngx_http_gzip_module.html#gzip_types), including an API
+response rendered as HTML. The client must accept gzip and the response status must be 200, 403
+or 404. A known `Content-Length` below 1,000 bytes prevents compression. This size check cannot
+exclude small responses with no declared length.
 
-- `/api/auth/`. These answers hold tokens, codes and personal data, and the length of a compressed
-  answer can reveal them to a page that chooses part of the request.
-- Images, HTML pages, the API schema, media and static files.
-- An answer that already has a content encoding, so no answer is compressed twice.
+The more specific `/api/auth` prefix disables gzip for every content type. These responses can
+hold tokens, codes and personal data whose values could be exposed through compressed lengths.
+This exclusion applies to the path. Other authenticated responses, including orders and report
+exports, can be compressed. The gateway leaves images and already encoded responses alone.
+It does not enable gzip for `/admin/`, static files or public media.
 
 The repository does not contain the outer HTTPS proxy, so check on the real host whether that proxy
 or a CDN already compresses. Run the same request before and after the release:
@@ -111,9 +114,11 @@ curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' https://<api host>/api/prod
 curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' https://<api host>/api/auth/profile/ | grep -i content-encoding
 ```
 
-The first command must show `content-encoding` once. The second must show nothing. If it shows an
-encoding, the outer proxy compresses authentication answers: turn that off there for `/api/auth/`,
-because the gateway cannot prevent it.
+Use a populated catalog so the first response is eligible for gzip. Expect one
+`content-encoding` header for the catalog and none for the profile. A small or unauthorized
+profile response alone cannot confirm the exclusion. Verify the outer proxy separately with a
+large synthetic authentication response in staging. Keep compression disabled there for
+`/api/auth/` as well.
 
 Run `bash deploy/nginx/check-response-compression.sh` from `backend/` to repeat the CI check. To roll
 back, restore the previous gateway file, validate it with `nginx -t` and reload the gateway. There is

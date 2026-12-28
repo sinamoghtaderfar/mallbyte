@@ -38,6 +38,8 @@ server {
     location /api/encoded/ { add_header Content-Encoding br; rewrite ^ /large break; }
     location /api/headers/ { return 200 "$http_host $http_x_forwarded_proto $http_x_forwarded_for $http_x_real_ip"; }
     location /api/auth/ { rewrite ^ /large break; }
+    location /api/products/html/ { default_type text/html; rewrite ^ /large break; }
+    location /api/auth/html/ { default_type text/html; rewrite ^ /large break; }
     location /admin/ { default_type text/html; rewrite ^ /large break; }
     location = /large { internal; }
     location / { return 404; }
@@ -67,6 +69,9 @@ expect() {
   shift 2
   [[ $path == */empty/ ]] && body=small
   actual=$(request -w '%{http_code} %header{content-encoding}' "$@" "http://127.0.0.1:8080$path")
+  if [[ $path == */html/ || $path == /admin/ ]]; then
+    docker exec "$gateway" grep -qi '^Content-Type: text/html' /tmp/headers || report "$path did not serve HTML"
+  fi
   if [[ $actual != "$expected" ]]; then
     report "$path $* answered '$actual' instead of '$expected'"
   elif ! docker exec "$gateway" sh -c "if [ '${expected#* }' = gzip ]; then gzip -dc /tmp/body; else cat /tmp/body; fi | cmp -s - /expected/$body"; then
@@ -92,11 +97,15 @@ for path in /api/auth/otp/verify/ /api/auth/token/refresh/ /api//auth/profile/ /
 done
 expect '200 ' /api/auth/mfa/setup/ "${gzip[@]}"
 
-# Neither do short answers, images, HTML pages, encoded answers and answers for clients that did not ask.
+# nginx includes HTML in gzip_types. Check the same large response under each prefix.
+expect '200 gzip' /api/products/html/ "${gzip[@]}"
+expect '200 ' /api/auth/html/ "${gzip[@]}"
+expect '200 ' /admin/ "${gzip[@]}"
+
+# Short answers, images, encoded answers and answers for clients that did not ask stay unchanged.
 # nginx compresses the statuses 200, 403 and 404 only. Every other answer passes unchanged.
 expect '200 ' /api/products/empty/ "${gzip[@]}"
 expect '200 ' /api/products/image/ "${gzip[@]}"
-expect '200 ' /admin/ "${gzip[@]}"
 expect '200 br' /api/encoded/ "${gzip[@]}"
 expect '200 ' /api/products/
 expect '503 ' /api/orders/busy/ "${gzip[@]}"
