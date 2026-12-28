@@ -28,6 +28,7 @@ from apps.inventory.models import Stock, Warehouse
 from apps.orders.models import Order
 from apps.payments.models import Payment
 from apps.products.models import Category, Product
+from apps.products.querysets import catalog_queryset
 from apps.products.views import ProductExportView
 from apps.returns.models import ReturnRequest
 from apps.reviews.models import ProductReview
@@ -133,6 +134,35 @@ class ExportRowsTests(APITestCase):
         self.assertEqual(rows[0], ("ID", "Name", "Price", "Stock", "Status", "Category", "Brand", "Created At"))
         self.assertEqual([row[1] for row in rows[1:]], [f"Product {n}" for n in reversed(range(ROWS))])
         self.assertEqual({row[2:7] for row in rows[1:]}, {(100, 10, "approved", "Export", "'-")})
+
+    @override_settings(REPORT_EXPORT_MS=45000)
+    def test_excel_deadline_stops_the_cursor_before_compressing_the_workbook(self):
+        clock, limits = [0.0], []
+
+        def products():
+            rows = catalog_queryset(Product.objects.all()).prefetch_related(None)
+            for product in rows.iterator(chunk_size=1):
+                # Native server-side fetches bypass the Django execution wrapper.
+                with connection.connection.cursor() as cursor:
+                    cursor.execute("SELECT setting::integer FROM pg_settings WHERE name = 'statement_timeout'")
+                    limits.append(cursor.fetchone()[0])
+                clock[0] += 14
+                yield product
+
+        with (
+            TemporaryDirectory() as folder,
+            patch("tempfile.tempdir", folder),
+            patch("apps.common.report_deadlines.monotonic", side_effect=lambda: clock[0]),
+            patch("apps.products.views.catalog_queryset") as catalog,
+            patch.object(Workbook, "save") as save,
+        ):
+            catalog.return_value.prefetch_related.return_value.iterator.return_value = products()
+            response = self.client.get(reverse("product-export"), {"export_format": "excel"})
+            self.assertEqual((response.status_code, response.data["code"]), (503, "report_timeout"))
+            self.assertEqual(limits, [45000, 31000, 17000, 3000])
+            save.assert_not_called()
+            self.assertEqual(os.listdir(folder), [])
+            self.assertEqual(open_cursors(), 0)
 
     def test_an_excel_export_that_fails_closes_its_query(self):
         Product.objects.filter(slug="export-5").update(name="Vertical\x0btab")
