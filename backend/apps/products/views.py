@@ -600,8 +600,8 @@ class ProductExportView(generics.GenericAPIView):
 
     permission_classes = [IsAuthenticated, IsProductAdmin]
 
-    @bounded_report(export=True)
-    def get(self, request):
+    @bounded_report(export=True, pass_checkpoint=True)
+    def get(self, request, *, checkpoint=None):
         format_type = request.query_params.get("export_format", "csv")
         # The file has no pictures and no translations.
         products = catalog_queryset(Product.objects.all()).prefetch_related(None).iterator(chunk_size=ROWS_PER_FETCH)
@@ -609,7 +609,7 @@ class ProductExportView(generics.GenericAPIView):
         if format_type == "csv":
             return self.export_csv(products)
         elif format_type == "excel":
-            return self.export_excel(products)
+            return self.export_excel(products, checkpoint=checkpoint)
         else:
             return Response({"error": _("Invalid format. Use csv or excel")}, status=400)
 
@@ -641,7 +641,7 @@ class ProductExportView(generics.GenericAPIView):
         response["Content-Disposition"] = 'attachment; filename="products.csv"'
         return response
 
-    def export_excel(self, products):
+    def export_excel(self, products, *, checkpoint=None):
         response = HttpResponse(
             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
@@ -678,10 +678,17 @@ class ProductExportView(generics.GenericAPIView):
                         product.created_at.strftime("%Y-%m-%d %H:%M:%S"),
                     ]]
                 )
+                if checkpoint:
+                    checkpoint()
+            if checkpoint:
+                checkpoint()  # The final fetch may have exhausted the budget.
         except BaseException:
-            # Close the query while its savepoint exists. The library removes only the file of a finished workbook.
-            products.close()
-            ws._writer.cleanup()
+            # Close the query before rollback and discard the unfinished worksheet.
+            try:
+                products.close()
+                ws.close()
+            finally:
+                ws._writer.cleanup()
             raise
 
         wb.save(response)

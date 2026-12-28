@@ -90,7 +90,7 @@ retries or worker counts is needed.
 | Setting | Default | Scope |
 | --- | ---: | --- |
 | REPORT_READ_MS | 12000 | Interactive report generation, below the 15 s API client |
-| REPORT_EXPORT_MS | 45000 | Synchronous report CSV generation, below 60 s settlement downloads |
+| REPORT_EXPORT_MS | 45000 | Synchronous CSV and catalog XLSX generation, below 60 s settlement downloads |
 | REPORT_LOCK_MS | 2000 | Each lock wait within the remaining SQL budget |
 | REPORT_SLOTS | 2 | Concurrent heavy reports per database, 1 or 2 for three sync workers |
 
@@ -132,9 +132,13 @@ stays until the client has it. While a worker reads the rows of a scheduled
 report, PostgreSQL keeps the result of the query in its own temporary files:
 31 MiB for 100,000 orders and 262 MiB for 150,000 reviews of the benchmark data.
 
-The budget starts inside the handler. Queueing, authentication, Python CPU
-between checks, rendering and delivery have no end-to-end timer here. A
-disconnect does not reliably cancel WSGI work. Admission control limits
+For XLSX the web worker checks the same budget after each row and before
+compressing the workbook. Expiry closes the query and discards the worksheet.
+Compression already in progress cannot be interrupted. A final check after
+compression rejects a late response. The budget starts inside the handler.
+Queueing, authentication, Python CPU between checks, rendering and delivery
+have no end-to-end timer here. A disconnect does not reliably cancel WSGI work.
+Admission control limits
 concurrent heavy computation, but cannot reserve a worker during authentication
 or guarantee a storefront latency bound.
 

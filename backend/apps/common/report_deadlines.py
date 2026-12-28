@@ -62,29 +62,34 @@ def _run(handler, deadline):
             renew()
             return execute(sql, params, many, context)
 
+        left = _remaining(deadline)
+
+        def checkpoint():
+            # Native cursor fetches bypass the Django execution wrapper.
+            # Check every row and refresh the SQL limits about once a second.
+            nonlocal left
+            if left - _remaining(deadline) >= 1000:
+                renew()
+                left = _remaining(deadline)
+
         with connection.execute_wrapper(bound):
-            response = handler()
+            response = handler(checkpoint)
             if response.streaming:
-                _stage_csv(response, deadline, renew)
+                _stage_csv(response, checkpoint)
             _remaining(deadline)
         # A caller such as the bearer middleware may own the outer transaction.
         limits(previous["statement_timeout"], previous["lock_timeout"])
         return response
 
 
-def _stage_csv(response, deadline, renew):
+def _stage_csv(response, checkpoint):
     # The DB iterator must finish before sending status 200. Keep at most
     # 1 MiB in memory, then use an anonymous temporary file for this response.
     output = SpooledTemporaryFile(max_size=1024 * 1024)
-    left = _remaining(deadline)
     try:
         for chunk in response.streaming_content:
             output.write(chunk)
-            # The driver fetches more rows of an open query without a call of
-            # the wrapper above, so the time limits are renewed here.
-            if left - _remaining(deadline) >= 1000:
-                renew()
-                left = _remaining(deadline)
+            checkpoint()
         # A download that breaks off is shorter than announced.
         response["Content-Length"] = output.tell()
         output.seek(0)
@@ -98,7 +103,7 @@ def _stage_csv(response, deadline, renew):
         raise
 
 
-def bounded_report(*, export=False):
+def bounded_report(*, export=False, pass_checkpoint=False):
     """Wrap a report GET only. Do not retry reads or interrupt financial writes."""
     def decorate(handler):
         @wraps(handler)
@@ -107,11 +112,17 @@ def bounded_report(*, export=False):
                 return handler(view, request, *args, **kwargs)
             budget = settings.REPORT_EXPORT_MS if export else settings.REPORT_READ_MS
             deadline = monotonic() + budget / 1000
+
+            def invoke(checkpoint):
+                if pass_checkpoint:
+                    kwargs["checkpoint"] = checkpoint
+                return handler(view, request, *args, **kwargs)
+
             try:
                 with transaction.atomic():
                     if getattr(view, "reserve_report_slot", True) and not _reserve_slot():
                         return Response({"code": "report_busy", "detail": _("Report capacity is busy.")}, status=503)
-                    return _run(lambda: handler(view, request, *args, **kwargs), deadline)
+                    return _run(invoke, deadline)
             except DatabaseError as exc:
                 cause = exc.__cause__
                 if (getattr(cause, "pgcode", None) or getattr(cause, "sqlstate", None)) not in {"57014", "55P03"}:
