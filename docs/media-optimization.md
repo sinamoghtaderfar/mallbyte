@@ -54,6 +54,8 @@ Return evidence keeps its own limit of 20 files an hour, which is always on. The
 
 **Periods.** A limit holds for any minute or any hour, not for the hour on the clock. The counters work in twelve slices, so a file can count up to five seconds or five minutes longer.
 
+**Simultaneous uploads.** Redis supplies the time for all web workers. Each reservation watches the account's slices for every applicable period, reads their counts together and writes the new totals in one Redis transaction. A competing write or expiry invalidates the transaction. The caller retries from a fresh snapshot up to eight attempts in total. A refusal leaves all periods unchanged, including when two requests arrive on opposite sides of a slice boundary. The Django development memory cache serializes requests only within its process. Never use it to enforce limits across workers.
+
 **Answers.** An account that has reached a limit gets 429. `Retry-After` gives the seconds until the upload fits, and the message gives the minutes. A request with more files than a limit allows would never fit, so it gets 400. An image for a full product also gets 400, with the message under `images`. The messages exist in all four languages, and the web client shows them next to the form.
 
 **Existing products.** A product that already has more images keeps them. They can be described, reordered, replaced and deleted. A new one is accepted once the product is below the limit. A list of images that replaces those of a product can never be longer than the limit.
@@ -72,7 +74,7 @@ FROM (SELECT count(*) AS n FROM products_productimage i JOIN products_product p 
       GROUP BY p.seller_id, date_trunc('hour', i.created_at)) AS per_hour;
 ```
 
-Then set `UPLOAD_LIMITS_ENABLED=true` for the web service and deploy it. The counters are in the Django cache. Without Redis an upload then fails with 500, like a request for a sign-in code. Counting starts again if Redis loses its data. Set the variable to `false` and deploy to switch the limits off. Neither step changes stored data.
+Activation requires the image hardening in #38, catalog review and separate owner approval. Leave `UPLOAD_LIMITS_ENABLED=false` until then. For an approved rollout, keep the same Django cache namespace and finish replacing older web workers before enabling the limits. Both versions use the same integer counters and expiry periods, but the older writers can expose provisional counts. A Redis outage or eight failed attempts prevent the upload and return 500. If Redis loses the reply after committing, that attempt may consume quota until expiry. The worker does not replay a reservation after a connection error. Losing the Redis data resets usage. To roll back, switch off the feature on all web workers before restoring the previous code. The counters expire automatically. No database migration or cache flush is required.
 
 **What remains.** The limits bound the work of one account in an hour. They do not bound the work of one moment.
 
