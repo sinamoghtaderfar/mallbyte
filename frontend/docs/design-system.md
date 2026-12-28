@@ -48,7 +48,7 @@ Numbers in tables and stats use tabular figures (`data-numeric` or any `table`).
 - `Input`, `Select`, `Textarea`, `Field` — shared control recipe (`controlStyles`), visible focus ring, `aria-invalid` styling.
 - `Badge`, `StatusBadge`, `statusTone` — maps API lifecycle values (order, payment, shipment, return, seller, CMS) to tones, label from the API's display text.
 - `Card`, `CardHeader`, `StatCard`, `PageHeader`, `Breadcrumbs`.
-- `Skeleton`, `EmptyState`, `Notice` (danger → `role="alert"`, others → `role="status"`).
+- `Skeleton`, `PagePlaceholder` (a page while a route guard waits), `EmptyState`, `Notice` (danger → `role="alert"`, others → `role="status"`).
 - `Price`, `Rating`, `formatAmount`, `discountPercent` — amounts are shown as plain numbers because catalog endpoints return no currency; currencies appear only where the API supplies them (payments, finance).
 - `Pagination` — server-paginated list footer: polite summary plus previous/next buttons whose text is caller-provided, so each list keeps a specific accessible name (`Next audit actions`, `Previous returns`).
 - `DetailList`, `TableFrame`, `Timeline`, `MetricInline` (`data-display.tsx`) — description lists for facts (empty values render an em dash), a card-framed horizontally scrolling table, a vertical event history with tone dots, and a compact metric strip.
@@ -60,6 +60,9 @@ Legacy markup uses the CSS recipes `.mb-control`, `.mb-select`, `.mb-btn` (`-pri
 ## Layout and frames
 
 - Storefront pages use `.mb-container` (88rem max, 16/24/32px gutters).
+- `SiteShell` renders the header, the menus and the footer. The areas `(customer)`, `(seller)`, `(admin)/admin` and `products` render it once, in their layout, so it stays in place while their pages change. A page of these areas must not render its own; `src/components/layout/__tests__/area-frames.test.ts` checks this. Every other page with a frame renders `SiteShell` itself. The seller layout also keeps its pages rendered on request, because the browser fetches prerendered pages in advance with all their scripts.
+- State in the frame outlives a page. Menus use `useOpenOnPage`, which closes them on the next page. Effects that load frame data depend on `useFrameVersion`, which changes with the first page after five minutes. The cart and the unread notifications are also read again when the visitor returns to the tab, and the unread notifications with the first page after a change made in this tab. The header skips cart refreshes during a queued write or checkout. A late refresh cannot replace a page result, a newer refresh or a failed write’s recovery state.
+- `GlobalBanner` is the first element of every page that shows announcements.
 - `ShellFrame` (inside `SiteShell`) chooses the frame from the route: customer account routes get the account sidebar (horizontal rail below `lg`); seller workspace routes and admin/warehouse routes get `WorkspaceShell` with grouped navigation from `workspace-nav.ts`. Chrome is only shown to identities whose role matches; route guards and the API still make every access decision.
 - Inside frames, the frame owns spacing; legacy page `<main>` padding is neutralised in CSS.
 - Wide tables scroll inside their own container; on small screens they keep a 42rem minimum rather than crushing columns.
@@ -84,6 +87,8 @@ The deep workspace screens (super admin, CMS, support, notifications, seller pro
 - Mobile header menu is an inline disclosure (Escape closes and restores focus). Catalog filters collapse behind a disclosure below `lg`; sorting applies immediately; applied filters appear as removable chips.
 - Motion is limited to short transitions and image hover scale; `prefers-reduced-motion` disables them.
 - Loading, empty and error states are distinct: skeletons with `role="status"`, empty states with a next action, errors with recovery actions.
+- A waiting page keeps the places of the loaded one: navigation, heading and main blocks. When the session or the data arrives, the cumulative layout shift stays at 0.1 or less. The waiting frame depends on the route only and names no role, link or person. Write each placeholder as its own component: React then replaces its elements instead of moving them into the loaded page.
+- Placeholders that wait for the session stand still (`<Skeleton still />`). The browser paints them before it has started the page, and their moving shine delayed the session check. Placeholders that wait for the page's own data keep the shine.
 - Native selects, dates and scrollbars follow the resolved document color scheme.
 
 ## Verification

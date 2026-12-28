@@ -7,10 +7,12 @@ It covers:
 - Unauthenticated access denial for /admin/super
 - Email OTP -> privileged MFA enrollment -> TOTP -> one-time recovery-code display
 - Existing privileged account recovery-code login
+- Cumulative layout shift of cart, checkout, profile, orders and the workspace start pages while they load, on a phone and a desktop, in English and Persian
+- The shared page frame while the pages of one area change: the same header and footer, no repeated request, closed menus, the scroll position, a sign-out in another tab and a sign-in with another account
 
 These checks test the browser integration contract only. They do **not** test Django's OTP delivery, database transactions, real payments, email provider, Celery, or staging infrastructure. Those require a seeded, isolated end-to-end environment and separate live-service tests.
 
-The 14 default spec files also exercise sessions, account deletion, appearance, cart images, CMS banners, deep screens, keyboard dialogs, contrast, locale switching, seller applications and offboarding, and shared navigation. The separate [full-stack i18n exercise](../../docs/i18n/verification/README.md) uses disposable live services.
+The default spec files also exercise sessions, account deletion, appearance, cart images, CMS banners, deep screens, keyboard dialogs, contrast, locale switching, seller applications and offboarding, and shared navigation. The separate [full-stack i18n exercise](../../docs/i18n/verification/README.md) uses disposable live services.
 
 Run from `frontend/` in a fresh Linux or WSL checkout. The runner is installed separately from application dependencies. Set `PLAYWRIGHT_PORT` to an unused port if 3000 is occupied. Outside CI the runner can reuse an existing server. `PLAYWRIGHT_CHANNEL=msedge` selects an installed Edge browser.
 
