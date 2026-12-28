@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from apps.accounts.models import Seller
 from apps.inventory.models import Stock, Warehouse
 from apps.orders.models import Cart, CartItem, Order, OrderItem, OrderStatusHistory, SellerOrderFulfillment
 from apps.products.models import Category, Product
@@ -17,6 +18,8 @@ class CommerceQueryPerformanceTests(APITestCase):
         self.customer = User.objects.create_user(email="query-customer@example.com", password="Test123!")
         self.seller = User.objects.create_user(email="query-seller@example.com", password="Test123!", is_seller=True)
         self.admin = User.objects.create_superuser(email="query-admin@example.com", password="Test123!")
+        for seller in (self.seller,):
+            Seller.objects.create(user=seller, store_name=f"Store {seller.pk}", status="approved")
         self.category = Category.objects.create(name="Query category")
         self.warehouse = Warehouse.objects.create(name="Query warehouse", code="QUERY")
         self.product = self.create_product("initial")
@@ -36,7 +39,7 @@ class CommerceQueryPerformanceTests(APITestCase):
             receiver_name="Query customer", receiver_phone="12345", province="Test",
             city="Test", address="Test address", postal_code="12345",
         )
-        OrderItem.objects.create(order=order, product=self.product, warehouse=self.warehouse, quantity=1, unit_price=100)
+        OrderItem.objects.create(order=order, product=self.product, checkout_seller_id=self.product.seller_id, warehouse=self.warehouse, quantity=1, unit_price=100)
         SellerOrderFulfillment.objects.create(order=order, seller=self.seller, status=Order.StatusChoices.PAID)
         OrderStatusHistory.objects.create(order=order, new_status="paid", changed_by=self.admin)
         return order

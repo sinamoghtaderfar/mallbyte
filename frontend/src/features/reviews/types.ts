@@ -1,6 +1,6 @@
 export type ProductReview = {
   id: number;
-  customer: number;
+  customer: number | null;
   customer_display: string;
   product: number;
   product_name: string;
