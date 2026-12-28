@@ -1,0 +1,53 @@
+{
+  "One new product with twelve large WebP images, one process": [
+    {"limits": false, "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 23.03, "cpu_s": 22.63, "peak_mib_before": 162, "peak_mib": 449, "pictures_stored": 12},
+    {"limits": true, "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 23.15, "cpu_s": 22.65, "peak_mib_before": 162, "peak_mib": 450, "pictures_stored": 12},
+    {"limits": false, "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 21.56, "cpu_s": 21.41, "peak_mib_before": 162, "peak_mib": 449, "pictures_stored": 12},
+    {"limits": true, "case": "12 x photo-16mp.webp", "status": 429, "request_mb": 10.1, "seconds": 0.21, "cpu_s": 0.12, "peak_mib_before": 162, "peak_mib": 182, "pictures_stored": 0, "note": "The limit was still used up by the request before."},
+    {"limits": true, "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 21.9, "cpu_s": 21.65, "peak_mib_before": 162, "peak_mib": 450, "pictures_stored": 12},
+    {"limits": true, "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 22.35, "cpu_s": 22.09, "peak_mib_before": 162, "peak_mib": 450, "pictures_stored": 12}
+  ],
+  "Requests over the limit, 10 MB each": [
+    {"case": "twelve large WebP, limit used up", "status": 429, "retry_after": "62", "median_ms": 63.1, "slowest_ms": 97.1, "peak_mib_before": 162, "peak_mib": 249, "message": "Upload limit reached. Try again in 2 minutes.", "note": "Ten requests in one process. The peak contains the ten bodies that the test client built."}
+  ],
+  "Cost of counting, on and off alternating": [
+    {"case": "small upload, on and off alternating", "pairs": 200, "upload_ms_median": {"off": 36.0, "on": 39.34}, "upload_ms_median_difference": 2.95, "json_ms_median": {"off": 34.3, "on": 34.32}, "json_ms_median_difference": 0.3, "counting_ms": {"median": 2.4, "p95": 4.16, "slowest": 8.25}}
+  ],
+  "Answers through the gateway": [
+    {"language": "en", "thirteen_images_for_one_product": [400, {"images": ["A product can have at most 12 images."]}], "twenty_one_files_in_one_request": [400, {"detail": "One request can contain at most 20 files."}], "two_requests_with_ten_files": [200, 200], "next_file": {"status": 429, "body": {"detail": "Upload limit reached. Try again in 2 minutes."}, "retry_after": 61}, "another_account": 200, "same_request_as_multipart_any": 429},
+    {"language": "fa", "thirteen_images_for_one_product": [400, {"images": ["هر محصول حداکثر می‌تواند 12 تصویر داشته باشد."]}], "twenty_one_files_in_one_request": [400, {"detail": "هر درخواست حداکثر می‌تواند 20 فایل داشته باشد."}], "two_requests_with_ten_files": [200, 200], "next_file": {"status": 429, "body": {"detail": "به سقف بارگذاری رسیده‌اید. 2 دقیقهٔ دیگر دوباره تلاش کنید."}, "retry_after": 65}, "another_account": 200, "same_request_as_multipart_any": 429},
+    {"language": "de", "thirteen_images_for_one_product": [400, {"images": ["Ein Produkt kann höchstens 12 Bilder haben."]}], "twenty_one_files_in_one_request": [400, {"detail": "Eine Anfrage darf höchstens 20 Dateien enthalten."}], "two_requests_with_ten_files": [200, 200], "next_file": {"status": 429, "body": {"detail": "Upload-Limit erreicht. Bitte versuchen Sie es in 2 Minuten erneut."}, "retry_after": 64}, "another_account": 200, "same_request_as_multipart_any": 429},
+    {"language": "tr", "thirteen_images_for_one_product": [400, {"images": ["Bir ürünün en fazla 12 görseli olabilir."]}], "twenty_one_files_in_one_request": [400, {"detail": "Bir istek en fazla 20 dosya içerebilir."}], "two_requests_with_ten_files": [200, 200], "next_file": {"status": 429, "body": {"detail": "Yükleme sınırına ulaştınız. 2 dakika sonra tekrar deneyin."}, "retry_after": 63}, "another_account": 200, "same_request_as_multipart_any": 429},
+    {"attachments": [30, 429, "3691", {"detail": "Upload limit reached. Try again in 62 minutes."}]},
+    {"imports": [6, 429, "3690", {"detail": "Upload limit reached. Try again in 62 minutes."}]}
+  ],
+  "Parallel requests through the gateway": [
+    {"round": 1, "one_account": ["200", "200", "200", "200", "200", "200", "429", "429"], "files_accepted": 18, "retry_after": ["64"], "then_two_more": [200, 429]},
+    {"round": 2, "one_account": ["200", "200", "200", "200", "200", "200", "429", "429"], "files_accepted": 18, "retry_after": ["64"], "then_two_more": [200, 429]},
+    {"round": 3, "one_account": ["200", "200", "200", "200", "200", "200", "429", "429"], "files_accepted": 18, "retry_after": ["63"], "then_two_more": [200, 429]},
+    {"round": 4, "one_account": ["200", "200", "200", "200", "200", "200", "429", "429"], "files_accepted": 18, "retry_after": ["63"], "then_two_more": [200, 429]},
+    {"round": 5, "one_account": ["200", "200", "200", "200", "200", "200", "429", "429"], "files_accepted": 18, "retry_after": ["62"], "then_two_more": [200, 429]},
+    {"eight_accounts": ["200", "200", "200", "200", "200", "200", "200", "200"]},
+    {"last_place_of_a_product": ["201", "400", "400", "400", "400", "400"], "images": 12}
+  ],
+  "A quick ordinary seller, one photo every four seconds": [
+    {"ordinary_seller": {"201": 36}, "minutes": 2.0, "image_ms_median": 199, "image_ms_slowest": 500}
+  ],
+  "One account uploads over four connections without a pause while a customer reads the catalog": [
+    {"limits": false, "seconds": 30, "sample": "photo-6mp.jpg", "uploads": {"200": 158}, "reader_statuses": {"200": 120}, "reader_ms": {"quiet_median": 104, "median": 383, "p95": 562, "slowest": 759}},
+    {"limits": true, "seconds": 30, "sample": "photo-6mp.jpg", "uploads": {"200": 20, "429": 624}, "reader_statuses": {"200": 120}, "reader_ms": {"quiet_median": 65, "median": 189, "p95": 386, "slowest": 418}},
+    {"limits": false, "seconds": 30, "sample": "photo-6mp.jpg", "uploads": {"200": 156}, "reader_statuses": {"200": 120}, "reader_ms": {"quiet_median": 68, "median": 381, "p95": 648, "slowest": 759}},
+    {"limits": true, "seconds": 30, "sample": "photo-6mp.jpg", "uploads": {"200": 20, "429": 709}, "reader_statuses": {"200": 120}, "reader_ms": {"quiet_median": 71, "median": 168, "p95": 368, "slowest": 420}},
+    {"limits": false, "seconds": 60, "sample": "photo-16mp.webp", "uploads": {"200": 32}, "reader_statuses": {"200": 240}, "reader_ms": {"quiet_median": 95, "median": 3639, "p95": 5786, "slowest": 6518}},
+    {"limits": true, "seconds": 60, "sample": "photo-16mp.webp", "uploads": {"200": 20, "429": 437}, "reader_statuses": {"200": 240}, "reader_ms": {"quiet_median": 70, "median": 3316, "p95": 5205, "slowest": 6351}}
+  ],
+  "Until the last of the twenty 16-megapixel WebP images that a minute allows is stored, four connections, with the customer reading": [
+    {"round": 1, "stored": 20, "refused": 4, "other": [], "last_stored_after_seconds": 41.4, "reader_median_ms": 3485, "reader_statuses": [200]},
+    {"round": 2, "stored": 20, "refused": 4, "other": [], "last_stored_after_seconds": 43.7, "reader_median_ms": 3604, "reader_statuses": [200]},
+    {"round": 3, "stored": 20, "refused": 4, "other": [], "last_stored_after_seconds": 42.3, "reader_median_ms": 3566, "reader_statuses": [200]}
+  ],
+  "Without a reachable cache": [
+    {"limits": false, "upload": 200, "profile_without_file": 200, "sign_in_code": 500},
+    {"limits": true, "upload": 500, "profile_without_file": 200, "sign_in_code": 500}
+  ]
+}
