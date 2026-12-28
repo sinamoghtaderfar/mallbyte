@@ -3,17 +3,23 @@
 Off unless UPLOAD_LIMITS_ENABLED is set. The rules are described in docs/media-optimization.md.
 """
 import math
+import threading
 import time
 
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import cache, caches
+from django.core.cache.backends.locmem import LocMemCache
 from django.utils.translation import ngettext
+from django_redis import get_redis_connection
+from redis.exceptions import WatchError
 from rest_framework.exceptions import Throttled, ValidationError
 from rest_framework.parsers import FormParser, JSONParser
 from rest_framework.throttling import BaseThrottle
 
 MINUTE, HOUR = 60, 3600
 SLICES = 12
+MAX_ATTEMPTS = 8
+_local_lock = threading.Lock()
 
 
 class UploadLimitReached(Throttled):
@@ -44,43 +50,65 @@ class Window:
     def key(self, number):
         return f"upload_limit:{self.name}:{self.seconds}:{number}"
 
-    def used(self):
-        """Files per slice. The next slice belongs to requests that overtook this one at the edge between two."""
-        keys = {self.key(number): number for number in range(self.current - SLICES, self.current + 2)}
-        return {keys[key]: files for key, files in cache.get_many(keys).items()}
+    def slices(self):
+        # Include the next slice for callers that met at a boundary.
+        return range(self.current + 1, self.current - SLICES - 1, -1)
 
-    def add(self, files):
-        """Count the files and say whether they fit."""
-        cache.add(self.key(self.current), 0, timeout=self.seconds + self.width)
-        # Count first, then look. The new value contains every request that counted before this one,
-        # so parallel requests cannot pass the limit together.
-        total = cache.incr(self.key(self.current), files)
-        return total + sum(count for number, count in self.used().items() if number != self.current) <= self.limit
+    def wait(self, files, counts):
+        """The newest slice we must allow to expire before this upload fits."""
+        for number in self.slices():
+            files += counts.get(self.key(number), 0)
+            if files > self.limit:
+                return math.ceil((number + SLICES + 1) * self.width - self.now)
+        return 0
 
-    def take_back(self, files):
-        cache.decr(self.key(self.current), files)
 
-    def wait(self, files):
-        """Seconds until this many files fit."""
-        used, seconds = self.used(), 0
-        over = sum(used.values()) + files - self.limit
-        for number in sorted(used):
-            if over <= 0:
-                break
-            over -= used[number]
-            seconds = (number + SLICES + 1) * self.width - self.now
-        return seconds
+def _now(client):
+    if client is None:
+        return time.time()
+    seconds, micros = client.time()
+    return seconds + micros / 1_000_000
+
+
+def _reserve(windows, files, pipe=None):
+    """Decide against one snapshot. No other request can observe a provisional charge."""
+    keys = [window.key(number) for window in windows for number in window.slices()]
+    options = {}
+    if pipe is not None:
+        pipe.watch(*(cache.make_key(key) for key in keys))
+        options["client"] = pipe
+    counts = cache.get_many(keys, **options)
+    if wait := max(window.wait(files, counts) for window in windows):
+        raise UploadLimitReached(wait)
+    if pipe is not None:
+        pipe.multi()
+    for window in windows:
+        key = window.key(window.current)
+        cache.set(key, counts.get(key, 0) + files, timeout=window.seconds + window.width, **options)
 
 
 def count_files(scope, account, files, periods):
-    """Count the files for the account in every period, or raise and count them in none."""
-    now = time.time()
-    windows = [Window(f"{scope}:{account}", seconds, limit, now) for seconds, limit in periods]
-    for position, window in enumerate(windows, 1):
-        if not window.add(files):
-            for counted in windows[:position]:
-                counted.take_back(files)
-            raise UploadLimitReached(max(1, *(math.ceil(each.wait(files)) for each in windows)))
+    """Charge all periods together. Redis supplies the same clock to every web worker."""
+    def windows(now):
+        return [Window(f"{scope}:{account}", seconds, limit, now) for seconds, limit in periods]
+
+    if isinstance(caches["default"], LocMemCache):
+        # Development only. Never fall back to a process-local counter on Redis failure.
+        with _local_lock:
+            return _reserve(windows(_now(None)), files)
+
+    client = get_redis_connection()
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            with client.pipeline() as pipe:
+                _reserve(windows(_now(client)), files, pipe)
+                pipe.execute()
+                return
+        except WatchError as error:
+            # A write conflict aborted EXEC. A wrapped connection error may
+            # instead mean the reply was lost after the charge was committed.
+            if error.__cause__ or error.__context__ or attempt == MAX_ATTEMPTS - 1:
+                raise
 
 
 class UploadThrottle(BaseThrottle):

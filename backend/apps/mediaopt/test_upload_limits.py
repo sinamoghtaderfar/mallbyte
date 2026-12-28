@@ -2,14 +2,19 @@
 import random
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest import skipUnless
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 from django.test import SimpleTestCase, TransactionTestCase, override_settings
 from django.test.client import BOUNDARY, encode_multipart
 from django.urls import get_resolver, reverse
+from redis.client import Pipeline
+from redis.exceptions import WatchError
 from rest_framework.test import APIClient, APITestCase
 from rest_framework.views import APIView
 
@@ -137,7 +142,7 @@ class LimitCase(APITestCase):
         })
         changed.enable()
         self.addCleanup(changed.disable)
-        clock = patch("apps.mediaopt.limits.time")
+        clock = patch("apps.mediaopt.limits._now")
         self.clock = clock.start()
         self.addCleanup(clock.stop)
         self.at(START)
@@ -146,7 +151,7 @@ class LimitCase(APITestCase):
         self.client.force_authenticate(self.user)
 
     def at(self, seconds):
-        self.clock.time.return_value = seconds
+        self.clock.return_value = seconds
 
     def stored(self):
         return sorted(str(path) for path in self.folder.rglob("*") if path.is_file())
@@ -253,7 +258,7 @@ class CountingTests(LimitCase):
     def test_counters_disappear_by_themselves(self):
         with patch("apps.mediaopt.limits.cache", wraps=cache) as counters:
             self.use_up(1)
-        self.assertEqual([call.kwargs for call in counters.add.call_args_list], [{"timeout": 65}, {"timeout": 3900}])
+        self.assertEqual([call.kwargs["timeout"] for call in counters.set.call_args_list], [65, 3900])
 
     def test_an_upload_that_fails_its_checks_counts(self):
         # Reading a broken image costs as much as reading a good one.
@@ -618,19 +623,82 @@ class ReturnEvidenceTests(APITestCase):
                 self.assertEqual(self.client.patch(reverse("profile"), {"avatar": picture()}, format="multipart").status_code, 200)
 
 
-class MeetingCache:
-    """The cache, but the requests wait for each other before they look at the counters."""
+@skipUnless(settings.CACHES["default"]["BACKEND"] == "django_redis.cache.RedisCache", "Requires Redis WATCH")
+class RedisWindowTests(SimpleTestCase):
+    def test_a_lost_reply_does_not_repeat_the_charge(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        execute = Pipeline.execute
 
-    def __init__(self, requests):
-        self.barrier, self.request = threading.Barrier(requests, timeout=20), threading.local()
+        def lose_reply(pipe):
+            execute(pipe)
+            raise WatchError("Lost connection while watching") from ConnectionError()
 
-    def __getattr__(self, name):
-        return getattr(cache, name)
+        with patch.object(limits, "_now", return_value=START), patch.object(
+            Pipeline, "execute", lose_reply,
+        ), self.assertRaises(WatchError):
+            limits.count_files("image", 1, 1, ((60, 2),))
 
-    def get_many(self, keys):
-        if not hasattr(self.request, "met"):
-            self.request.met = self.barrier.wait()
-        return cache.get_many(keys)
+        minute = limits.Window("image:1", 60, 2, START)
+        self.assertEqual(cache.get(minute.key(minute.current)), 1)
+
+    def test_conflict_rechecks_both_periods_without_spending_the_minute(self):
+        minute = limits.Window("image:1", 60, 2, START)
+        hour = limits.Window("image:1", 3600, 3, START)
+        keys = [minute.key(minute.current), hour.key(hour.current)]
+        cache.clear()
+        self.addCleanup(cache.clear)
+        reserve = limits._reserve
+
+        def competing_writer(*args):
+            reserve(*args)
+            # Another connection fills the hourly quota after MULTI but before EXEC.
+            cache.set(keys[1], 3, timeout=3900)
+
+        with patch.object(limits, "_now", return_value=START), patch.object(
+            limits, "_reserve", side_effect=competing_writer,
+        ) as attempts, self.assertRaises(limits.UploadLimitReached) as denied:
+            limits.count_files("image", 1, 1, ((60, 2), (3600, 3)))
+
+        self.assertEqual(attempts.call_count, 2)
+        self.assertEqual(denied.exception.wait, 3900)
+        self.assertEqual(cache.get_many(keys), {keys[1]: 3})
+
+
+@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "upload-race"}})
+class WindowRaceTests(SimpleTestCase):
+    def test_requests_in_adjacent_slices_share_one_place(self):
+        # If both callers spend a place before checking the other slice, let both
+        # read those provisional counts before either one can undo them.
+        start = threading.Barrier(2, timeout=5)
+        pending = threading.Barrier(2, timeout=5)
+        undo = threading.Barrier(2, timeout=5)
+
+        def reserve(*args, **kwargs):
+            result = cache.incr(*args, **kwargs)
+            pending.wait()
+            return result
+
+        def release(*args, **kwargs):
+            undo.wait()
+            return cache.decr(*args, **kwargs)
+
+        def upload():
+            start.wait()
+            try:
+                limits.count_files("image", 1, 1, ((60, 1),))
+            except limits.UploadLimitReached:
+                return False
+            return True
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+        with patch.object(limits, "time") as clock, patch.object(limits, "cache", wraps=cache) as counters:
+            counters.incr.side_effect, counters.decr.side_effect = reserve, release
+            clock.time.side_effect = (START + 4.99, START + 5.01)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = [pool.submit(upload) for _ in range(2)]
+                self.assertEqual(sorted(result.result() for result in results), [False, True])
 
 
 class ParallelTests(TransactionTestCase):
@@ -670,7 +738,13 @@ class ParallelTests(TransactionTestCase):
         return sorted(answers)
 
     def test_parallel_requests_share_the_last_places(self):
-        with patch("apps.mediaopt.limits.cache", MeetingCache(6)):
+        barrier, count = threading.Barrier(6, timeout=20), limits.count_files
+
+        def admit(*args):
+            barrier.wait()
+            return count(*args)
+
+        with patch.object(limits, "count_files", admit):
             self.assertEqual(self.together(6), [201] * 3 + [429] * 3)
         self.assertEqual(self.product.images.count(), 3)
         # The three refused requests left nothing behind.
