@@ -59,7 +59,9 @@ The development project publishes only two loopback ports. The frontend shares a
 | `.github/workflows/` | Ten migrated component workflows, full-stack CI, the pull-request CI gate and manual production delivery |
 | `compose.yaml`, `.env.example`, `scripts/` | Local project definition, environment template, credential generator and server/maintenance scripts |
 | `docs/` | Linux verification, deployment contract, migration report, [architecture documentation](docs/architecture/README.md), i18n guides and operational runbooks |
-| `CLAUDE.md`, `.claude/skills/` | Engineering rules and domain guidance for AI-assisted changes |
+| [business-intelligence/](business-intelligence/) | Specifications for future reporting and Power BI work, without an implementation. The live reports are in `backend/apps/analytics/` |
+| `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | Shared engineering contract for AI agents, and the entry files of Claude Code and GitHub Copilot |
+| `.agents/skills/`, `.claude/skills/`, `.github/skills/` | Task guidance for Codex, Claude Code and Copilot. The [skills guide](docs/engineering/CODEX_SKILLS_GUIDE.md) maps every capability |
 
 Each application owns its dependencies and image build context. Run service-specific commands in the directory indicated by its guide. [Frontend guide](frontend/README.md) · [Backend guide](backend/README.md)
 
