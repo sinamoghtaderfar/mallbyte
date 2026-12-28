@@ -26,6 +26,7 @@ from apps.content.models import Banner
 from apps.localization.content import active_language, published_translations_prefetch
 from apps.localization.models import TranslationStatus
 from apps.localization.search import SearchFold, fold_search_text
+from apps.mediaopt.limits import ImportThrottle, too_many_images
 from apps.products.services import create_product_notification, requeue_product_for_review
 from apps.rbac.permissions import CanManageCategories, IsProductAdmin, IsVendor, user_has_active_role
 
@@ -510,6 +511,9 @@ class ProductViewSet(viewsets.ModelViewSet):
 class SellerProductComponentMixin:
     """Component edits invalidate moderation just like the parent product form."""
 
+    def check_room(self, product):
+        """Called while the product is locked, before one more component is stored."""
+
     @catalog_write
     def perform_create(self, serializer):
         from rest_framework.exceptions import ValidationError
@@ -524,6 +528,7 @@ class SellerProductComponentMixin:
             raise ValidationError({"product": _("A valid product ID is required.")}) from exc
         require_commercial_access(self.request.user.pk)
         product = get_object_or_404(Product.objects.select_for_update(), pk=product_id, seller=self.request.user)
+        self.check_room(product)
         serializer.save(product=product)
         requeue_product_for_review(product)
 
@@ -550,6 +555,10 @@ class ProductImageViewSet(SellerProductComponentMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         return ProductImage.objects.filter(product__seller=self.request.user)
+
+    def check_room(self, product):
+        if message := too_many_images(product.images.count() + 1):
+            raise serializers.ValidationError({"images": [message]})
 
 # ==================== Product Variant Views ====================
 
@@ -691,6 +700,7 @@ class BulkProductUploadView(generics.CreateAPIView):
 
     permission_classes = [IsAuthenticated, IsVendor]
     parser_classes = [MultiPartParser]
+    throttle_classes = [ImportThrottle]
 
     def post(self, request):
         file = request.FILES.get("file")

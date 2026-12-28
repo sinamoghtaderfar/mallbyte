@@ -1,7 +1,5 @@
 """Customer evidence and tracking submissions, serialized with return transitions."""
-from pathlib import Path
 from urllib.parse import urlsplit
-from uuid import uuid4
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -72,11 +70,8 @@ class ReturnEvidenceUploadView(APIView):
                     if item is None:
                         raise serializers.ValidationError({"return_item": _("Select an item belonging to this return.")})
                 upload = values.pop("file")
-                # Keep original names out of persistent paths and stay within the
-                # model FileField length even for long browser-supplied names.
-                filename = uuid4().hex + Path(upload.name).suffix.lower()
                 attachment = ReturnAttachment(return_request=claim, return_item=item, uploaded_by=request.user, **values)
-                attachment.file.save(filename, upload, save=False)
+                attachment.file.save(upload.name, upload, save=False)
                 attachment.save()
                 ReturnStatusHistory.objects.create(
                     return_request=claim, old_status=claim.status, new_status=claim.status,

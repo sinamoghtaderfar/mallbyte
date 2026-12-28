@@ -22,7 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/deploy/observability_ops"))
 sys.path.insert(0, str(ROOT / "backend/config"))
-from media_settings import media_settings  # noqa: E402
+from media_settings import media_settings, upload_settings  # noqa: E402
 from install_timer import timer_conflicts  # noqa: E402
 from managed_compose import DOCKER, managed_compose  # noqa: E402
 
@@ -137,6 +137,7 @@ def validate_config(config, environment):
         app = services[name].get("environment", {})
         try:
             media = media_settings(app)
+            upload_settings(app)
         except ValueError as exc:
             raise Failure(f"Invalid media configuration for {name}: {exc}") from None
         if name != "migrate" and media != media_settings(web_env):

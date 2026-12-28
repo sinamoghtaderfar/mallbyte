@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.localization.models import original_language_field
-from apps.mediaopt.fields import MediaManifestField
+from apps.mediaopt.fields import MediaManifestField, public_image_field
 
 
 def generate_unique_slug(instance, value, slug_field="slug"):
@@ -184,8 +184,8 @@ class Banner(TimeStampedModel, PublishableModel):
     title = models.CharField(max_length=255)
     subtitle = models.TextField(blank=True)
 
-    image = models.ImageField(upload_to="content/banners/")
-    mobile_image = models.ImageField(
+    image = public_image_field(upload_to="content/banners/")
+    mobile_image = public_image_field(
         upload_to="content/banners/mobile/",
         null=True,
         blank=True,
