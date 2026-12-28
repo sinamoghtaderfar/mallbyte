@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 # A report that is still "processing" when its claim expires has lost its worker, to the time limit or to the memory limit.
 MAX_REPORT_ATTEMPTS = 3
+INTERRUPTED_PREFIX = "WorkerInterrupted:"
 
 
 @shared_task(name="apps.analytics.tasks.analytics_ping")
@@ -40,11 +41,17 @@ def generate_analytics_report(self, generated_report_id):
                            and report.started_at > timezone.now() - timedelta(minutes=35))
             if report.status == report.StatusChoices.SUCCESS or fresh_claim:
                 return {"report_id": str(report.id), "status": report.status, "rows_count": report.rows_count}
-            # Only a retry that Celery planned after an ordinary error may still go on. Older messages of a report
-            # that was given up can wait in the queue, because the dispatcher sends one every minute.
-            if report.attempts >= MAX_REPORT_ATTEMPTS and not self.request.retries:
+            # Celery can retry even a failed lookup. Only the task that owned
+            # a failed generation may use its remaining retries past the limit.
+            retrying_claim = (
+                self.request.retries
+                and report.status == report.StatusChoices.FAILED
+                and report.task_id == self.request.id
+                and not report.error_message.startswith(INTERRUPTED_PREFIX)
+            )
+            if report.attempts >= MAX_REPORT_ATTEMPTS and not retrying_claim:
                 if report.status == report.StatusChoices.PROCESSING:
-                    report.mark_failed(f"WorkerInterrupted: report generation failed after {report.attempts} attempts.")
+                    report.mark_failed(f"{INTERRUPTED_PREFIX} report generation failed after {report.attempts} attempts.")
                     logger.error("Analytics report %s given up after %s attempts.", report.pk, report.attempts)
                 return {"report_id": str(report.id), "status": report.status, "rows_count": report.rows_count}
             report.mark_processing(task_id=self.request.id)

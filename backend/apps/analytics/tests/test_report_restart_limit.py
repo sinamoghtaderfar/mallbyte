@@ -3,7 +3,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from django.db import connection
+from django.db import OperationalError, connection
 from django.test import TestCase
 from django.utils import timezone
 
@@ -68,6 +68,37 @@ class ReportRestartLimitTests(TestCase):
         self.assertEqual([self.worker_dies() for _message in range(3)], [False, False, False])
         self.report.refresh_from_db()
         self.assertEqual((self.report.status, self.report.attempts), ("failed", 3))
+
+    def test_a_retry_after_a_failed_lookup_cannot_start_a_fourth_attempt(self):
+        for _ in range(3):
+            self.worker_dies()
+            self.dispatch()
+        manager = AnalyticsGeneratedReport.objects
+        # The recovery message cannot even read the claim. Its Celery retry
+        # should retire the expired claim, without rebuilding the report.
+        query = manager.select_for_update()
+        with patch.object(manager, "select_for_update", side_effect=[OperationalError("brief outage"), query, query]), patch(BUILD, return_value=FINISHED) as build:
+            result = generate_analytics_report.apply(args=[str(self.report.pk)])
+        self.assertEqual(result.get()["status"], "failed")
+        build.assert_not_called()
+        self.report.refresh_from_db()
+        self.assertEqual((self.report.status, self.report.attempts, bool(self.report.file)), ("failed", 3, False))
+        self.assertIn("WorkerInterrupted", self.report.error_message)
+
+    def test_delayed_retries_must_own_a_retryable_failure(self):
+        for task_id, error in (
+            ("other", "OSError: report generation failed."),
+            ("original", "WorkerInterrupted: report generation failed after 3 attempts."),
+        ):
+            with self.subTest(task_id=task_id):
+                AnalyticsGeneratedReport.objects.filter(pk=self.report.pk).update(
+                    status="failed", attempts=3, task_id="original", error_message=error,
+                )
+                with patch(BUILD, return_value=FINISHED) as build:
+                    generate_analytics_report.apply(args=[str(self.report.pk)], retries=1, task_id=task_id).get()
+                build.assert_not_called()
+                self.report.refresh_from_db()
+                self.assertEqual((self.report.status, self.report.attempts, self.report.error_message), ("failed", 3, error))
 
     def test_a_late_worker_cannot_publish_a_report_that_was_given_up(self):
         for _ in range(2):

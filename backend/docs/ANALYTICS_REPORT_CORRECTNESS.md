@@ -2,7 +2,7 @@
 
 > **Note (20 December 2026).** Cash-flow refunds and the payments export follow verified refund evidence; see [refund evidence reporting](REFUND_EVIDENCE_REPORTING.md).
 >
-> **Note (27 December 2026).** A report whose worker process was killed is started again at most twice. A report that is still "processing" when its claim expires after the third start is marked as failed with `WorkerInterrupted`. The column `attempts` counts the starts. The Celery retries after storage and database errors, and the redelivery of reports that never started, work as described below.
+> **Note (27 December 2026).** A report whose worker process was killed is started again at most twice. A report that is still "processing" when its claim expires after the third start is marked as failed with `WorkerInterrupted`. The column `attempts` counts the starts. After the third start, only a Celery retry of the same failed generation can continue. A retry after a failed lookup or a delayed delivery cannot reopen an expired third claim or a report marked `WorkerInterrupted`. Reports that never started remain eligible for redelivery.
 >
 > **Historical backend change record.** The application now installs the minute dispatcher during initialization. Report functions are split into modules. See the [merged implementation](../../docs/architecture/CURRENT.md) as of 15 December 2026.
 
@@ -14,4 +14,4 @@ The schedule runner must remain installed and running for broker/worker recovery
 
 Generated analytics CSV, live analytics CSV and product CSV/XLSX share a formula-safe cell sanitizer, including leading whitespace/control-character variants. Numeric cells remain numeric. Support/returns/reviews export columns labelled customer email now contain email rather than phone.
 
-Regression coverage includes calendar windows, actual order filtering, repeated generation, superseded-worker fencing, after-commit dispatch, broker recovery, sanitized bounded retries and CSV/XLSX injection payloads. No database migration or production-data modification is required.
+Regression coverage includes calendar windows, actual order filtering, repeated generation, superseded-worker fencing, after-commit dispatch, broker recovery, sanitized bounded retries and CSV/XLSX injection payloads. Apply `analytics.0005_report_attempts` before starting workers that check this limit. Earlier workers can still insert reports using the database default, but do not enforce the limit.
