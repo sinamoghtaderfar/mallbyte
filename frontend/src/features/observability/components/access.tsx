@@ -1,4 +1,5 @@
 "use client";
+import { PagePlaceholder } from "@/components/ui/states";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { AccessDenied } from "@/features/auth/components/access-denied";
 import { getMyPermissions } from "@/features/rbac/api";
@@ -41,10 +42,10 @@ export function ObservabilityRoute({children}:{children:ReactNode}) {
     }).catch(() => { if (active) {setError(true);setCurrent(null);} });
     return () => {active=false;};
   },[bootstrapped,authenticated,id,retry]);
-  if (!bootstrapped || authLoading) return <p role="status" className="py-10 text-sm text-muted">{t("checkingSession")}</p>;
+  if (!bootstrapped || authLoading) return <PagePlaceholder label={t("checkingSession")} />;
   if (!authenticated || id==null) return <AccessDenied description={t("signIn")} />;
   if (error) return <main role="alert" className="max-w-2xl rounded-2xl border border-danger-line bg-danger-soft p-5 text-danger"><p className="font-semibold">{t("errorTitle")}</p><p className="mt-1 text-sm">{t("errorDescription")}</p><button onClick={()=>setRetry(n=>n+1)} className="mt-4 mb-btn mb-btn-secondary">{t("retry")}</button></main>;
-  if (current?.id !== id) return <p role="status" className="py-10 text-sm text-muted">{t("loading")}</p>;
+  if (current?.id !== id) return <PagePlaceholder label={t("loading")} />;
   if (!current.access.view) return <AccessDenied description={t("missingPermission", { permission: "view_observability" })} />;
   // A keyed subtree prevents records fetched for a previous account leaking across sessions.
   return <Context.Provider value={current.access}><div key={id}>{children}</div></Context.Provider>;

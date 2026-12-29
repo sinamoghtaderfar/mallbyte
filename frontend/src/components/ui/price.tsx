@@ -14,8 +14,8 @@ export function discountPercent(price: string | number, compare: string | number
   return Math.round(((c - p) / c) * 100);
 }
 
-export function Price({ value, compare, size = "md", className = "" }: {
-  value: string | number; compare?: string | number | null; size?: "sm" | "md" | "lg" | "xl"; className?: string;
+export function Price({ value, compare, showDiscount = true, size = "md", className = "" }: {
+  value: string | number; showDiscount?: boolean; compare?: string | number | null; size?: "sm" | "md" | "lg" | "xl"; className?: string;
 }) {
   const t = useTranslations("common.rating");
   const format = useFormat();
@@ -25,7 +25,7 @@ export function Price({ value, compare, size = "md", className = "" }: {
     <span className={`font-semibold tracking-tight ${off ? "text-ember-700" : "text-foreground"} ${sizes[size]}`}>{format.amount(value)}</span>
     {off > 0 && <>
       <span className="text-sm text-slate-500 line-through"><span className="sr-only">{t("was")} </span>{format.amount(compare)}</span>
-      <bdi dir="ltr" className="text-xs font-semibold text-ember-700">−{format.percent(off / 100)}</bdi>
+      {showDiscount && <bdi dir="ltr" className="text-xs font-semibold text-ember-700">−{format.percent(off / 100)}</bdi>}
     </>}
   </div>;
 }

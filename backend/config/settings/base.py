@@ -14,12 +14,14 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-from config.media_settings import media_settings
+from config.media_settings import media_settings, upload_settings
 from config.openapi_settings import ENUM_NAME_OVERRIDES
 
 from .cache import build_cache_settings
+from .database import configure_jit
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -124,6 +126,20 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "5432"),
     }
 }
+configure_jit(DATABASES["default"])
+
+# Budgets for synchronous report generation. Purchases and public pages come
+# first: one report at a time leaves two of the three production workers, and one
+# of the two on staging, to them however many reports sellers and staff request.
+REPORT_READ_MS = int(os.getenv("REPORT_READ_MS", "12000"))
+REPORT_EXPORT_MS = int(os.getenv("REPORT_EXPORT_MS", "45000"))
+REPORT_LOCK_MS = int(os.getenv("REPORT_LOCK_MS", "2000"))
+REPORT_SLOTS = int(os.getenv("REPORT_SLOTS", "1"))
+if not (0 < REPORT_LOCK_MS <= REPORT_READ_MS < 15000 and REPORT_READ_MS <= REPORT_EXPORT_MS < 55000):
+    raise ImproperlyConfigured("Invalid web report timeout ordering or client headroom.")
+if REPORT_SLOTS not in (1, 2):
+    raise ImproperlyConfigured("REPORT_SLOTS must be 1 or 2.")
+
 # Cache: deterministic configuration; Redis is mandatory outside DEBUG.
 CACHES = build_cache_settings(
     debug=DEBUG,
@@ -157,7 +173,8 @@ from apps.localization.languages import LANGUAGES as SUPPORTED_LANGUAGE_NAMES  #
 
 LANGUAGE_CODE = DEFAULT_LANGUAGE
 LANGUAGES = list(SUPPORTED_LANGUAGE_NAMES)
-LOCALE_PATHS = [BASE_DIR / "locale"]
+# apps.common is a helper package. Django finds the catalogs of installed apps only.
+LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "apps" / "common" / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
@@ -184,6 +201,8 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.common.api_errors.api_exception_handler",
+    # Views with throttles of their own that take files must add an upload throttle to them.
+    "DEFAULT_THROTTLE_CLASSES": ("apps.mediaopt.limits.UploadThrottle",),
 }
 SPECTACULAR_SETTINGS = {"ENUM_NAME_OVERRIDES": ENUM_NAME_OVERRIDES}
 # Reate limit settings for throttling
@@ -197,6 +216,8 @@ REST_FRAMEWORK.setdefault("DEFAULT_THROTTLE_RATES", {})
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].update(
     {
         "auth_ip": os.getenv("AUTH_IP_THROTTLE_RATE", "100/hour"),
+        "refresh_ip": os.getenv("REFRESH_IP_THROTTLE_RATE", "120/minute"),
+        "refresh_session": os.getenv("REFRESH_SESSION_THROTTLE_RATE", "180/hour"),
         "mfa_ip": os.getenv("MFA_IP_THROTTLE_RATE", "20/hour"),
         "otp_ip": os.getenv("OTP_IP_THROTTLE_RATE", "30/hour"),
         "otp_email": os.getenv("OTP_EMAIL_THROTTLE_RATE", "10/hour"),
@@ -287,6 +308,10 @@ OBSERVABILITY_DISK_PATH = "/"
 OBSERVABILITY_SNAPSHOT_STALE_SECONDS = int(os.getenv("OBSERVABILITY_SNAPSHOT_STALE_SECONDS", "900"))
 OBSERVABILITY_LOG_RETENTION_DAYS = int(os.getenv("OBSERVABILITY_LOG_RETENTION_DAYS", "30"))
 OBSERVABILITY_AUDIT_RETENTION_DAYS = int(os.getenv("OBSERVABILITY_AUDIT_RETENTION_DAYS", "365"))
+# Finished tasks. Read backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md before activation.
+OBSERVABILITY_TASK_LOG_RETENTION_ENABLED = os.getenv("OBSERVABILITY_TASK_LOG_RETENTION_ENABLED", "false").lower() == "true"
+OBSERVABILITY_TASK_LOG_RETENTION_DAYS = int(os.getenv("OBSERVABILITY_TASK_LOG_RETENTION_DAYS", "30"))
+OBSERVABILITY_FAILED_TASK_LOG_RETENTION_DAYS = int(os.getenv("OBSERVABILITY_FAILED_TASK_LOG_RETENTION_DAYS", "90"))
 OBSERVABILITY_STORE_TRACEBACK = os.getenv("OBSERVABILITY_STORE_TRACEBACK", "false").lower() == "true"
 OBSERVABILITY_STORE_EXCEPTION_MESSAGES = os.getenv("OBSERVABILITY_STORE_EXCEPTION_MESSAGES", "true").lower() == "true"
 OBSERVABILITY_STORE_TASK_RESULTS = os.getenv("OBSERVABILITY_STORE_TASK_RESULTS", "true").lower() == "true"
@@ -346,7 +371,7 @@ AUTH_COOKIE_SAMESITE = os.getenv("AUTH_COOKIE_SAMESITE", "Lax")
 
 # Required for the Next.js frontend to send refresh cookies
 CORS_ALLOW_CREDENTIALS = env_bool("CORS_ALLOW_CREDENTIALS", True)
-CORS_EXPOSE_HEADERS = ["Link", "X-Total-Count"]
+CORS_EXPOSE_HEADERS = ["Link", "X-Total-Count", "Retry-After"]
 
 # Incident workflows: AI enabled automatically with an explicitly configured key.
 # OBSERVABILITY_AI_ENABLED=false acts as a global emergency kill switch.
@@ -369,3 +394,4 @@ if SELLER_OFFBOARDING_RETURN_HOLD_DAYS < 0:
 
 # Read the same bounded settings as the host's rendered-Compose preflight.
 globals().update(media_settings(os.environ))
+globals().update(upload_settings(os.environ))

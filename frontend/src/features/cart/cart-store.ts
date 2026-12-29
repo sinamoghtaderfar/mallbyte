@@ -12,6 +12,7 @@ let mutationQueue: Promise<void> = Promise.resolve();
 let revision = 0;
 let resetVersion = 0;
 let readVersion = 0;
+let refreshVersion = 0;
 
 type CartState = {
   cart: Cart | null;
@@ -21,6 +22,7 @@ type CartState = {
   setCart: (cart: Cart | null) => void;
   clearCartState: () => void;
   loadCart: () => Promise<void>;
+  refreshCart: () => Promise<void>;
   addProduct: (payload: AddToCartPayload) => Promise<void>;
   updateItem: (id: number, payload: UpdateCartItemPayload) => Promise<void>;
   removeItem: (id: number) => Promise<void>;
@@ -28,7 +30,7 @@ type CartState = {
   checkoutCart: <T>(operation: () => Promise<T>) => Promise<T>;
 };
 
-export const useCartStore = create<CartState>((set) => {
+export const useCartStore = create<CartState>((set, get) => {
   const publish = (cart: Cart | null) =>
     set({ cart, totalItems: cart?.total_items ?? 0, needsReload: false });
   function mutate(operation: () => Promise<Cart | null>): Promise<void> {
@@ -120,6 +122,30 @@ export const useCartStore = create<CartState>((set) => {
           set({ needsReload: true });
           throw error;
         }
+      }
+    },
+    // Follow changes from elsewhere, for the header. A request or change of the page goes first,
+    // and a failure leaves the known cart usable: nobody asked for this request.
+    refreshCart: async () => {
+      const snapshot = get();
+      // A queued write already owns the next snapshot, including failure recovery.
+      if (snapshot.pendingMutations > 0) return;
+      const session = getSessionGeneration();
+      const refresh = ++refreshVersion;
+      const read = readVersion;
+      try {
+        const cart = await api.getCart();
+        // Zustand replaces the state on every write, reset or page result.
+        // Also discard a refresh superseded by a read that is still in flight.
+        if (
+          snapshot === get() &&
+          refresh === refreshVersion &&
+          read === readVersion &&
+          isCurrentSession(session)
+        )
+          publish(cart);
+      } catch {
+        /* The next return to the tab asks again. */
       }
     },
     addProduct: (payload) => mutate(() => api.addToCart(payload)),

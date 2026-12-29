@@ -9,7 +9,7 @@ Architecture audit package for the Mallbyte monorepo. It describes the system as
 | Out of scope | `business-intelligence/`, Power BI and ERP material; the full security audit (Phase 4) |
 | Method and validation | [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md) |
 
-**Current status.** Start with [the merged implementation](CURRENT.md) at `a9bf7711`. The [register](FINDINGS_REGISTER.md#final-remediation-status) tracks remediation and the [roadmap](ARCHITECTURE_ROADMAP.md) distinguishes delivered work from proposals. ARCH-001 is intentionally deferred and ARCH-012 is accepted.
+**Implementation references.** Start with the [technical requirements](TRD.md) for `4cd0cfdc` and [revision notes](CURRENT.md). See the [domain model](DOMAIN_MODEL.md#ownership-and-evidence), [operational dictionary](DATA_DICTIONARY.md) and [traceability matrix](../engineering/TRACEABILITY.md) for connections to [product scope](../product/PRD.md) and [journeys](../product/APP_FLOW.md). The [register](FINDINGS_REGISTER.md#final-remediation-status) tracks remediation and the [roadmap](ARCHITECTURE_ROADMAP.md) distinguishes delivered work from proposals. ARCH-001 is intentionally deferred and ARCH-012 is accepted.
 
 Counts and line references are measured at the baseline commit. They drift as the code changes; [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#method) lists the commands that regenerate them.
 
