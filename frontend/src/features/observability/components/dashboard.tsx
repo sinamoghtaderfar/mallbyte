@@ -3,7 +3,7 @@
 import { Link } from "@/i18n/navigation";
 import { useTranslations, type Messages } from "next-intl";
 import type { FormEvent, ReactNode } from "react";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity, AlertCircle, AlertTriangle, ArrowRight,
   ClipboardList, Clock3, FileClock, RefreshCw,
@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SegmentedNav } from "@/components/ui/segmented-nav";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
-import { ToggleGroup } from "@/features/insights/components/insight-kit";
+import { DeferredPlot, ToggleGroup } from "@/features/insights/components/insight-kit";
 import { EMPTY_VALUE, type Formatters } from "@/i18n/format";
 import { useFormat } from "@/i18n/use-format";
 
@@ -277,7 +277,7 @@ export function ObservabilityDashboard() {
       </section>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card><CardHeader title={t("dashboard.traffic.title")} description={t("dashboard.traffic.description")}/>
-          <div className="mt-5">{trend.length?<div className="h-64 min-w-0" dir="ltr" role="img" aria-label={t("dashboard.traffic.chartLabel")}><Suspense fallback={<Skeleton className="h-full w-full" />}><TrafficPlot data={trend} /></Suspense></div>:<Empty message={t("dashboard.traffic.empty")}/>}</div>
+          <div className="mt-5">{trend.length?<DeferredPlot className="h-64 min-w-0" label={t("dashboard.traffic.chartLabel")}><TrafficPlot data={trend} /></DeferredPlot>:<Empty message={t("dashboard.traffic.empty")}/>}</div>
         </Card>
         <Card><CardHeader title={t("dashboard.services.title")} description={health?.is_stale?t("dashboard.services.stale"):t("dashboard.services.latest")}/>
           <div className="mt-5">{health?<><ul className="grid gap-2"><ServicePill label="PostgreSQL" status={health.database_status} latency={health.database_latency_ms}/><ServicePill label="Redis" status={health.redis_status} latency={health.redis_latency_ms}/><ServicePill label="Celery Worker" status={health.celery_status}/><ServicePill label="Celery Beat" status={health.celery_beat_status}/></ul><p className="mt-4 border-t border-line pt-3 text-xs text-muted">{t.rich("dashboard.services.host",{host:health.hostname||EMPTY_VALUE,time:dateLabel(format,health.created_at),code:(chunks)=><Ltr className="font-mono">{chunks}</Ltr>})}</p></>:<Empty message={t("dashboard.services.empty")}/>}</div>
@@ -286,7 +286,7 @@ export function ObservabilityDashboard() {
       {metrics?.media_pipeline && <MediaStatus pipeline={metrics.media_pipeline}/>}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card><CardHeader title={t("dashboard.host.title")} description={t("dashboard.host.description")}/>
-          <div className="mt-5">{resourceTrend.length?<div className="h-64 min-w-0" dir="ltr" role="img" aria-label={t("dashboard.host.chartLabel")}><Suspense fallback={<Skeleton className="h-full w-full" />}><ResourcePlot data={resourceTrend} /></Suspense></div>:<Empty message={t("dashboard.host.empty")}/>}</div>
+          <div className="mt-5">{resourceTrend.length?<DeferredPlot className="h-64 min-w-0" label={t("dashboard.host.chartLabel")}><ResourcePlot data={resourceTrend} /></DeferredPlot>:<Empty message={t("dashboard.host.empty")}/>}</div>
         </Card>
         <Card><CardHeader title={t("dashboard.operations.title")} description={t("dashboard.operations.description")}/>
           <div className="mt-5 divide-y divide-line">
@@ -298,7 +298,7 @@ export function ObservabilityDashboard() {
         </Card>
       </div>
       <Card><CardHeader title={t("dashboard.paths.title")} description={t("dashboard.paths.description")}/>
-        <div className="mt-5">{metrics?.top_paths.length?<div className="h-72 min-w-0" dir="ltr"><Suspense fallback={<Skeleton className="h-full w-full" />}><PathPlot data={metrics.top_paths} /></Suspense></div>:<Empty message={t("dashboard.paths.empty")}/>}</div>
+        <div className="mt-5">{metrics?.top_paths.length?<DeferredPlot className="h-72 min-w-0"><PathPlot data={metrics.top_paths} /></DeferredPlot>:<Empty message={t("dashboard.paths.empty")}/>}</div>
       </Card>
     </div>}
 

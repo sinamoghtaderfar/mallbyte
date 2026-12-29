@@ -3,6 +3,7 @@
 This suite runs a real Chromium browser against a real Next.js dev server and **mocked** Django API responses.
 
 It covers:
+- Seller report whose chart code arrives, is slow or cannot be loaded
 - Public catalog deep links, filters, pagination, browser history
 - Unauthenticated access denial for /admin/super
 - Email OTP -> privileged MFA enrollment -> TOTP -> one-time recovery-code display
