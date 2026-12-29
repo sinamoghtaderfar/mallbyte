@@ -9,7 +9,8 @@ The independent review of #44–#53 and #66–#75 found nine defects, R-01 to R-
 | [evidence.md](evidence.md) | Red and green tests, measurements, checks of the combination |
 | [integration.md](integration.md) | Order of integration and Power BI checklist |
 | [ownership-plan.md](ownership-plan.md) | Plan for order lines without a recorded seller |
-| [review-request.md](review-request.md) | What the next reviewer should compare and doubt |
+| [review-request.md](review-request.md) | Original questions for independent review |
+| [final-review.md](final-review.md) | Independent decisions for #76–#86, mixed workload and upgrade checks |
 
 ## Status
 
@@ -77,7 +78,7 @@ More workers or longer limits were not used. The admission sits in front of the 
 | Tabs opened before the release of #82 | They show the refusal until they are reloaded | Release frontend and backend together |
 | A session that waits for an exclusive account lock can be delayed by a stream of purchases | Suspending a very busy store may take longer. Not observed. | Watch during the final load test |
 | Closing a very large store still takes about 20 s on L | The browser stops waiting after 15 s, the server completes the decision | PERF-02. Until then refresh the case before repeating a decision, see the [runbook](../../../seller-offboarding.md). |
-| The backend job on GitHub is stopped after 20 minutes, and the combination has 1,704 tests instead of 1,411 on main | By the times of the last 67 jobs, more than every fourth run would be stopped | Owner decides on a higher limit or a split job, see [integration.md](integration.md#decide-before-step-3-the-time-limit-of-the-backend-job) |
+| Backend timeout on main is 20 minutes | The combined suite can exceed that limit | Owner approved 30 minutes in #86. Include it [before #36](integration.md#backend-job-before-36) |
 | Unresolved historical lines: 47, 2,018 and 341 in the old datasets | Reconciliation cannot be signed off | [Plan](ownership-plan.md) |
 
 Rollback: none of the corrections has a schema change. Each draft can be reverted on its own; git did this on the combination without a conflict for all nine. #82 can also be relaxed by `REPORT_SLOTS=2` and a restart.

@@ -4,13 +4,13 @@ This replaces the order in [post-pillow.md](../post-pillow.md) and section 11 of
 
 ## Order
 
-A correction follows directly after the last of its parents. Until then the parent alone brings the defect to main.
+This is a dependency order for a controlled candidate. Rehearse all steps on an isolated branch before updating main. Keep each parent and its correction in one reviewed release. Where a parent would expose the defect on main, integrate the corrected stack as a unit with all required checks. Keep deployment blocked throughout. Stop and roll back the whole affected unit if the correction fails.
 
 | Step | Merge | Condition and check |
 | ---: | --- | --- |
-| 1 | Fixed Pillow release, pinned in a PR of its own | A published version outside [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). Repeat the image tests of #38, including the memory test. |
-| 2 | #37, #40 | sqlparse 0.6.1 comes with #37. Then a complete CI run on every head that follows. |
-| 3 | #44, #36, then **#84** (R-07) | Rehearse `orders.0006` on a restored backup. #36 records the seller of every new line. #84 directly after it: on #36 the backend job is one dead row away from the slow demo test. |
+| 1 | Prepare a dedicated Pillow pin after authorization | Follow the [upgrade checklist](final-review.md#upgrade-checklist). Test #38 on the combined candidate, including the memory test. |
+| 2 | Validate the pin with #37 and #40 | #37 supplies sqlparse 0.6.1. Stage the dependency fixes together to get a green starting revision. Neither Python fix clears the other advisory. Never merge a red head. |
+| 3 | #44, **[#86](https://github.com/sinamoghtaderfar/mallbyte/pull/86)**, #36, then **#84** (R-07) | Verify the 30-minute backend job before #36. Rehearse `orders.0006` on an isolated approved restore and check new line ownership. Include #84 for closure and demo statistics. |
 | 4 | #53, then **#83** (R-01, R-06) | Same release. #53 and #36 without it let a payout check hold up purchases. |
 | 5 | #49, then **#79** (R-03) | |
 | 6 | #60, #70, then **#78** (R-02) | |
@@ -23,19 +23,17 @@ A correction follows directly after the last of its parents. Until then the pare
 | 13 | #54, #56, #57, #72, then **#80** (R-05) | Do not release #72 without it. |
 | 14 | #64, then **#77** (R-09) | Retention stays off. |
 | 15 | **#76** (R-08) | Independent, any time after step 2. |
-| 16 | #39, #41, #42, #43, #67 | #63, #75 and this report are records. |
+| 16 | #39, #41, #42, #43, #67 | Documentation follows #43 → #63 and #75 → #85 → the final review. |
 | 17 | PERF-02, then PERF-03 | Classify refund evidence once per report. Measure payouts, eligibility, statements and closing with it. |
 | 18 | PERF-06, payment part of PERF-12, decision on PERF-13 | One combined seller report can replace three requests. The admission of #82 stays valid. |
 | 19 | [Ownership plan](ownership-plan.md), Financial Snapshot Consistency, reconciliation sign-off | Separate deliverables. |
 | 20 | Final audits, extraction test, owner sign-off | On the final revision. |
 
-Every draft targets `main` and contains its parents, so GitHub shows their commits too. After a parent is merged, bring the child up to date with a merge from `main`. Do not rewrite it.
+Drafts target `main`. Check ancestry before bringing a child up to date from main without rewriting history. Some dependencies are operational. For example, #86 must precede #36 and #73 must precede the combined delivery of #74 and #82 even though these are separate branches. Recheck every resulting head and the combined tree.
 
-## Decide before step 3: the time limit of the backend job
+## Backend job before #36
 
-GitHub stops the job `backend-ci` after 20 minutes. Main has 1,411 tests, the combination has 1,704. The 67 successful jobs from 20 to 29 December needed 0.62 s per test in the median and 0.77 s at most, including the image build. If that stays the same, the combination needs about 18 minutes, and 19 of those 67 machines would have exceeded the limit. The last two jobs of this work show the spread: #84 ran 1,479 tests in 13 minutes, #82 1,449 tests in 17. A stopped job looks like a cancelled one and blocks the gate.
-
-Recommended: raise `timeout-minutes` in `backend-ci.yml` to 30 in a PR of its own, or split the job. Nothing was changed here, because the gate belongs to the owner.
+The owner authorized 30 minutes. [#86](https://github.com/sinamoghtaderfar/mallbyte/pull/86) at `e0f4e2bb20d10889bb25ee4eda08d9b58d7df927` changes only `timeout-minutes` from 20 to 30 in `.github/workflows/backend-ci.yml`. The [backend job](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52575005298/job/162676767301) passed 1,411 tests in a 15 min 31 s job. Tests, failure handling, audits and required checks are unchanged. Dependency security and the aggregate gate failed. The local 1,704-test candidate predates this workflow change. Verify the combined job again after updating dependencies.
 
 ## Conflicts seen in the local candidate
 
@@ -47,8 +45,8 @@ None of the nine drafts conflicts with `af176b2a` or with another one. The confl
 
 | Required | State on 29 December 2026 |
 | --- | --- |
-| Fixed Pillow release, validated, gate completely green | Open. No fixed version exists. |
-| #36 on main together with #83, #78 and #79 | Drafts are ready for review, nothing is merged |
+| Fixed Pillow release, validated, gate completely green | Open. No patched stable distribution verified. |
+| #86 before #36, then #36 with #84, #83, #78 and #79 in the controlled release | Drafts are ready for review, nothing is merged |
 | Roadmap steps 1–4 and 6–8 (PERF-01, 07, 08, 09, 02, 03, 10) | PERF-02 and PERF-03 have not started, they wait for #36 |
 | Large financial reports answer within their limit on L | Open. They are refused after 12 s, which is safe but no report |
 | Financial Snapshot Consistency delivered and tested | Open, separate deliverable |

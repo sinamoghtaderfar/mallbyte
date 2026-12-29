@@ -134,7 +134,7 @@ The local combination of `af176b2a` and the nine drafts. Every check in this tab
 | `compileall`, shell syntax, tests of the server and operations tools | Exit 0, 35 tests pass |
 | Complete Vitest | 142 files, 1,282 tests, all pass |
 | ESLint, production build, `tsc` for the application and for the browser tests | All exit 0. ESLint shows the same 10 warnings as before. |
-| All 20 Playwright specs in Chromium, one worker, development server as on GitHub, in three parts | 150 of 151 pass. One failed because of the test environment, see below. |
+| All 20 Playwright specs in Chromium, one worker, development server as on GitHub, in three parts | 150 of 151 pass. One navigation assertion timed out. See the trace analysis below. |
 | The same specs against the production build | **151 of 151 pass**, in one run |
 | A purchase over HTTP on a complete disposable stack, from the application of two sellers to refund, reports, downloads and sign-out | 46 of 46 checks pass, no error in the logs |
 | `pip-audit --strict` | **Fails with one finding: Pillow 13.0.0**, GHSA-rr9w-vmjp-9cg9 |
@@ -142,11 +142,11 @@ The local combination of `af176b2a` and the nine drafts. Every check in this tab
 
 **An earlier combination had failed.** On `33bbd9b9` one of 1,702 backend tests failed, in three subtests: 41 statements instead of 40 on the platform dashboard. #82 was corrected with its third commit, #84 got its second one, and everything above was run again or for the first time on the new combination.
 
-**The failed browser test.** "A promoted OTP-only editor must obtain independent approval" in `auth-mfa.spec.ts` waits up to 10 s for `/admin/content`. Its trace shows that every request of the sign-in was answered correctly and that the page itself was not delivered in time: the development server compiled it for the first time while the computer was short of memory. On a fresh development server the test passes in 15.1, 6.8 and 5.6 s, against the production build in 2.7 s. None of the drafts changes this page or this test. On GitHub the same limit stopped a test of `deep-screens.spec.ts` on #76, whose frontend is the one of main. The one retry allowed there passed.
+**The failed browser test.** "A promoted OTP-only editor must obtain independent approval" in `auth-mfa.spec.ts` waits up to 10 s for `/admin/content`. Its trace shows that every request of the sign-in was answered correctly and that the page itself was not delivered in time. Cold development compilation under memory pressure is a possible cause. On a fresh development server the test passes in 15.1, 6.8 and 5.6 s, against the production build in 2.7 s. None of the drafts changes this page or this test. On GitHub the same limit stopped a test of `deep-screens.spec.ts` on #76, whose frontend is the one of main. The one retry allowed there passed.
 
 **Why three parts.** The first run was stopped after 67 tests, because the computer had run out of memory. The unfinished file and all later ones followed in two smaller parts.
 
-**Not repeated:** the image comparisons and gateway tests of #75, because none of the drafts changes their files, and the load measurement of #82 after its third commit.
+The original run reused the image comparisons and gateway tests of #75. The [independent review](final-review.md#final-admission-measurement) measured #82 again after its third commit.
 
 ## Reproduce
 
