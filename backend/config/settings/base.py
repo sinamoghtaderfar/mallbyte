@@ -172,7 +172,8 @@ from apps.localization.languages import LANGUAGES as SUPPORTED_LANGUAGE_NAMES  #
 
 LANGUAGE_CODE = DEFAULT_LANGUAGE
 LANGUAGES = list(SUPPORTED_LANGUAGE_NAMES)
-LOCALE_PATHS = [BASE_DIR / "locale"]
+# apps.common is a helper package. Django finds the catalogs of installed apps only.
+LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "apps" / "common" / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
