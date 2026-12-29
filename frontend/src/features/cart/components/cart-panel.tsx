@@ -18,6 +18,20 @@ import type { CartItem } from "../types";
 
 const ltr = (chunks: ReactNode) => <Ltr>{chunks}</Ltr>;
 
+/** The places of a filled cart: heading, items and summary. */
+function CartPlaceholder({ label }: { label: string }) {
+  return (
+    <div role="status">
+      <span className="sr-only">{label}</span>
+      <div className="border-b border-line pb-6"><Skeleton className="h-23 w-56 sm:h-25" /></div>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
+        <div className="space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
+        <Skeleton className="h-64 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
 export function CartPanel() {
   const t = useTranslations("cart");
   const format = useFormat();
@@ -121,13 +135,7 @@ export function CartPanel() {
   }
 
   if (isLoading) {
-    return (
-      <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <span className="sr-only">{t("panel.loading")}</span>
-        <div className="space-y-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
-        <Skeleton className="h-64 rounded-2xl" />
-      </div>
-    );
+    return <CartPlaceholder label={t("panel.loading")} />;
   }
 
   if (error && !cart) {

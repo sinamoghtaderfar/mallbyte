@@ -4,6 +4,15 @@
 
 Bounded contexts, aggregates, invariants and state machines as implemented at baseline `9f5f2cf`. Entity-level schemas are in [DATABASE_ARCHITECTURE.md](DATABASE_ARCHITECTURE.md).
 
+## Ownership and evidence
+
+**IMPLEMENTED at `4cd0cfdc`.** The [enforced layer map](../../backend/config/module_layers.py) supplements the historical grouping below. Use the [operational dictionary](DATA_DICTIONARY.md) for table and field definitions.
+
+- The buyer owns the cart and order. The order groups [lines and seller fulfilments](data/orders.md). A fulfilment pairs a seller with an order. A line references its product and carries sale facts without a universal immutable seller column.
+- [Seller orders](../../backend/apps/orders/views.py) and [seller returns](../../backend/apps/returns/views.py) filter through the product seller. [Seller analytics](../../backend/apps/analytics/seller_services.py) uses the recorded allocation where present and current product ownership for unallocated lines. Reassignment can therefore affect the interpretation of earlier activity. [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) is **PENDING PR**.
+- A [shipment](data/shipping.md) records physical progress. A [return item](data/returns.md) refers to an order line. Receipt, restoration and monetary approval have distinct histories. A financial reversal cannot prove physical restocking.
+- [Settlement evidence](data/settlements.md) links the payment and return to confirmations and allocation reversals. Credits and debits record seller obligations per currency. Preserve source keys, history and discrepancies. Apply [refund evidence v2](../../backend/docs/REFUND_EVIDENCE_REPORTING.md) before reporting cash.
+
 ## Bounded contexts
 
 The code has no explicit context boundary beyond Django apps. The grouping below follows `.claude/skills/mallbyte-architecture/SKILL.md` and moves generic subdomains (notifications, localization, media optimisation) into a separate "Shared" group because nearly every app depends on them.

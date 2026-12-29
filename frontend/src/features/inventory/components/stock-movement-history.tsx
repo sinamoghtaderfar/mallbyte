@@ -1,26 +1,28 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+import { type ReactNode, useState } from "react";
 
 import { Ltr } from "@/components/ui/ltr";
 import {
   isStockMovementType,
-  type StockMovementListItem,
+  getStockMovements,
+  STOCK_MOVEMENT_TYPES,
   type WarehouseListItem,
 } from "@/features/inventory/api";
 import { useFormat } from "@/i18n/use-format";
 
 type StockMovementHistoryProps = {
-  movements: StockMovementListItem[];
+  revision: number;
   warehouses: WarehouseListItem[];
-  isLoading: boolean;
+  warehousePager: ReactNode;
 };
 
 export function StockMovementHistory({
-  movements,
+  revision,
   warehouses,
-  isLoading,
+  warehousePager,
 }: StockMovementHistoryProps) {
   const t = useTranslations("inventory");
   const format = useFormat();
@@ -31,31 +33,13 @@ export function StockMovementHistory({
   const [typeFilter, setTypeFilter] = useState("all");
   const [warehouseFilter, setWarehouseFilter] = useState("all");
 
-  const filteredMovements = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-
-    return movements.filter((movement) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        movement.product_name.toLowerCase().includes(normalizedSearch) ||
-        movement.product_sku.toLowerCase().includes(normalizedSearch) ||
-        movement.reference_id.toLowerCase().includes(normalizedSearch) ||
-        movement.reason.toLowerCase().includes(normalizedSearch);
-
-      const matchesType =
-        typeFilter === "all" || movement.movement_type === typeFilter;
-
-      const matchesWarehouse =
-        warehouseFilter === "all" ||
-        movement.warehouse === Number(warehouseFilter);
-
-      return matchesSearch && matchesType && matchesWarehouse;
-    });
-  }, [movements, search, typeFilter, warehouseFilter]);
-
-  const movementTypes = Array.from(
-    new Set(movements.map((movement) => movement.movement_type)),
-  );
+  const list = useServerPage(getStockMovements, {
+    search: search.trim() || undefined,
+    warehouse: warehouseFilter === "all" ? undefined : warehouseFilter,
+    movement_type: typeFilter === "all" ? undefined : typeFilter,
+  }, true, revision);
+  const movements = list.data?.results ?? [];
+  const isLoading = list.loading;
 
   return (
     <section className="mb-card min-w-0 overflow-hidden" aria-labelledby="movement-history-title">
@@ -69,21 +53,24 @@ export function StockMovementHistory({
             placeholder={t("history.searchPlaceholder")} className="mb-control" />
           <select aria-label={t("history.typeFilter")} value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="mb-control mb-select">
             <option value="all">{t("history.allTypes")}</option>
-            {movementTypes.map((type) => <option key={type} value={type}>{movementLabel(type)}</option>)}
+            {STOCK_MOVEMENT_TYPES.map((type) => <option key={type} value={type}>{movementLabel(type)}</option>)}
           </select>
-          <select aria-label={t("history.warehouseFilter")} value={warehouseFilter} onChange={(event) => setWarehouseFilter(event.target.value)} className="mb-control mb-select">
+          <div><select aria-label={t("history.warehouseFilter")} value={warehouseFilter} onChange={(event) => setWarehouseFilter(event.target.value)} className="mb-control mb-select">
             <option value="all">{t("history.allWarehouses")}</option>
+            {warehouseFilter !== "all" && !warehouses.some(row => String(row.id) === warehouseFilter) &&
+              <option value={warehouseFilter}>{format.number(Number(warehouseFilter))}</option>}
             {warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}
-          </select>
+          </select>{warehousePager}</div>
         </div>
       </div>
 
+      {list.error && <p role="alert" className="p-4 text-danger">{list.error}</p>}
       {isLoading ? (
         <div role="status" className="grid gap-2 border-t border-line p-5">
           <span className="sr-only">{t("history.loading")}</span>
           {[0, 1, 2].map((i) => <div key={i} className="mb-skeleton h-12 rounded-lg" />)}
         </div>
-      ) : filteredMovements.length === 0 ? (
+      ) : movements.length === 0 ? (
         <div className="border-t border-line px-5 py-10 text-center">
           <p className="text-sm font-medium text-foreground">{t("history.emptyTitle")}</p>
           <p className="mt-1 text-xs text-muted">{t("history.emptyDescription")}</p>
@@ -103,7 +90,7 @@ export function StockMovementHistory({
               </tr>
             </thead>
             <tbody>
-              {filteredMovements.map((movement) => (
+              {movements.map((movement) => (
                 <tr key={movement.id}>
                   <td>
                     <p className="font-medium text-foreground">{movement.product_name}</p>
@@ -142,9 +129,10 @@ export function StockMovementHistory({
 
       {!isLoading && movements.length > 0 ? (
         <p className="border-t border-line px-5 py-3 text-xs text-muted" data-numeric>
-          {t("history.showing", { shown: format.number(filteredMovements.length), total: movements.length })}
+          {t("history.showing", { shown: format.number(movements.length), total: list.data?.count ?? 0 })}
         </p>
       ) : null}
+      <ListPager list={list} label={t("history.title")} />
     </section>
   );
 }

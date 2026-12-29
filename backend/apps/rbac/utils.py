@@ -39,7 +39,9 @@ def get_user_permissions(user):
             permission_roles__role__role_users__is_active=True,
         )
     from apps.accounts.offboarding_models import SellerExitCase
+
     from .privileges import SELF_SERVICE
+
     completed = SellerExitCase.objects.filter(seller__user_id=user.pk, stage="completed")
     permissions = permissions.exclude(Exists(completed), codename__in=SELF_SERVICE)
     return list(permissions.order_by("codename").values_list("codename", flat=True).distinct())

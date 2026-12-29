@@ -154,6 +154,71 @@ describe("cart request ordering", () => {
     expect(useCartStore.getState().totalItems).toBe(3);
   });
 
+  it("does not restore a checked-out cart on returning to the tab during checkout", async () => {
+    const order = deferred<{ id: number }>();
+    const stale = deferred<Cart>();
+    const checkout = vi.fn(() => order.promise);
+    vi.mocked(api.getCart).mockReturnValue(stale.promise);
+
+    const checkingOut = useCartStore.getState().checkoutCart(checkout);
+    await vi.waitFor(() => expect(checkout).toHaveBeenCalledOnce());
+    const refresh = useCartStore.getState().refreshCart();
+    order.resolve({ id: 42 });
+    await checkingOut;
+    stale.resolve(cart(1));
+    await refresh;
+
+    expect(useCartStore.getState()).toMatchObject({ cart: null, totalItems: 0 });
+    expect(api.getCart).not.toHaveBeenCalled();
+  });
+
+  it("keeps checkout blocked if a write and its reconciliation fail during a tab return", async () => {
+    const update = deferred<Cart>();
+    const stale = deferred<Cart>();
+    vi.mocked(api.updateCartItem).mockReturnValue(update.promise);
+    vi.mocked(api.getCart).mockReturnValue(stale.promise);
+
+    const updating = useCartStore.getState().updateItem(10, { quantity: 2 });
+    await vi.waitFor(() => expect(api.updateCartItem).toHaveBeenCalledOnce());
+    const refresh = useCartStore.getState().refreshCart();
+    vi.mocked(api.getCart).mockRejectedValue(new Error("Still offline"));
+    update.reject(new Error("Connection lost"));
+    await expect(updating).rejects.toThrow("Connection lost");
+    stale.resolve(cart(1));
+    await refresh;
+
+    expect(useCartStore.getState().needsReload).toBe(true);
+    expect(api.getCart).toHaveBeenCalledOnce();
+  });
+
+  it("drops a late tab refresh after a newer refresh", async () => {
+    const stale = deferred<Cart>();
+    vi.mocked(api.getCart)
+      .mockReturnValueOnce(stale.promise)
+      .mockResolvedValueOnce(cart(3));
+    const older = useCartStore.getState().refreshCart();
+    await useCartStore.getState().refreshCart();
+    stale.resolve(cart(1));
+    await older;
+    expect(useCartStore.getState().totalItems).toBe(3);
+  });
+
+  it("gives a pending page load priority over a background refresh", async () => {
+    const page = deferred<Cart>();
+    const stale = deferred<Cart>();
+    vi.mocked(api.getCart)
+      .mockReturnValueOnce(page.promise)
+      .mockReturnValueOnce(stale.promise);
+    const loading = useCartStore.getState().loadCart();
+    await vi.waitFor(() => expect(api.getCart).toHaveBeenCalledOnce());
+    const refresh = useCartStore.getState().refreshCart();
+    page.resolve(cart(3));
+    await loading;
+    stale.resolve(cart(1));
+    await refresh;
+    expect(useCartStore.getState().totalItems).toBe(3);
+  });
+
   it("waits for writes queued after a read began waiting", async () => {
     const update = deferred<Cart>();
     const clear = deferred<void>();

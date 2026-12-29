@@ -16,6 +16,7 @@ import { NotificationBell } from "@/features/notifications/components/notificati
 import { CmsNavLinks } from "@/features/content/components/cms-nav-links";
 import { getMyPermissions } from "@/features/rbac/api";
 import { getApiErrorMessage } from "@/lib/api/errors";
+import { useFrameVersion, useOpenOnPage } from "./use-frame-state";
 
 const commonLinks = [
   { href: "/", labelKey: "home" },
@@ -58,7 +59,8 @@ export function SiteHeader() {
   const authenticated = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.isBootstrapped);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useOpenOnPage();
+  const frameVersion = useFrameVersion();
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState("");
   const [access, setAccess] = useState<Access | null>(null);
@@ -79,7 +81,7 @@ export function SiteHeader() {
       })
       .catch(() => { if (active) setAccess({ userId: current, finance: false, cms: false }); });
     return () => { active = false; };
-  }, [authenticated, bootstrapped, userId]);
+  }, [authenticated, bootstrapped, frameVersion, userId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -90,7 +92,7 @@ export function SiteHeader() {
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [mobileOpen]);
+  }, [mobileOpen, setMobileOpen]);
 
   const workspaceLinks = [
     ...(authenticated && isSellerUser(user) ? [{ href: "/seller/dashboard", label: t("workspaceLinks.seller") }] : []),
@@ -116,6 +118,7 @@ export function SiteHeader() {
     }
   }
   const firstName = user?.full_name?.trim().split(/\s+/)[0];
+  const signIn = <><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></>;
   return <header className="sticky top-0 z-50 border-b border-line bg-background/90 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/80">
     <div className="mx-auto grid w-full max-w-[88rem] grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 px-4 pb-3 pt-3 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-5 lg:px-8 lg:pb-2 xl:gap-x-10">
       <Brand />
@@ -132,12 +135,15 @@ export function SiteHeader() {
         <CartLink />
         {authenticated && user ? <>
           <Link href="/profile" className={buttonStyles({ variant: "quiet", className: "hidden rounded-full ps-1.5 sm:inline-flex" })}>
-            <span className="flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold uppercase text-slate-800" aria-hidden="true">{(firstName ?? user.email).slice(0, 1)}</span>
+            {/* The negative margin keeps this link, and with it the whole header, as high as for a guest. */}
+            <span className="-my-1.5 flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold uppercase text-slate-800" aria-hidden="true">{(firstName ?? user.email).slice(0, 1)}</span>
             <span className="max-w-28 truncate">{t("header.account")}</span>
           </Link>
           <Button variant="quiet" size="icon" onClick={() => void handleLogout()} loading={loggingOut} className="hidden rounded-full lg:inline-flex" aria-label={loggingOut ? t("header.signingOut") : t("header.signOut")}>{!loggingOut && <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />}</Button>
-        </> : <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></Link>}
-        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen((v) => !v)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
+        </> : bootstrapped ? <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}>{signIn}</Link>
+          // Nothing is known about the visitor yet: only keep the place, so the controls beside it stay where they are.
+          : <span aria-hidden="true" className={buttonStyles({ variant: "primary", size: "small", className: "invisible ms-1 rounded-full px-4" })}>{signIn}</span>}
+        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen(!mobileOpen)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
       </div>
     </div>
     <div className="hidden lg:block">

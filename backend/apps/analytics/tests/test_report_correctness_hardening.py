@@ -49,8 +49,7 @@ class ReportExecutionHardeningTests(APITestCase):
         for order, days in zip(orders, (0, 1, 2), strict=True):
             Order.objects.filter(pk=order.pk).update(created_at=at - timedelta(days=days))
         result = build_csv_export_data(report="orders", period="yesterday", scheduled=True, at=at)
-        self.assertEqual(len(result["rows"]), 1)
-        self.assertEqual(result["rows"][0][0], orders[1].order_number)
+        self.assertEqual([row[0] for row in result["rows"]], [orders[1].order_number])
 
     def test_generated_csv_is_sanitized_and_success_is_idempotent(self):
         report = AnalyticsGeneratedReport.objects.create(report_type="orders", period="yesterday")
@@ -125,7 +124,7 @@ class ReportExecutionHardeningTests(APITestCase):
         product = SimpleNamespace(id=1, name="=1+1", price=100, stock=2, status="approved", category=None, brand=None, created_at=timezone.now())
         view = ProductExportView()
         csv_response = view.export_csv([product])
-        self.assertEqual(list(csv.reader(io.StringIO(csv_response.content.decode())))[1][1], "'=1+1")
+        self.assertEqual(list(csv.reader(io.StringIO(b"".join(csv_response).decode())))[1][1], "'=1+1")
         workbook = load_workbook(io.BytesIO(view.export_excel([product]).content))
         self.assertEqual(workbook.active["B2"].data_type, "s")
         self.assertEqual(workbook.active["B2"].value, "'=1+1")

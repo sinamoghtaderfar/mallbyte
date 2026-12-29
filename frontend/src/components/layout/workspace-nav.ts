@@ -74,6 +74,11 @@ export function workspaceFor(pathname: string): "seller" | "admin" | "account" |
   return null;
 }
 
+/** Pages that show their content only after the session check, with or without a navigation of their own. */
+export function waitsForSession(pathname: string) {
+  return workspaceFor(pathname) !== null || ["/cart", "/checkout", "/seller"].some((p) => under(pathname, p));
+}
+
 /** The most specific matching link wins, so nested routes mark exactly one destination. */
 export function activeWorkspaceHref(pathname: string, groups: WorkspaceGroup[]) {
   let best: string | null = null;
