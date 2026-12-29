@@ -1,0 +1,169 @@
+Mallbyte P0 and P1 file inventory
+All paths relative to repository root. Status codes A = added and M = modified.
+GitHub targets main for all ten requests. The parent of each change below excludes earlier PRs.
+Reproduce each inventory with git diff --name-status <base> <head> from the repository root.
+
+#44 PERF-01 perf/postgresql-jit-configuration
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head 4b94d7ed3317184db8ccb072b114810f04af55af
+M	.env.example
+M	backend/.env.docker.example
+M	backend/.env.example
+M	backend/.env.production.example
+M	backend/.env.staging.example
+M	backend/config/settings/base.py
+A	backend/config/settings/database.py
+A	backend/config/tests/test_database_options.py
+M	backend/docs/PRODUCTION_RUNBOOK.md
+M	compose.yaml
+
+#45 PERF-07 fix/order-ordering-and-admin-pagination
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head a5ccfbe947a33677bf92e7b5dd008aedd062314c
+A	backend/apps/orders/querysets.py
+M	backend/apps/orders/serializers.py
+M	backend/apps/orders/tests/test_commerce_query_performance.py
+M	backend/apps/orders/views.py
+M	backend/config/openapi_commerce.py
+M	backend/config/tests/test_openapi_commerce.py
+M	backend/docs/COMMERCE_PAGINATION_AND_QUERIES.md
+A	frontend/e2e/admin-order-pages.spec.ts
+M	frontend/messages/de/fulfillment.json
+M	frontend/messages/en/fulfillment.json
+M	frontend/messages/fa/fulfillment.json
+M	frontend/messages/tr/fulfillment.json
+M	frontend/src/app/[locale]/(admin)/admin/orders/page.tsx
+A	frontend/src/features/orders/__tests__/admin-orders.test.tsx
+M	frontend/src/features/orders/__tests__/api-pagination.test.ts
+M	frontend/src/features/orders/api.ts
+
+#46 PERF-08 fix/session-refresh-throttling
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head 271625c1b82b91499a30161ee2ea762c0197170c
+M	backend/README.md
+A	backend/apps/accounts/tests/test_refresh_throttle.py
+M	backend/apps/accounts/throttles.py
+M	backend/apps/accounts/views.py
+M	backend/config/settings/base.py
+M	frontend/e2e/auth-session.spec.ts
+M	frontend/messages/de/authentication.json
+M	frontend/messages/en/authentication.json
+M	frontend/messages/fa/authentication.json
+M	frontend/messages/tr/authentication.json
+M	frontend/src/components/layout/site-header.tsx
+M	frontend/src/features/auth/auth-provider.test.tsx
+M	frontend/src/features/auth/auth-provider.tsx
+M	frontend/src/features/auth/session-recovery.test.tsx
+M	frontend/src/lib/api/client.ts
+
+#47 PERF-09 fix/gateway-upstream-recovery
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head 40fb1d99de6934b96cf01bb415713b250a1afdd5
+M	.github/workflows/production-gateway-ci.yml
+A	backend/deploy/nginx/check-upstream-recovery.sh
+M	backend/deploy/nginx/mallbyte-api.conf
+M	backend/docs/PRODUCTION_RUNBOOK.md
+
+#48 PERF-18 perf/frontend-request-deduplication
+base 271625c1b82b91499a30161ee2ea762c0197170c
+head bf390dac4219161cbb45ce3901b77c525e84b465
+M	frontend/README.md
+M	frontend/src/features/auth/auth-provider.tsx
+M	frontend/src/features/auth/session-recovery.test.tsx
+M	frontend/src/lib/api/client.ts
+
+#49 PERF-10 perf/request-timeout-and-worker-protection
+base 4b94d7ed3317184db8ccb072b114810f04af55af
+head 40bc07a4f3cdbb07d331375b48518dac16d060b1
+M	backend/apps/analytics/financial_views.py
+M	backend/apps/analytics/seller_views.py
+A	backend/apps/analytics/tests/test_report_deadlines.py
+M	backend/apps/analytics/views.py
+M	backend/apps/common/locale/de/LC_MESSAGES/django.mo
+M	backend/apps/common/locale/de/LC_MESSAGES/django.po
+M	backend/apps/common/locale/fa/LC_MESSAGES/django.mo
+M	backend/apps/common/locale/fa/LC_MESSAGES/django.po
+M	backend/apps/common/locale/tr/LC_MESSAGES/django.mo
+M	backend/apps/common/locale/tr/LC_MESSAGES/django.po
+A	backend/apps/common/report_deadlines.py
+M	backend/apps/settlements/reconciliation_views.py
+M	backend/apps/settlements/views.py
+M	backend/config/settings/base.py
+M	backend/docs/PRODUCTION_RUNBOOK.md
+
+#50 PERF-04 perf/catalog-query-optimization
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head 1ceeeb6ba5cc72443fc6574d86abba069ec01145
+M	backend/apps/products/filters.py
+M	backend/apps/products/querysets.py
+M	backend/apps/products/tests/test_saleable_stock.py
+M	backend/apps/products/views.py
+A	backend/docs/CATALOG_QUERIES.md
+
+#51 PERF-05 perf/product-search-optimization
+base 1ceeeb6ba5cc72443fc6574d86abba069ec01145
+head f46a5993095a72e3f4f29208538fb18c1297540f
+M	backend/apps/localization/tests/test_search.py
+M	backend/apps/products/filters.py
+A	backend/apps/products/migrations/0015_stored_catalog_search.py
+M	backend/apps/products/models.py
+M	backend/apps/products/translation_models.py
+M	backend/apps/products/views.py
+M	backend/docs/CATALOG_QUERIES.md
+M	docs/i18n/README.md
+
+#52 PERF-25 perf/staff-list-pagination
+base a5ccfbe947a33677bf92e7b5dd008aedd062314c
+head f13fbb502e2dac0c8b587ba679e2f1d416705456
+A	backend/apps/common/list_filters.py
+M	backend/apps/inventory/tests/test_stock_api_hardening.py
+M	backend/apps/inventory/views.py
+M	backend/apps/returns/tests/test_customer_return_workflows.py
+M	backend/apps/returns/views.py
+M	backend/apps/shipping/tests/test_multiseller_shipping.py
+M	backend/apps/shipping/views.py
+A	backend/docs/STAFF_LIST_PAGINATION.md
+A	frontend/e2e/staff-pages.spec.ts
+M	frontend/src/app/[locale]/(operations)/warehouse/transfers/page.tsx
+A	frontend/src/components/ui/__tests__/server-page.test.ts
+A	frontend/src/components/ui/server-page.tsx
+M	frontend/src/features/inventory/__tests__/api.test.ts
+M	frontend/src/features/inventory/__tests__/stock-transfers-api.test.ts
+M	frontend/src/features/inventory/api.ts
+M	frontend/src/features/inventory/components/__tests__/admin-inventory-list.test.tsx
+M	frontend/src/features/inventory/components/__tests__/stock-transfer-modal.test.tsx
+M	frontend/src/features/inventory/components/admin-inventory-list.tsx
+M	frontend/src/features/inventory/components/stock-movement-history.tsx
+M	frontend/src/features/inventory/components/stock-transfer-modal.tsx
+M	frontend/src/features/inventory/components/stock-transfers-panel.tsx
+M	frontend/src/features/orders/api.ts
+M	frontend/src/features/orders/components/order-detail.tsx
+M	frontend/src/features/returns/api.ts
+M	frontend/src/features/returns/components/order-return-badge.tsx
+M	frontend/src/features/returns/components/order-return-history.tsx
+M	frontend/src/features/returns/components/return-request-form.tsx
+M	frontend/src/features/returns/components/returns-list.tsx
+M	frontend/src/features/returns/eligibility.test.ts
+M	frontend/src/features/returns/eligibility.ts
+M	frontend/src/features/shipments/__tests__/api.test.ts
+M	frontend/src/features/shipments/__tests__/multi-seller-api.test.ts
+M	frontend/src/features/shipments/api.ts
+M	frontend/src/features/shipments/components/__tests__/admin-multiseller-shipments-list.test.tsx
+M	frontend/src/features/shipments/components/__tests__/admin-shipments-list.test.tsx
+M	frontend/src/features/shipments/components/__tests__/order-shipment-tracking.test.tsx
+M	frontend/src/features/shipments/components/admin-shipments-list.tsx
+M	frontend/src/features/shipments/components/order-shipment-tracking.tsx
+A	frontend/src/lib/api/list-page.ts
+A	frontend/src/test/page.ts
+
+#53 PERF-11 fix/checkout-lock-order-and-concurrency
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head 1586a241787c3a57dfe21fd2d0b8161b4e276ba2
+M	backend/apps/accounts/commercial_access.py
+M	backend/apps/inventory/models.py
+M	backend/apps/orders/serializers.py
+A	backend/apps/orders/tests/test_bearer_checkout.py
+M	backend/apps/orders/views.py
+M	backend/config/openapi_commerce.py
+M	backend/config/tests/test_openapi_auth.py
+M	backend/docs/CHECKOUT_INTEGRITY.md

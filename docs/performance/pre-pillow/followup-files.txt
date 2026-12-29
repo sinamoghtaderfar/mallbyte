@@ -1,0 +1,67 @@
+Follow-up deltas. Reproduce with git diff --name-status <base> <head>.
+
+#66 fix/cart-refresh-write-race
+base 1cf3a2a9f7bd1c1a0f38a8d67153f411cb4150ce
+head 442e419a48e20e8d2d1ab44bb00fcbd2fb7fb6d3
+M	frontend/docs/design-system.md
+M	frontend/src/features/cart/__tests__/mutation-ordering.test.ts
+M	frontend/src/features/cart/cart-store.ts
+
+#67 fix/loadtest-k6-inspect
+base d9cb9fa14080ddc1157f4c3f1928b8782f90e592
+head 08e03da71c1fce68eaf45f4d34708561440d3194
+M	.github/workflows/loadtest-static-ci.yml
+M	backend/docs/LOAD_AND_LAUNCH.md
+
+#68 fix/report-retry-claim-limit
+base d9fd4581eaa3152948ef9fef728bd4fd514e4540
+head 60c2a57d199314d3b9b7b8429b80551f3133ce21
+M	backend/apps/analytics/tasks.py
+M	backend/apps/analytics/tests/test_report_restart_limit.py
+M	backend/docs/ANALYTICS_REPORT_CORRECTNESS.md
+
+#69 docs/gzip-response-boundaries
+base 1dad2118a179acb9e3506739720f950ca644d959
+head 99e7382e938777d9b6619cbd4e12e609432f5575
+M	backend/deploy/nginx/check-response-compression.sh
+M	backend/docs/PRODUCTION_RUNBOOK.md
+
+#70 fix/catalog-xlsx-deadline
+base fdb138f1cbb1aa299fd4798a58334cdc10432ee4
+head a356a65051fa87531abec51bbb709b9c32dfed95
+M	backend/apps/analytics/tests/test_export_rows.py
+M	backend/apps/common/report_deadlines.py
+M	backend/apps/products/views.py
+M	backend/docs/PRODUCTION_RUNBOOK.md
+
+#71 fix/serialize-upload-quota
+base 3fd106468c2ffa6197c412dd1c7d3c6ba87b76e6
+head 4244cda1b5f6cf5debda10cfe3cc4a15ca2b4bd7
+M	backend/apps/mediaopt/limits.py
+M	backend/apps/mediaopt/test_upload_limits.py
+M	docs/media-optimization.md
+
+#72 refactor/defer-dashboard-charts
+base 4cd0cfdc0ad24e6bad92b383d18b398289ff1a13
+head 0ceaf275bcdd1c57881bd5d85cb3d0891cf6cc3c
+A	docs/performance/deferred-plots.md
+A	frontend/src/features/insights/components/__tests__/chart-loading.test.tsx
+A	frontend/src/features/insights/components/financial-plot.tsx
+M	frontend/src/features/insights/components/insight-kit.tsx
+A	frontend/src/features/observability/components/dashboard-plots.tsx
+M	frontend/src/features/observability/components/dashboard.tsx
+
+#73 refactor/defer-spreadsheet-imports
+base a356a65051fa87531abec51bbb709b9c32dfed95
+head 2a9f4eabbc0b88874bb3ae9f846c0df5c4ed7501
+A	backend/apps/products/tests/test_startup.py
+M	backend/apps/products/views.py
+A	docs/performance/staff-startup.md
+
+#74 fix/seller-report-cursor-deadline
+base a356a65051fa87531abec51bbb709b9c32dfed95
+head 58d6abb29ddb9c70807936455db37419a4db75f9
+M	backend/apps/analytics/seller_services.py
+M	backend/apps/analytics/seller_views.py
+M	backend/apps/analytics/tests/test_seller_analytics_api.py
+M	backend/docs/PRODUCTION_RUNBOOK.md

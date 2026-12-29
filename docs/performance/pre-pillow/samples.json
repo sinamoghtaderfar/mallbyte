@@ -1,0 +1,1976 @@
+{
+  "candidate": "4a0339eb5eade33a083e2ea78369d07a8cf0e20a",
+  "note": "The catalog series for L and the additional target cases were recorded after the import change. The earlier series predate it. Times in ms except export seconds. This records diagnostic observations on synthetic fixtures. A stable hash on a single error has no equivalence meaning.",
+  "catalog_before_import_deferral": {
+    "s": [
+      {
+        "route": "catalog, first page",
+        "first": 2254.6,
+        "warm": [
+          52.4,
+          50.8,
+          52.6,
+          52.4,
+          67.6
+        ],
+        "median": 52.4,
+        "queries": 7,
+        "sha256": "108af51820edd2a7209198685f272f83e0d6111130b7ceb7477cf4fd840b9022",
+        "count": 500,
+        "rows": 20
+      },
+      {
+        "route": "catalog, last page",
+        "first": 65.6,
+        "warm": [
+          60.8,
+          49.0,
+          66.7,
+          52.2,
+          46.9
+        ],
+        "median": 52.2,
+        "queries": 7,
+        "sha256": "340ec76edfb512ab4fbe1b145e241174670c260e7081c35cd89e3e53d42df0de",
+        "count": 500,
+        "rows": 20
+      },
+      {
+        "route": "catalog, 100 per page",
+        "first": 95.6,
+        "warm": [
+          91.4,
+          86.3,
+          88.4,
+          149.7,
+          100.2
+        ],
+        "median": 91.4,
+        "queries": 7,
+        "sha256": "7450adbc80814af75e8b350e7f824144b113d101f173c5dbf89eff5ff2d1ee9a",
+        "count": 500,
+        "rows": 100
+      },
+      {
+        "route": "catalog, Persian",
+        "first": 86.8,
+        "warm": [
+          40.5,
+          37.6,
+          37.7,
+          37.5,
+          37.8
+        ],
+        "median": 37.7,
+        "queries": 7,
+        "sha256": "f5f051a7ca5ade66a0e5fcd270139d65c8057a403d236463d9278388903ed1a0",
+        "count": 500,
+        "rows": 20
+      },
+      {
+        "route": "catalog, in stock",
+        "first": 52.0,
+        "warm": [
+          57.8,
+          57.5,
+          45.4,
+          55.3,
+          45.7
+        ],
+        "median": 55.3,
+        "queries": 7,
+        "sha256": "60826be708dbea70cc4b86bed5b850ea4e172351c3ef5a4bd3b72eb166481c55",
+        "count": 500,
+        "rows": 20
+      },
+      {
+        "route": "search, common word",
+        "first": 82.9,
+        "warm": [
+          94.2,
+          86.7,
+          74.9,
+          55.5,
+          65.5
+        ],
+        "median": 74.9,
+        "queries": 7,
+        "sha256": "6320531836d0c206666d3315507e875f42d65592db87f697a09f907167f8c7a3",
+        "count": 260,
+        "rows": 20
+      },
+      {
+        "route": "de",
+        "first": 134.4,
+        "warm": [
+          71.3,
+          63.1,
+          76.7,
+          79.2,
+          60.4
+        ],
+        "median": 71.3,
+        "queries": 7,
+        "sha256": "266e7cec89959600e619c9bdf961fee2f8972d7c7d00160f2a2fd9e0c1c1b34b",
+        "count": 260,
+        "rows": 20
+      },
+      {
+        "route": "tr",
+        "first": 78.5,
+        "warm": [
+          51.2,
+          74.7,
+          62.5,
+          58.8,
+          65.8
+        ],
+        "median": 62.5,
+        "queries": 7,
+        "sha256": "0304c994d973016e97484df51943b947e791129306103edf50ee89b274bf3600",
+        "count": 260,
+        "rows": 20
+      }
+    ],
+    "m": [
+      {
+        "route": "catalog, first page",
+        "first": 1314.4,
+        "warm": [
+          61.8,
+          43.8,
+          44.6,
+          53.2,
+          54.1
+        ],
+        "median": 53.2,
+        "queries": 7,
+        "sha256": "25d0e99ca392b85c66ed5ae3dfefd22fc529613da422a6eac912e6462e4b6c6a",
+        "count": 5000,
+        "rows": 20
+      },
+      {
+        "route": "catalog, last page",
+        "first": 73.0,
+        "warm": [
+          63.5,
+          49.8,
+          46.1,
+          45.6,
+          56.6
+        ],
+        "median": 49.8,
+        "queries": 7,
+        "sha256": "3a955ca9bb4711e8b4d078a7e8dfbf808f685ab6547d9d4dbc926567f02a7f8e",
+        "count": 5000,
+        "rows": 20
+      },
+      {
+        "route": "catalog, 100 per page",
+        "first": 106.5,
+        "warm": [
+          91.7,
+          90.8,
+          90.4,
+          132.8,
+          99.4
+        ],
+        "median": 91.7,
+        "queries": 7,
+        "sha256": "7a503cf00f719a794f9e1a4d716e48df8b1abe8fe8f4aa4d467bacd7b1ef6747",
+        "count": 5000,
+        "rows": 100
+      },
+      {
+        "route": "catalog, Persian",
+        "first": 75.3,
+        "warm": [
+          47.2,
+          41.2,
+          72.9,
+          62.8,
+          54.2
+        ],
+        "median": 54.2,
+        "queries": 7,
+        "sha256": "e6af64378e262cf5b758bca2dc93826c4bedbd0d549909926991e9ae75b96954",
+        "count": 5000,
+        "rows": 20
+      },
+      {
+        "route": "catalog, in stock",
+        "first": 69.4,
+        "warm": [
+          67.3,
+          74.6,
+          56.6,
+          65.9,
+          61.2
+        ],
+        "median": 65.9,
+        "queries": 7,
+        "sha256": "b97c009e4eccc61c925ecf252d8413d2b428badf84a8100d7a0c959e6a1bd851",
+        "count": 5000,
+        "rows": 20
+      },
+      {
+        "route": "search, common word",
+        "first": 97.7,
+        "warm": [
+          97.5,
+          157.1,
+          113.8,
+          160.0,
+          80.8
+        ],
+        "median": 113.8,
+        "queries": 7,
+        "sha256": "590bcb72467b240c03bf57c179cd7bbd7f83ba8e6fd552f2702441ba15a3bd45",
+        "count": 2600,
+        "rows": 20
+      },
+      {
+        "route": "de",
+        "first": 87.3,
+        "warm": [
+          88.7,
+          85.0,
+          84.2,
+          71.0,
+          77.2
+        ],
+        "median": 84.2,
+        "queries": 7,
+        "sha256": "9cf158b67023ebfcbb26bc8b80e2f76a5c162a29b21357b79fa92f37ac1caf4a",
+        "count": 2600,
+        "rows": 20
+      },
+      {
+        "route": "tr",
+        "first": 142.8,
+        "warm": [
+          155.3,
+          112.3,
+          74.1,
+          90.1,
+          131.1
+        ],
+        "median": 112.3,
+        "queries": 7,
+        "sha256": "bacc05efb58aa0ed2be0e88716af82098fc2c164752bcdf82bbbe44070ae9376",
+        "count": 2600,
+        "rows": 20
+      }
+    ],
+    "l": [
+      {
+        "route": "catalog, first page",
+        "first": 1894.8,
+        "warm": [
+          93.3,
+          84.6,
+          118.7,
+          98.9,
+          82.3
+        ],
+        "median": 93.3,
+        "queries": 7,
+        "sha256": "4d5caa33e8f276ccac8ff9674a35eca85dea544bd4f1677f0772f6dd72918d82",
+        "count": 50000,
+        "rows": 20
+      },
+      {
+        "route": "catalog, last page",
+        "first": 160.8,
+        "warm": [
+          205.5,
+          279.7,
+          238.6,
+          173.4,
+          159.5
+        ],
+        "median": 205.5,
+        "queries": 7,
+        "sha256": "22579a092892edb259b7084e2ca8d9ec6f59f566180070d8bc23e57d416e0195",
+        "count": 50000,
+        "rows": 20
+      },
+      {
+        "route": "catalog, 100 per page",
+        "first": 241.5,
+        "warm": [
+          232.6,
+          157.3,
+          192.7,
+          146.0,
+          147.9
+        ],
+        "median": 157.3,
+        "queries": 7,
+        "sha256": "c10b7ac291585f20d15480bb503449995c8134ed45223b4659361bdc3928e2bc",
+        "count": 50000,
+        "rows": 100
+      },
+      {
+        "route": "catalog, Persian",
+        "first": 122.9,
+        "warm": [
+          133.7,
+          81.2,
+          80.0,
+          78.1,
+          81.3
+        ],
+        "median": 81.2,
+        "queries": 7,
+        "sha256": "410a1d2a582b7a62a4f80f39f9867db36d34c9103479d1784fbd6be8cb2be550",
+        "count": 50000,
+        "rows": 20
+      },
+      {
+        "route": "catalog, in stock",
+        "first": 157.6,
+        "warm": [
+          138.5,
+          143.3,
+          128.6,
+          132.3,
+          135.9
+        ],
+        "median": 135.9,
+        "queries": 7,
+        "sha256": "d5b763255fc3ce8d70693940b8677958b0e6c6c1b4bef1ca7cac0ab766d5a201",
+        "count": 50000,
+        "rows": 20
+      },
+      {
+        "route": "search, common word",
+        "first": 372.8,
+        "warm": [
+          245.8,
+          267.0,
+          588.0,
+          612.6,
+          973.7
+        ],
+        "median": 588.0,
+        "queries": 7,
+        "sha256": "d4ac54e6828e624d272b0804f3005ad0a82924e5ae92cf00b78640159e5c755e",
+        "count": 26000,
+        "rows": 20
+      },
+      {
+        "route": "de",
+        "first": 550.2,
+        "warm": [
+          412.5,
+          337.8,
+          289.9,
+          253.7,
+          276.0
+        ],
+        "median": 289.9,
+        "queries": 7,
+        "sha256": "d33f3aee80f85bde255dc543b0e7b7cdc330de68f8ac57a001aed875c44d3f96",
+        "count": 26000,
+        "rows": 20
+      },
+      {
+        "route": "tr",
+        "first": 272.7,
+        "warm": [
+          240.3,
+          266.4,
+          252.5,
+          318.4,
+          229.3
+        ],
+        "median": 252.5,
+        "queries": 7,
+        "sha256": "a55906f183eb60808c10136a768e487cc219604993ca72319dcdc5427459d757",
+        "count": 26000,
+        "rows": 20
+      }
+    ]
+  },
+  "catalog_L": [
+    {
+      "route": "catalog, first page",
+      "first": 445.6,
+      "warm": [
+        95.1,
+        88.1,
+        64.4,
+        93.5,
+        74.6
+      ],
+      "median": 88.1,
+      "queries": 7,
+      "sha256": "4d5caa33e8f276ccac8ff9674a35eca85dea544bd4f1677f0772f6dd72918d82",
+      "count": 50000,
+      "rows": 20
+    },
+    {
+      "route": "catalog, last page",
+      "first": 138.8,
+      "warm": [
+        154.5,
+        204.0,
+        120.8,
+        103.4,
+        102.5
+      ],
+      "median": 120.8,
+      "queries": 7,
+      "sha256": "22579a092892edb259b7084e2ca8d9ec6f59f566180070d8bc23e57d416e0195",
+      "count": 50000,
+      "rows": 20
+    },
+    {
+      "route": "catalog, 100 per page",
+      "first": 131.6,
+      "warm": [
+        108.3,
+        178.3,
+        129.4,
+        133.8,
+        161.5
+      ],
+      "median": 133.8,
+      "queries": 7,
+      "sha256": "c10b7ac291585f20d15480bb503449995c8134ed45223b4659361bdc3928e2bc",
+      "count": 50000,
+      "rows": 100
+    },
+    {
+      "route": "catalog, Persian",
+      "first": 125.8,
+      "warm": [
+        63.5,
+        61.7,
+        60.8,
+        60.0,
+        76.3
+      ],
+      "median": 61.7,
+      "queries": 7,
+      "sha256": "410a1d2a582b7a62a4f80f39f9867db36d34c9103479d1784fbd6be8cb2be550",
+      "count": 50000,
+      "rows": 20
+    },
+    {
+      "route": "catalog, in stock",
+      "first": 123.6,
+      "warm": [
+        132.8,
+        158.9,
+        127.4,
+        105.4,
+        93.2
+      ],
+      "median": 127.4,
+      "queries": 7,
+      "sha256": "d5b763255fc3ce8d70693940b8677958b0e6c6c1b4bef1ca7cac0ab766d5a201",
+      "count": 50000,
+      "rows": 20
+    },
+    {
+      "route": "search, common word",
+      "first": 313.8,
+      "warm": [
+        245.3,
+        283.3,
+        282.5,
+        249.0,
+        240.3
+      ],
+      "median": 249.0,
+      "queries": 7,
+      "sha256": "d4ac54e6828e624d272b0804f3005ad0a82924e5ae92cf00b78640159e5c755e",
+      "count": 26000,
+      "rows": 20
+    },
+    {
+      "route": "de",
+      "first": 362.5,
+      "warm": [
+        237.2,
+        255.4,
+        307.6,
+        280.3,
+        252.1
+      ],
+      "median": 255.4,
+      "queries": 7,
+      "sha256": "d33f3aee80f85bde255dc543b0e7b7cdc330de68f8ac57a001aed875c44d3f96",
+      "count": 26000,
+      "rows": 20
+    },
+    {
+      "route": "tr",
+      "first": 339.4,
+      "warm": [
+        236.9,
+        255.2,
+        232.7,
+        279.6,
+        360.2
+      ],
+      "median": 255.2,
+      "queries": 7,
+      "sha256": "a55906f183eb60808c10136a768e487cc219604993ca72319dcdc5427459d757",
+      "count": 26000,
+      "rows": 20
+    }
+  ],
+  "additional_targets": {
+    "s": [
+      {
+        "route": "catalog, first page",
+        "first": 464.8,
+        "warm": [
+          43.8,
+          79.5,
+          70.5,
+          50.3,
+          42.2
+        ],
+        "median": 50.3,
+        "queries": 7,
+        "status": 200,
+        "sha256": "108af51820edd2a7209198685f272f83e0d6111130b7ceb7477cf4fd840b9022",
+        "stable": true
+      },
+      {
+        "route": "catalog, last page",
+        "first": 58.5,
+        "warm": [
+          62.1,
+          79.2,
+          52.8,
+          72.7,
+          51.4
+        ],
+        "median": 62.1,
+        "queries": 7,
+        "status": 200,
+        "sha256": "340ec76edfb512ab4fbe1b145e241174670c260e7081c35cd89e3e53d42df0de",
+        "stable": true
+      },
+      {
+        "route": "catalog, 100 per page",
+        "first": 91.4,
+        "warm": [
+          77.3,
+          126.3,
+          71.6,
+          78.3,
+          81.5
+        ],
+        "median": 78.3,
+        "queries": 7,
+        "status": 200,
+        "sha256": "7450adbc80814af75e8b350e7f824144b113d101f173c5dbf89eff5ff2d1ee9a",
+        "stable": true
+      },
+      {
+        "route": "catalog, in stock",
+        "first": 49.1,
+        "warm": [
+          50.1,
+          62.2,
+          60.2,
+          59.5,
+          67.5
+        ],
+        "median": 60.2,
+        "queries": 7,
+        "status": 200,
+        "sha256": "60826be708dbea70cc4b86bed5b850ea4e172351c3ef5a4bd3b72eb166481c55",
+        "stable": true
+      },
+      {
+        "route": "search, common word",
+        "first": 106.5,
+        "warm": [
+          83.1,
+          73.9,
+          68.6,
+          110.2,
+          68.6
+        ],
+        "median": 73.9,
+        "queries": 7,
+        "status": 200,
+        "sha256": "6320531836d0c206666d3315507e875f42d65592db87f697a09f907167f8c7a3",
+        "stable": true
+      },
+      {
+        "route": "home, featured products",
+        "first": 32.6,
+        "warm": [
+          31.7,
+          33.7,
+          42.8,
+          34.1,
+          37.3
+        ],
+        "median": 34.1,
+        "queries": 7,
+        "status": 200,
+        "sha256": "3cd9391e1180ae2852645929a6e2377ab51e00c70db4721ac2f25baf4d70b6f8",
+        "stable": true
+      },
+      {
+        "route": "home, newest products",
+        "first": 52.7,
+        "warm": [
+          45.8,
+          45.6,
+          69.4,
+          38.9,
+          43.3
+        ],
+        "median": 45.6,
+        "queries": 7,
+        "status": 200,
+        "sha256": "d117da993e89e67f8729eaa0bb9ba04c89feb2adbd1e2f012eb2adefa64128cb",
+        "stable": true
+      },
+      {
+        "route": "home, discounted products",
+        "first": 14.5,
+        "warm": [
+          13.0,
+          13.1,
+          12.4,
+          13.4,
+          14.5
+        ],
+        "median": 13.1,
+        "queries": 2,
+        "status": 200,
+        "sha256": "0595424161ea863805d9b92c0e52d7aa1e3c46ec58cd8f0d6933759006a5fb74",
+        "stable": true
+      },
+      {
+        "route": "platform dashboard, month",
+        "first": 1187.7,
+        "warm": [
+          776.9,
+          701.9,
+          782.1
+        ],
+        "median": 776.9,
+        "queries": 38,
+        "status": 200,
+        "sha256": "e2472715c099ee9a75361a119d481baf8333bfca4634ae9c6a66b9155d464ac3",
+        "stable": false
+      },
+      {
+        "route": "all orders, first page",
+        "first": 43.7,
+        "warm": [
+          41.9,
+          38.6,
+          32.2
+        ],
+        "median": 38.6,
+        "queries": 9,
+        "status": 200,
+        "sha256": "1190df36405e969d004ce3daef3bace268b1a64dd37e36f335e58dc3cc07c353",
+        "stable": true
+      }
+    ],
+    "m": [
+      {
+        "route": "catalog, first page",
+        "first": 425.5,
+        "warm": [
+          85.3,
+          72.1,
+          44.4,
+          40.5,
+          40.6
+        ],
+        "median": 44.4,
+        "queries": 7,
+        "status": 200,
+        "sha256": "25d0e99ca392b85c66ed5ae3dfefd22fc529613da422a6eac912e6462e4b6c6a",
+        "stable": true
+      },
+      {
+        "route": "catalog, last page",
+        "first": 54.7,
+        "warm": [
+          45.4,
+          47.7,
+          64.6,
+          42.5,
+          44.1
+        ],
+        "median": 45.4,
+        "queries": 7,
+        "status": 200,
+        "sha256": "3a955ca9bb4711e8b4d078a7e8dfbf808f685ab6547d9d4dbc926567f02a7f8e",
+        "stable": true
+      },
+      {
+        "route": "catalog, 100 per page",
+        "first": 121.4,
+        "warm": [
+          101.4,
+          192.4,
+          96.6,
+          123.9,
+          112.2
+        ],
+        "median": 112.2,
+        "queries": 7,
+        "status": 200,
+        "sha256": "7a503cf00f719a794f9e1a4d716e48df8b1abe8fe8f4aa4d467bacd7b1ef6747",
+        "stable": true
+      },
+      {
+        "route": "catalog, in stock",
+        "first": 93.0,
+        "warm": [
+          53.9,
+          48.8,
+          47.0,
+          48.0,
+          82.9
+        ],
+        "median": 48.8,
+        "queries": 7,
+        "status": 200,
+        "sha256": "b97c009e4eccc61c925ecf252d8413d2b428badf84a8100d7a0c959e6a1bd851",
+        "stable": true
+      },
+      {
+        "route": "search, common word",
+        "first": 123.4,
+        "warm": [
+          85.3,
+          84.5,
+          88.3,
+          95.3,
+          112.0
+        ],
+        "median": 88.3,
+        "queries": 7,
+        "status": 200,
+        "sha256": "590bcb72467b240c03bf57c179cd7bbd7f83ba8e6fd552f2702441ba15a3bd45",
+        "stable": true
+      },
+      {
+        "route": "home, featured products",
+        "first": 34.8,
+        "warm": [
+          35.0,
+          33.4,
+          47.9,
+          69.8,
+          52.9
+        ],
+        "median": 47.9,
+        "queries": 7,
+        "status": 200,
+        "sha256": "d856c77613cf570267b0fc68b29f7b7cf829e98072776caac27b6e811ada61ab",
+        "stable": true
+      },
+      {
+        "route": "home, newest products",
+        "first": 33.9,
+        "warm": [
+          37.1,
+          41.2,
+          78.6,
+          60.3,
+          52.2
+        ],
+        "median": 52.2,
+        "queries": 7,
+        "status": 200,
+        "sha256": "dd6c421bb13ae3e235f98562ad4816dc336ffe92484224407bdbe345ddf51722",
+        "stable": true
+      },
+      {
+        "route": "home, discounted products",
+        "first": 24.1,
+        "warm": [
+          20.3,
+          16.6,
+          16.6,
+          15.8,
+          14.7
+        ],
+        "median": 16.6,
+        "queries": 2,
+        "status": 200,
+        "sha256": "0595424161ea863805d9b92c0e52d7aa1e3c46ec58cd8f0d6933759006a5fb74",
+        "stable": true
+      },
+      {
+        "route": "platform dashboard, month",
+        "first": 1378.7,
+        "warm": [
+          825.4,
+          775.7,
+          962.4
+        ],
+        "median": 825.4,
+        "queries": 38,
+        "status": 200,
+        "sha256": "a82fc1f9bf0b1d45fe8c75af5687503c4e79fb6947ee386225f4c05bf8016fde",
+        "stable": false
+      },
+      {
+        "route": "all orders, first page",
+        "first": 40.8,
+        "warm": [
+          35.0,
+          43.9,
+          56.1
+        ],
+        "median": 43.9,
+        "queries": 9,
+        "status": 200,
+        "sha256": "7f81c64e45c42c94cc2e6648d49fe51013e0eddc104d5b3fa3bb12fab2f78380",
+        "stable": true
+      }
+    ],
+    "l": [
+      {
+        "route": "home, featured products",
+        "first": 740.4,
+        "warm": [
+          111.9,
+          74.8,
+          115.2,
+          85.5,
+          73.2
+        ],
+        "median": 85.5,
+        "queries": 7,
+        "status": 200,
+        "sha256": "891f012cf9aa058c1cd857b0650e5818433494297bf4f5a9702bf7d7099fcbc6",
+        "stable": true
+      },
+      {
+        "route": "home, newest products",
+        "first": 132.6,
+        "warm": [
+          107.2,
+          130.0,
+          103.5,
+          72.6,
+          71.0
+        ],
+        "median": 103.5,
+        "queries": 7,
+        "status": 200,
+        "sha256": "c47729ecfb7fcbba7527bba22e259430c173b92fd5843017f2338edc7ce73f60",
+        "stable": true
+      },
+      {
+        "route": "home, discounted products",
+        "first": 44.8,
+        "warm": [
+          43.0,
+          42.3,
+          41.6,
+          51.0,
+          68.7
+        ],
+        "median": 43.0,
+        "queries": 2,
+        "status": 200,
+        "sha256": "0595424161ea863805d9b92c0e52d7aa1e3c46ec58cd8f0d6933759006a5fb74",
+        "stable": true
+      },
+      {
+        "route": "analytics month, large",
+        "first": 32861.8,
+        "warm": [],
+        "median": null,
+        "queries": 13,
+        "status": 503,
+        "sha256": "327410f12cf2e70ba022dbb65d07a87cbd08f48a7822add2cdd3080ad1f20016",
+        "stable": true
+      },
+      {
+        "route": "platform dashboard, month",
+        "first": 4458.1,
+        "warm": [
+          2752.3,
+          2964.0,
+          2795.8
+        ],
+        "median": 2795.8,
+        "queries": 38,
+        "status": 200,
+        "sha256": "bb850ce033bfff81a4b6df5d6e2e146fd28224d7fb7306a3326bee3e8d3bf56b",
+        "stable": false
+      },
+      {
+        "route": "reconciliation report",
+        "first": 12031.8,
+        "warm": [],
+        "median": null,
+        "queries": 22,
+        "status": 503,
+        "sha256": "327410f12cf2e70ba022dbb65d07a87cbd08f48a7822add2cdd3080ad1f20016",
+        "stable": true
+      },
+      {
+        "route": "all orders, first page",
+        "first": 75.6,
+        "warm": [
+          96.0,
+          63.3,
+          83.9
+        ],
+        "median": 83.9,
+        "queries": 9,
+        "status": 200,
+        "sha256": "88b158801091824352c6683a08ae4d8a474199b1569c8197046545512682d89b",
+        "stable": true
+      }
+    ]
+  },
+  "projection_trial": [
+    {
+      "path": "?page_size=100",
+      "query_count": 7,
+      "sha": "c10b7ac291585f20d15480bb503449995c8134ed45223b4659361bdc3928e2bc",
+      "before": [
+        294.8,
+        146.1,
+        120.6,
+        182.0,
+        150.7,
+        112.1,
+        252.1,
+        159.7
+      ],
+      "after": [
+        201.5,
+        139.2,
+        163.1,
+        140.0,
+        116.0,
+        101.5,
+        206.6,
+        137.8
+      ],
+      "medians": [
+        155.2,
+        139.6
+      ]
+    },
+    {
+      "path": "",
+      "query_count": 7,
+      "sha": "4d5caa33e8f276ccac8ff9674a35eca85dea544bd4f1677f0772f6dd72918d82",
+      "before": [
+        143.9,
+        97.8,
+        128.5,
+        99.7,
+        95.9,
+        89.2,
+        106.9,
+        110.2
+      ],
+      "after": [
+        139.1,
+        101.3,
+        121.2,
+        101.9,
+        86.7,
+        97.1,
+        105.5,
+        95.2
+      ],
+      "medians": [
+        103.30000000000001,
+        101.6
+      ]
+    },
+    {
+      "path": "?in_stock=true",
+      "query_count": 7,
+      "sha": "d5b763255fc3ce8d70693940b8677958b0e6c6c1b4bef1ca7cac0ab766d5a201",
+      "before": [
+        107.0,
+        123.3,
+        124.4,
+        106.7,
+        123.1,
+        148.2,
+        127.5,
+        182.8
+      ],
+      "after": [
+        109.4,
+        111.5,
+        118.6,
+        151.6,
+        129.5,
+        177.0,
+        114.9,
+        136.6
+      ],
+      "medians": [
+        123.85,
+        124.05
+      ]
+    },
+    {
+      "path": "?page=2500",
+      "query_count": 7,
+      "sha": "22579a092892edb259b7084e2ca8d9ec6f59f566180070d8bc23e57d416e0195",
+      "before": [
+        175.8,
+        191.2,
+        145.9,
+        235.2,
+        126.2,
+        107.2,
+        151.7,
+        94.3
+      ],
+      "after": [
+        142.1,
+        188.6,
+        162.4,
+        163.8,
+        133.8,
+        262.0,
+        110.7,
+        144.3
+      ],
+      "medians": [
+        148.8,
+        153.35000000000002
+      ]
+    },
+    {
+      "path": "?search=print&lang=fa",
+      "query_count": 7,
+      "sha": "a356c0f8e24ed5775e2b55323d4ff0106e218ddf5fc7da00b90252b774a32361",
+      "before": [
+        303.7,
+        776.0,
+        586.5,
+        292.7,
+        359.6,
+        257.4,
+        368.3,
+        259.4
+      ],
+      "after": [
+        408.7,
+        560.1,
+        491.3,
+        483.5,
+        386.1,
+        356.4,
+        320.6,
+        266.5
+      ],
+      "medians": [
+        331.65,
+        397.4
+      ]
+    }
+  ],
+  "browser_M": {
+    "staff": {
+      "staff orders": {
+        "coldRuns": [
+          {
+            "first_row_ms": 2837,
+            "heap_mb": 7,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 354648
+          },
+          {
+            "first_row_ms": 1140,
+            "heap_mb": 7,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 782,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          },
+          {
+            "first_row_ms": 703,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "shipments": {
+        "coldRuns": [
+          {
+            "first_row_ms": 1289,
+            "heap_mb": 8,
+            "preflights": 6,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 9,
+            "js_transfer_bytes": 354648
+          },
+          {
+            "first_row_ms": 1420,
+            "heap_mb": 8,
+            "preflights": 6,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 9,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 729,
+            "heap_mb": 12,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 9,
+            "js_transfer_bytes": 242
+          },
+          {
+            "first_row_ms": 704,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 9,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "stock": {
+        "coldRuns": [
+          {
+            "first_row_ms": 1395,
+            "heap_mb": 8,
+            "preflights": 8,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 354648
+          },
+          {
+            "first_row_ms": 1137,
+            "heap_mb": 8,
+            "preflights": 8,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 674,
+            "heap_mb": 13,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 242
+          },
+          {
+            "first_row_ms": 730,
+            "heap_mb": 13,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "returns": {
+        "coldRuns": [
+          {
+            "first_row_ms": 1210,
+            "heap_mb": 7,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 354648
+          },
+          {
+            "first_row_ms": 815,
+            "heap_mb": 8,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 545,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          },
+          {
+            "first_row_ms": 576,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          }
+        ]
+      }
+    },
+    "restart": {
+      "staff orders": {
+        "coldRuns": [
+          {
+            "first_row_ms": 3330,
+            "heap_mb": 7,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 899,
+            "heap_mb": 12,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "shipments": {
+        "coldRuns": [
+          {
+            "first_row_ms": 1441,
+            "heap_mb": 8,
+            "preflights": 6,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 9,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 561,
+            "heap_mb": 12,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 9,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "stock": {
+        "coldRuns": [
+          {
+            "first_row_ms": 1496,
+            "heap_mb": 8,
+            "preflights": 8,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 936,
+            "heap_mb": 13,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "returns": {
+        "coldRuns": [
+          {
+            "first_row_ms": 886,
+            "heap_mb": 7,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 482,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          }
+        ]
+      }
+    },
+    "mobile": {
+      "stock": {
+        "coldRuns": [
+          {
+            "first_row_ms": 4627,
+            "heap_mb": 7,
+            "preflights": 8,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 250129
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 1862,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 12,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "returns": {
+        "coldRuns": [
+          {
+            "first_row_ms": 4914,
+            "heap_mb": 7,
+            "preflights": 5,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 236706
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 1720,
+            "heap_mb": 9,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 8,
+            "js_transfer_bytes": 242
+          }
+        ]
+      }
+    },
+    "charts": {
+      "seller analytics": {
+        "coldRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 9,
+            "preflights": 7,
+            "plots": 1,
+            "direction": "ltr",
+            "requests_to_api": 10,
+            "js_transfer_bytes": 329281
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 14,
+            "preflights": 0,
+            "plots": 1,
+            "direction": "ltr",
+            "requests_to_api": 10,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "admin home": {
+        "coldRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 7,
+            "preflights": 8,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 11,
+            "js_transfer_bytes": 354648
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 11,
+            "preflights": 0,
+            "plots": 0,
+            "direction": "ltr",
+            "requests_to_api": 11,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "platform analytics": {
+        "coldRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 8,
+            "preflights": 7,
+            "plots": 1,
+            "direction": "ltr",
+            "requests_to_api": 10,
+            "js_transfer_bytes": 462308
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 14,
+            "preflights": 0,
+            "plots": 1,
+            "direction": "ltr",
+            "requests_to_api": 10,
+            "js_transfer_bytes": 242
+          }
+        ]
+      },
+      "platform analytics, Persian": {
+        "coldRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 9,
+            "preflights": 7,
+            "plots": 1,
+            "direction": "rtl",
+            "requests_to_api": 10,
+            "js_transfer_bytes": 462308
+          }
+        ],
+        "warmRuns": [
+          {
+            "first_row_ms": 0,
+            "heap_mb": 17,
+            "preflights": 0,
+            "plots": 1,
+            "direction": "rtl",
+            "requests_to_api": 10,
+            "js_transfer_bytes": 242
+          }
+        ]
+      }
+    }
+  },
+  "initial_script_bytes": {
+    "previous": [
+      {
+        "route": "admin",
+        "lang": "en",
+        "scripts": 16,
+        "bytes": 252029,
+        "charts": 0
+      },
+      {
+        "route": "admin",
+        "lang": "de",
+        "scripts": 16,
+        "bytes": 252029,
+        "charts": 0
+      },
+      {
+        "route": "admin",
+        "lang": "fa",
+        "scripts": 16,
+        "bytes": 252029,
+        "charts": 0
+      },
+      {
+        "route": "admin",
+        "lang": "tr",
+        "scripts": 16,
+        "bytes": 252029,
+        "charts": 0
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 364782,
+        "charts": 1
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 364782,
+        "charts": 1
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 364782,
+        "charts": 1
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 364782,
+        "charts": 1
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 364872,
+        "charts": 1
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 364872,
+        "charts": 1
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 364872,
+        "charts": 1
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 364872,
+        "charts": 1
+      },
+      {
+        "route": "admin/finance",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 365344,
+        "charts": 1
+      },
+      {
+        "route": "admin/finance",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 365344,
+        "charts": 1
+      },
+      {
+        "route": "admin/finance",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 365344,
+        "charts": 1
+      },
+      {
+        "route": "admin/finance",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 365344,
+        "charts": 1
+      },
+      {
+        "route": "admin/observability",
+        "lang": "en",
+        "scripts": 18,
+        "bytes": 379064,
+        "charts": 1
+      },
+      {
+        "route": "admin/observability",
+        "lang": "de",
+        "scripts": 18,
+        "bytes": 379064,
+        "charts": 1
+      },
+      {
+        "route": "admin/observability",
+        "lang": "fa",
+        "scripts": 18,
+        "bytes": 379064,
+        "charts": 1
+      },
+      {
+        "route": "admin/observability",
+        "lang": "tr",
+        "scripts": 18,
+        "bytes": 379064,
+        "charts": 1
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "en",
+        "scripts": 16,
+        "bytes": 360333,
+        "charts": 1
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "de",
+        "scripts": 16,
+        "bytes": 360333,
+        "charts": 1
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "fa",
+        "scripts": 16,
+        "bytes": 360333,
+        "charts": 1
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "tr",
+        "scripts": 16,
+        "bytes": 360333,
+        "charts": 1
+      },
+      {
+        "route": "seller/finance",
+        "lang": "en",
+        "scripts": 16,
+        "bytes": 360564,
+        "charts": 1
+      },
+      {
+        "route": "seller/finance",
+        "lang": "de",
+        "scripts": 16,
+        "bytes": 360564,
+        "charts": 1
+      },
+      {
+        "route": "seller/finance",
+        "lang": "fa",
+        "scripts": 16,
+        "bytes": 360564,
+        "charts": 1
+      },
+      {
+        "route": "seller/finance",
+        "lang": "tr",
+        "scripts": 16,
+        "bytes": 360564,
+        "charts": 1
+      }
+    ],
+    "candidate": [
+      {
+        "route": "admin",
+        "lang": "en",
+        "scripts": 16,
+        "bytes": 252465,
+        "charts": 0
+      },
+      {
+        "route": "admin",
+        "lang": "de",
+        "scripts": 16,
+        "bytes": 252465,
+        "charts": 0
+      },
+      {
+        "route": "admin",
+        "lang": "fa",
+        "scripts": 16,
+        "bytes": 252465,
+        "charts": 0
+      },
+      {
+        "route": "admin",
+        "lang": "tr",
+        "scripts": 16,
+        "bytes": 252465,
+        "charts": 0
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 258673,
+        "charts": 0
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 258673,
+        "charts": 0
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 258673,
+        "charts": 0
+      },
+      {
+        "route": "admin/analytics",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 258673,
+        "charts": 0
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 258685,
+        "charts": 0
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 258685,
+        "charts": 0
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 258685,
+        "charts": 0
+      },
+      {
+        "route": "admin/monitoring",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 258685,
+        "charts": 0
+      },
+      {
+        "route": "admin/finance",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 259192,
+        "charts": 0
+      },
+      {
+        "route": "admin/finance",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 259192,
+        "charts": 0
+      },
+      {
+        "route": "admin/finance",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 259192,
+        "charts": 0
+      },
+      {
+        "route": "admin/finance",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 259192,
+        "charts": 0
+      },
+      {
+        "route": "admin/observability",
+        "lang": "en",
+        "scripts": 17,
+        "bytes": 261267,
+        "charts": 0
+      },
+      {
+        "route": "admin/observability",
+        "lang": "de",
+        "scripts": 17,
+        "bytes": 261267,
+        "charts": 0
+      },
+      {
+        "route": "admin/observability",
+        "lang": "fa",
+        "scripts": 17,
+        "bytes": 261267,
+        "charts": 0
+      },
+      {
+        "route": "admin/observability",
+        "lang": "tr",
+        "scripts": 17,
+        "bytes": 261267,
+        "charts": 0
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "en",
+        "scripts": 15,
+        "bytes": 254497,
+        "charts": 0
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "de",
+        "scripts": 15,
+        "bytes": 254497,
+        "charts": 0
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "fa",
+        "scripts": 15,
+        "bytes": 254497,
+        "charts": 0
+      },
+      {
+        "route": "seller/analytics",
+        "lang": "tr",
+        "scripts": 15,
+        "bytes": 254497,
+        "charts": 0
+      },
+      {
+        "route": "seller/finance",
+        "lang": "en",
+        "scripts": 15,
+        "bytes": 254447,
+        "charts": 0
+      },
+      {
+        "route": "seller/finance",
+        "lang": "de",
+        "scripts": 15,
+        "bytes": 254447,
+        "charts": 0
+      },
+      {
+        "route": "seller/finance",
+        "lang": "fa",
+        "scripts": 15,
+        "bytes": 254447,
+        "charts": 0
+      },
+      {
+        "route": "seller/finance",
+        "lang": "tr",
+        "scripts": 15,
+        "bytes": 254447,
+        "charts": 0
+      }
+    ]
+  },
+  "exports_L": [
+    {
+      "database": "bench_l",
+      "kind": "web",
+      "case": "/api/analytics/export/?report=orders&period=all",
+      "status": 200,
+      "announced": "21198742",
+      "seconds": 16.05,
+      "bytes": 21198742,
+      "lines": 100340,
+      "sha256": "84b3007a67cbd678",
+      "start_mib": 102,
+      "peak_mib": 117,
+      "rows": 100340,
+      "same_rows": "0cbaadcefc49be79",
+      "header": "dc3eacc2785df915",
+      "order": "dd163a2c3a18c386",
+      "ties": 41952,
+      "newest_first": true
+    },
+    {
+      "database": "bench_l",
+      "kind": "web",
+      "case": "/api/products/export/",
+      "status": 200,
+      "announced": "8008746",
+      "seconds": 11.59,
+      "bytes": 8008746,
+      "lines": 49999,
+      "sha256": "4ecadcfcc6da129f",
+      "start_mib": 103,
+      "peak_mib": 122,
+      "rows": 50000,
+      "same_rows": "54edf1f980284de5",
+      "header": "6a3670d7c55bc1b0",
+      "order": "7fd670eaee7449ca",
+      "ties": 0,
+      "newest_first": true
+    },
+    {
+      "database": "bench_l",
+      "kind": "web",
+      "case": "/api/products/export/?export_format=excel",
+      "status": 200,
+      "announced": "2325936",
+      "seconds": 23.72,
+      "bytes": 2325936,
+      "lines": 21,
+      "sha256": "7e21bb25803ac990",
+      "start_mib": 102,
+      "peak_mib": 140,
+      "rows": 50000,
+      "same_rows": "2b070e41d0456556",
+      "header": "6a3670d7c55bc1b0",
+      "order": "9f90d43eb613ba73",
+      "ties": 28975,
+      "newest_first": true
+    }
+  ],
+  "mutual_S": {
+    "rounds": 20,
+    "checkouts": {
+      "201": {
+        "count": 40,
+        "median_ms": 124.4,
+        "p95_ms": 159.0,
+        "max_ms": 1236.2
+      }
+    },
+    "deadlocks": 0
+  }
+}
