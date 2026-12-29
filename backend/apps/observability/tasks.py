@@ -6,6 +6,7 @@ from apps.observability.services import (
     cleanup_old_observability_logs,
     collect_system_health_snapshot,
 )
+from apps.observability.task_log_retention import cleanup_task_logs
 
 
 @shared_task(name="apps.observability.tasks.collect_observability_health_snapshot")
@@ -25,10 +26,11 @@ def collect_observability_health_snapshot():
 
 @shared_task(name="apps.observability.tasks.cleanup_observability_logs")
 def cleanup_observability_logs(days=None, audit_days=None):
-    return cleanup_old_observability_logs(
+    result = cleanup_old_observability_logs(
         days=int(days if days is not None else getattr(settings, "OBSERVABILITY_LOG_RETENTION_DAYS", 30)),
         audit_days=int(audit_days if audit_days is not None else getattr(settings, "OBSERVABILITY_AUDIT_RETENTION_DAYS", 365)),
     )
+    return {**result, "task_logs": cleanup_task_logs()}
 
 # Asynchronous provider diagnosis (registered under the conventional tasks module).
 from apps.observability.workflow_tasks import run_observability_ai_diagnosis  # noqa: E402,F401
