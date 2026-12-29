@@ -196,6 +196,11 @@ limits. Set positive integer environment values on the web service and restart
 workers to change them. No change to connection JIT, DNS resolution, upstream
 retries or worker counts is needed.
 
+Payout eligibility and settlement readiness read the same ledger evidence as
+the statements and reports, so they use the same limits: 503 `report_timeout`
+after the read deadline and 503 `report_busy` without a free slot. A confirmed
+payout runs this check inside its own write and has no report deadline.
+
 | Setting | Default | Scope |
 | --- | ---: | --- |
 | REPORT_READ_MS | 12000 | Interactive report generation, below the 15 s API client |
