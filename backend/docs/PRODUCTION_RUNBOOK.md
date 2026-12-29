@@ -92,7 +92,7 @@ retries or worker counts is needed.
 | REPORT_READ_MS | 12000 | Interactive report generation, below the 15 s API client |
 | REPORT_EXPORT_MS | 45000 | Synchronous CSV and catalog XLSX generation, below 60 s settlement downloads |
 | REPORT_LOCK_MS | 2000 | Each lock wait within the remaining SQL budget |
-| REPORT_SLOTS | 2 | Concurrent heavy reports per database, 1 or 2 for three sync workers |
+| REPORT_SLOTS | 1 | Reports that run at the same time in one database, 1 or 2 |
 
 Keep lock ≤ read < 15000 ms, read ≤ export < 55000 ms. Gunicorn's 60 s
 worker timeout and the gateway's 65 s upstream read timeout remain backstops.
@@ -101,23 +101,46 @@ analytics exports. The existing Celery hard limit (1800 s) is independent.
 Checkout, captures, refunds, payouts, scheduling and other writes retain their
 existing transaction and retry rules. No automatic replay is introduced.
 
-After authentication and permissions, heavy reads try a transaction advisory
-lock without queuing. The seller products list requested alongside two reports
-uses the deadline only. Saturation returns HTTP 503 with code `report_busy`.
+Purchases and public pages come before reports. One report at a time leaves two
+of the three web workers of the production image, and one of the two in
+`compose.staging.yaml`, to them. A second slot needs at least three workers and
+costs purchases time even then, because each report also keeps a processor of
+the database busy. Measured on 29 December 2026 with large synthetic data on two
+cores: 95 % of the purchases beside reports were complete within 0.6 to 1.4 s
+with one slot and within 1.6 to 3.1 s with two.
+
+After authentication and permissions a report takes two transaction advisory
+locks without queuing: one for the account, so that one account cannot take both
+slots where there are two, and a slot. Without them the answer is HTTP 503 with
+code `report_busy` and `Retry-After: 5`, and the web worker is free again at
+once. Only the list of seller balances needs no slot: it is one short page
+beside the reconciliation.
+
 PostgreSQL cancellation, lock timeout or exhaustion of the shared handler
-budget returns HTTP 503 with code `report_timeout`. Both include a localized
+budget returns HTTP 503 with code `report_timeout`, without `Retry-After`: the
+same report would probably be too slow again. Both answers include a localized
 detail. Discard failed results. Request a shorter period or retry the read
 later. Keep export deadlines above expected workloads and below infrastructure
 limits. The expensive refund evidence and payment export paths still need
 PERF-02 and PERF-03 after #36. A slow report may now fail visibly.
+
+The web client sends the reports of a tab one after another. It never repeats a
+refused report by itself: the page shows the detail and a button. Release the
+frontend and the backend together. A tab that was open before the release still
+sends its reports at once and shows the refusal until somebody reloads it. A
+long export can hold the slot for `REPORT_EXPORT_MS`. Other reports are refused
+in that time and purchases are not. Leaving a page does not end a report that
+already runs. Its deadline does.
 
 Before each Django SQL execution, transaction-local timeouts shrink to the
 remaining budget, preserving stricter existing limits. While the rows of a file
 are read they shrink again about once per second, because the database driver
 fetches rows without a Django execution. Errors unwind the atomic block before
 a response is created. Success restores previous values. Slots release when the
-enclosing transaction ends. Monitor report 503s, worker saturation and
-pg_stat_activity. Roll back the web change as a unit if needed.
+enclosing transaction ends, also after a failure or a lost database session.
+Monitor report 503s, worker saturation and pg_stat_activity. Many `report_busy`
+answers mean that reports are too slow, not that more slots are needed. Roll
+back the web change as a unit if needed.
 
 CSV rows are read 1,000 at a time and staged, so memory does not grow with the
 file. The payments export is the exception until PERF-03. The Excel version of
