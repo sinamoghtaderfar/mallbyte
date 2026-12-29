@@ -63,7 +63,7 @@ More workers or longer limits were not used. The admission sits in front of the 
 
 - **Translations that were never loaded.** Django did not know the catalogs of `apps/common`. Report refusals, forbidden status changes and protected deletions were English in every language, also on main. Corrected in #82, with a test over all catalogs.
 - **The review was wrong about R-08.** It said that an immediate second run of the command can be refused. That was never observed for a new process (0 of 1,440). Only a session that was already open is affected (14 of 600).
-- **One statement too many.** The complete run of the combination failed in one test: the platform dashboard needed 41 statements, and #57 allows 40. The account lock of #82 was a statement of its own. One statement now takes both locks. The budget is unchanged.
+- **One statement too many.** The complete run of the combination failed in one test: the platform dashboard needed 41 statements, and #57 allows 40. The account lock of #82 was a statement of its own. A test on its branch had shown that earlier, and the second commit of #82 had wrongly raised the number in that test. The third commit takes both locks in one statement, and both tests are [as they were](evidence.md#existing-tests-that-were-changed).
 - **New tests made an old test too slow on GitHub.** The demo command loads its marketplace in one transaction. While the table of order lines had 49 dead rows from earlier tests, autovacuum stayed away. The new tests of #84 raised that to 64, above its threshold of 50. A worker then recorded the table as empty, PostgreSQL planned the payout checks for zero rows (22.8 s instead of 0.6 s each), and the job was stopped after 20 minutes. The command now refreshes the statistics itself, and on GitHub the test takes 54 s again. Any later draft with tests that create order lines would have met this.
 - `docs/architecture/DATA_FLOW.md` and `diagrams/seq-refund.mmd` of #42 still describe the former exclusive lock of a refund. Update them when #83 is merged.
 
@@ -80,7 +80,7 @@ More workers or longer limits were not used. The admission sits in front of the 
 | The backend job on GitHub is stopped after 20 minutes, and the combination has 1,704 tests instead of 1,411 on main | By the times of the last 67 jobs, more than every fourth run would be stopped | Owner decides on a higher limit or a split job, see [integration.md](integration.md#decide-before-step-3-the-time-limit-of-the-backend-job) |
 | Unresolved historical lines: 47, 2,018 and 341 in the old datasets | Reconciliation cannot be signed off | [Plan](ownership-plan.md) |
 
-Rollback: none of the corrections has a schema change. Each draft can be reverted on its own. #82 can also be relaxed by `REPORT_SLOTS=2` and a restart.
+Rollback: none of the corrections has a schema change. Each draft can be reverted on its own; git did this on the combination without a conflict for all nine. #82 can also be relaxed by `REPORT_SLOTS=2` and a restart.
 
 ## Security
 

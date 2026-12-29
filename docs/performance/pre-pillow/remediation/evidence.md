@@ -13,7 +13,7 @@ All data is synthetic. Raw logs stay on the laptop where the work was done and a
 | R-01, R-06 | `settlements/tests/test_ledger_locks.py` | 4 of 22 fail: the purchase waits for the payout, refund against purchase ends with SQLSTATE 40P01, both with the ledger switch on and off | 22 pass | 307 pass |
 | R-02 | `settlements/tests/test_statement_export.py` | 2 of 3 fail: limits of 45,000 ms for every fetch, answer after the deadline | 3 pass | 165 pass |
 | R-03 | `settlements/tests/test_payout_eligibility_limits.py` | 4 of 5 fail: no deadline, no refusal, two handlers without limits | 5 pass | 161 pass |
-| R-04 server | `analytics/tests/test_report_admission.py` | 12 failures in 9 tests | pass | 518 before the third commit. One failed, a query count that was higher by one, see the next row. |
+| R-04 server | `analytics/tests/test_report_admission.py` | 12 failures in 9 tests | pass | 518 before the third commit. One failed: the catalog export needed 7 queries instead of 6, see [changed tests](#existing-tests-that-were-changed). |
 | R-04, one statement for both locks | `test_report_admission.py` and the unchanged query count in `test_export_rows.py` | 2 of 24 fail: 2 statements instead of 1, 7 queries instead of 6 | 73 pass with the neighbouring modules | complete run below |
 | R-04 browser | `lib/api/reports.test.ts`, `report-capacity.test.tsx` and two `api.test.ts` | 9 of 21 fail | 25 pass | 445 pass |
 | Translations of `apps/common` | `localization/tests/test_catalogs.py` | 1 failure | passes | with R-04 |
@@ -28,6 +28,18 @@ All data is synthetic. Raw logs stay on the laptop where the work was done and a
 **Does the R-01 test depend on the right thing?** With the advisory lock removed in a copy, 6 of the 20 tests written by then failed. So the tests also prove that two postings of one seller still exclude each other.
 
 **What the refund and checkout tests check (R-06):** both orders of arrival, no 40P01, exact stock reservations, one posting per confirmation, complete rollback after an error between the lines of two sellers, free locks afterwards, and that the next purchase and the repeated confirmation succeed.
+
+## Existing tests that were changed
+
+No assertion is looser than on the base of its branch.
+
+| PR | Change in existing tests |
+| --- | --- |
+| #82 | Only additions over the whole range. **But the second commit raised the query count of the catalog export in `test_export_rows.py` from 6 to 7, to allow for the separate account lock. That was the wrong answer:** the same extra statement later broke the budget of #57. The third commit removed the statement and put the 6 back. |
+| #77 | Two tests of the former lock session were replaced by three for the lock of a batch. A refused run now also returns its numbers, and the test compares them. |
+| #81 | An import and an unused loop variable, no assertion |
+| #76, #84 | Only additions |
+| #78, #79, #80, #83 | None, their tests are new files |
 
 ## Before and after
 
