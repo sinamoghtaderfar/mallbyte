@@ -110,8 +110,8 @@ class ExportRowsTests(APITestCase):
                 self.assertLessEqual(seen["most"], 2)
 
     def test_the_catalog_export_does_not_collect_its_rows(self):
-        # Savepoint, one report per account, report slot, previous limits, all rows, release, request log.
-        with alive(Product) as seen, self.assertNumQueries(7):
+        # Savepoint, report slot, previous limits, all rows, release, request log.
+        with alive(Product) as seen, self.assertNumQueries(6):
             response = self.client.get(reverse("product-export"))
             rows = self.rows(b"".join(response))
         self.assertLessEqual(seen["most"], 2)

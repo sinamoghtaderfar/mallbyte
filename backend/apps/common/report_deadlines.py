@@ -25,15 +25,17 @@ def _remaining(deadline):
 def _reserve_slot(account):
     # Transaction-scoped advisory locks. Never queue another web worker on the
     # report pool. PostgreSQL releases them on commit, rollback or a lost session.
+    # One statement takes both, and CASE keeps their order: first the account, so
+    # that the requests of one page cannot take the slots of everybody else, then
+    # a slot. Without an account only the slot counts.
+    key = None if account is None else f"report-account:{account}"
     with connection.cursor() as cursor:
-        # One report at a time per account: the requests of one page cannot take
-        # the slots of everybody else.
-        if account is not None:
-            cursor.execute("SELECT pg_try_advisory_xact_lock(hashtextextended(%s, 0))", [f"report-account:{account}"])
-            if not cursor.fetchone()[0]:
-                return False
         for slot in range(settings.REPORT_SLOTS):
-            cursor.execute("SELECT pg_try_advisory_xact_lock(%s, %s)", [0x4D425250, slot])
+            cursor.execute(
+                "SELECT CASE WHEN coalesce(pg_try_advisory_xact_lock(hashtextextended(%s, 0)), true)"
+                " THEN pg_try_advisory_xact_lock(%s, %s) ELSE false END",
+                [key, 0x4D425250, slot],
+            )
             if cursor.fetchone()[0]:
                 return True
     return False

@@ -13,6 +13,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.db import close_old_connections, connection, connections
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import get_resolver, reverse
 from rest_framework.test import APIClient
 
@@ -111,6 +112,13 @@ class ReportSlotTests(TestCase):
             response = self.get(self.seller, SELLER_REPORTS[0])
         self.assertEqual((response.status_code, response.data["code"]), (503, "report_timeout"))
         self.assertNotIn("Retry-After", response.headers)
+
+    @override_settings(REPORT_SLOTS=1)
+    def test_admission_adds_one_statement_to_a_report(self):
+        # The platform dashboard may use 40 statements for a whole request (PERF-15) and needs all of them.
+        with patch(CALCULATION, return_value={}), CaptureQueriesContext(connection) as queries:
+            self.assertEqual(self.get(self.seller, SELLER_REPORTS[0]).status_code, 200)
+        self.assertEqual(sum("advisory" in query["sql"] for query in queries), 1)
 
     def test_access_is_decided_before_capacity(self):
         customer = User.objects.create_user(email="customer@example.test")
