@@ -42,8 +42,8 @@ class SettlementAccountingTests(TestCase):
             receiver_name="Customer", receiver_phone="09129999999", province="Tehran",
             city="Tehran", address="Test address", postal_code="1234567890",
         )
-        self.item_a = OrderItem.objects.create(order=self.order, product=self.product_a, product_name="A", product_sku="A", quantity=1, unit_price=100)
-        self.item_b = OrderItem.objects.create(order=self.order, product=self.product_b, product_name="B", product_sku="B", quantity=1, unit_price=200)
+        self.item_a = OrderItem.objects.create(order=self.order, product=self.product_a, checkout_seller_id=self.product_a.seller_id, product_name="A", product_sku="A", quantity=1, unit_price=100)
+        self.item_b = OrderItem.objects.create(order=self.order, product=self.product_b, checkout_seller_id=self.product_b.seller_id, product_name="B", product_sku="B", quantity=1, unit_price=200)
         self.now = timezone.now()
         self.payment = Payment.objects.create(
             order=self.order, user=self.customer, provider=Payment.ProviderChoices.MOCK,
@@ -143,3 +143,72 @@ class SettlementAccountingTests(TestCase):
         csv_res = api.get(reverse("seller-financial-export"), {"seller_id": self.seller_b.pk})
         self.assertEqual(csv_res.status_code, 200)
         self.assertNotIn(b"144.00", b"".join(csv_res.streaming_content))
+
+    def test_conflicting_line_sources_deny_both_and_keep_platform_history(self):
+        from apps.orders.ownership import seller_items
+        from apps.settlements.reconciliation import reconciliation_report
+
+        self._snap_and_post()
+        before = list(SellerLedgerEntry.objects.order_by("pk").values())
+        # Simulate a contradictory import into a disposable database.
+        ItemAllocation.objects.filter(order_item=self.item_a).update(seller=self.seller_b)
+        for user in (self.seller_a, self.seller_b):
+            self.assertFalse(seller_items(user.pk).filter(pk=self.item_a.pk).exists())
+            assign_role(user, Role.objects.get(name="vendor"))
+            client = APIClient()
+            client.force_authenticate(user)
+            gross = client.get(reverse("analytics-seller-dashboard")).data["currencies"]
+            if user == self.seller_b:
+                self.assertEqual(gross[0]["gross_merchandise_value"], "200.00")
+            else:
+                self.assertEqual(gross, [])
+                for name in ("seller-financial-statement", "seller-financial-export", "seller-payout-eligibility"):
+                    result = client.get(reverse(name), {"currency": "IRR"})
+                    self.assertEqual(result.status_code, 409)
+                    self.assertEqual(set(result.data), {"detail"})
+                    self.assertNotIn("81.00", str(result.data))
+        with self.assertRaises(ValidationError):
+            post_captured_payment(self.payment)
+        with self.assertRaises(ValidationError):
+            post_confirmed_payout(
+                seller_id=self.seller_a.pk, currency="IRR", amount="10", external_reference="hold",
+                idempotency_key="hold", confirmed_at=self.now,
+            )
+        self.assertEqual(list(SellerLedgerEntry.objects.order_by("pk").values()), before)
+        self.assertEqual(seller_balance(self.seller_a.pk, "IRR"), Decimal("81.00"))
+        finding = reconciliation_report()["findings"]["unresolved_item_ownership"]
+        self.assertEqual(finding["sample_ids"], [self.item_a.pk])
+
+    def test_mislinked_posting_cannot_grant_line_access_or_be_exported(self):
+        from apps.orders.ownership import seller_items
+
+        allocation = build_order_allocations(self.order)[0]
+        SellerLedgerEntry.objects.create(
+            seller=self.seller_b, allocation=allocation, currency="IRR", amount="81.00",
+            source_key="inconsistent", kind="sale", occurred_at=self.now,
+        )
+        for user in (self.seller_a, self.seller_b):
+            self.assertFalse(seller_items(user.pk).filter(pk=allocation.order_item_id).exists())
+        assign_role(self.seller_b, Role.objects.get(name="vendor"))
+        api = APIClient()
+        api.force_authenticate(self.seller_b)
+        response = api.get(reverse("seller-financial-export"))
+        self.assertEqual(response.status_code, 409)
+        self.assertFalse(response.streaming)
+        self.assertNotIn("81.00", str(response.data))
+
+    def test_transfer_before_allocation_cannot_redirect_seller_credit_or_csv(self):
+        Product.objects.filter(pk=self.product_a.pk).update(seller=self.seller_b)
+        self._snap_and_post()
+        for user, own, other in ((self.seller_a, "81.00", "144.00"), (self.seller_b, "144.00", "81.00")):
+            assign_role(user, Role.objects.get(name="vendor"))
+            client = APIClient()
+            client.force_authenticate(user)
+            params = {"currency": "IRR", "seller_id": self.seller_b.pk if user == self.seller_a else self.seller_a.pk}
+            self.assertEqual(client.get(reverse("seller-payout-eligibility"), params).data["ledger_balance"], own)
+            response = client.get(reverse("seller-financial-export"), params)
+            self.assertEqual(response.status_code, 200)
+            csv = b"".join(response.streaming_content).decode()
+            self.assertIn(own, csv)
+            self.assertNotIn(other, csv)
+            self.assertEqual(client.get(reverse("settlement-reconciliation-export")).status_code, 403)
