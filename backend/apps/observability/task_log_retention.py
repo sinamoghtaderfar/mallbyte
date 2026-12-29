@@ -6,11 +6,10 @@ of the approved policy. Deletion is off until OBSERVABILITY_TASK_LOG_RETENTION_E
 """
 import logging
 import math
-from contextlib import contextmanager, suppress
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import Error, connection, transaction
+from django.db import connection, transaction
 from django.db.models import Count, Min, Q
 from django.utils import timezone
 
@@ -26,6 +25,10 @@ PROTECTED_TASKS = (
     "apps.settlements.tasks.run_daily_financial_audit",
     "apps.settlements.tasks.run_manual_financial_audit",
 )
+
+
+class OtherRun(Exception):
+    """Another run is deleting a batch now."""
 
 
 def periods(success_days=None, failure_days=None):
@@ -52,50 +55,40 @@ def lock_batch(rows):
 
 
 def delete_batch(rows):
-    """Delete at most BATCH_SIZE rows in a transaction of their own, and check each of them again."""
+    """Delete at most BATCH_SIZE rows in a transaction of their own, and check each of them again.
+
+    The lock belongs to the same transaction. PostgreSQL frees it when the batch commits, fails or loses its session.
+    A lock in a session of its own could be lost while a batch is still open, and a second run would work beside it.
+    """
     with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_try_advisory_xact_lock(%s)", [LOCK_KEY])
+            if not cursor.fetchone()[0]:
+                raise OtherRun
         deleted, _ = rows.filter(pk__in=lock_batch(rows)).delete()
     return deleted
 
 
-@contextmanager
-def single_run():
-    """Yield whether this is the only run. The lock belongs to a session of its own, so it also ends with its process."""
-    session = connection.copy(alias="task_log_retention")
-    try:
-        with session.cursor() as cursor:
-            cursor.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_KEY])
-            alone = cursor.fetchone()[0]
-            try:
-                yield alone
-            finally:
-                if alone:
-                    # PostgreSQL ends a closed session a moment later, and until then the next run would find the lock.
-                    # A session that is gone holds none.
-                    with suppress(Error):
-                        cursor.execute("SELECT pg_advisory_unlock(%s)", [LOCK_KEY])
-    finally:
-        session.close()
-
-
 def cleanup_task_logs():
-    """Delete expired rows, oldest first. An interrupted run keeps its finished batches, and the next one continues."""
+    """Delete expired rows, oldest first. An interrupted run keeps its finished batches, and the next one continues.
+
+    A run that meets another one stops. The other one finds the rows that are left.
+    """
     if not settings.OBSERVABILITY_TASK_LOG_RETENTION_ENABLED:
         return {"status": "disabled"}
     now, days = timezone.now(), periods()
     deleted = {status.value: 0 for status in days}
-    with single_run() as alone:
-        if not alone:
-            logger.warning("Task log retention skipped: another run is active")
-            return {"status": "already running"}
-        try:
-            for status, period in days.items():
-                rows = CeleryTaskLog.objects.filter(expired(status, period, now))
-                while count := delete_batch(rows):
-                    deleted[status.value] += count
-        finally:
-            # Production does not store task results, so this line is the record of a run.
-            logger.info("Task log retention deleted %(success)s successful and %(failure)s failed rows", deleted)
+    try:
+        for status, period in days.items():
+            rows = CeleryTaskLog.objects.filter(expired(status, period, now))
+            while count := delete_batch(rows):
+                deleted[status.value] += count
+    except OtherRun:
+        logger.warning("Task log retention stopped: another run is active")
+        return {"status": "already running", **deleted}
+    finally:
+        # Production does not store task results, so this line is the record of a run.
+        logger.info("Task log retention deleted %(success)s successful and %(failure)s failed rows", deleted)
     return {"status": "completed", **deleted}
 
 

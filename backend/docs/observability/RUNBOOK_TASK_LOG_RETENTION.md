@@ -26,7 +26,7 @@ No other table is touched. Request logs, resolved errors, health snapshots and t
 - The existing daily task `apps.observability.tasks.cleanup_observability_logs` starts it after the other cleanups. There is no new schedule.
 - It deletes the oldest rows first, at most 5,000 in one transaction.
 - Every row is locked, and the statement that deletes it checks status, end time and task again. A row that another session is changing at that moment is skipped until the next run.
-- Only one run works at a time. A second one ends with `already running`.
+- Two runs never delete at the same time. Each batch takes a PostgreSQL advisory lock in its own transaction, so the lock ends with the commit, with an error and also with a lost connection. A run that meets another one ends with `already running` and reports the rows it has deleted until then. The other run finds the rest.
 - A run that is stopped keeps its finished batches. The open batch is rolled back, and the next run continues. Celery stops every task after 30 minutes.
 
 The code is in [task_log_retention.py](../../apps/observability/task_log_retention.py).
