@@ -256,7 +256,7 @@ The 66 lines describe selected schema relationships. The left marker `|o` means 
 | Counters | `F()` updates for discount usage and stock-related counters | `backend/apps/discounts/services.py:48` |
 | Request transaction | Ordinary guarded Bearer requests hold the user lock through commit. See the [three exceptions](CURRENT.md#identity-and-request-ordering) | ARCH-004 |
 | Idempotency in the database | Unique checkout key per user, unique ledger `source_key`, unique refund and payout idempotency keys and references | [DOMAIN_MODEL.md](DOMAIN_MODEL.md#aggregates-and-their-invariants) |
-| Singletons | PostgreSQL advisory locks for Beat dispatch and platform initialization | `backend/apps/observability/beat_scheduler.py:7-23`, `backend/apps/observability/management/commands/initialize_platform.py:18-23` |
+| Singletons | PostgreSQL advisory locks for Beat dispatch and platform initialization | `backend/apps/observability/beat_scheduler.py:7-23`, `backend/apps/observability/management/commands/initialize_platform.py:20-27` |
 
 Data ownership is per app by convention; orchestrating code writes across apps inside one transaction (see [DOMAIN_MODEL.md](DOMAIN_MODEL.md#cross-domain-dependencies)).
 
