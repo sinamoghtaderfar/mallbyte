@@ -10,11 +10,12 @@ from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.accounts.commercial_access import lock_checkout_accounts
 from apps.accounts.models import Seller, User
 from apps.orders.models import Order, OrderItem, OrderStatusHistory
 from apps.orders.ownership import historical_items
@@ -42,6 +43,22 @@ REFUND_WRITE_RETURN_STATUSES = (
     ReturnRequest.Status.INSPECTING,
     ReturnRequest.Status.REFUND_PENDING,
 )
+
+
+def lock_seller_ledgers(accounts):
+    """Serialize refunds and payouts per seller through commit and return the locked account IDs.
+
+    The account rows are shared with checkout: an exclusive row lock would hold
+    back every purchase from the seller while the evidence is checked, and it
+    could end in a deadlock with a purchase made by another seller of the refund.
+    Suspension and closing need an exclusive row lock and still exclude both.
+    Take these locks before any order, payment or return row.
+    """
+    sellers = sorted(lock_checkout_accounts(accounts))
+    with connection.cursor() as cursor:
+        for pk in sellers:
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"seller-ledger:{pk}"])
+    return set(sellers)
 
 
 def money(value):
@@ -243,11 +260,8 @@ def post_verified_refund(*, payment_id, return_request_id, confirmed_amount,
     seller_ids = ItemAllocation.objects.filter(
         order_item__order_id=payment_row.order_id, order_item_id__in=item_ids,
     ).values("seller_id")
-    locked_sellers = set(
-        # A retired account still owes the customer its historical reversals.
-        User.objects.all_with_deleted().select_for_update().filter(pk__in=seller_ids)
-        .order_by("pk").values_list("pk", flat=True)
-    )
+    # A retired account still owes the customer its historical reversals.
+    locked_sellers = lock_seller_ledgers(User.objects.all_with_deleted().filter(pk__in=seller_ids))
     order = Order.objects.select_for_update().get(pk=payment_row.order_id)
     payment = Payment.objects.select_for_update().get(pk=payment_id)
     request = ReturnRequest.objects.select_for_update().get(pk=return_request_id)
@@ -367,7 +381,8 @@ def post_confirmed_payout(*, seller_id, currency, amount, external_reference, id
         if existing.seller_id != seller_id or existing.currency != currency.upper() or existing.amount != amount or existing.external_reference != external_reference:
             raise ValidationError(_("Conflicting payout idempotency key."))
         return existing
-    User.objects.select_for_update().get(pk=seller_id)
+    if not lock_seller_ledgers(User.objects.filter(pk=seller_id)):
+        raise User.DoesNotExist
     replay = ConfirmedPayout.objects.filter(idempotency_key=idempotency_key).first()
     if replay:
         if replay.seller_id != seller_id or replay.currency != currency.upper() or replay.amount != amount or replay.external_reference != external_reference:

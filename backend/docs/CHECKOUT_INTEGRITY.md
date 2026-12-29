@@ -75,8 +75,9 @@ account lock in this path without reviewing the order again.
 [PostgreSQL 16 row lock compatibility](https://www.postgresql.org/docs/16/explicit-locking.html#LOCKING-ROWS)
 allows simultaneous shared account reads and foreign-key key-share checks.
 A shared account lock conflicts with account changes, deletion, suspension,
-role revocation, payout serialization and the user lock taken before seller
-exit. A profile-only lock would miss account-only suspensions. A key-share
+role revocation and the user lock taken before seller exit. Refunds and
+payouts share it and serialize on a [ledger lock](#settlement-postings-beside-checkout).
+A profile-only lock would miss account-only suspensions. A key-share
 lock alone would allow non-key state changes. The same buyer can still read
 during checkout. Parallel purchases involving that buyer as seller no longer
 need mutually incompatible user locks.
@@ -93,6 +94,29 @@ checked under lock. A waiting refund must not hold the order. The checkout
 change introduces no ledger or payment transition. Other workflows with
 multiple actors can still contend. This is a scoped result for reciprocal
 checkout and seller reports, without a general deadlock guarantee.
+
+### Settlement postings beside checkout
+
+[Refund and payout posting](../apps/settlements/services.py) check the whole
+statement of a seller before they write. With an exclusive lock on the
+seller's account every purchase from that store waited for this check, and a
+refund for two stores could end in a deadlock (`40P01`) with a purchase by
+one of their owners. `lock_seller_ledgers` therefore takes two locks through
+commit, both in primary key order and before any order, payment or return:
+
+1. The accounts `FOR SHARE`, as checkout does. Suspension, deletion and the
+   closing decision still exclude the posting.
+2. One advisory transaction lock per seller, `seller-ledger:<user id>`. It
+   serializes the refunds and payouts of a seller, so two payouts cannot
+   spend one balance and a confirmation that arrives twice is posted once.
+   Commit, rollback or the loss of the session releases it.
+
+Checkout and capture do not take the ledger lock. A checkout writes no ledger
+entry. A capture that commits during the check only adds a sale that is not
+delivered yet, which `payout_eligibility` never releases. With the ledger
+switch off, the balance check counts it like any earlier sale. Take the lock
+in every new operation that writes a refund or payout entry, and never update
+an account row while holding the shared lock.
 
 ### Evidence and rollback
 
@@ -122,8 +146,17 @@ Lock waits still appeared in 9% of those samples. This does not resolve the
 cost of generating reports. The separate shared-reader test holds the
 seller's account lock until after checkout completes.
 
+`apps.settlements.tests.test_ledger_locks` covers settlement postings with
+the ledger switch on and off. On the synthetic L copy a purchase beside a
+payout confirmation took 11.86 s for the largest seller (28,700 ledger
+entries) and 5.39 s for a median one (288 entries) with the exclusive lock,
+and 0.47 s and 0.20 s with the two locks (one run each, 2026-12-29). The
+confirmation itself did not get faster.
+
 No schema change is required for PERF-11. Roll back the checkout action,
-reservation check and shared account helper together if necessary. Keep
+reservation check, ledger lock and shared account helper together if
+necessary. Processes with the old and the new posting code still exclude each
+other, because `FOR UPDATE` conflicts with the shared account lock. Keep
 #36's ownership evidence intact. Reverting the locking change restores
 the original contention risk. Monitor deadlocks, blocked sessions,
 reservation counts, duplicate keys and authorization errors.
