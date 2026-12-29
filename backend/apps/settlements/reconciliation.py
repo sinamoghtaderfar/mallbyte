@@ -121,12 +121,14 @@ def returns_refunded_with_incomplete_verified_evidence():
     ).exclude(verified_total=F("total_approved_amount"))
 
 
+def _sample_ids(queryset, limit):
+    return list(queryset.order_by("pk").values_list("pk", flat=True)[:limit])
+
+
 def _sample(queryset, limit):
     return {
         "count": queryset.count(),
-        "sample_ids": list(
-            queryset.order_by("pk").values_list("pk", flat=True)[:limit]
-        ),
+        "sample_ids": _sample_ids(queryset, limit),
     }
 
 
@@ -282,10 +284,15 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
         .filter(entry_count__gt=1)
     )
 
-    # 5. Ledger sale entries inconsistent with snapshots.
+    # 5. Ledger sale entries inconsistent with snapshots. A supported credit
+    # belongs to the seller of its allocation, so a seller report has to verify
+    # the credits of this seller only.
+    supported = supported_sales()
+    if seller_id is not None:
+        supported = supported.filter(seller_id=seller_id)
     bad_sale_entries = SellerLedgerEntry.objects.filter(
         kind=SellerLedgerEntry.Kind.SALE,
-    ).exclude(pk__in=supported_sales().values("pk"))
+    ).exclude(pk__in=supported.values("pk"))
 
     # 6. Confirmed refund total differs from item allocations.
     refund_total = _sum_subquery(
@@ -374,6 +381,9 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
             ),
         }
 
+    # One classification of the evidence for both the count and the reasons.
+    invalid_evidence = invalid_refund_evidence_summary(invalid_refunds)
+
     findings = {
         "unresolved_item_ownership": _sample(unresolved, sample_limit),
         "captured_items_missing_snapshot": _sample(
@@ -428,8 +438,9 @@ def reconciliation_report(*, sample_limit=20, seller_id=None):
             sample_limit,
         ),
         "invalid_confirmed_refund_evidence": {
-            **_sample(invalid_confirmed_refunds(invalid_refunds), sample_limit),
-            "reasons": invalid_refund_evidence_summary(invalid_refunds)["reasons"],
+            "count": invalid_evidence["count"],
+            "sample_ids": _sample_ids(invalid_confirmed_refunds(invalid_refunds), sample_limit),
+            "reasons": invalid_evidence["reasons"],
         },
         "return_refunded_with_incomplete_verified_evidence": _sample(
             incomplete_refunded_returns,
