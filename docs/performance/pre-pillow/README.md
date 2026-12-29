@@ -2,6 +2,8 @@
 
 **Release and Power BI work remain blocked.** The application changes remain in draft PRs. The combined candidate is local and unpublished. No merge to main, release, shared configuration change, retention run, upload enforcement or BI development was performed.
 
+**Later on 29 December 2026:** an independent review reported nine findings for this state. Their corrections, evidence and the updated integration order are in [remediation/](remediation/README.md). The pages below stay as they were written.
+
 ## Start here
 
 - [Exact GitHub revisions, branches and CI](revisions.md) and [local integration results](validation.md)
