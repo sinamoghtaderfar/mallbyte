@@ -47,7 +47,7 @@ function SellerReport({ sellerId }: { sellerId: number }) {
 
   useEffect(() => {
     let active = true;
-    void getSellerInsights(period)
+    void getSellerInsights(period, () => active)
       .then((result) => {
         if (!active) return;
         if ([result.dashboard, result.timeseries, result.products].some(

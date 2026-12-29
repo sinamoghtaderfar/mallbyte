@@ -22,12 +22,20 @@ def _remaining(deadline):
     return remaining
 
 
-def _reserve_slot():
-    # A two-key, transaction-scoped advisory lock. Never queue another web
-    # worker on the report pool. PostgreSQL releases slots on commit/rollback.
+def _reserve_slot(account):
+    # Transaction-scoped advisory locks. Never queue another web worker on the
+    # report pool. PostgreSQL releases them on commit, rollback or a lost session.
+    # One statement takes both, and CASE keeps their order: first the account, so
+    # that the requests of one page cannot take the slots of everybody else, then
+    # a slot. Without an account only the slot counts.
+    key = None if account is None else f"report-account:{account}"
     with connection.cursor() as cursor:
         for slot in range(settings.REPORT_SLOTS):
-            cursor.execute("SELECT pg_try_advisory_xact_lock(%s, %s)", [0x4D425250, slot])
+            cursor.execute(
+                "SELECT CASE WHEN coalesce(pg_try_advisory_xact_lock(hashtextextended(%s, 0)), true)"
+                " THEN pg_try_advisory_xact_lock(%s, %s) ELSE false END",
+                [key, 0x4D425250, slot],
+            )
             if cursor.fetchone()[0]:
                 return True
     return False
@@ -120,8 +128,10 @@ def bounded_report(*, export=False, pass_checkpoint=False):
 
             try:
                 with transaction.atomic():
-                    if getattr(view, "reserve_report_slot", True) and not _reserve_slot():
-                        return Response({"code": "report_busy", "detail": _("Report capacity is busy.")}, status=503)
+                    account = getattr(getattr(request, "user", None), "pk", None)
+                    if getattr(view, "reserve_report_slot", True) and not _reserve_slot(account):
+                        detail = _("The server is still working on other reports. Please try again in a few seconds.")
+                        return Response({"code": "report_busy", "detail": detail}, status=503, headers={"Retry-After": "5"})
                     return _run(invoke, deadline)
             except DatabaseError as exc:
                 cause = exc.__cause__

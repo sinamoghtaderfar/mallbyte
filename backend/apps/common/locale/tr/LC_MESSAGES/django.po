@@ -10,10 +10,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: apps/common/report_deadlines.py
-msgid "Report capacity is busy."
-msgstr "Rapor kapasitesi dolu."
-
-#: apps/common/report_deadlines.py
 msgid "Report deadline exceeded."
 msgstr "Rapor süresi doldu."
 
@@ -21,6 +17,10 @@ msgstr "Rapor süresi doldu."
 #, python-format
 msgid "Status cannot change from %(old)s to %(new)s."
 msgstr "Durum %(old)s değerinden %(new)s değerine değiştirilemez."
+
+#: apps/common/report_deadlines.py
+msgid "The server is still working on other reports. Please try again in a few seconds."
+msgstr "Sunucu hâlâ başka raporlar hazırlıyor. Lütfen birkaç saniye sonra yeniden deneyin."
 
 #: apps/common/api_errors.py
 msgid "This record is still referenced by other records and cannot be deleted."

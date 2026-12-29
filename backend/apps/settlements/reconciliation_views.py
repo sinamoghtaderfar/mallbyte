@@ -72,6 +72,8 @@ class BalanceView(APIView):
         IsAuthenticated,
         CanViewPlatformAnalytics,
     ]
+    # One short page that the finance page loads beside the reconciliation.
+    reserve_report_slot = False
 
     @bounded_report()
     def get(self, request):

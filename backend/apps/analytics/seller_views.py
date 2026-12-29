@@ -73,6 +73,4 @@ class SellerTimeSeriesView(SellerAnalyticsBaseView):
 
 
 class SellerProductsView(SellerAnalyticsBaseView):
-    # The seller UI fetches this bounded list alongside two reports.
-    reserve_report_slot = False
     dimension = "products"
