@@ -38,7 +38,8 @@
     "yes": "Ja",
     "no": "Nein",
     "optional": "Optional",
-    "required": "Erforderlich"
+    "required": "Erforderlich",
+    "chartUnavailable": "Das Diagramm konnte nicht geladen werden. Der Rest der Seite ist weiterhin verfügbar. Laden Sie die Seite neu, um es erneut zu versuchen."
   },
   "status": {
     "pending": "Ausstehend",

@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useCallback, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
 
@@ -163,6 +163,38 @@ export function ChartDataTable({ caption, summary, children }: { caption: string
   );
 }
 
+function PlotUnavailable({ className }: { className: string }) {
+  const t = useTranslations("common.states");
+  return (
+    <p role="status" className={`${className} flex items-center justify-center rounded-xl border border-dashed border-line-strong bg-slate-50/60 px-5 text-center text-sm text-muted`}>
+      {t("chartUnavailable")}
+    </p>
+  );
+}
+
+/**
+ * Place of a plot whose code arrives later. If the code cannot be loaded or drawn, a note takes this place and the
+ * rest of the page stays. React keeps the result of a failed import, so only a reload of the page tries again.
+ */
+export class DeferredPlot extends Component<{ className: string; label?: string; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    const { className, label, children } = this.props;
+    if (this.state.failed) return <PlotUnavailable className={className} />;
+    // Time runs left to right in every locale; tooltips still follow the page direction.
+    return (
+      <div dir="ltr" className={className} role={label ? "img" : undefined} aria-label={label}>
+        <Suspense fallback={<Skeleton className="h-full w-full" />}>{children}</Suspense>
+      </div>
+    );
+  }
+}
+
 const FinancialPlot = lazy(() => import("./financial-plot"));
 
 export type ChartPoint = { date: string; primary: number; secondary: number };
@@ -195,13 +227,10 @@ export function FinancialAreaChart({ points, currency, primaryName, secondaryNam
         ]}
         note={t.rich("dailyAmountsIn", { currency, unit: (chunks) => <span className="font-medium text-slate-700">{chunks}</span> })}
       />
-      {/* Time runs left to right in every locale; tooltips still follow the page direction. */}
-      <div dir="ltr" className="mt-4 h-72 w-full min-w-0 sm:h-80" role="img"
-        aria-label={t("ariaLabel", { primary: primaryName, secondary: secondaryName, currency, from: longDay(first), to: longDay(last) })}>
-        <Suspense fallback={<Skeleton className="h-full w-full" />}>
-          <FinancialPlot {...{ points, currency, primaryName, secondaryName }} />
-        </Suspense>
-      </div>
+      <DeferredPlot className="mt-4 h-72 w-full min-w-0 sm:h-80"
+        label={t("ariaLabel", { primary: primaryName, secondary: secondaryName, currency, from: longDay(first), to: longDay(last) })}>
+        <FinancialPlot {...{ points, currency, primaryName, secondaryName }} />
+      </DeferredPlot>
       <ChartDataTable caption={t("tableCaption", { primary: primaryName, secondary: secondaryName, currency })} summary={t("tableSummary", { count: points.length })}>
         <thead>
           <tr>
