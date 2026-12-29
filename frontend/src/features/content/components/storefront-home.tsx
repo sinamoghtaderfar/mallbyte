@@ -47,43 +47,62 @@ function AnnouncementStrip({ notices }: { notices: ContentAnnouncement[] }) {
 
 const highlights = ["checkout", "deliveries", "returns"] as const;
 
-function Hero({ banner, loading, spotlight }: { banner: ContentBanner | null; loading: boolean; spotlight: ProductListItem[] }) {
+function Hero({ banner, loading, spotlight, categories }: { categories: boolean; banner: ContentBanner | null; loading: boolean; spotlight: ProductListItem[] }) {
   const t = useTranslations("storefront");
   const format = useFormat();
   const bannerTitle = banner?.title;
   const subtitle = banner?.subtitle ?? t("home.hero.subtitle");
   const href = banner ? (banner.is_clickable ? safeBannerLink(banner.link_url) : null) : "/products";
   const panel = colorIfHex(banner?.background_color, "var(--hero-panel)");
-  return <section className="mb-container pt-8 sm:pt-12 lg:pt-14" data-placement="home_hero">
-    <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-14">
+  return <section className="mb-container pt-4 sm:pt-10 lg:pt-12" data-placement="home_hero">
+    <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-12">
       <div className="flex min-w-0 flex-col justify-center break-words py-4 lg:py-10" style={{ color: bannerInk(banner?.text_color, undefined, true) }}>
         <p className="mb-eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />{t("home.hero.eyebrow")}</p>
         {loading && !banner
           ? <div aria-hidden="true" className="mt-6 space-y-3"><div className="mb-skeleton h-16 w-11/12" /><div className="mb-skeleton h-16 w-3/4" /></div>
-          : <h1 className="mb-display mt-6 text-[3.25rem] sm:text-[4.5rem] xl:text-[5.5rem]">{bannerTitle !== undefined && bannerTitle !== null ? bannerHeading(bannerTitle) : t.rich("home.hero.title", { em })}</h1>}
+          : <h1 className="mb-display mt-5 text-[clamp(2.75rem,12vw,3.25rem)] sm:text-[4.5rem] xl:text-[5.5rem]">{bannerTitle !== undefined && bannerTitle !== null ? bannerHeading(bannerTitle) : t.rich("home.hero.title", { em })}</h1>}
         <p className="mt-6 max-w-lg text-[1.0625rem] leading-8">{subtitle}</p>
-        <div className="mt-9 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {href && <Link href={href} target={external(href) ? "_blank" : undefined} rel={external(href) ? "noopener noreferrer" : undefined} className={buttonStyles({ size: "large", className: "rounded-full ps-7 pe-6" })}>{banner?.cta_text || t("home.hero.cta")}<ArrowRight size={18} aria-hidden="true" /></Link>}
-          <Link href="#categories" className={buttonStyles({ variant: "secondary", size: "large", className: "rounded-full" })}>{t("home.hero.categories")}</Link>
+          {categories && <Link href="#categories" className={buttonStyles({ variant: "secondary", size: "large", className: "rounded-full" })}>{t("home.hero.categories")}</Link>}
         </div>
-        <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6 text-sm">
+        <dl className="mt-7 grid max-w-lg grid-cols-3 gap-3 border-t border-line pt-4 text-sm [overflow-wrap:anywhere] sm:gap-6">
           {highlights.map((key) => <div key={key}><dt className="font-semibold text-ink">{t(`home.hero.highlights.${key}.term`)}</dt><dd className="text-muted">{t(`home.hero.highlights.${key}.detail`)}</dd></div>)}
         </dl>
       </div>
-      <div className="relative isolate min-h-[22rem] overflow-hidden rounded-[1.75rem] sm:min-h-[30rem]" style={{ backgroundColor: panel }}>
-        {banner ? <div className="absolute inset-0 -z-10"><BannerPicture key={banner.id} banner={banner} eager /></div>
-          : !loading && <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_30%_20%,var(--surface)_0,transparent_55%)]" />}
+      {banner ? <div className="relative isolate min-h-[22rem] overflow-hidden rounded-[1.75rem] sm:min-h-[30rem]" style={{ backgroundColor: panel }}>
+        <div className="absolute inset-0 -z-10"><BannerPicture key={banner.id} banner={banner} eager /></div>
         {spotlight.length > 0 && <div className="absolute inset-x-4 bottom-4 hidden gap-2 sm:grid sm:start-auto sm:end-5 sm:bottom-5 sm:w-80">
           {spotlight.slice(0, 2).map((product) => {
             const img = getImageUrl(product.main_image);
-            return <Link key={product.id} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-raised/95 p-2.5 pe-4 shadow-lg backdrop-blur-md transition hover:bg-raised">
+            return <Link key={product.id} prefetch={false} href={`/products/${product.id}`} className="group flex items-center gap-3 rounded-2xl bg-raised/95 p-2.5 pe-4 shadow-lg backdrop-blur-md transition hover:bg-raised">
               <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-sunken">{img && <ResponsiveImage variants={product.main_image_variants} sizes="56px" src={img} alt="" className="size-full object-cover" />}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-ink">{product.name}</span><span data-numeric className="text-sm text-muted">{format.amount(product.final_price || product.price)}</span></span>
               <ArrowUpRight size={16} className="shrink-0 text-slate-500 transition group-hover:text-ink" aria-hidden="true" />
             </Link>;
           })}
         </div>}
-      </div>
+      </div> : loading ? (
+        <div aria-hidden="true" className="mb-skeleton min-h-56 rounded-3xl sm:min-h-96" />
+      ) : spotlight.length > 0 && (
+        <div className="grid min-w-0 auto-cols-fr grid-flow-col gap-3 self-center sm:gap-5">
+          {spotlight.slice(0, 2).map((product, index) => {
+            const src = getImageUrl(product.main_image);
+            return <Link key={product.id} prefetch={false} href={`/products/${product.id}`}
+              className={`group min-w-0 rounded-2xl border border-line bg-surface transition-colors hover:border-line-strong ${index ? "sm:mt-12" : "sm:mb-12"}`}>
+              {src && <ResponsiveImage src={src} variants={product.main_image_variants} sizes="(max-width: 1023px) 48vw, 300px"
+                width={480} height={600} alt="" className="aspect-[4/5] max-h-96 w-full rounded-t-2xl object-cover" />}
+              <span className="flex items-center justify-between gap-1 p-3 sm:p-4">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium text-ink group-hover:underline">{product.name}</span>
+                  <span data-numeric className="text-sm text-muted [overflow-wrap:anywhere]">{format.amount(product.final_price || product.price)}</span>
+                </span>
+                <ArrowUpRight size={16} className="shrink-0 text-muted" aria-hidden="true" />
+              </span>
+            </Link>;
+          })}
+        </div>
+      )}
     </div>
   </section>;
 }
@@ -157,7 +176,7 @@ export function StorefrontHome() {
   return <main className="pb-24">
     <AnnouncementStrip notices={notices} />
     <BannerGroup placement="global" banners={banners} className="mb-container pt-4" />
-    <Hero banner={hero} loading={loadingContent} spotlight={featured.items} />
+    <Hero banner={hero} loading={loadingContent} spotlight={featured.items} categories={categories === null || categories.length > 0} />
     <BannerGroup placement="home_top" banners={banners} className="mb-container mt-10" />
 
     <section aria-label={t("home.features.label")} className="mb-container mt-16">
@@ -217,7 +236,7 @@ export function StorefrontHome() {
         </div>
         <div className="mt-8 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
           <Link href="/seller/apply" className={buttonStyles({ variant: "inverse", size: "large", className: "rounded-full" })}><Store size={18} aria-hidden="true" />{t("home.sell.apply")}</Link>
-          <Link href="/faq" className={buttonStyles({ variant: "quiet", size: "large", className: "rounded-full text-white hover:bg-white/10 hover:text-white" })}>{t("learnMore")}</Link>
+          <Link href="/faq" className={buttonStyles({ variant: "quiet", size: "large", className: "rounded-full text-white hover:bg-white/10 hover:text-white" })}>{t("home.help.action")}</Link>
         </div>
       </div>
     </section>

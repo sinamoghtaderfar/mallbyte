@@ -50,7 +50,7 @@ export function AdminFinanceDashboard() {
   useEffect(() => {
     let active = true;
 
-    void fetchReconciliation(20)
+    void fetchReconciliation(20, () => active)
       .then((data) => {
         if (!active) return;
         setReport(data);

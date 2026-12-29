@@ -2,17 +2,15 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+import { useEffect, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
 import {
-  getStockMovements,
   getStocks,
   getWarehouses,
   type StockListItem,
   type StockMovementDetail,
-  type StockMovementListItem,
-  type WarehouseListItem,
 } from "@/features/inventory/api";
 import { StockAdjustmentModal } from "@/features/inventory/components/stock-adjustment-modal";
 import { StockMovementHistory } from "@/features/inventory/components/stock-movement-history";
@@ -30,8 +28,6 @@ import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
-/** A load error; permission failures get a translated prefix when rendered. */
-type ErrorPart = { message: string; permissions?: true };
 
 export function AdminInventoryList() {
   const t = useTranslations("inventory.list");
@@ -65,10 +61,9 @@ function AdminInventoryContent({
 }) {
   const t = useTranslations("inventory");
   const format = useFormat();
-  const [stocks, setStocks] = useState<StockListItem[]>([]);
-  const [warehouses, setWarehouses] = useState<WarehouseListItem[]>([]);
-  const [movements, setMovements] = useState<StockMovementListItem[]>([]);
-
+  const [revision, setRevision] = useState(0);
+  const warehouseList = useServerPage(getWarehouses);
+  const warehouses = warehouseList.data?.results ?? [];
   const [permissions, setPermissions] = useState<string[]>([]);
 
   const [search, setSearch] = useState("");
@@ -79,8 +74,14 @@ function AdminInventoryContent({
     null,
   );
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<ErrorPart[]>([]);
+  const stockList = useServerPage(getStocks, {
+    summary: 1, search: search.trim() || undefined, low_stock: lowStockOnly || undefined,
+    warehouse: warehouseFilter === "all" ? undefined : warehouseFilter,
+  }, true, revision);
+  const stocks = stockList.data?.results ?? [];
+  const summary = stockList.data?.summary;
+  const isLoading = stockList.loading;
+  const [permissionError, setPermissionError] = useState("");
   const [message, setMessage] = useState("");
 
   const canManageInventory =
@@ -89,56 +90,11 @@ function AdminInventoryContent({
   useEffect(() => {
     let cancelled = false;
 
-    async function loadInventory() {
-      // Permissions are independent of the read-only inventory requests.
-      // If RBAC is unavailable, fail closed for Adjust while still showing
-      // the stock information that was retrieved successfully.
-      const [stockResult, warehouseResult, movementResult, permissionResult] =
-        await Promise.allSettled([
-          getStocks(),
-          getWarehouses(),
-          getStockMovements(),
-          getMyPermissions(),
-        ]);
-
-      if (cancelled) return;
-
-      const errors: ErrorPart[] = [];
-
-      if (stockResult.status === "fulfilled") {
-        setStocks(stockResult.value);
-      } else {
-        errors.push({ message: getApiErrorMessage(stockResult.reason) });
-      }
-
-      if (warehouseResult.status === "fulfilled") {
-        setWarehouses(warehouseResult.value);
-      } else {
-        errors.push({ message: getApiErrorMessage(warehouseResult.reason) });
-      }
-
-      if (movementResult.status === "fulfilled") {
-        setMovements(movementResult.value);
-      } else {
-        errors.push({ message: getApiErrorMessage(movementResult.reason) });
-      }
-
-      if (permissionResult.status === "fulfilled") {
-        setPermissions(permissionResult.value.permissions);
-      } else {
-        // Never grant write actions when permission verification fails.
-        setPermissions([]);
-        errors.push({
-          message: getApiErrorMessage(permissionResult.reason),
-          permissions: true,
-        });
-      }
-
-      setError(errors);
-      setIsLoading(false);
-    }
-
-    void loadInventory();
+    // Inventory reads can succeed independently of action permissions.
+    void getMyPermissions().then(
+      result => { if (!cancelled) setPermissions(result.permissions); },
+      reason => { if (!cancelled) setPermissionError(getApiErrorMessage(reason)); },
+    );
 
     return () => {
       cancelled = true;
@@ -146,19 +102,7 @@ function AdminInventoryContent({
   }, [userId]);
 
   async function refreshInventoryData() {
-    try {
-      setError([]);
-
-      const [stockData, movementData] = await Promise.all([
-        getStocks(),
-        getStockMovements(),
-      ]);
-
-      setStocks(stockData);
-      setMovements(movementData);
-    } catch (caughtError) {
-      setError([{ message: getApiErrorMessage(caughtError) }]);
-    }
+    setRevision(value => value + 1);
   }
 
   async function handleMovementCreated(movement: StockMovementDetail) {
@@ -175,66 +119,26 @@ function AdminInventoryContent({
     await refreshInventoryData();
   }
 
-  const filteredStocks = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-
-    return stocks.filter((stock) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        stock.product_name.toLowerCase().includes(normalizedSearch) ||
-        stock.product_sku.toLowerCase().includes(normalizedSearch) ||
-        stock.warehouse_name.toLowerCase().includes(normalizedSearch) ||
-        stock.warehouse_code.toLowerCase().includes(normalizedSearch);
-
-      const matchesWarehouse =
-        warehouseFilter === "all" ||
-        stock.warehouse === Number(warehouseFilter);
-
-      const matchesLowStock = !lowStockOnly || stock.is_low_stock;
-
-      return matchesSearch && matchesWarehouse && matchesLowStock;
-    });
-  }, [stocks, search, warehouseFilter, lowStockOnly]);
-
-  const totalQuantity = stocks.reduce(
-    (total, stock) => total + stock.quantity,
-    0,
-  );
-
-  const reservedQuantity = stocks.reduce(
-    (total, stock) => total + stock.reserved_quantity,
-    0,
-  );
-
-  const availableQuantity = stocks.reduce(
-    (total, stock) => total + stock.available_quantity,
-    0,
-  );
-
-  const lowStockCount = stocks.filter((stock) => stock.is_low_stock).length;
+  const lowStockCount = summary?.low;
 
   return (
     <>
-      <main className="grid gap-6">
+      <main className="grid min-w-0 grid-cols-1 gap-6">
         <PageHeader eyebrow={t("list.eyebrow")} title={t("list.title")}
           description={t("list.description")}
           actions={<Link href="/admin" className={buttonStyles({ variant: "secondary" })}>{t("list.dashboard")}</Link>} />
 
-        {error.length ? (
-          <Notice tone="danger">
-            {error
-              .map((part) => (part.permissions ? t("list.permissionsError", { error: part.message }) : part.message))
-              .join(" ")}
-          </Notice>
-        ) : null}
+        {permissionError && <Notice tone="danger">{t("list.permissionsError", { error: permissionError })}</Notice>}
+        {stockList.error && <Notice tone="danger">{stockList.error}</Notice>}
+        {warehouseList.error && <Notice tone="danger">{warehouseList.error}</Notice>}
         {message ? <Notice tone="success">{message}</Notice> : null}
 
         <section aria-label={t("list.summaryLabel")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {isLoading ? [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[7.5rem] rounded-2xl" />) : <>
-            <StatCard label={t("list.totalStock")} value={format.number(totalQuantity)} hint={t("list.acrossRecords", { count: stocks.length })} icon={<Boxes size={16} />} />
-            <StatCard label={t("list.available")} value={format.number(availableQuantity)} hint={t("list.availableHint")} icon={<PackageCheck size={16} />} />
-            <StatCard label={t("list.reserved")} value={format.number(reservedQuantity)} hint={t("list.reservedHint")} icon={<Lock size={16} />} />
-            <StatCard label={t("list.lowStock")} value={format.number(lowStockCount)} hint={t("list.lowStockHint")} icon={<AlertTriangle size={16} />} tone={lowStockCount ? "brand" : "default"} />
+          {isLoading ? [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[7.5rem] rounded-2xl" />) : summary && <>
+            <StatCard label={t("list.totalStock")} value={format.number(summary.total)} hint={t("list.acrossRecords", { count: summary.records })} icon={<Boxes size={16} />} />
+            <StatCard label={t("list.available")} value={format.number(summary.available)} hint={t("list.availableHint")} icon={<PackageCheck size={16} />} />
+            <StatCard label={t("list.reserved")} value={format.number(summary.reserved)} hint={t("list.reservedHint")} icon={<Lock size={16} />} />
+            <StatCard label={t("list.lowStock")} value={format.number(summary.low)} hint={t("list.lowStockHint")} icon={<AlertTriangle size={16} />} tone={lowStockCount ? "brand" : "default"} />
           </>}
         </section>
 
@@ -247,10 +151,15 @@ function AdminInventoryContent({
                 <Input type="search" aria-label={t("list.searchLabel")} value={search} onChange={(event) => setSearch(event.target.value)}
                   placeholder={t("list.searchPlaceholder")} className="ps-10" />
               </div>
+              <div>
               <Select aria-label={t("list.warehouseFilter")} value={warehouseFilter} onChange={(event) => setWarehouseFilter(event.target.value)}>
                 <option value="all">{t("list.allWarehouses")}</option>
+                {warehouseFilter !== "all" && !warehouses.some(row => String(row.id) === warehouseFilter) &&
+                  <option value={warehouseFilter}>{format.number(Number(warehouseFilter))}</option>}
                 {warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name} ({warehouse.code})</option>)}
               </Select>
+              <ListPager list={warehouseList} label={t("list.warehouseFilter")} />
+              </div>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-line-strong/80 bg-surface px-3.5 text-sm font-medium text-foreground shadow-xs">
                 <input type="checkbox" checked={lowStockOnly} onChange={(event) => setLowStockOnly(event.target.checked)} className="size-4" />
                 {t("list.lowStockOnly")}
@@ -263,13 +172,13 @@ function AdminInventoryContent({
               <span className="sr-only">{t("list.loading")}</span>
               {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
             </div>
-          ) : filteredStocks.length === 0 ? (
+          ) : stocks.length === 0 ? (
             <div className="border-t border-line p-5">
               <EmptyState className="py-10" icon={<PackageSearch size={22} />} title={t("list.emptyTitle")}
                 description={t("list.emptyDescription")} />
             </div>
           ) : (
-            <div className="overflow-x-auto border-t border-line">
+            <div className="relative overflow-x-auto border-t border-line">
               <table className="mb-table min-w-[60rem]">
                 <thead>
                   <tr>
@@ -284,7 +193,7 @@ function AdminInventoryContent({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredStocks.map((stock) => {
+                  {stocks.map((stock) => {
                     const ratio = stock.quantity > 0 ? Math.min(100, (stock.available_quantity / stock.quantity) * 100) : 0;
                     return (
                       <tr key={stock.id}>
@@ -327,22 +236,22 @@ function AdminInventoryContent({
 
           {!isLoading && stocks.length > 0 ? (
             <p className="border-t border-line px-5 py-3 text-xs text-muted" aria-live="polite" data-numeric>
-              {t("list.showing", { shown: format.number(filteredStocks.length), total: stocks.length })}
+              {t("list.showing", { shown: format.number(stocks.length), total: stockList.data?.count ?? 0 })}
             </p>
           ) : null}
+          <ListPager list={stockList} label={t("list.stockTitle")} />
         </Card>
 
         <StockTransfersPanel
           key={`${userId}:${isSuperuser}`}
-          stocks={stocks}
-          warehouses={warehouses}
+          permissions={permissions}
           onInventoryChanged={refreshInventoryData}
         />
 
         <StockMovementHistory
-          movements={movements}
+          revision={revision}
           warehouses={warehouses}
-          isLoading={isLoading}
+          warehousePager={<ListPager list={warehouseList} label={t("history.warehouseFilter")} />}
         />
       </main>
 

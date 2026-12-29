@@ -38,7 +38,8 @@
     "yes": "Yes",
     "no": "No",
     "optional": "Optional",
-    "required": "Required"
+    "required": "Required",
+    "chartUnavailable": "The chart could not be loaded. The rest of the page is available. Reload the page to try again."
   },
   "status": {
     "pending": "Pending",

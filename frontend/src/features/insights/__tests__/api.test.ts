@@ -25,6 +25,26 @@ describe("insights API contracts", () => {
     expect(get).toHaveBeenCalledWith(INSIGHT_ENDPOINTS.adminTimeSeries, { params: { period: "month" } });
   });
 
+  it.each([
+    ["seller", () => getSellerInsights("month"), [INSIGHT_ENDPOINTS.sellerDashboard, INSIGHT_ENDPOINTS.sellerTimeSeries, INSIGHT_ENDPOINTS.sellerProducts]],
+    ["platform", () => getAdminInsights("month"), [INSIGHT_ENDPOINTS.adminDashboard, INSIGHT_ENDPOINTS.adminTimeSeries]],
+  ])("sends the %s reports one at a time and none after a refusal", async (_page, load, urls) => {
+    let running = 0;
+    get.mockImplementation(async () => {
+      running += 1;
+      expect(running).toBe(1);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      running -= 1;
+      return { data: {} } as never;
+    });
+    await load();
+    expect(get.mock.calls.map(([url]) => url)).toEqual(urls);
+    get.mockReset();
+    get.mockResolvedValueOnce({ data: {} } as never).mockRejectedValueOnce(new Error("busy"));
+    await expect(load()).rejects.toThrow("busy");
+    expect(get.mock.calls.map(([url]) => url)).toEqual(urls.slice(0, 2));
+  });
+
   it("requests seller-only insights without accepting a seller ID", async () => {
     get.mockResolvedValue({ data: {} } as never);
     await getSellerInsights("week");

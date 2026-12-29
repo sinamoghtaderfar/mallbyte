@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 
+import { PagePlaceholder } from "@/components/ui/states";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { isSellerUser } from "@/features/auth/roles";
 
@@ -23,7 +24,7 @@ export function SellerOnlyRoute({ children }: SellerOnlyRouteProps) {
   if (!isBootstrapped || isLoading) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm text-slate-500">{t("checkingSellerAccess")}</p>
+        <PagePlaceholder label={t("checkingSellerAccess")} />
       </main>
     );
   }

@@ -26,7 +26,7 @@ sequenceDiagram
         SS->>DB: Payment refunded, Order refunded, OrderStatusHistory
     end
     A->>RV: POST mark-refunded
-    RV->>RS: require confirmed refunds equal total_approved_amount
+    RV->>RS: require valid refunds equal positive total_approved_amount
     RS->>DB: status refunded, items refunded, history, notification
     opt saleable goods
         A->>RV: POST requests/id/items/item_id/restock/

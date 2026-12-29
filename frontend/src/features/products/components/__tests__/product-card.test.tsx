@@ -62,6 +62,12 @@ describe("ProductCard", () => {
     expect(screen.getByText("In stock")).toBeInTheDocument();
   });
 
+  it("shows a single discount while keeping the original price visible", () => {
+    render(<ProductCard product={makeProduct({ compare_price: "2000000" })} />);
+    expect(screen.getByText("2,000,000")).toBeVisible();
+    expect(screen.getByText("−5%")).toBeVisible();
+  });
+
   it("translates known label codes and shows unknown codes as-is when label_display is empty", () => {
     render(
       <ProductCard

@@ -39,6 +39,7 @@ class AuthenticationOpenAPIContractTests(SimpleTestCase):
             "type": "http", "scheme": "bearer", "bearerFormat": "JWT",
         })
         self.assertEqual(self.schema["paths"]["/api/orders/orders/"]["get"]["security"], [{"jwtAuth": []}])
+        self.assertEqual(self.schema["paths"]["/api/orders/orders/checkout/"]["post"]["security"], [{"jwtAuth": []}])
 
     def test_mfa_enrollment_and_verification_document_their_real_inputs(self):
         setup = self.request("/api/auth/mfa/setup/")

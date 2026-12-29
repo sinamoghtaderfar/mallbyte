@@ -280,6 +280,11 @@ describe("ProductList", () => {
     await user.type(screen.getByLabelText(/max price/i), "1000");
     await user.click(screen.getByRole("button", { name: /apply filters/i }));
     expect(screen.getByText(/Minimum price cannot exceed maximum price/)).toBeInTheDocument();
+    expect(screen.getByText("Mechanical Keyboard")).toBeVisible();
+    expect(screen.getByLabelText(/min price/i)).toHaveAccessibleDescription("Minimum price cannot exceed maximum price.");
+    expect(screen.getByLabelText(/max price/i)).toHaveAttribute("aria-invalid", "true");
+    await user.clear(screen.getByLabelText(/max price/i));
+    expect(screen.queryByText(/Minimum price cannot exceed maximum price/)).not.toBeInTheDocument();
     expect(mockedGetProducts).toHaveBeenCalledTimes(1);
   });
 
@@ -313,6 +318,16 @@ describe("ProductList", () => {
     window.history.replaceState(null, "", "/products");
     window.dispatchEvent(new PopStateEvent("popstate"));
     expect(await screen.findByText("Unfiltered Result")).toBeInTheDocument();
+  });
+
+  it("retries the same failed search without losing the URL", async () => {
+    window.history.replaceState(null, "", "/products?search=keyboard");
+    mockedGetProducts.mockRejectedValueOnce(new Error("Offline")).mockResolvedValueOnce(makeResponse([makeProduct()]));
+    render(<ProductList />);
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Mechanical Keyboard")).toBeVisible();
+    expect(mockedGetProducts).toHaveBeenLastCalledWith({ search: "keyboard" });
+    expect(window.location.search).toBe("?search=keyboard");
   });
 
   it("shows product loading error", async () => {

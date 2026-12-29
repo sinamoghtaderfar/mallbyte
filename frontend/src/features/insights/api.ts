@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/client";
+import { inTurn, type Wanted } from "@/lib/api/reports";
 import type {
   AdminDashboardResponse,
   AuditStartResponse,
@@ -25,21 +26,27 @@ export const INSIGHT_ENDPOINTS = {
   auditRunNow: "/api/settlements/admin/monitoring/run-now/",
 } as const;
 
-export async function getAdminInsights(period: Period) {
-  const [dashboard, timeseries] = await Promise.all([
-    apiClient.get<AdminDashboardResponse>(INSIGHT_ENDPOINTS.adminDashboard, { params: { period } }),
-    apiClient.get<AdminTimeSeriesResponse>(INSIGHT_ENDPOINTS.adminTimeSeries, { params: { period } }),
-  ]);
-  return { dashboard: dashboard.data, timeseries: timeseries.data };
+async function getReport<T>(url: string, params: { period: Period; limit?: number }, wanted?: Wanted) {
+  const { data } = await inTurn(() => apiClient.get<T>(url, { params }), wanted);
+  return data;
 }
 
-export async function getSellerInsights(period: Period) {
-  const [dashboard, timeseries, products] = await Promise.all([
-    apiClient.get<SellerDashboardResponse>(INSIGHT_ENDPOINTS.sellerDashboard, { params: { period } }),
-    apiClient.get<SellerSeriesResponse>(INSIGHT_ENDPOINTS.sellerTimeSeries, { params: { period } }),
-    apiClient.get<SellerProductsResponse>(INSIGHT_ENDPOINTS.sellerProducts, { params: { period, limit: 5 } }),
-  ]);
-  return { dashboard: dashboard.data, timeseries: timeseries.data, products: products.data };
+export function getAdminDashboard(period: Period, wanted?: Wanted) {
+  return getReport<AdminDashboardResponse>(INSIGHT_ENDPOINTS.adminDashboard, { period }, wanted);
+}
+
+// A page needs all of its reports. After a refusal the rest is not requested.
+export async function getAdminInsights(period: Period, wanted?: Wanted) {
+  const dashboard = await getAdminDashboard(period, wanted);
+  const timeseries = await getReport<AdminTimeSeriesResponse>(INSIGHT_ENDPOINTS.adminTimeSeries, { period }, wanted);
+  return { dashboard, timeseries };
+}
+
+export async function getSellerInsights(period: Period, wanted?: Wanted) {
+  const dashboard = await getReport<SellerDashboardResponse>(INSIGHT_ENDPOINTS.sellerDashboard, { period }, wanted);
+  const timeseries = await getReport<SellerSeriesResponse>(INSIGHT_ENDPOINTS.sellerTimeSeries, { period }, wanted);
+  const products = await getReport<SellerProductsResponse>(INSIGHT_ENDPOINTS.sellerProducts, { period, limit: 5 }, wanted);
+  return { dashboard, timeseries, products };
 }
 
 export async function getAuditHistory(page = 1, pageSize = 10, alertPage = 1) {
