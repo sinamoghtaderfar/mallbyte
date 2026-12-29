@@ -14,12 +14,14 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from config.media_settings import media_settings
 from config.openapi_settings import ENUM_NAME_OVERRIDES
 
 from .cache import build_cache_settings
+from .database import configure_jit
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -124,6 +126,20 @@ DATABASES = {
         "PORT": os.getenv("DB_PORT", "5432"),
     }
 }
+configure_jit(DATABASES["default"])
+
+# Budgets for synchronous report generation. Purchases and public pages come
+# first: one report at a time leaves two of the three production workers, and one
+# of the two on staging, to them however many reports sellers and staff request.
+REPORT_READ_MS = int(os.getenv("REPORT_READ_MS", "12000"))
+REPORT_EXPORT_MS = int(os.getenv("REPORT_EXPORT_MS", "45000"))
+REPORT_LOCK_MS = int(os.getenv("REPORT_LOCK_MS", "2000"))
+REPORT_SLOTS = int(os.getenv("REPORT_SLOTS", "1"))
+if not (0 < REPORT_LOCK_MS <= REPORT_READ_MS < 15000 and REPORT_READ_MS <= REPORT_EXPORT_MS < 55000):
+    raise ImproperlyConfigured("Invalid web report timeout ordering or client headroom.")
+if REPORT_SLOTS not in (1, 2):
+    raise ImproperlyConfigured("REPORT_SLOTS must be 1 or 2.")
+
 # Cache: deterministic configuration; Redis is mandatory outside DEBUG.
 CACHES = build_cache_settings(
     debug=DEBUG,
@@ -157,7 +173,8 @@ from apps.localization.languages import LANGUAGES as SUPPORTED_LANGUAGE_NAMES  #
 
 LANGUAGE_CODE = DEFAULT_LANGUAGE
 LANGUAGES = list(SUPPORTED_LANGUAGE_NAMES)
-LOCALE_PATHS = [BASE_DIR / "locale"]
+# apps.common is a helper package. Django finds the catalogs of installed apps only.
+LOCALE_PATHS = [BASE_DIR / "locale", BASE_DIR / "apps" / "common" / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True

@@ -46,7 +46,7 @@ export function SellerFinanceDashboard() {
 
     // The request is an external operation. All state changes happen
     // in its asynchronous callbacks, not synchronously in this effect.
-    void fetchSellerStatement()
+    void fetchSellerStatement(() => active)
       .then((data) => {
         if (!active) return;
         setStatement(data);
@@ -86,7 +86,7 @@ export function SellerFinanceDashboard() {
     let active = true;
     const load = async () => {
       try {
-        const data = await fetchPayoutEligibility(currency);
+        const data = await fetchPayoutEligibility(currency, () => active);
         if (active) {
           setEligibility(data);
           setEligibilityError("");
