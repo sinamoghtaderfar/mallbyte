@@ -1,4 +1,5 @@
 import csv
+from contextlib import closing
 from decimal import Decimal
 from tempfile import SpooledTemporaryFile
 
@@ -116,8 +117,8 @@ class _CSVBuffer:
 class SellerStatementCSVView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
 
-    @bounded_report(export=True)
-    def get(self, request):
+    @bounded_report(export=True, pass_checkpoint=True)
+    def get(self, request, *, checkpoint=lambda: None):
         # Materialize a single SELECT while request authorization is live.
         # The client streams only the closed set of bytes, never a lazy queryset.
         queryset = (statement_candidates(request.user.pk)
@@ -127,10 +128,13 @@ class SellerStatementCSVView(APIView):
         export = SpooledTemporaryFile(max_size=1024 * 1024, mode="w+b")
         try:
             export.write(("\ufeff" + writer.writerow(["date", "kind", "currency", "amount"])).encode())
-            for supported, *item in queryset.iterator(chunk_size=1000):
-                if not supported:
-                    raise StatementUnavailable()
-                export.write(writer.writerow([_safe_csv(v) for v in item]).encode())
+            with closing(queryset.iterator(chunk_size=1000)) as rows:
+                for supported, *item in rows:
+                    # Native FETCH calls bypass the statement limits of the report.
+                    checkpoint()
+                    if not supported:
+                        raise StatementUnavailable()
+                    export.write(writer.writerow([_safe_csv(v) for v in item]).encode())
             export.seek(0)
             response = FileResponse(
                 export, as_attachment=True, filename="seller_statement.csv", content_type="text/csv; charset=utf-8",

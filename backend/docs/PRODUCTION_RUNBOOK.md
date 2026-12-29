@@ -142,6 +142,12 @@ Admission control limits
 concurrent heavy computation, but cannot reserve a worker during authentication
 or guarantee a storefront latency bound.
 
+The seller statement CSV reads its rows inside the handler, because a single
+unsupported row withholds the whole file. It checks the export budget at every
+row and shortens the limit of the next fetch, as other exports do. On expiry the
+query and the private file are closed and the answer is `report_timeout`, never
+a shorter statement.
+
 ## Production runtime hardening
 
 - Docker liveness probes on `/healthz/` are intentionally exempt from HTTP-to-HTTPS redirects; all other routes remain HTTPS-only.
