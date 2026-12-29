@@ -36,8 +36,8 @@ class SellerAnalyticsBaseView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
     dimension = "dashboard"
 
-    @bounded_report()
-    def get(self, request):
+    @bounded_report(pass_checkpoint=True)
+    def get(self, request, *, checkpoint=None):
         serializer = SellerAnalyticsQuerySerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         params = serializer.validated_data
@@ -59,6 +59,7 @@ class SellerAnalyticsBaseView(APIView):
                 end_date=params.get("end_date"),
                 dimension=self.dimension,
                 limit=params.get("limit", 10),
+                checkpoint=checkpoint,
             )
         )
 

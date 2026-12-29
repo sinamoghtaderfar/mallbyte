@@ -5,6 +5,7 @@ partial merchandise refunds. Older unsnapshotted records use historical legacy
 semantics; they must be migrated before trustworthy historical ownership reports.
 """
 from collections import defaultdict
+from contextlib import closing
 from datetime import timedelta
 from decimal import Decimal
 
@@ -69,7 +70,7 @@ def _in_window(at, window):
 
 
 def get_seller_analytics(*, seller_id, period="month", start_date=None,
-                         end_date=None, dimension="dashboard", limit=10):
+                         end_date=None, dimension="dashboard", limit=10, checkpoint=None):
     window = get_financial_window(
         period=period, start_date=start_date, end_date=end_date
     )
@@ -87,6 +88,15 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
 
     buckets = defaultdict(_empty)
     totals = defaultdict(_empty)
+
+    def report_rows(queryset):
+        # Native FETCH calls bypass Django's execute wrapper. Refresh the
+        # remaining SQL budget while consuming each server-side cursor.
+        with closing(queryset.iterator(chunk_size=500)) as rows:
+            for row in rows:
+                if checkpoint:
+                    checkpoint()
+                yield row
 
     def put(row, at, *, kind):
         if not _in_window(at, window):
@@ -108,7 +118,7 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
     )
     if window.start_at is not None:
         snapshots = snapshots.filter(captured_at__gte=window.start_at)
-    for allocation in snapshots.select_related("order_item").iterator(chunk_size=500):
+    for allocation in report_rows(snapshots.select_related("order_item")):
         item = allocation.order_item
         put({"currency": allocation.currency, "product_id": item.product_id,
              "name": item.product_name, "sku": item.product_sku,
@@ -123,7 +133,7 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
     )
     if window.start_at is not None:
         refunds = refunds.filter(refund__confirmed_at__gte=window.start_at)
-    for line in refunds.select_related("allocation__order_item", "refund").iterator(chunk_size=500):
+    for line in report_rows(refunds.select_related("allocation__order_item", "refund")):
         item = line.allocation.order_item
         put({"currency": line.allocation.currency, "product_id": item.product_id,
              "name": item.product_name, "sku": item.product_sku,
@@ -148,7 +158,7 @@ def get_seller_analytics(*, seller_id, period="month", start_date=None,
             "product_id", "product_name", "product_sku", "quantity",
             "total_price", "order__payments__currency", field,
         )
-        for item in rows.iterator(chunk_size=500):
+        for item in report_rows(rows):
             row = {"currency": item["order__payments__currency"],
                    "product_id": item["product_id"],
                    "name": item["product_name"], "sku": item["product_sku"]}
