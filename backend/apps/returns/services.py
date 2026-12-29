@@ -9,7 +9,8 @@ from django.utils.translation import ngettext
 
 from apps.notifications.services import create_notification
 from apps.notifications.templates import render_notification_template
-from apps.orders.models import Order, OrderItem, SellerOrderFulfillment
+from apps.orders.models import Order, SellerOrderFulfillment
+from apps.orders.ownership import historical_items
 from apps.rbac.commerce import can_manage, can_view_all
 from apps.returns.models import (
     ReturnItem,
@@ -138,7 +139,7 @@ def create_return_request(
     total_requested_amount = Decimal("0")
 
     for item_data in items:
-        order_item = OrderItem.objects.select_for_update().get(
+        order_item = historical_items().select_for_update(of=("self",)).get(
             pk=item_data["order_item"].pk
         )
 
@@ -147,7 +148,7 @@ def create_return_request(
 
         seller_status = (
             SellerOrderFulfillment.objects.filter(
-                order_id=order.id, seller_id=order_item.product.seller_id
+                order_id=order.id, seller_id=order_item.historical_seller_id
             )
             .values_list("status", flat=True)
             .first()
