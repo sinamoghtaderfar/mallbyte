@@ -2,7 +2,8 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import {
   createShipment,
@@ -11,7 +12,6 @@ import {
   SHIPMENT_CARRIERS,
   type EligibleShipmentOrder,
   type ShipmentCarrier,
-  type ShipmentListItem,
   type ShipmentStatus,
 } from "@/features/shipments/api";
 import { Clock3, PackageCheck, Route, Truck } from "lucide-react";
@@ -40,7 +40,6 @@ export function AdminShipmentsList() {
   const shipmentLabels = useShipmentLabels();
   const orderLabels = useOrderStatusLabels();
   const formatMoney = (value: string) => t("amount", { amount: format.amount(value), currency: "IRR" });
-  const [shipments, setShipments] = useState<ShipmentListItem[]>([]);
   const [eligiblePagination, setEligiblePagination] = useState<PaginatedResponse<EligibleShipmentOrder> | null>(null);
   const eligibleOrders = eligiblePagination?.results ?? [];
   const [eligibleQuery, setEligibleQuery] = useState({ page: 1, revision: 0 });
@@ -88,45 +87,13 @@ export function AdminShipmentsList() {
   const [selectedSeller, setSelectedSeller] = useState<Record<number, string>>(
     {},
   );
-  const [isLoading, setIsLoading] = useState(true);
+  const list = useServerPage(getShipments, { summary: 1, status: statusFilter === "all" ? undefined : statusFilter });
+  const isLoading = list.loading;
+  const filteredShipments = list.data?.results ?? [];
+  const summary = list.data?.summary;
   const [creatingOrderId, setCreatingOrderId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState<CreatedShipmentMessage | null>(null);
-
-  async function loadShippingData() {
-    try {
-      setIsLoading(true);
-      setError("");
-
-      const shipmentData = await getShipments();
-      if (mounted.current) setShipments(shipmentData);
-    } catch (caughtError) {
-      setError(getApiErrorMessage(caughtError));
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadInitialShippingData() {
-      try {
-        const shipmentData = await getShipments();
-        if (cancelled) return;
-        setShipments(shipmentData);
-      } catch (caughtError) {
-        if (!cancelled) setError(getApiErrorMessage(caughtError));
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    void loadInitialShippingData();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   async function handleCreateShipment(order: EligibleShipmentOrder) {
     const available = order.eligible_sellers ?? [];
@@ -161,7 +128,7 @@ export function AdminShipmentsList() {
       });
 
       refreshEligible(1);
-      await loadShippingData();
+      list.go(1);
       if (!current()) return;
       setSelectedSeller((previous) => ({ ...previous, [order.id]: "" }));
     } catch (caughtError) {
@@ -171,29 +138,8 @@ export function AdminShipmentsList() {
     }
   }
 
-  const filteredShipments = useMemo(() => {
-    if (statusFilter === "all") {
-      return shipments;
-    }
-
-    return shipments.filter((shipment) => shipment.status === statusFilter);
-  }, [shipments, statusFilter]);
-
-  const pendingCount = shipments.filter(
-    (shipment) => shipment.status === "pending",
-  ).length;
-
-  const inTransitCount = shipments.filter((shipment) =>
-    ["shipped", "in_transit", "out_for_delivery"].includes(shipment.status),
-  ).length;
-
-  const deliveredCount = shipments.filter(
-    (shipment) => shipment.status === "delivered",
-  ).length;
-
-  const statuses = Array.from(
-    new Set(shipments.map((shipment) => shipment.status)),
-  );
+  const statuses: ShipmentStatus[] = ["pending", "ready_to_ship", "shipped", "in_transit", "out_for_delivery",
+    "delivered", "failed", "returned", "cancelled"];
 
   return (
     <main className="grid gap-6">
@@ -201,6 +147,7 @@ export function AdminShipmentsList() {
         description={t("shipments.description")}
         actions={<Link href="/admin" className={buttonStyles({ variant: "secondary" })}>{t("shipments.dashboard")}</Link>} />
 
+      {list.error && <Notice tone="danger">{list.error}</Notice>}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {message ? (
         <Notice tone="success">
@@ -210,12 +157,12 @@ export function AdminShipmentsList() {
         </Notice>
       ) : null}
 
-      <section aria-label={t("shipments.summaryLabel")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label={t("shipments.stats.total")} value={format.number(shipments.length)} icon={<Truck size={16} />} />
-        <StatCard label={t("shipments.stats.pending")} value={format.number(pendingCount)} icon={<Clock3 size={16} />} tone={pendingCount ? "brand" : "default"} />
-        <StatCard label={t("shipments.stats.inTransit")} value={format.number(inTransitCount)} icon={<Route size={16} />} />
-        <StatCard label={t("shipments.stats.delivered")} value={format.number(deliveredCount)} icon={<PackageCheck size={16} />} />
-      </section>
+      {summary && <section aria-label={t("shipments.summaryLabel")} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard label={t("shipments.stats.total")} value={format.number(summary.records)} icon={<Truck size={16} />} />
+        <StatCard label={t("shipments.stats.pending")} value={format.number(summary.pending)} icon={<Clock3 size={16} />} tone={summary.pending ? "brand" : "default"} />
+        <StatCard label={t("shipments.stats.inTransit")} value={format.number(summary.in_transit)} icon={<Route size={16} />} />
+        <StatCard label={t("shipments.stats.delivered")} value={format.number(summary.delivered)} icon={<PackageCheck size={16} />} />
+      </section>}
 
       <Card padded={false} className="overflow-hidden">
         <div className="grid gap-4 p-5 sm:p-6">
@@ -247,7 +194,7 @@ export function AdminShipmentsList() {
             <p className="mt-1 text-xs text-muted">{t("shipments.eligible.emptyDescription")}</p>
           </div>
         ) : (
-          <div className="overflow-x-auto border-t border-line">
+          <div className="relative overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[58rem]">
               <thead><tr><th scope="col">{t("shipments.eligible.columns.order")}</th><th scope="col">{t("shipments.eligible.columns.customer")}</th><th scope="col" className="text-end">{t("shipments.eligible.columns.total")}</th><th scope="col">{t("shipments.eligible.columns.destination")}</th><th scope="col">{t("shipments.eligible.columns.paid")}</th><th scope="col"><span className="sr-only">{t("shipments.eligible.columns.action")}</span></th></tr></thead>
               <tbody>
@@ -327,7 +274,7 @@ export function AdminShipmentsList() {
         ) : filteredShipments.length === 0 ? (
           <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">{t("shipments.list.empty")}</p>
         ) : (
-          <div className="overflow-x-auto border-t border-line">
+          <div className="relative overflow-x-auto border-t border-line">
             <table className="mb-table min-w-[54rem]">
               <thead><tr><th scope="col">{t("shipments.list.columns.shipment")}</th><th scope="col">{t("shipments.list.columns.order")}</th><th scope="col">{t("shipments.list.columns.status")}</th><th scope="col">{t("shipments.list.columns.carrier")}</th><th scope="col">{t("shipments.list.columns.created")}</th><th scope="col"><span className="sr-only">{t("shipments.list.columns.action")}</span></th></tr></thead>
               <tbody>
@@ -356,6 +303,7 @@ export function AdminShipmentsList() {
             </table>
           </div>
         )}
+        <ListPager list={list} label={t("shipments.list.title")} />
       </Card>
     </main>
   );

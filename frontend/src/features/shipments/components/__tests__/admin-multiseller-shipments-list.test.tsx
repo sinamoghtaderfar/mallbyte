@@ -1,3 +1,4 @@
+import { page } from "@/test/page";
 import { render, screen, waitFor } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
@@ -79,7 +80,7 @@ describe("AdminShipmentsList - multi-seller shipping", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockedGetShipments.mockResolvedValue([]);
+    mockedGetShipments.mockResolvedValue(page([]));
     mockedEligible.mockResolvedValue({ count: 1, next: null, previous: null, results: [eligibleOrder] });
   });
 

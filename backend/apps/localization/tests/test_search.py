@@ -1,7 +1,9 @@
 import importlib
 
+from django.db import connection
 from django.db.models import Value
 from django.test import SimpleTestCase, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -104,3 +106,50 @@ class MultilingualCatalogSearchTests(APITestCase):
 
     def test_terms_that_fold_to_nothing_return_the_unfiltered_catalog(self):
         self.assertEqual(len(self.search("\u200c")), 5)
+
+    def test_request_does_not_refold_candidates_or_parse_each_name(self):
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(self.search("tea"), {self.turkish.pk, self.translated.pk})
+        sql = " ".join(query["sql"] for query in queries).lower()
+        self.assertNotIn("translate(", sql)
+        self.assertNotIn("to_tsvector(", sql)
+        self.assertIn("ts_rank(", sql)
+        # One match per count/page query. Ranking joins the unique published
+        # row rather than looking it up in a per-product subquery.
+        ranking = [q["sql"].lower() for q in queries if "ts_rank(" in q["sql"].lower()]
+        self.assertEqual(len(ranking), 1)
+        self.assertEqual(ranking[0].replace("::text", "").count('"sku_folded" like'), 1)
+        self.assertIn('left outer join "products_producttranslation"', ranking[0])
+
+    def test_bulk_edits_refresh_matches_and_relevance(self):
+        self.turkish.name = "Öl Çay"
+        self.turkish.sku = "Yeni-۱۲۳"
+        Product.objects.bulk_update([self.turkish], ["name", "sku"])
+        self.assertEqual(self.search("istanbul"), {self.turkish.pk})  # original description
+        self.assertEqual(self.search("yeni-123"), {self.turkish.pk})
+        Product.objects.filter(pk=self.turkish.pk).update(description="Example")
+        self.assertEqual(self.search("istanbul"), set())
+        self.assertEqual(self.search("ol cay"), {self.turkish.pk})
+        Brand.objects.filter(pk=self.copper.brand_id).update(name="Große Marke")
+        self.assertEqual(self.search("bakir"), set())
+        self.assertEqual(self.search("grosse"), {self.copper.pk})
+        ProductTranslation.objects.filter(product=self.translated, language="de").update(
+            name="Neue Straße", description="Neu",
+        )
+        self.assertEqual(self.search("teekanne"), set())
+        self.assertEqual(self.search("neue strasse", "tr"), {self.translated.pk})
+        ProductTranslation.objects.filter(product=self.translated, language="de").update(status="draft")
+        self.assertEqual(self.search("neue strasse", "de"), set())
+
+    def test_only_active_published_translation_contributes_to_rank(self):
+        Product.objects.filter(pk=self.german.pk).update(description="Teekanne", created_at=self.translated.created_at)
+        # Make the translated product older so only the German ranking can lift it.
+        Product.objects.filter(pk=self.translated.pk).update(created_at=self.persian.created_at)
+
+        def ordered(language):
+            result = self.client.get(reverse("product-list"), {"search": "teekanne"}, HTTP_ACCEPT_LANGUAGE=language)
+            self.assertEqual(result.data["count"], 2)
+            return [item["id"] for item in result.data["results"]]
+
+        self.assertEqual(ordered("de"), [self.translated.pk, self.german.pk])
+        self.assertEqual(ordered("en"), [self.german.pk, self.translated.pk])

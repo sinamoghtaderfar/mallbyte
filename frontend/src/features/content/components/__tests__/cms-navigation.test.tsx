@@ -1,12 +1,14 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fetchPublicNavigation } from "../../api";
 import type { NavigationItem, NavigationMenu } from "../../types";
 import { CmsFooter } from "../cms-footer";
 import { CmsNavLinks } from "../cms-nav-links";
 
+const navigation = vi.hoisted(() => ({ pathname: "/orders" }));
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname, useRouter: () => ({}) }));
 vi.mock("../../api", () => ({ fetchPublicNavigation: vi.fn() }));
 const fetchNavigation = vi.mocked(fetchPublicNavigation);
 function item(id: number, overrides: Partial<NavigationItem> = {}): NavigationItem {
@@ -21,7 +23,27 @@ function menu(items: NavigationItem[], overrides: Partial<NavigationMenu> = {}):
 }
 
 describe("public CMS navigation hierarchy", () => {
-  beforeEach(() => { vi.resetAllMocks(); });
+  beforeEach(() => { vi.resetAllMocks(); navigation.pathname = "/orders"; });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it.each([["header", CmsNavLinks], ["footer", CmsFooter]] as const)("keeps the %s menu while pages change, and asks again after five minutes", async (placement, Menu) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    fetchNavigation.mockResolvedValue([menu([item(1, { label: "Spring market" })], { placement })]);
+    const { rerender } = render(<Menu />);
+    const open = (pathname: string) => { navigation.pathname = pathname; rerender(<Menu />); };
+    expect(await screen.findByRole("link", { name: "Spring market" })).toBeInTheDocument();
+    open("/profile");
+    open("/addresses");
+    expect(fetchNavigation).toHaveBeenCalledTimes(1);
+
+    fetchNavigation.mockResolvedValue([menu([item(1, { label: "Summer market" })], { placement })]);
+    vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+    open("/orders");
+    // The known menu stays until the new one is there.
+    expect(screen.getByRole("link", { name: "Spring market" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Summer market" })).toBeInTheDocument();
+    expect(fetchNavigation).toHaveBeenCalledTimes(2);
+  });
 
   it("renders published descendants on desktop even when their parent is a built-in link", async () => {
     fetchNavigation.mockResolvedValue([menu([

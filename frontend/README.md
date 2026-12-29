@@ -114,6 +114,8 @@ sequenceDiagram
 
 The access token is never written to storage. Only a logout marker is persisted in `localStorage` so other tabs end their session too, and a session generation counter discards responses that arrive after logout or an account switch.
 
+An initial 401 or 403 from cookie refresh completes guest bootstrap without changing the generation or remounting public content. A former identity still requires invalidation. Retryable failures leave the guards waiting. The production Chromium check for PERF-18 used two new contexts and a warm reload per context on the synthetic L stack with #46. Excluding the session probe, home requests fell from 14 to 7, catalog from 12 to 6 and product detail from 13 to 9. On home the transferred API data fell from 59,754 to 29,877 bytes. Do not rely on these counts for unrelated pages or development Strict Mode.
+
 ## UI and UX design
 
 The interface uses the **Ink & Ember** design system, documented in [docs/design-system.md](docs/design-system.md):

@@ -12,6 +12,7 @@
     "monitoring": "پایش ممیزی"
   },
   "findings": {
+    "unresolved_item_ownership": "اقلام با سابقهٔ نامشخص یا متناقض فروشنده",
     "captured_items_missing_snapshot": "اقلام دریافت‌شده بدون تصویر لحظه‌ای",
     "order_snapshot_total_mismatch": "مغایرت جمع تصویر لحظه‌ای سفارش",
     "captured_allocations_missing_sale_credit": "تخصیص‌های دریافت‌شده بدون بستانکاری فروش",

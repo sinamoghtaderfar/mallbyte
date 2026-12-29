@@ -4,7 +4,8 @@ import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 import { Ltr } from "@/components/ui/ltr";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+import { useEffect, useState } from "react";
 
 import { useAuthStore } from "@/features/auth/auth-store";
 import {
@@ -16,21 +17,17 @@ import {
   receiveStockTransfer,
   shipStockTransfer,
   STOCK_TRANSFER_STATUSES,
-  type StockListItem,
   type StockTransferDetail,
   type StockTransferListItem,
-  type WarehouseListItem,
 } from "@/features/inventory/api";
 import { StockTransferModal } from "@/features/inventory/components/stock-transfer-modal";
 import { getTransferActions } from "@/features/inventory/transfer-actions";
-import { getMyPermissions } from "@/features/rbac/api";
 import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 type StockTransfersPanelProps = {
-  stocks: StockListItem[];
-  warehouses: WarehouseListItem[];
-  onInventoryChanged: () => Promise<void>;
+  permissions: string[];
+  onInventoryChanged?: () => Promise<void>;
 };
 
 type StockTransfersPanelContentProps = StockTransfersPanelProps & {
@@ -71,18 +68,14 @@ export function StockTransfersPanel(props: StockTransfersPanelProps) {
 }
 
 function StockTransfersPanelContent({
-  stocks,
-  warehouses,
   onInventoryChanged,
+  permissions,
   userId,
   isSuperuser,
 }: StockTransfersPanelContentProps) {
   const t = useTranslations("inventory.transfers");
   const tc = useTranslations("common");
   const format = useFormat();
-  const [transfers, setTransfers] = useState<StockTransferListItem[]>([]);
-
-  const [permissions, setPermissions] = useState<string[]>([]);
 
   const [warehouseIds, setWarehouseIds] = useState<number[]>([]);
 
@@ -113,13 +106,12 @@ function StockTransfersPanelContent({
       permissions.includes("ship_stock_transfers") ||
       permissions.includes("receive_stock_transfers"));
 
-  async function loadTransfers() {
-    try {
-      const data = await getStockTransfers();
-      setTransfers(data);
-    } catch (caughtError) {
-      setError({ message: getApiErrorMessage(caughtError) });
-    }
+  const list = useServerPage(getStockTransfers, {
+    search: search.trim() || undefined, status: statusFilter === "all" ? undefined : statusFilter,
+  }, userId !== null);
+  const filteredTransfers = list.data?.results ?? [];
+  function loadTransfers() {
+    list.go(1);
   }
 
   useEffect(() => {
@@ -131,21 +123,9 @@ function StockTransfersPanelContent({
 
     async function load() {
       try {
-        const [transferData, permissionData] = await Promise.all([
-          getStockTransfers(),
-          getMyPermissions(),
-        ]);
-
-        if (cancelled) {
-          return;
-        }
-
-        setTransfers(transferData);
-        setPermissions(permissionData.permissions);
-
         const needsAssignments =
-          permissionData.permissions.includes("ship_stock_transfers") ||
-          permissionData.permissions.includes("receive_stock_transfers");
+          permissions.includes("ship_stock_transfers") ||
+          permissions.includes("receive_stock_transfers");
 
         if (needsAssignments && !isSuperuser) {
           try {
@@ -183,7 +163,7 @@ function StockTransfersPanelContent({
     return () => {
       cancelled = true;
     };
-  }, [userId, isSuperuser]);
+  }, [userId, isSuperuser, permissions]);
 
   async function handleCreated(transfer: StockTransferDetail) {
     setShowCreateModal(false);
@@ -271,7 +251,7 @@ function StockTransfersPanelContent({
 
       setMessage(t("shipped", { id: String(transfer.id) }));
 
-      await Promise.all([loadTransfers(), onInventoryChanged()]);
+      await Promise.all([loadTransfers(), onInventoryChanged?.()]);
     } catch (caughtError) {
       setError({ message: getApiErrorMessage(caughtError) });
     } finally {
@@ -300,7 +280,7 @@ function StockTransfersPanelContent({
 
       setMessage(t("received", { id: String(transfer.id) }));
 
-      await Promise.all([loadTransfers(), onInventoryChanged()]);
+      await Promise.all([loadTransfers(), onInventoryChanged?.()]);
     } catch (caughtError) {
       setError({ message: getApiErrorMessage(caughtError) });
     } finally {
@@ -308,35 +288,9 @@ function StockTransfersPanelContent({
     }
   }
 
-  const filteredTransfers = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
-    return transfers.filter((transfer) => {
-      const searchable = [
-        transfer.product_name,
-        transfer.product_sku,
-        transfer.from_warehouse_name,
-        transfer.to_warehouse_name,
-        transfer.tracking_number,
-        transfer.requested_by_name,
-        transfer.approved_by_name,
-        transfer.shipped_by_name,
-        transfer.received_by_name,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return (
-        (!term || searchable.includes(term)) &&
-        (statusFilter === "all" || transfer.status === statusFilter)
-      );
-    });
-  }, [transfers, search, statusFilter]);
-
   return (
     <>
-      <section className="mb-card p-5 sm:p-6">
+      <section className="mb-card min-w-0 p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
@@ -418,7 +372,8 @@ function StockTransfersPanelContent({
           </select>
         </div>
 
-        {isLoading ? (
+        {list.error && <p role="alert" className="text-danger">{list.error}</p>}
+        {isLoading || list.loading ? (
           <p role="status" className="mt-6 text-sm text-muted">{t("loading")}</p>
         ) : filteredTransfers.length === 0 ? (
           <p className="mt-6 rounded-xl border border-line bg-sunken/60 p-5 text-sm text-slate-600">
@@ -649,12 +604,11 @@ function StockTransfersPanelContent({
             </table>
           </div>
         )}
+        <ListPager list={list} label={t("title")} />
       </section>
 
       {showCreateModal && canCreateTransfers ? (
         <StockTransferModal
-          stocks={stocks}
-          warehouses={warehouses}
           onClose={() => setShowCreateModal(false)}
           onCreated={handleCreated}
         />
