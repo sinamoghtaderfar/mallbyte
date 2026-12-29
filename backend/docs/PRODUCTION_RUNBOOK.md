@@ -241,6 +241,15 @@ stays until the client has it. While a worker reads the rows of a scheduled
 report, PostgreSQL keeps the result of the query in its own temporary files:
 31 MiB for 100,000 orders and 262 MiB for 150,000 reviews of the benchmark data.
 
+Seller analytics checks the same read deadline while consuming allocation,
+refund and fallback rows. A named PostgreSQL cursor can issue several FETCH
+commands without another Django execute call. Each row checks expiry and
+refreshes the remaining SQL limits when about a second has elapsed. A slow
+fetch can still consume the remaining budget. A timeout returns 503 without
+partial figures. Watch seller report timeouts separately from successful
+requests. Reverting the seller callback restores the old per-fetch exposure
+without changing data, queries, roles or ownership rules.
+
 For XLSX the web worker checks the same budget after each row and before
 compressing the workbook. Expiry closes the query and discards the worksheet.
 Compression already in progress cannot be interrupted. A final check after
