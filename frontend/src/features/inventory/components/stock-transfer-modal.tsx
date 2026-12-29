@@ -4,11 +4,13 @@ import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 
 import { useTranslations } from "next-intl";
 import type { FormEvent } from "react";
-import { useMemo, useState } from "react";
+import { ListPager, useServerPage } from "@/components/ui/server-page";
+import { useState } from "react";
 
 import {
   createStockTransfer,
-  type StockListItem,
+  getWarehouses,
+  getStocks,
   type StockTransferDetail,
   type WarehouseListItem,
 } from "@/features/inventory/api";
@@ -16,15 +18,11 @@ import { useFormat } from "@/i18n/use-format";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
 type StockTransferModalProps = {
-  stocks: StockListItem[];
-  warehouses: WarehouseListItem[];
   onClose: () => void;
   onCreated: (transfer: StockTransferDetail) => void | Promise<void>;
 };
 
 export function StockTransferModal({
-  stocks,
-  warehouses,
   onClose,
   onCreated,
 }: StockTransferModalProps) {
@@ -40,17 +38,15 @@ export function StockTransferModal({
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const sourceStocks = useMemo(() => {
-    if (!fromWarehouse) {
-      return [];
-    }
-
-    return stocks.filter(
-      (stock) =>
-        stock.warehouse === Number(fromWarehouse) &&
-        stock.available_quantity > 0,
-    );
-  }, [stocks, fromWarehouse]);
+  const [selectedSource, setSelectedSource] = useState<WarehouseListItem>();
+  const [selectedDestination, setSelectedDestination] = useState<WarehouseListItem>();
+  const [search, setSearch] = useState("");
+  const warehouseList = useServerPage(getWarehouses);
+  const warehouses = warehouseList.data?.results ?? [];
+  const stockList = useServerPage(getStocks, {
+    warehouse: fromWarehouse, available: 1, search: search.trim() || undefined,
+  }, Boolean(fromWarehouse));
+  const sourceStocks = stockList.data?.results ?? [];
 
   const selectedStock =
     sourceStocks.find((stock) => stock.id === Number(stockId)) ?? null;
@@ -139,6 +135,7 @@ export function StockTransferModal({
           </button>
         </div>
 
+        {(warehouseList.error || stockList.error) && <p role="alert" className="text-danger">{warehouseList.error || stockList.error}</p>}
         {error ? (
           <div className="mt-5 rounded-xl border border-danger-line bg-danger-soft p-4 text-sm text-danger">
             {error}
@@ -155,6 +152,9 @@ export function StockTransferModal({
               value={fromWarehouse}
               onChange={(event) => {
                 setFromWarehouse(event.target.value);
+                setSelectedSource(warehouses.find(w => w.id === Number(event.target.value)));
+                setSelectedDestination(undefined);
+                setSearch("");
                 setStockId("");
                 setToWarehouse("");
               }}
@@ -163,6 +163,8 @@ export function StockTransferModal({
             >
               <option value="">{t("transferModal.selectSource")}</option>
 
+              {selectedSource && !warehouses.some(w => w.id === selectedSource.id) &&
+                <option value={selectedSource.id}>{selectedSource.name} ({selectedSource.code})</option>}
               {warehouses.map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
                   {warehouse.name} ({warehouse.code})
@@ -171,13 +173,17 @@ export function StockTransferModal({
             </select>
           </label>
 
+          <ListPager list={warehouseList} label={t("list.warehouseFilter")} />
+          {fromWarehouse && <input type="search" className="mb-control" aria-label={t("list.searchLabel")}
+            placeholder={t("list.searchPlaceholder")} value={search}
+            onChange={event => { setSearch(event.target.value); setStockId(""); }} />}
           <label className="block">
             <span className="text-sm font-medium text-slate-700">{t("transferModal.product")}</span>
 
             <select
-              value={stockId}
+              value={selectedStock ? stockId : ""}
               onChange={(event) => setStockId(event.target.value)}
-              disabled={!fromWarehouse}
+              disabled={!fromWarehouse || stockList.loading}
               className="mt-2 w-full disabled:bg-slate-50 mb-control mb-select"
               required
             >
@@ -194,6 +200,8 @@ export function StockTransferModal({
             </select>
           </label>
 
+          <ListPager label={t("transferModal.product")}
+            list={{ ...stockList, go: page => { setStockId(""); stockList.go(page); } }} />
           {selectedStock ? (
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-line bg-sunken/60 p-4">
@@ -226,13 +234,18 @@ export function StockTransferModal({
 
             <select
               value={toWarehouse}
-              onChange={(event) => setToWarehouse(event.target.value)}
+              onChange={(event) => {
+                setToWarehouse(event.target.value);
+                setSelectedDestination(warehouses.find(w => w.id === Number(event.target.value)));
+              }}
               disabled={!fromWarehouse}
               className="mt-2 w-full disabled:bg-slate-50 mb-control mb-select"
               required
             >
               <option value="">{t("transferModal.selectDestination")}</option>
 
+              {selectedDestination && !destinationWarehouses.some(w => w.id === selectedDestination.id) &&
+                <option value={selectedDestination.id}>{selectedDestination.name} ({selectedDestination.code})</option>}
               {destinationWarehouses.map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>
                   {warehouse.name} ({warehouse.code})

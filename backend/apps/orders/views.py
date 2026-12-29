@@ -2,7 +2,7 @@
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Count, Prefetch
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
@@ -11,6 +11,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.orders import querysets
 from apps.orders.fulfillment_workflows import update_order_status_by_staff, update_seller_fulfillment
 from apps.orders.models import (
     Cart,
@@ -24,6 +25,7 @@ from apps.orders.serializers import (
     CartSerializer,
     CheckoutSerializer,
     OrderDetailSerializer,
+    OrderListFilterSerializer,
     OrderListSerializer,
     OrderStatusUpdateSerializer,
     SellerOrderDetailSerializer,
@@ -201,11 +203,14 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         """
         user = self.request.user
 
-        queryset = Order.objects.select_related("user")
+        queryset = Order.objects.all()
         if self.action == "list":
-            queryset = queryset.annotate(_items_count=Count("items"))
+            filters = OrderListFilterSerializer(data=self.request.query_params.dict())
+            filters.is_valid(raise_exception=True)
+            queryset = queryset.filter(**filters.validated_data)
+            queryset = queryset.order_by("-created_at", "-pk")
         else:
-            queryset = queryset.prefetch_related(
+            queryset = queryset.select_related("user").prefetch_related(
                 "status_history__changed_by",
             )
 
@@ -214,6 +219,12 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             return queryset.all()
 
         return queryset.filter(user=user)
+
+    def paginate_queryset(self, queryset):
+        page = super().paginate_queryset(queryset)
+        if self.action == "list" and page:
+            querysets.load_item_counts(page)
+        return page
 
     def get_serializer_class(self):
         """
@@ -343,7 +354,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         Endpoint:
         GET /api/orders/orders/seller/
         """
-        orders = self._get_seller_queryset(request.user)
+        orders = self._get_seller_queryset(request.user).order_by("-created_at", "-pk")
 
         page = self.paginate_queryset(orders)
         serializer = SellerOrderListSerializer(

@@ -12,7 +12,7 @@
     "manageShipments": "Gönderileri yönet",
     "manageReturns": "İadeleri yönet",
     "listTitle": "Siparişler",
-    "listDescription": "Filtre, yüklenen siparişlere uygulanır.",
+    "listDescription": "En yeni siparişler önce gösterilir. Durum filtresi tüm sayfalara uygulanır.",
     "statusFilter": "Sipariş durumu",
     "allOrders": "Tüm siparişler",
     "loading": "Siparişler yükleniyor…",
