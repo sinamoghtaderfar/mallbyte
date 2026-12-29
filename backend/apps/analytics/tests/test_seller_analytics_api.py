@@ -1,6 +1,11 @@
+from contextlib import closing
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.db import connection
+from django.db.models import QuerySet
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -126,6 +131,37 @@ class SellerAnalyticsAPITests(APITestCase):
     def _call(self, user, endpoint, params=None):
         self.client.force_authenticate(user=user)
         return self.client.get(reverse(endpoint), params or {"period": "month"})
+
+    @override_settings(REPORT_READ_MS=12000)
+    def test_seller_cursor_fetches_share_one_report_deadline(self):
+        self._order([(self.p_b, 25)], paid_at=timezone.now())
+        clock = [0]
+        limits = []
+        iterator = QuerySet.iterator
+
+        def timed_rows(queryset, *, chunk_size):
+            # One row per native FETCH so the small fixture spans multiple batches.
+            with closing(iterator(queryset, chunk_size=1)) as rows:
+                for row in rows:
+                    if queryset.model is OrderItem:
+                        with connection.connection.cursor() as cursor:
+                            cursor.execute("SELECT setting::integer FROM pg_settings WHERE name = 'statement_timeout'")
+                            limits.append(cursor.fetchone()[0])
+                        clock[0] += 5
+                    yield row
+
+        with (
+            patch("apps.common.report_deadlines.monotonic", side_effect=lambda: clock[0]),
+            patch.object(QuerySet, "iterator", timed_rows),
+        ):
+            response = self._call(self.b, "analytics-seller-dashboard", {"period": "all"})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["code"], "report_timeout")
+        self.assertNotIn("currencies", response.data)
+        self.assertEqual(limits, [12000, 7000, 2000])
+        recovered = self._call(self.b, "analytics-seller-dashboard", {"period": "all"})
+        self.assertEqual(recovered.status_code, 200)
+        self.assertEqual(recovered.data["currencies"][0]["gross_merchandise_value"], "1045.00")
 
     def test_multiseller_order_never_exposes_others_amounts(self):
         a = self._call(self.a, "analytics-seller-dashboard")
