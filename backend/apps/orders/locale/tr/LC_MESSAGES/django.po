@@ -95,6 +95,10 @@ msgid "Paid"
 msgstr "Ödendi"
 
 #: apps/orders/models.py
+msgid "Payment requires reconciliation."
+msgstr "Ödeme mutabakat gerektiriyor."
+
+#: apps/orders/models.py
 msgid "Pending Payment"
 msgstr "Ödeme bekleniyor"
 

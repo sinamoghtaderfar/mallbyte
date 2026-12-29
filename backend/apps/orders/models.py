@@ -324,6 +324,11 @@ class Order(models.Model):
             ):
                 raise ValidationError(gettext("Only unpaid pending orders can be cancelled."))
 
+            from apps.payments.models import Payment, PaymentEvent
+
+            if Payment.pending_capture_reviews(order).exists():
+                raise ValidationError(gettext("Payment requires reconciliation."))
+
             for item in order.items.select_related("product", "warehouse").order_by("product_id", "warehouse_id", "pk"):
                 if not item.warehouse_id:
 
@@ -340,7 +345,6 @@ class Order(models.Model):
                 )
 
             from apps.discounts.models import Discount, DiscountUsage
-            from apps.payments.models import Payment, PaymentEvent
 
             usage = DiscountUsage.objects.select_for_update().filter(order=order).first()
 
@@ -436,6 +440,16 @@ class OrderItem(models.Model):
         Product,
         on_delete=models.PROTECT,
         related_name="order_items",
+    )
+
+    # Captured under the checkout product lock, even when the ledger is off.
+    # Older writers leave NULL. Never infer this value in save() or on reads.
+    checkout_seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        editable=False,
+        related_name="+",
     )
 
     # Optional warehouse reference.

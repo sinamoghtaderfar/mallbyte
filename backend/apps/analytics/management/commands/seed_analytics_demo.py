@@ -584,6 +584,7 @@ class Command(BaseCommand):
             OrderItem.objects.create(
                 order=order,
                 product=item["product"],
+                checkout_seller_id=item["product"].seller_id,
                 warehouse=warehouse,
                 product_name=item["product"].name,
                 product_sku=item["product"].sku,
