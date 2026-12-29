@@ -80,7 +80,7 @@ sequenceDiagram
         loop each cart item
             S->>ST: reserve in first active warehouse with enough stock
             ST->>DB: lock Stock row, reserved_quantity plus quantity
-            S->>DB: create OrderItem snapshot and SellerOrderFulfillment
+            S->>DB: create OrderItem with locked checkout seller and SellerOrderFulfillment
         end
         S->>D: apply_discount_to_order, lock Discount, used_count plus 1
         opt SETTLEMENTS_LEDGER_ENABLED

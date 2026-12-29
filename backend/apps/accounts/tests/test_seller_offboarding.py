@@ -119,6 +119,15 @@ class SellerExitTests(APITestCase):
         old = session(User.objects.get(email="coordinator@example.invalid"))
         self.assertEqual(old.get(BASE).status_code, 401)
 
+    def test_personal_exit_history_has_no_operational_or_financial_diagnostics(self):
+        response = self.vendor.post(OWN, self.data)
+        self.assertEqual(response.status_code, 201)
+        case = self.vendor.get(f"{OWN}{response.data['id']}/")
+        self.assertEqual(case.status_code, 200)
+        for key in ("financial", "financial_clear", "operational", "finance_current", "open_fulfillments"):
+            self.assertNotIn(key, case.data)
+        self.assertNotIn("open_fulfillments", self.vendor.get(OWN).data["results"][0])
+
     def test_restrictions_cancellation_and_no_republication(self):
         self.start()
         self.action(self.manager, "restrict")
@@ -165,7 +174,7 @@ class SellerExitTests(APITestCase):
         )
         OrderItem.objects.create(
             order=order,
-            product=self.product,
+            product=self.product, checkout_seller_id=self.product.seller_id,
             product_name="Print",
             product_sku="S-1",
             quantity=1,
@@ -249,7 +258,7 @@ class SellerExitTests(APITestCase):
 
     def test_return_refund_support_and_negative_balance_block_separate_reviews(self):
         order = Order.objects.create(user=self.customer, subtotal=100, status="cancelled")
-        OrderItem.objects.create(order=order, product=self.product, quantity=1, unit_price=100)
+        OrderItem.objects.create(order=order, product=self.product, checkout_seller_id=self.product.seller_id, quantity=1, unit_price=100)
         ReturnRequest.objects.create(order=order, customer=self.customer, status="refund_pending")
         SupportTicket.objects.create(
             order=order, product=self.product, customer=self.customer, subject="Delivery issue"
@@ -284,7 +293,7 @@ class SellerExitTests(APITestCase):
     @override_settings(SELLER_OFFBOARDING_RETURN_HOLD_DAYS=30)
     def test_seller_delivery_window_in_mixed_order(self):
         order = Order.objects.create(user=self.customer, subtotal=100, status="processing")
-        OrderItem.objects.create(order=order, product=self.product, quantity=1, unit_price=100)
+        OrderItem.objects.create(order=order, product=self.product, checkout_seller_id=self.product.seller_id, quantity=1, unit_price=100)
         fulfillment = SellerOrderFulfillment.objects.create(
             order=order, seller=self.owner, status="delivered"
         )
@@ -335,7 +344,7 @@ class SellerExitTests(APITestCase):
         order = Order.objects.create(user=self.customer, subtotal=100)
         OrderItem.objects.create(
             order=order,
-            product=self.product,
+            product=self.product, checkout_seller_id=self.product.seller_id,
             product_name="Print",
             product_sku="S-1",
             quantity=1,

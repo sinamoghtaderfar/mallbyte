@@ -53,3 +53,13 @@ generation warnings or errors.
 When merging additional API endpoints or role-dependent response fields,
 run schema validation on that complete tree and add their explicit metadata;
 zero generator warnings alone do not prove every conditional response branch.
+
+## Historical seller access
+
+See [ownership rules and API compatibility](HISTORICAL_SELLER_OWNERSHIP.md#endpoint-and-service-boundaries). Account and order item references on public reviews, and seller IDs on buyer order items, can be null. Seller order detail returns an empty global history and a blank order note. Finance schemas include seller coverage, generic HTTP 409 for unavailable ledger views, and the platform-only ownership finding. Personal exit summaries omit reviewer diagnostics.
+
+The public `ProductReview.approved_by_display` string is read-only and nullable. The three v2 seller analytics responses include [refund_evidence](HISTORICAL_SELLER_OWNERSHIP.md#seller-merchandise-evidence) in `accounting_notes`. Check it alongside `financial_coverage` before displaying refund or net totals. Treat an absent status as unavailable during rolling upgrades. A generic 409 also covers inconsistent financial postings and missing debits for statements, statement exports and eligibility.
+
+An allocated seller report can have incomplete or unavailable refund evidence. A confirmation with a missing breakdown can change the evidence status even when every verified refund subtotal is zero. Only validated evidence with allocated coverage supports complete financial display. The v2 response shape and status values remain unchanged.
+
+On the [signed capture endpoint](HISTORICAL_SELLER_OWNERSHIP.md#pending-orders-and-capture-exceptions), HTTP 409 or 503 can accompany durable external evidence. Check the original processor transaction and reconciliation state before any retry. Payment event data remains restricted to authorized payment reviewers.

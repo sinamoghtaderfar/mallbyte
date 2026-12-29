@@ -1,8 +1,9 @@
 import csv
 from decimal import Decimal
+from tempfile import SpooledTemporaryFile
 
 from django.db.models import Count, F, OuterRef, Sum
-from django.http import StreamingHttpResponse
+from django.http import FileResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,6 +14,7 @@ from apps.payments.models import Payment
 from apps.returns.models import ReturnRequest
 
 from .models import ConfirmedRefund, SellerLedgerEntry
+from .ownership import StatementUnavailable, checked_statement_entries, statement_candidates
 from .reconciliation import (
     refunded_payments_with_incomplete_verified_refund,
     returns_refunded_with_incomplete_verified_evidence,
@@ -70,7 +72,8 @@ def _safe_csv(value):
 
 def statement(seller_id):
     """No user/client-supplied seller_id is used by API callers."""
-    rows = (SellerLedgerEntry.objects.filter(seller_id=seller_id)
+    entries = checked_statement_entries(seller_id)
+    rows = (entries
             .values("currency", "kind")
             .annotate(amount=Sum("amount"), count=Count("id"))
             .order_by("currency", "kind"))
@@ -83,7 +86,7 @@ def statement(seller_id):
     totals = []
     for c in currencies.values():
         totals.append({key: (str(v.quantize(Decimal("0.01"))) if isinstance(v, Decimal) else v) for key, v in c.items()})
-    recent = list(SellerLedgerEntry.objects.filter(seller_id=seller_id)
+    recent = list(entries
                   .order_by("-occurred_at", "-pk")
                   .values("kind", "currency", "amount", "occurred_at")[:100])
     for e in recent:
@@ -112,18 +115,27 @@ class SellerStatementCSVView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
 
     def get(self, request):
-        queryset = (SellerLedgerEntry.objects.filter(seller_id=request.user.pk)
+        # Materialize a single SELECT while request authorization is live.
+        # The client streams only the closed set of bytes, never a lazy queryset.
+        queryset = (statement_candidates(request.user.pk)
                     .order_by("occurred_at", "pk")
-                    .values_list("occurred_at", "kind", "currency", "amount"))
+                    .values_list("supported", "occurred_at", "kind", "currency", "amount"))
         writer = csv.writer(_CSVBuffer())
-
-        def rows():
-            yield "\ufeff" + writer.writerow(["date", "kind", "currency", "amount"])
-            for item in queryset.iterator(chunk_size=1000):
-                yield writer.writerow([_safe_csv(v) for v in item])
-
-        response = StreamingHttpResponse(rows(), content_type="text/csv; charset=utf-8")
-        response["Content-Disposition"] = 'attachment; filename="seller_statement.csv"'
+        export = SpooledTemporaryFile(max_size=1024 * 1024, mode="w+b")
+        try:
+            export.write(("\ufeff" + writer.writerow(["date", "kind", "currency", "amount"])).encode())
+            for supported, *item in queryset.iterator(chunk_size=1000):
+                if not supported:
+                    raise StatementUnavailable()
+                export.write(writer.writerow([_safe_csv(v) for v in item]).encode())
+            export.seek(0)
+            response = FileResponse(
+                export, as_attachment=True, filename="seller_statement.csv", content_type="text/csv; charset=utf-8",
+            )
+        except BaseException:
+            export.close()
+            raise
+        response["Cache-Control"] = "private, no-store"
         return response
 
 
