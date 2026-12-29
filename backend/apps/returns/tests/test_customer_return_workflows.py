@@ -85,7 +85,7 @@ class CustomerReturnWorkflowTests(APITestCase):
         url = reverse("return-request-list")
         self.assertEqual(self.client.get(url, {"order": self.order.pk + 100}).data["count"], 0)
         self.assertEqual(self.client.get(url, {"order": 0}).status_code, 400)
-        for i in range(3):
+        for _ in range(3):
             claim = ReturnRequest.objects.create(order=self.order, customer=self.buyer)
             ReturnItem.objects.create(return_request=claim, order_item=self.first_item, quantity=1, requested_refund_amount=100)
         ReturnRequest.objects.filter(pk=claim.pk).update(status=ReturnRequest.Status.CANCELLED)
