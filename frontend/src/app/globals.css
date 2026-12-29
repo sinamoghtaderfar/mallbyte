@@ -213,7 +213,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    white-space: nowrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   /* Shared control + button recipes for legacy markup (mirrors components/ui). */
@@ -316,6 +317,10 @@
     border-collapse: separate;
     border-spacing: 0;
     font-size: 0.875rem;
+  }
+  /* Contain absolutely positioned screen reader labels in scrolling tables. */
+  .mb-table :is(th, td):has(> .sr-only) {
+    position: relative;
   }
   .mb-table th {
     text-align: start;

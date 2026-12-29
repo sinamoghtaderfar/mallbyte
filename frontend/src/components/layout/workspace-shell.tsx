@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
 import { useAuthStore } from "@/features/auth/auth-store";
+import { useCurrentLink } from "./use-current-link";
 import { NavigationPlaceholder } from "./navigation-placeholder";
 import { activeWorkspaceHref, type WorkspaceGroup } from "./workspace-nav";
 
@@ -16,7 +17,7 @@ type WorkspaceNavigationProps = { title: string; subtitle?: string; groups: Work
  */
 export function WorkspaceShell({ navigation, children }: { navigation?: WorkspaceNavigationProps; children: ReactNode }) {
   return <div className="mx-auto min-h-svh w-full max-w-[88rem] lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-8 lg:px-8">
-    <aside aria-hidden={navigation ? undefined : true} className="border-b border-line bg-surface lg:sticky lg:top-[7.25rem] lg:my-8 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:rounded-2xl lg:border lg:shadow-sm">
+    <aside aria-label={navigation?.title} aria-hidden={navigation ? undefined : true} className="border-b border-line bg-surface lg:sticky lg:top-[7.25rem] lg:my-8 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto lg:rounded-2xl lg:border lg:shadow-sm">
       {navigation ? <WorkspaceNavigation {...navigation} /> : <NavigationPlaceholder />}
     </aside>
     <div className="workspace-content min-w-0 px-4 py-7 sm:px-6 lg:px-0 lg:py-8">{children}</div>
@@ -29,12 +30,13 @@ function WorkspaceNavigation({ title, subtitle, groups, label }: WorkspaceNaviga
   const user = useAuthStore((s) => s.user);
   const visible = groups.map((g) => ({ ...g, links: g.links.filter((l) => !l.superOnly || user?.is_superuser) })).filter((g) => g.links.length);
   const active = activeWorkspaceHref(pathname, visible);
+  const rail = useCurrentLink(active);
   return <>
     <div className="hidden border-b border-line px-5 py-4 lg:block">
       <p className="mb-eyebrow">{subtitle}</p>
       <p className="mt-1 text-base font-semibold tracking-tight text-ink">{title}</p>
     </div>
-    <nav aria-label={label} className="mb-scrollbar-none flex gap-1 overflow-x-auto px-4 py-2.5 sm:px-6 lg:block lg:space-y-4 lg:overflow-visible lg:px-3 lg:py-3.5">
+    <nav ref={rail} aria-label={label} className="mb-scrollbar-none flex gap-1 overflow-x-auto px-4 py-2.5 sm:px-6 lg:block lg:space-y-4 lg:overflow-visible lg:px-3 lg:py-3.5">
       {visible.map((group) => <div key={group.labelKey} className="contents lg:block">
         <p className="hidden px-2.5 pb-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-slate-500 lg:block">{t(`groups.${group.labelKey}`)}</p>
         <ul className="contents lg:block lg:space-y-0.5">
