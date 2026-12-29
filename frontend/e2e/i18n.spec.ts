@@ -36,6 +36,19 @@ async function mockStorefront(page: Page, requests: Captured = []) {
   });
 }
 
+test("a missing banner keeps featured products reachable on a narrow RTL home", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await mockStorefront(page);
+  await page.goto("/fa");
+  const hero = page.locator('[data-placement="home_hero"]');
+  const product = hero.getByRole("link", { name: /کتاب دست‌ساز/ });
+  await expect(product).toBeVisible();
+  await expect(product).toHaveAttribute("href", "/fa/products/7");
+  await expect(hero.locator('a[href$="#categories"]')).toHaveCount(0);
+  await product.focus();
+  await expect(product).toBeFocused();
+});
+
 test.describe("locale routing", () => {
   test("an unprefixed URL follows the browser language and keeps the query string", async ({ browser }) => {
     const context = await browser.newContext({ locale: "de-DE", extraHTTPHeaders: { "Accept-Language": "de-DE,de;q=0.9,en;q=0.5" } });

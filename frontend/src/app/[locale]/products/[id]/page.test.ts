@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LOCALES, type AppLocale } from "@/i18n/locales";
 import { localizedAlternates } from "@/i18n/seo";
 
-import { generateMetadata } from "./page";
+import ProductDetailPage, { generateMetadata } from "./page";
 
 /* `next-intl/server` only works inside a Next.js request; translate with the real messages. */
 vi.mock("next-intl/server", async () => {
@@ -44,6 +44,24 @@ afterEach(async () => {
   api?.closeAllConnections();
   await new Promise<void>((resolve) => (api ? api.close(() => resolve()) : resolve()));
   api = undefined;
+});
+
+describe("public product route", () => {
+  const page = async (id = "7") => ProductDetailPage({ params: Promise.resolve({ locale: "en", id }) });
+
+  it("rejects a malformed ID before mounting the product client", async () => {
+    await expect(page("invalid")).rejects.toThrow(/404/);
+  });
+
+  it("preserves the authenticated inspection path for an unpublished item", async () => {
+    await apiAnswers(answer(404, "{}"));
+    await expect(page()).resolves.toBeTruthy();
+  });
+
+  it("keeps the client recovery path on temporary service failure", async () => {
+    await apiAnswers(answer(503, "{}"));
+    await expect(page()).resolves.toBeTruthy();
+  });
 });
 
 describe("metadata of a product page", () => {

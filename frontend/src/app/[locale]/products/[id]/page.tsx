@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
@@ -62,11 +63,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function ProductDetailPage() {
+export default async function ProductDetailPage({ params }: Props) {
+  // A valid ID may identify a draft visible only to its seller or a moderator.
+  // An anonymous 404 is authoritative for indexing, not authenticated access.
+  const { id } = await params;
+  if (!/^[1-9]\d{0,18}$/.test(id)) notFound();
   return (
     <>
       <GlobalBanner />
-      <main className="mb-container pb-24 pt-8 sm:pt-10">
+      <main className="mb-container min-h-svh pb-24 pt-8 sm:pt-10">
         <ProductDetail />
       </main>
     </>
