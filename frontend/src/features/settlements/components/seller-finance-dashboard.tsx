@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { DashboardSkeleton, RefreshButton, Toolbar, useMoney } from "@/features/insights/components/insight-kit";
 import { useFormat } from "@/i18n/use-format";
+import { useAuthStore } from "@/features/auth/auth-store";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import {
   downloadFinancialCsv,
@@ -23,6 +24,11 @@ import {
 import type { PayoutEligibility, SellerStatement } from "../types";
 
 export function SellerFinanceDashboard() {
+  const sellerId = useAuthStore((state) => state.user?.id);
+  return sellerId == null ? null : <SellerStatementView key={sellerId} />;
+}
+
+function SellerStatementView() {
   const t = useTranslations("finance");
   const format = useFormat();
   const money = useMoney();
@@ -62,7 +68,11 @@ export function SellerFinanceDashboard() {
         setEligibilityVersion((previous) => previous + 1);
       })
       .catch((err: unknown) => {
-        if (active) setError(getApiErrorMessage(err));
+        if (active) {
+          setStatement(null);
+          setEligibility(null);
+          setError(getApiErrorMessage(err));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -74,6 +84,8 @@ export function SellerFinanceDashboard() {
   }, [statementVersion]);
 
   const refresh = () => {
+    setStatement(null);
+    setEligibility(null);
     setLoading(true);
     setError("");
     setStatementVersion((previous) => previous + 1);

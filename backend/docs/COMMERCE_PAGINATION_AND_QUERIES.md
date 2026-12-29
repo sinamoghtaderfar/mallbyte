@@ -15,7 +15,7 @@ Frontends must read rows from `results` and follow `next`; the default page size
 is 20 and `page_size` is capped at 100. Existing customer, manager and seller
 ownership boundaries remain enforced.
 
-Shipment eligibility is filtered in SQL before counting/slicing. A multi-seller
+Shipment eligibility is filtered in SQL before counting/slicing. Any unresolved line blocks new seller shipments pending [ownership review](HISTORICAL_SELLER_OWNERSHIP.md). A multi-seller
 order stays eligible while any seller has paid/processing items and no active
 shipment. Existing item-less orders keep the legacy one-active-shipment rule.
 Cancelled/returned shipments do not permanently hide eligible orders.

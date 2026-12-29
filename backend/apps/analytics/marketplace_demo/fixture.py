@@ -355,6 +355,7 @@ class Fixture:
                     s.placed,
                     order=order,
                     product=product,
+                    checkout_seller=seller,
                     warehouse=self.warehouses[p % len(self.warehouses)],
                     quantity=1,
                     unit_price=product.price,

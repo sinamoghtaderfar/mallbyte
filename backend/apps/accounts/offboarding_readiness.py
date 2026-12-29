@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.inventory.models import Stock
 from apps.orders.models import Order, OrderItem, SellerOrderFulfillment, SellerOrderFulfillmentHistory
+from apps.orders.ownership import seller_items
 from apps.products.models import Product
 from apps.returns.models import ReturnRequest
 from apps.settlements.models import ItemAllocation, SellerLedgerEntry
@@ -20,9 +21,7 @@ from apps.support.models import SupportTicket
 
 def assess(seller):
     uid = seller.user_id
-    items = OrderItem.objects.filter(
-        Q(financial_allocation__seller_id=uid) | Q(financial_allocation=None, product__seller_id=uid)
-    )
+    items = seller_items(uid)
     orders = Order.objects.filter(pk__in=items.values("order_id"))
     fulfillments = SellerOrderFulfillment.objects.filter(seller_id=uid)
     legacy = orders.exclude(pk__in=fulfillments.values("order_id"))
@@ -36,9 +35,9 @@ def assess(seller):
     ).distinct()
     tickets = SupportTicket.objects.filter(
         Q(customer_id=uid, category="account", order=None, product=None, return_request=None)
-        | Q(product__seller_id=uid)
+        | Q(product__seller_id=uid, order=None, return_request=None)
         | Q(return_request__in=returns)
-        | Q(product=None, return_request=None, order__in=orders)
+        | Q(return_request=None, order__in=orders)
     ).exclude(status__in=["resolved", "closed"])
     days = getattr(settings, "SELLER_OFFBOARDING_RETURN_HOLD_DAYS", None)
     delivered = orders.filter(
@@ -123,18 +122,16 @@ def lock_final_evidence(seller):
     from apps.settlements.models import ConfirmedPayout, ConfirmedRefund
 
     uid = seller.user_id
-    items = OrderItem.objects.filter(
-        Q(financial_allocation__seller_id=uid) | Q(financial_allocation=None, product__seller_id=uid)
-    )
+    items = seller_items(uid)
     orders = Order.objects.filter(pk__in=items.values("order_id"))
     returns = ReturnRequest.objects.filter(
         Q(items__order_item__in=items) | Q(items=None, order__in=orders)
     )
     tickets = SupportTicket.objects.filter(
         Q(customer_id=uid, category="account", order=None, product=None, return_request=None)
-        | Q(product__seller_id=uid)
+        | Q(product__seller_id=uid, order=None, return_request=None)
         | Q(return_request__in=returns)
-        | Q(order__in=orders, product=None, return_request=None)
+        | Q(order__in=orders, return_request=None)
     )
     for rows in (
         Product.objects.filter(seller_id=uid),

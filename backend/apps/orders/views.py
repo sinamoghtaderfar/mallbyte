@@ -16,9 +16,9 @@ from apps.orders.models import (
     Cart,
     CartItem,
     Order,
-    OrderItem,
     SellerOrderFulfillment,
 )
+from apps.orders.ownership import can_access_seller_history, seller_items
 from apps.orders.serializers import (
     AddToCartSerializer,
     CartSerializer,
@@ -244,21 +244,22 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         """
         Ensure current user is a seller.
         """
-        if not getattr(user, "is_seller", False):
+        if not can_access_seller_history(user):
             raise PermissionDenied(_("Only sellers can access seller orders."))
 
     def _get_seller_queryset(self, user):
         """
-        Orders that contain at least one product owned by this seller.
+        Orders with at least one attributable historical line.
         """
         self._require_seller(user)
+        owned = seller_items(user.pk)
 
         return (
             Order.objects.select_related("user")
             .prefetch_related(
                 Prefetch(
                     "items",
-                    queryset=OrderItem.objects.filter(product__seller=user).select_related("product"),
+                    queryset=owned,
                     to_attr="seller_visible_items",
                 ),
                 Prefetch(
@@ -266,10 +267,8 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
                     queryset=SellerOrderFulfillment.objects.filter(seller=user),
                     to_attr="seller_visible_fulfillments",
                 ),
-                "status_history__changed_by",
             )
-            .filter(items__product__seller=user)
-            .distinct()
+            .filter(pk__in=owned.values("order_id"))
         )
 
     def _get_seller_order_or_404(self, user, pk):
