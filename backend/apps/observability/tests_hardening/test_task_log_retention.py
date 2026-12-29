@@ -2,14 +2,16 @@
 import time
 import tracemalloc
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from io import StringIO
+from threading import Event
 from unittest.mock import patch
 
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db import OperationalError, connection
+from django.db import OperationalError, connection, connections
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -277,7 +279,7 @@ class TaskLogRetentionDisturbanceTests(TransactionTestCase):
         with self.other.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_lock(%s)", [retention.LOCK_KEY])
         with self.assertLogs(retention.logger, "WARNING"):
-            self.assertEqual(retention.cleanup_task_logs(), {"status": "already running"})
+            self.assertEqual(retention.cleanup_task_logs(), {"status": "already running", "success": 0, "failure": 0})
         with self.assertRaisesMessage(CommandError, "already running"):
             call_command("cleanup_task_logs")
         self.assertEqual(CeleryTaskLog.objects.count(), 3)
@@ -285,37 +287,72 @@ class TaskLogRetentionDisturbanceTests(TransactionTestCase):
         self.wait_until_the_lock_is_free()
         self.assertEqual(retention.cleanup_task_logs()["success"], 3)
 
-    def test_a_run_frees_its_lock_before_its_session_ends(self):
-        # PostgreSQL ends a closed session a moment later. A run that follows at once must not depend on that moment.
-        copy, close = connection.copy, []
+    def test_no_lock_is_left_after_a_run(self):
+        # A run that follows at once must not depend on the moment at which PostgreSQL ends a closed session.
+        for run in ("first", "second"):
+            with self.subTest(run=run):
+                add(Status.SUCCESS, 31)
+                self.assertEqual(retention.cleanup_task_logs(), {"status": "completed", "success": 1, "failure": 0})
+                with connection.cursor() as cursor:
+                    cursor.execute(f"SELECT count(*) {HOLDERS}", [retention.LOCK_KEY])
+                    self.assertEqual(cursor.fetchone()[0], 0)
 
-        def session_that_stays_open(*args, **kwargs):
-            session = copy(*args, **kwargs)
-            close.append(session.close)
-            session.close = lambda: None
-            self.addCleanup(close[-1])
-            return session
+    def test_a_run_that_meets_another_one_between_two_batches_stops(self):
+        add(Status.SUCCESS, 31, 5)
+        real = retention.delete_batch
 
-        with patch.object(connection, "copy", session_that_stays_open):
-            for run in ("first", "second"):
-                with self.subTest(run=run):
-                    add(Status.SUCCESS, 31)
-                    self.assertEqual(retention.cleanup_task_logs(), {"status": "completed", "success": 1, "failure": 0})
-        self.assertEqual(len(close), 2)
+        def other_run_starts(rows):
+            count = real(rows)
+            with self.other.cursor() as cursor:
+                cursor.execute("SELECT pg_try_advisory_lock(%s)", [retention.LOCK_KEY])
+                self.assertTrue(cursor.fetchone()[0])
+            return count
 
-    def test_a_run_that_lost_the_session_of_its_lock_still_reports_its_work(self):
-        add(Status.SUCCESS, 31, 2)
-        ended, real = [], retention.delete_batch
+        with patch.object(retention, "BATCH_SIZE", 2), patch.object(retention, "delete_batch", other_run_starts):
+            with self.assertLogs(retention.logger, "INFO") as logs, self.assertRaisesMessage(CommandError, "This one deleted 2 rows"):
+                call_command("cleanup_task_logs")
+        self.assertIn("another run is active", logs.output[0])
+        self.assertIn("2 successful", logs.output[-1])
+        self.assertEqual(CeleryTaskLog.objects.count(), 3)
+        with self.other.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_unlock(%s)", [retention.LOCK_KEY])
+        self.assertEqual(retention.cleanup_task_logs(), {"status": "completed", "success": 3, "failure": 0})
 
-        def lose_the_session(rows):
+    def test_no_batch_outlives_the_lock_of_its_run(self):
+        """A second run can start when the session of the lock is lost. Then no batch of the first one may be open."""
+        add(Status.SUCCESS, 31, 6)
+        open_batch, proceed, real, batches = Event(), Event(), retention.lock_batch, []
+
+        def pause_in_the_second_batch(rows):
+            keys = real(rows)
+            batches.append(keys)
+            if len(batches) == 2:
+                open_batch.set()
+                proceed.wait(10)
+            return keys
+
+        def first_run():
+            try:
+                return retention.cleanup_task_logs()
+            except OperationalError:
+                return "its batch was rolled back"
+            finally:
+                connections.close_all()
+
+        with patch.object(retention, "BATCH_SIZE", 2), patch.object(retention, "lock_batch", pause_in_the_second_batch), ThreadPoolExecutor(1) as pool:
+            first = pool.submit(first_run)
+            self.assertTrue(open_batch.wait(10))
+            self.assertEqual(retention.cleanup_task_logs()["status"], "already running")
             with connection.cursor() as cursor:
                 cursor.execute(f"SELECT pg_terminate_backend(pid) {HOLDERS}", [retention.LOCK_KEY])
-                ended.extend(cursor.fetchall())
-            return real(rows)
-
-        with patch.object(retention, "delete_batch", lose_the_session):
-            self.assertEqual(retention.cleanup_task_logs(), {"status": "completed", "success": 2, "failure": 0})
-        self.assertEqual(ended, [(True,)])
+                self.assertEqual(cursor.fetchall(), [(True,)])
+            self.wait_until_the_lock_is_free()
+            second = retention.cleanup_task_logs()
+            proceed.set()
+            self.assertEqual(first.result(timeout=10), "its batch was rolled back")
+        # The finished batch of the first run stays, and the second run deletes the four other rows.
+        self.assertEqual(second, {"status": "completed", "success": 4, "failure": 0})
+        self.assertFalse(CeleryTaskLog.objects.exists())
 
     def test_the_lock_is_free_after_an_error(self):
         add(Status.SUCCESS, 31)

@@ -26,7 +26,7 @@ class Command(BaseCommand):
         except ValueError as exc:
             raise CommandError(str(exc)) from exc
         if result["status"] != "completed":
-            raise CommandError(f"Nothing was deleted: {result['status']}.")
+            raise CommandError(f"Stopped, a run is {result['status']}. This one deleted {result['success'] + result['failure']} rows.")
         for key, value in result.items():
             self.stdout.write(f"{key}: {value}")
 
