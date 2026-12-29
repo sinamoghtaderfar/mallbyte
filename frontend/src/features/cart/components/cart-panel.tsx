@@ -227,7 +227,7 @@ export function CartPanel() {
                   <ProductThumbnail image={item.product_image} fallbackImages={item.product_image_fallbacks} name={item.product_name} />
                 </Link>
                 <div className="min-w-0">
-                  <h2 className="text-base font-medium leading-snug text-slate-950">
+                  <h2 id={`cart-name-${item.id}`} className="[overflow-wrap:anywhere] text-base font-medium leading-snug text-slate-950">
                     <Link href={`/products/${item.product}`} className="underline-offset-4 hover:underline">{item.product_name}</Link>
                   </h2>
 
@@ -245,10 +245,13 @@ export function CartPanel() {
                   <p data-numeric className="order-last text-base font-semibold text-slate-950 sm:order-none">
                     {format.amount(item.total_price)}
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="sr-only" id={`cart-less-${item.id}`}>{t("panel.decrease", { name: item.product_name })}</span>
+                    <span className="sr-only" id={`cart-more-${item.id}`}>{t("panel.increase", { name: item.product_name })}</span>
                     <div className="flex h-10 items-center rounded-full border border-line-strong/80 bg-surface">
                       <button
                         type="button"
+                        aria-describedby={`cart-less-${item.id}`}
                         disabled={
                           pendingMutations > 0 ||
                           activeItemId === item.id ||
@@ -262,12 +265,13 @@ export function CartPanel() {
                         -
                       </button>
 
-                      <span data-numeric aria-label={t("panel.quantity", { quantity: format.number(item.quantity) })} className="min-w-8 text-center text-sm font-semibold text-slate-950">
+                      <span role="status" data-numeric aria-label={t("panel.quantity", { quantity: format.number(item.quantity) })} className="min-w-8 text-center text-sm font-semibold text-slate-950">
                         {format.number(item.quantity)}
                       </span>
 
                       <button
                         type="button"
+                        aria-describedby={`cart-more-${item.id}`}
                         disabled={
                           activeItemId === item.id ||
                           pendingMutations > 0 ||
@@ -285,6 +289,7 @@ export function CartPanel() {
                     <button
                       type="button"
                       disabled={pendingMutations > 0 || activeItemId === item.id}
+                      aria-describedby={`cart-name-${item.id}`}
                       onClick={() => handleRemoveItem(item.id)}
                       className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-slate-600 underline-offset-4 transition hover:text-danger hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                     >

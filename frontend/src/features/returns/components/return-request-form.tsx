@@ -55,6 +55,8 @@ export function ReturnRequestForm() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const t = useTranslations("returns.form");
+  const actions = useTranslations("common.actions");
+  const [attempt, setAttempt] = useState(0);
   const format = useFormat();
   const labels = useReturnLabels();
 
@@ -125,7 +127,7 @@ export function ReturnRequestForm() {
       controller.abort();
       isMounted = false;
     };
-  }, [params.id]);
+  }, [params.id, attempt]);
 
   function updateItem(orderItemId: number, updates: Partial<ItemFormState>) {
     setItems((current) => {
@@ -197,7 +199,14 @@ export function ReturnRequestForm() {
 
   if (error) {
     return (
-      <Notice tone="danger" title={t("loadError")}>{error}</Notice>
+      <section className="grid max-w-2xl gap-4">
+        <h1>{t("title")}</h1>
+        <Notice tone="danger" title={t("loadError")}>{error}</Notice>
+        <div className="flex flex-wrap gap-3">
+          <Button onClick={() => setAttempt((value) => value + 1)}>{actions("retry")}</Button>
+          <Link href="/orders" className={buttonStyles({ variant: "secondary" })}>{t("viewOrders")}</Link>
+        </div>
+      </section>
     );
   }
 
