@@ -58,6 +58,7 @@ export function CartLink() {
   return (
     <Link
       href="/cart"
+      prefetch={false}
       className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-ink"
     >
       <ShoppingBag size={20} strokeWidth={1.7} aria-hidden="true" />
