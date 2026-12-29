@@ -11,14 +11,15 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.accounts.mfa_authentication import MFAGuardedJWTAuthentication
 from apps.orders.fulfillment_workflows import update_order_status_by_staff, update_seller_fulfillment
 from apps.orders.models import (
     Cart,
     CartItem,
     Order,
-    OrderItem,
     SellerOrderFulfillment,
 )
+from apps.orders.ownership import can_access_seller_history, seller_items
 from apps.orders.serializers import (
     AddToCartSerializer,
     CartSerializer,
@@ -177,6 +178,16 @@ class CartViewSet(viewsets.GenericViewSet):
 # ============================================================
 
 
+class CheckoutAuthentication(MFAGuardedJWTAuthentication):
+    """Checkout writes the locked cart and order, never the buyer's account."""
+
+    def lock_user(self, pk):
+        # Shared with seller eligibility reads in the opposite checkout. Keep
+        # MFA, auth_version and account state checks on the locked row.
+        self.shared_user_lock = True
+        return super().lock_user(pk)
+
+
 class OrderViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Order API.
@@ -244,21 +255,22 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         """
         Ensure current user is a seller.
         """
-        if not getattr(user, "is_seller", False):
+        if not can_access_seller_history(user):
             raise PermissionDenied(_("Only sellers can access seller orders."))
 
     def _get_seller_queryset(self, user):
         """
-        Orders that contain at least one product owned by this seller.
+        Orders with at least one attributable historical line.
         """
         self._require_seller(user)
+        owned = seller_items(user.pk)
 
         return (
             Order.objects.select_related("user")
             .prefetch_related(
                 Prefetch(
                     "items",
-                    queryset=OrderItem.objects.filter(product__seller=user).select_related("product"),
+                    queryset=owned,
                     to_attr="seller_visible_items",
                 ),
                 Prefetch(
@@ -266,10 +278,8 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
                     queryset=SellerOrderFulfillment.objects.filter(seller=user),
                     to_attr="seller_visible_fulfillments",
                 ),
-                "status_history__changed_by",
             )
-            .filter(items__product__seller=user)
-            .distinct()
+            .filter(pk__in=owned.values("order_id"))
         )
 
     def _get_seller_order_or_404(self, user, pk):
@@ -278,7 +288,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         """
         return get_object_or_404(self._get_seller_queryset(user), pk=pk)
 
-    @action(detail=False, methods=["post"], url_path="checkout")
+    @action(detail=False, methods=["post"], url_path="checkout", authentication_classes=[CheckoutAuthentication])
     def checkout(self, request):
         """
         Create order from current user's cart.

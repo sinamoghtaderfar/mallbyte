@@ -5,6 +5,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from apps.accounts.models import Seller
 from apps.orders.models import (
     Order,
     OrderItem,
@@ -54,6 +55,8 @@ class MultiSellerShippingTests(APITestCase):
             is_seller=True,
         )
 
+        for seller in (self.first_seller, self.second_seller):
+            Seller.objects.create(user=seller, store_name=f"Shipping {seller.pk}", status="approved")
         category = Category.objects.create(
             name="Shipping test products", slug="shipping-test-products"
         )
@@ -104,7 +107,7 @@ class MultiSellerShippingTests(APITestCase):
         ):
             OrderItem.objects.create(
                 order=self.order,
-                product=product,
+                product=product, checkout_seller_id=product.seller_id,
                 product_name=product.name,
                 product_sku=product.sku,
                 quantity=1,
@@ -368,3 +371,15 @@ class MultiSellerShippingTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.first_fulfillment.refresh_from_db()
         self.assertEqual(self.first_fulfillment.status, Order.StatusChoices.PAID)
+
+    def test_eligible_and_created_shipments_keep_original_owners(self):
+        Product.objects.filter(pk=self.first_product.pk).update(seller=self.second_seller)
+        result = self.client.get(reverse("shipment-eligible-orders"))
+        row = result.data["results"][0]
+        self.assertEqual({s["id"] for s in row["eligible_sellers"]},
+                         {self.first_seller.pk, self.second_seller.pk})
+        self.assertTrue(row["requires_seller_selection"])
+        shipment = self.create_shipment(self.first_seller)
+        self.assertEqual(shipment.seller_fulfillment_id, self.first_fulfillment.pk)
+        self.client.force_authenticate(self.second_seller)
+        self.assertEqual(self.client.get(reverse("shipment-detail", args=[shipment.pk])).status_code, 404)

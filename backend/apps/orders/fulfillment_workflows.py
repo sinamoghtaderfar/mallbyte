@@ -2,11 +2,13 @@
 
 Each function owns its transaction and lock order and validates against the
 locked rows, so every entry point (API view, admin action, task) gets the same
-behaviour. Moved unchanged from the order view actions.
+behaviour.
 """
 from django.db import transaction
+from rest_framework.exceptions import NotFound
 
 from apps.orders.models import Order, OrderStatusHistory, SellerOrderFulfillment, SellerOrderFulfillmentHistory
+from apps.orders.ownership import can_access_seller_history, seller_items
 from apps.orders.serializers import OrderStatusUpdateSerializer, SellerOrderStatusUpdateSerializer
 from apps.orders.services import create_order_notification
 
@@ -16,6 +18,12 @@ def update_seller_fulfillment(*, order_id, seller, data):
     # Payment completion locks the order before changing fulfillment; keep that order.
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order_id)
+        # Revalidate inside the transaction even for callers outside the view.
+        if not can_access_seller_history(seller, lock=True) or not (
+            seller_items(seller.pk).filter(order_id=order.pk)
+            .select_for_update(of=("self",)).only("pk").first()
+        ):
+            raise NotFound()
         fulfillment, _created = SellerOrderFulfillment.objects.select_for_update().get_or_create(
             order=order,
             seller=seller,
