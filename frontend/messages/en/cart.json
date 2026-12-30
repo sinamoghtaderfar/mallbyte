@@ -27,6 +27,8 @@
     "unitPrice": "{price} each",
     "lowStock": "Only {count} available",
     "quantity": "Quantity {quantity}",
+    "increase": "Increase quantity of {name}",
+    "decrease": "Decrease quantity of {name}",
     "remove": "Remove"
   },
   "summary": {

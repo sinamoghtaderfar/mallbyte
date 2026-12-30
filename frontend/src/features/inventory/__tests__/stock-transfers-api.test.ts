@@ -99,10 +99,10 @@ describe("stock transfer api", () => {
       },
     });
 
-    await expect(getStockTransfers()).resolves.toEqual([transfer]);
+    await expect(getStockTransfers()).resolves.toMatchObject({results: [transfer], count: 1});
 
     expect(mockedGet).toHaveBeenCalledWith(
-      API_ENDPOINTS.inventory.stockTransfers,
+      API_ENDPOINTS.inventory.stockTransfers, {params: {page: 1, page_size: 20}, signal: undefined},
     );
   });
 

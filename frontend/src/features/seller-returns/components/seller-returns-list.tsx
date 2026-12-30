@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -174,7 +175,7 @@ export function SellerReturnsList() {
             {t("empty")}
           </p>
         ) : (
-          <div className="overflow-x-auto border-t border-line">
+          <TableScroll label={tSeller("cardTitle")} className="border-t border-line">
             <table className="mb-table min-w-[46rem]">
               <thead><tr><th scope="col">{t("columns.request")}</th><th scope="col">{t("columns.customer")}</th><th scope="col">{t("columns.status")}</th><th scope="col" className="text-end">{t("columns.requested")}</th><th scope="col">{t("columns.created")}</th><th scope="col"><span className="sr-only">{t("columns.action")}</span></th></tr></thead>
               <tbody>
@@ -197,7 +198,7 @@ export function SellerReturnsList() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
         <Pagination className="border-t border-line px-5 py-3" label={t("pagination")}
           summary={tCommon("pagination.pageOf", { page: format.number(page), pages: format.number(Math.max(1, Math.ceil(pagination.count / 20))) })}

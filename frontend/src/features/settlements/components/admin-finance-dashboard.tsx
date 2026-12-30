@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -50,7 +51,7 @@ export function AdminFinanceDashboard() {
   useEffect(() => {
     let active = true;
 
-    void fetchReconciliation(20)
+    void fetchReconciliation(20, () => active)
       .then((data) => {
         if (!active) return;
         setReport(data);
@@ -209,7 +210,7 @@ export function AdminFinanceDashboard() {
         {balances && (
           <>
             {balances.results.length ? (
-              <div className="overflow-x-auto border-t border-line">
+              <TableScroll label={t("admin.balances.title")} className="border-t border-line">
                 <table className="mb-table min-w-[32rem]">
                   <thead><tr>
                     <th scope="col">{t("admin.balances.columns.sellerId")}</th>
@@ -226,7 +227,7 @@ export function AdminFinanceDashboard() {
                     </tr>
                   ))}</tbody>
                 </table>
-              </div>
+              </TableScroll>
             ) : <EmptyState className="mx-5 mb-5 py-10" icon={<Landmark size={22} />} title={t("admin.balances.emptyTitle")} description={t("admin.balances.emptyDescription")} />}
             <Pagination className="border-t border-line px-5 py-3" label={t("admin.balances.pagesLabel")}
               summary={t("admin.balances.summary", { count: balances.count, page: format.number(page), pages: format.number(pages) })}

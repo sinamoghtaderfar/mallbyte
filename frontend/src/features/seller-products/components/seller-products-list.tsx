@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -146,7 +147,7 @@ export function SellerProductsList() {
           </p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-line">
+        <TableScroll label={t("list.title")} className="mt-6 rounded-xl border border-line">
           <table className="mb-table min-w-[36rem]">
             <thead>
               <tr>
@@ -197,7 +198,7 @@ export function SellerProductsList() {
               })}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
 
       <div className="mt-8">

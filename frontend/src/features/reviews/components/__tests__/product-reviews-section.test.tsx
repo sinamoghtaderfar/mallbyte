@@ -136,6 +136,7 @@ describe("ProductReviewsSection", () => {
     expect(screen.getByText("4.50")).toBeInTheDocument();
     expect(screen.getByText("2 approved reviews")).toBeInTheDocument();
     expect(screen.getByText("Great keyboard")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Helpful/i })).toHaveAccessibleDescription("Great keyboard");
     expect(screen.getByText("Verified purchase")).toBeInTheDocument();
     expect(
       screen.getByText("The typing feel is very good."),

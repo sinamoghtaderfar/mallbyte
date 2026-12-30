@@ -146,7 +146,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
 
 
-class ProfileSerializer(serializers.ModelSerializer):
+class ProfileSerializer(PublicImageSerializer):
     """Serializer for user profile"""
 
     user = SessionUserSerializer(read_only=True)
