@@ -6,7 +6,7 @@ import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ArrowUpRight, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { getProducts, getStorefrontCategories } from "@/features/products/api";
 import { ProductCard, ProductCardSkeleton } from "@/features/products/components/product-card";
@@ -58,9 +58,7 @@ function Hero({ banner, loading, spotlight, categories }: { categories: boolean;
     <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:gap-12">
       <div className="flex min-w-0 flex-col justify-center break-words py-4 lg:py-10" style={{ color: bannerInk(banner?.text_color, undefined, true) }}>
         <p className="mb-eyebrow flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />{t("home.hero.eyebrow")}</p>
-        {loading && !banner
-          ? <div aria-hidden="true" className="mt-6 space-y-3"><div className="mb-skeleton h-16 w-11/12" /><div className="mb-skeleton h-16 w-3/4" /></div>
-          : <h1 className="mb-display mt-5 text-[clamp(2.75rem,12vw,3.25rem)] sm:text-[4.5rem] xl:text-[5.5rem]">{bannerTitle !== undefined && bannerTitle !== null ? bannerHeading(bannerTitle) : t.rich("home.hero.title", { em })}</h1>}
+        <h1 className="mb-display mt-5 text-[clamp(2.75rem,12vw,3.25rem)] sm:text-[4.5rem] xl:text-[5.5rem]">{bannerTitle !== undefined && bannerTitle !== null ? bannerHeading(bannerTitle) : t.rich("home.hero.title", { em })}</h1>
         <p className="mt-6 max-w-lg text-[1.0625rem] leading-8">{subtitle}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {href && <Link href={href} target={external(href) ? "_blank" : undefined} rel={external(href) ? "noopener noreferrer" : undefined} className={buttonStyles({ size: "large", className: "rounded-full ps-7 pe-6" })}>{banner?.cta_text || t("home.hero.cta")}<ArrowRight size={18} aria-hidden="true" /></Link>}
@@ -131,16 +129,45 @@ function ProductRail({ products, loading, failed, count = 4 }: { products: Produ
 type Feed = { items: ProductListItem[]; loading: boolean; failed: boolean };
 const emptyFeed: Feed = { items: [], loading: true, failed: false };
 
-function useFeed(params: Parameters<typeof getProducts>[0]): Feed {
+function useFeed(params: Parameters<typeof getProducts>[0], section?: RefObject<HTMLElement | null>): Feed {
   const [feed, setFeed] = useState<Feed>(emptyFeed);
   const key = JSON.stringify(params);
   useEffect(() => {
-    let active = true;
-    void getProducts(JSON.parse(key))
-      .then((data) => { if (active) setFeed({ items: data.results, loading: false, failed: false }); })
-      .catch(() => { if (active) setFeed({ items: [], loading: false, failed: true }); });
-    return () => { active = false; };
-  }, [key]);
+    const controller = new AbortController();
+    const target = section?.current;
+    let observer: IntersectionObserver | undefined;
+    let started = false;
+
+    function load() {
+      if (started || controller.signal.aborted) return;
+      started = true;
+      observer?.disconnect();
+      void getProducts(JSON.parse(key), controller.signal)
+        .then((data) => {
+          if (!controller.signal.aborted) setFeed({ items: data.results, loading: false, failed: false });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setFeed({ items: [], loading: false, failed: true });
+        });
+    }
+
+    // Only the two lower shelves are optional. Keep their headings and links
+    // available from first paint, including for direct keyboard navigation.
+    if (target && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) load();
+      }, { rootMargin: "240px 0px" });
+      observer.observe(target);
+      target.addEventListener("focusin", load);
+    } else {
+      load();
+    }
+    return () => {
+      controller.abort();
+      observer?.disconnect();
+      target?.removeEventListener("focusin", load);
+    };
+  }, [key, section]);
   return feed;
 }
 
@@ -156,9 +183,11 @@ export function StorefrontHome() {
   const [data, setData] = useState<HomepageContent | null>(null);
   const [error, setError] = useState(false);
   const [categories, setCategories] = useState<ProductCategory[] | null>(null);
-  const featured = useFeed({ is_featured: "true", page_size: "8" });
-  const arrivals = useFeed({ ordering: "-created_at", page_size: "8" });
-  const deals = useFeed({ has_discount: "true", page_size: "4" });
+  const arrivalSection = useRef<HTMLElement>(null);
+  const dealSection = useRef<HTMLElement>(null);
+  const featured = useFeed({ is_featured: "true", page_size: "4" });
+  const arrivals = useFeed({ ordering: "-created_at", page_size: "8" }, arrivalSection);
+  const deals = useFeed({ has_discount: "true", page_size: "4" }, dealSection);
   useEffect(() => {
     let active = true;
     void fetchPublicHomepage().then((v) => { if (active) setData(v); }).catch(() => { if (active) setError(true); });
@@ -214,12 +243,12 @@ export function StorefrontHome() {
 
     <BannerGroup placement="home_middle" banners={banners} className="mb-container mt-24" />
 
-    <section aria-labelledby="arrivals-heading" className="mb-container mt-24">
+    <section ref={arrivalSection} aria-labelledby="arrivals-heading" className="mb-container mt-24">
       <SectionHeading eyebrow={t("home.arrivals.eyebrow")} title={t.rich("home.arrivals.title", { em })} id="arrivals-heading" action={<ViewAll href="/products?ordering=-created_at">{t("home.arrivals.action")}</ViewAll>} />
       <ProductRail {...arrivals} products={arrivals.items} count={8} />
     </section>
 
-    {(deals.loading || deals.items.length > 0) && !deals.failed && <section aria-labelledby="deals-heading" className="mt-24 bg-ember-50/70 py-20">
+    {(deals.loading || deals.items.length > 0) && !deals.failed && <section ref={dealSection} aria-labelledby="deals-heading" className="mt-24 bg-ember-50/70 py-20">
       <div className="mb-container">
         <SectionHeading eyebrow={t("home.deals.eyebrow")} title={t.rich("home.deals.title", { em })} id="deals-heading" action={<ViewAll href="/products?has_discount=true">{t("home.deals.action")}</ViewAll>} />
         <ProductRail {...deals} products={deals.items} count={4} />

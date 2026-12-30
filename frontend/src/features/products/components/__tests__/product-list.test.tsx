@@ -102,6 +102,18 @@ describe("ProductList", () => {
     mockedGetProductFilters.mockResolvedValue(filterOptions);
   });
 
+  it("aborts a superseded catalog read and an unmounted listing", async () => {
+    mockedGetProducts.mockImplementation(() => new Promise(() => {}));
+    const { unmount } = render(<ProductList />);
+    await userEvent.selectOptions(screen.getByLabelText(/sort by/i), "-price");
+    await waitFor(() => expect(mockedGetProducts).toHaveBeenCalledTimes(2));
+    const [first, second] = mockedGetProducts.mock.calls;
+    expect(first[1]?.aborted).toBe(true);
+    expect(second[1]?.aborted).toBe(false);
+    unmount();
+    expect(second[1]?.aborted).toBe(true);
+  });
+
   it("loads filters and renders products", async () => {
     mockedGetProducts.mockResolvedValue(makeResponse([makeProduct()]));
 
@@ -116,7 +128,7 @@ describe("ProductList", () => {
       screen.getByRole("option", { name: "Keychron" }),
     ).toBeInTheDocument();
 
-    expect(mockedGetProducts).toHaveBeenCalledWith({});
+    expect(mockedGetProducts).toHaveBeenCalledWith({}, expect.any(AbortSignal));
   });
 
   it("applies catalog filters", async () => {
@@ -160,7 +172,7 @@ describe("ProductList", () => {
         has_discount: "true",
         label: "new",
         ordering: "-price",
-      });
+      }, expect.any(AbortSignal));
     });
 
     expect(await screen.findByText("Filtered Keyboard")).toBeInTheDocument();
@@ -185,13 +197,13 @@ describe("ProductList", () => {
     await waitFor(() => {
       expect(mockedGetProducts).toHaveBeenLastCalledWith({
         search: "keyboard",
-      });
+      }, expect.any(AbortSignal));
     });
 
     await user.click(screen.getByRole("button", { name: /clear/i }));
 
     await waitFor(() => {
-      expect(mockedGetProducts).toHaveBeenLastCalledWith({});
+      expect(mockedGetProducts).toHaveBeenLastCalledWith({}, expect.any(AbortSignal));
     });
 
     expect(await screen.findByText("Mechanical Keyboard")).toBeInTheDocument();
@@ -231,10 +243,10 @@ describe("ProductList", () => {
     expect(await screen.findByText("First Page")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByText("Second Page")).toBeInTheDocument();
-    expect(mockedGetProducts).toHaveBeenCalledWith({ page: "2" });
+    expect(mockedGetProducts).toHaveBeenCalledWith({ page: "2" }, expect.any(AbortSignal));
     await user.type(screen.getByLabelText(/search products/i), "keyboard");
     await user.click(screen.getByRole("button", { name: /apply filters/i }));
-    await waitFor(() => expect(mockedGetProducts).toHaveBeenLastCalledWith({ search: "keyboard" }));
+    await waitFor(() => expect(mockedGetProducts).toHaveBeenLastCalledWith({ search: "keyboard" }, expect.any(AbortSignal)));
     expect(within(screen.getByRole("navigation", { name: "Product pagination" })).getByText(/Page 1 of/)).toBeInTheDocument();
   });
 
@@ -262,12 +274,12 @@ describe("ProductList", () => {
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByText("Second descendant")).toBeInTheDocument();
     expect(new URLSearchParams(window.location.search).get("category")).toBe("1");
-    expect(mockedGetProducts).toHaveBeenLastCalledWith({ category: "1", page: "2" });
+    expect(mockedGetProducts).toHaveBeenLastCalledWith({ category: "1", page: "2" }, expect.any(AbortSignal));
 
     await user.selectOptions(screen.getByRole("combobox", { name: /^category$/i }), "11");
     await user.click(screen.getByRole("button", { name: /apply filters/i }));
     expect(await screen.findByText("Keyboard subcategory only")).toBeInTheDocument();
-    expect(mockedGetProducts).toHaveBeenLastCalledWith({ category: "11" });
+    expect(mockedGetProducts).toHaveBeenLastCalledWith({ category: "11" }, expect.any(AbortSignal));
     expect(new URLSearchParams(window.location.search).get("page")).toBeNull();
   });
 
@@ -300,7 +312,7 @@ describe("ProductList", () => {
     expect(await screen.findByText("Shared Result")).toBeInTheDocument();
     expect(screen.getByLabelText(/search products/i)).toHaveValue("keyboard");
     expect(screen.getByText(/Page 2 of/)).toBeInTheDocument();
-    expect(mockedGetProducts).toHaveBeenCalledWith({ search: "keyboard", page: "2", page_size: "12" });
+    expect(mockedGetProducts).toHaveBeenCalledWith({ search: "keyboard", page: "2", page_size: "12" }, expect.any(AbortSignal));
   });
 
   it("restores results on browser Back navigation", async () => {
@@ -326,7 +338,7 @@ describe("ProductList", () => {
     render(<ProductList />);
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Mechanical Keyboard")).toBeVisible();
-    expect(mockedGetProducts).toHaveBeenLastCalledWith({ search: "keyboard" });
+    expect(mockedGetProducts).toHaveBeenLastCalledWith({ search: "keyboard" }, expect.any(AbortSignal));
     expect(window.location.search).toBe("?search=keyboard");
   });
 

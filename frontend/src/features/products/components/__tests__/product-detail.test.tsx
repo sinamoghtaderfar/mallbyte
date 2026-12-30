@@ -149,6 +149,18 @@ describe("ProductDetail", () => {
     mockedTrackProductView.mockResolvedValue({ views_count: 13 });
   });
 
+  it("cancels the detail read and ignores late view tracking after leaving", async () => {
+    let finish!: (data: ProductDetailType) => void;
+    const pending = new Promise<ProductDetailType>((resolve) => { finish = resolve; });
+    mockedGetProduct.mockReturnValueOnce(pending);
+    const { unmount } = render(<ProductDetail />);
+    unmount();
+    finish(makeProduct());
+    await pending;
+    expect(mockedTrackProductView).not.toHaveBeenCalled();
+    expect(mockedGetProduct.mock.calls[0][1]?.aborted).toBe(true);
+  });
+
   it("exposes every published gallery image to keyboard users", async () => {
     const images = Array.from({ length: 8 }, (_, order) => ({
       ...makeProduct().images[0], id: order + 1, order, is_main: !order, alt_text: `View ${order + 1}`,

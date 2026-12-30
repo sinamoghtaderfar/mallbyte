@@ -50,21 +50,21 @@ export function ProductDetail() {
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     async function loadProduct() {
       setIsLoading(true);
       setError("");
 
       try {
-        const data = await getProduct(productId);
+        const data = await getProduct(productId, controller.signal);
+        if (!isMounted) return;
 
         void trackProductView(productId).catch(() => undefined);
 
-        if (isMounted) {
-          setProduct(data);
-          setActiveImage(0);
-          setEnlarged(false);
-        }
+        setProduct(data);
+        setActiveImage(0);
+        setEnlarged(false);
       } catch (loadError) {
         if (isMounted) {
           setError(getApiErrorMessage(loadError));
@@ -80,6 +80,7 @@ export function ProductDetail() {
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [productId]);
 

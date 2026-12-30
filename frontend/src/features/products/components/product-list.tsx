@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ArrowLeft, ArrowRight, PackageSearch, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -113,17 +113,28 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [rangeError, setRangeError] = useState(false);
+  const filterPanel = useRef<HTMLDivElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const results = useRef<HTMLElement>(null);
+  const revealResults = useRef(false);
+
+  useEffect(() => {
+    if (!filtersOpen && revealResults.current) {
+      revealResults.current = false;
+      results.current?.focus();
+    }
+  }, [filtersOpen]);
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     async function loadProducts() {
       setIsLoadingProducts(true);
       setError("");
 
       try {
-        const data = await getProducts({ ...appliedFilters, ...(page > 1 ? { page: String(page) } : {}), ...(pageSize !== 20 ? { page_size: String(pageSize) } : {}) });
+        const data = await getProducts({ ...appliedFilters, ...(page > 1 ? { page: String(page) } : {}), ...(pageSize !== 20 ? { page_size: String(pageSize) } : {}) }, controller.signal);
 
         if (isMounted) {
           setProducts(data.results);
@@ -145,6 +156,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [urlSearch, attempt]);
 
@@ -178,6 +190,10 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       page: 1,
       pageSize,
     });
+    if (filtersOpen && window.matchMedia?.("(width < 64rem)").matches) {
+      revealResults.current = true;
+      setFiltersOpen(false);
+    }
     setRangeError(false);
     setEditedFilters(null);
   }
@@ -253,11 +269,9 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
           <SlidersHorizontal size={16} aria-hidden="true" />{filtersOpen ? t("list.hideFilters") : t("list.showFilters")}
           {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-on-action">{format.number(Object.keys(appliedFilters).length)}</span> : null}
         </Button>
-        {(resultCount !== null || appliedFilters.category) ? (
-          <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
-            {resultCount !== null && t("list.resultCount", { count: resultCount })}
-          </p>
-        ) : null}
+        <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
+          {!isLoadingProducts && !error && resultCount !== null && t("list.resultCount", { count: resultCount })}
+        </p>
         <div className="ms-auto flex items-center gap-3">
           <label htmlFor="catalog-sort" className="sr-only sm:not-sr-only sm:whitespace-nowrap sm:text-sm sm:text-muted">{t("list.sortBy")}</label>
           <Select id="catalog-sort" name="ordering" form="catalog-filters" value={draftFilters.ordering} onChange={handleSortChange} className="w-44 rounded-full bg-surface sm:w-52">
@@ -303,8 +317,9 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
               />
             </label>
 
-            <div className="space-y-5 border-t border-line pt-5">
+            <div ref={filterPanel} className="space-y-5 border-t border-line pt-5">
               <ProductReferenceFields
+                panel={filterPanel}
                 category={draftFilters.category}
                 brand={draftFilters.brand}
                 onChange={handleFilterChange}
@@ -403,7 +418,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
           </form>
         </aside>
 
-        <section aria-label={t("list.results.label")} className="min-w-0">
+        <section ref={results} tabIndex={-1} aria-label={t("list.results.label")} className="min-w-0 scroll-mt-40">
 
           {isLoadingProducts ? (
             <div role="status">
