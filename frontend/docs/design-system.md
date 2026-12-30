@@ -52,7 +52,8 @@ Numbers in tables and stats use tabular figures (`data-numeric` or any `table`).
 - `Price`, `Rating`, `formatAmount`, `discountPercent` — amounts are shown as plain numbers because catalog endpoints return no currency; currencies appear only where the API supplies them (payments, finance).
 - `Pagination` — server-paginated list footer: polite summary plus previous/next buttons whose text is caller-provided, so each list keeps a specific accessible name (`Next audit actions`, `Previous returns`).
 - `DetailList`, `TableFrame`, `Timeline`, `MetricInline` (`data-display.tsx`) — description lists for facts (empty values render an em dash), a card-framed horizontally scrolling table, a vertical event history with tone dots, and a compact metric strip.
-- `SegmentedNav` — in-page section switcher (buttons or links) with `aria-current="page"`; scrolls horizontally on narrow screens.
+- Use [TableScroll](../src/components/ui/table-scroll.tsx) around a wide native table. Pass its translated title as `label`. `TableFrame` accepts the same label and adds the card. Only an overflowing table adds a keyboard stop and a localized hint. Keep the table, caption and column headers intact.
+- `SegmentedNav` uses `aria-current="page"`. It reveals the active link inside the horizontal scroller without moving keyboard focus or the document. Account and workspace navigation follow the same rule.
 - `ConfirmDialog`, `dialogOverlayClass`, `dialogPanelClass` — confirmation built on `AccessibleDialog`; bottom sheet on phones, centred on larger screens. With `reasonLabel` + `reasonMinLength` the confirm action stays disabled until a reason is long enough.
 
 Legacy markup uses the CSS recipes `.mb-control`, `.mb-select`, `.mb-btn` (`-primary`, `-secondary`, `-danger`, `-success`, `-sm`), `.mb-card`, `.mb-eyebrow`, `.mb-table`, `.mb-skeleton`, `.mb-container`. New code should prefer the React components.
@@ -65,7 +66,7 @@ Legacy markup uses the CSS recipes `.mb-control`, `.mb-select`, `.mb-btn` (`-pri
 - `GlobalBanner` is the first element of every page that shows announcements.
 - `ShellFrame` (inside `SiteShell`) chooses the frame from the route: customer account routes get the account sidebar (horizontal rail below `lg`); seller workspace routes and admin/warehouse routes get `WorkspaceShell` with grouped navigation from `workspace-nav.ts`. Chrome is only shown to identities whose role matches; route guards and the API still make every access decision.
 - Inside frames, the frame owns spacing; legacy page `<main>` padding is neutralised in CSS.
-- Wide tables scroll inside their own container; on small screens they keep a 42rem minimum rather than crushing columns.
+- Wide tables scroll inside their own container. Use the minimum width the columns need. Check the first and last actions in both directions.
 - Workspaces use a quiet utility footer; the storefront uses the full ink footer.
 
 ## Operational screen patterns
@@ -84,10 +85,12 @@ The deep workspace screens (super admin, CMS, support, notifications, seller pro
 
 - Visible 2px ember focus outline on every interactive element; skip link to `#main-content`.
 - `HeaderPreferences` groups the globe and English language name with the appearance icon from `sm` upward. Below `sm` the group is in the mobile menu. Native selects retain keyboard behavior and localized labels. Sun, Moon and Monitor represent Light, Dark and System.
-- Mobile header menu is an inline disclosure (Escape closes and restores focus). Catalog filters collapse behind a disclosure below `lg`; sorting applies immediately; applied filters appear as removable chips.
+- Escape closes the mobile header menu and restores focus. Below `lg`, the catalog waits for the filter panel before fetching reference options. Successful filter submission on phones returns focus to results. Invalid prices keep existing results and link both inputs to the error. Sorting still applies immediately for valid ranges.
+- Keep featured products eager. The two lower home sections reserve their space and request items on approach or keyboard focus. A browser without intersection observation loads both immediately. Use still product skeletons to reserve each row without repainting every frame while the visitor stays above the fold.
+- Repeated actions such as adjusting cart quantities, removing saved products and voting on reviews refer to their product or review with `aria-describedby`. Retain the localized action name.
 - Motion is limited to short transitions and image hover scale; `prefers-reduced-motion` disables them.
 - Loading, empty and error states are distinct: skeletons with `role="status"`, empty states with a next action, errors with recovery actions.
-- A waiting page keeps the places of the loaded one: navigation, heading and main blocks. When the session or the data arrives, the cumulative layout shift stays at 0.1 or less. The waiting frame depends on the route only and names no role, link or person. Write each placeholder as its own component: React then replaces its elements instead of moving them into the loaded page.
+- A waiting page keeps the places of the loaded one: navigation, heading and main blocks. When the session or the data arrives, target cumulative layout shift of 0.1 or less. The waiting frame depends on the route only and names no role, link or person. Write each placeholder as its own component: React then replaces its elements instead of moving them into the loaded page.
 - Placeholders that wait for the session stand still (`<Skeleton still />`). The browser paints them before it has started the page, and their moving shine delayed the session check. Placeholders that wait for the page's own data keep the shine.
 - Native selects, dates and scrollbars follow the resolved document color scheme.
 

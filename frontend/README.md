@@ -196,6 +196,10 @@ Root Compose connects both applications. To point a separately running client at
 
 All endpoint paths the client uses are collected in [`src/lib/api/endpoints.ts`](src/lib/api/endpoints.ts) and in each feature's `api.ts`.
 
+## Frontend validation evidence
+
+See the [December 2026 frontend review](docs/frontend-validation-2026-12.md) for before-and-after screenshots, mobile and desktop profiles, locale coverage, test results and outstanding release checks. Its measurements use isolated synthetic data.
+
 ## Testing and quality checks
 
 ```bash
