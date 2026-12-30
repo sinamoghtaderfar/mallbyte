@@ -27,6 +27,8 @@
     "unitPrice": "هر عدد {price}",
     "lowStock": "فقط {count} عدد موجود است",
     "quantity": "تعداد {quantity}",
+    "increase": "افزایش تعداد {name}",
+    "decrease": "کاهش تعداد {name}",
     "remove": "حذف"
   },
   "summary": {

@@ -1,0 +1,28 @@
+{
+"One product with several pictures": [
+{"version": "main", "case": "1 x photo-16mp.webp", "status": 201, "request_mb": 0.8, "seconds": 0.21, "cpu_s": 0.13, "peak_mib_before": 160, "peak_mib": 168, "pictures_stored": 1},
+{"version": "main", "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 0.29, "cpu_s": 0.22, "peak_mib_before": 160, "peak_mib": 193, "pictures_stored": 12},
+{"version": "main", "case": "12 x photo-6mp.jpg", "status": 201, "request_mb": 9.7, "seconds": 0.24, "cpu_s": 0.18, "peak_mib_before": 160, "peak_mib": 182, "pictures_stored": 12},
+{"version": "#38", "case": "1 x photo-16mp.webp", "status": 201, "request_mb": 0.8, "seconds": 2.32, "cpu_s": 2.21, "peak_mib_before": 161, "peak_mib": 438, "pictures_stored": 1},
+{"version": "#38", "case": "2 x photo-16mp.webp", "status": 201, "request_mb": 1.7, "seconds": 3.73, "cpu_s": 3.67, "peak_mib_before": 160, "peak_mib": 600, "pictures_stored": 2},
+{"version": "#38", "case": "4 x photo-16mp.webp", "status": 201, "request_mb": 3.4, "seconds": 7.32, "cpu_s": 7.2, "peak_mib_before": 160, "peak_mib": 852, "pictures_stored": 4},
+{"version": "#38", "case": "8 x photo-16mp.webp", "status": 201, "request_mb": 6.7, "seconds": 15.53, "cpu_s": 15.26, "peak_mib_before": 161, "peak_mib": 1356, "pictures_stored": 8},
+{"version": "#38", "case": "12 x photo-16mp.webp", "stopped_at_mib": 1536},
+{"version": "#38", "case": "1 x photo-16mp.jpg", "status": 201, "request_mb": 1.6, "seconds": 0.51, "cpu_s": 0.44, "peak_mib_before": 162, "peak_mib": 292, "pictures_stored": 1},
+{"version": "#38", "case": "3 x photo-16mp.jpg", "status": 201, "request_mb": 4.9, "seconds": 1.07, "cpu_s": 1.02, "peak_mib_before": 161, "peak_mib": 302, "pictures_stored": 3},
+{"version": "#38", "case": "1 x photo-6mp.jpg", "status": 201, "request_mb": 0.8, "seconds": 0.38, "cpu_s": 0.29, "peak_mib_before": 161, "peak_mib": 211, "pictures_stored": 1},
+{"version": "#38", "case": "12 x photo-6mp.jpg", "status": 201, "request_mb": 9.7, "seconds": 1.52, "cpu_s": 1.46, "peak_mib_before": 161, "peak_mib": 247, "pictures_stored": 12},
+{"version": "#38 with the WebP decoder released, prototype", "case": "1 x photo-16mp.webp", "status": 201, "request_mb": 0.8, "seconds": 1.83, "cpu_s": 1.77, "peak_mib_before": 161, "peak_mib": 412, "pictures_stored": 1},
+{"version": "#38 with the WebP decoder released, prototype", "case": "4 x photo-16mp.webp", "status": 201, "request_mb": 3.4, "seconds": 8.67, "cpu_s": 8.17, "peak_mib_before": 161, "peak_mib": 420, "pictures_stored": 4},
+{"version": "#38 with the WebP decoder released, prototype", "case": "12 x photo-16mp.webp", "status": 201, "request_mb": 10.1, "seconds": 25.17, "cpu_s": 24.23, "peak_mib_before": 161, "peak_mib": 448, "pictures_stored": 12}
+],
+"Product import": [
+{"case": "import of 100 rows", "status": 201, "seconds": 3.77, "cpu_s": 2.84, "peak_mib_before": 160, "peak_mib": 164, "products_created": 100},
+{"case": "import of 1000 rows", "status": 201, "seconds": 36.62, "cpu_s": 27.64, "peak_mib_before": 160, "peak_mib": 166, "products_created": 1000}
+],
+"Memory that a checked picture keeps": [
+{"sample": "photo-16mp.webp", "decoder": "kept, as in #38", "mib_at_start_and_after_each_picture": [94, 220, 342, 469, 591]},
+{"sample": "photo-16mp.webp", "decoder": "released after the check", "mib_at_start_and_after_each_picture": [94, 98, 100, 101, 103]},
+{"sample": "photo-16mp.jpg", "decoder": "kept, as in #38", "mib_at_start_and_after_each_picture": [93, 95, 98, 100, 102]}
+]
+}

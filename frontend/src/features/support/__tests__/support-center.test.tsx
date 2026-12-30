@@ -289,6 +289,9 @@ await userEvent.click(ticketButton);
 
     expect(await screen.findByText("Conversation")).toBeInTheDocument();
     expect(screen.queryByLabelText("Assign ticket")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Payment issue/i })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Close panel" }));
+    expect(ticketButton).toHaveFocus();
   });
 
   it("loads assignable agents for support managers", async () => {

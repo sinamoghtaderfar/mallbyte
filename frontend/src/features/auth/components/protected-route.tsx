@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useEffect } from "react";
 
+import { PagePlaceholder } from "@/components/ui/states";
+
 import { useAuthStore } from "../auth-store";
 
 type ProtectedRouteProps = {
@@ -28,11 +30,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   }, [router, shouldRedirect]);
 
   if (shouldWait) {
-    return (
-      <div className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <p className="text-sm text-slate-500">{t("checkingSession")}</p>
-      </div>
-    );
+    return <PagePlaceholder label={t("checkingSession")} />;
   }
 
   if (shouldRedirect) {

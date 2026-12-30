@@ -22,5 +22,5 @@ export default async function WorkflowPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const t = await getTranslations({ locale, namespace: "observability" });
-  return <WorkflowRoute><div className="bg-slate-50 px-6 pt-5"><div className="mx-auto max-w-7xl"><Link href="/admin/observability" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:underline"><ArrowLeft size={16} aria-hidden="true"/> {t("workflows.back")}</Link></div></div><WorkflowWorkbench/></WorkflowRoute>;
+  return <WorkflowRoute><nav aria-label={t("workflows.back")} className="bg-slate-50 px-6 pt-5"><div className="mx-auto max-w-7xl"><Link href="/admin/observability" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:underline"><ArrowLeft size={16} aria-hidden="true"/> {t("workflows.back")}</Link></div></nav><WorkflowWorkbench/></WorkflowRoute>;
 }

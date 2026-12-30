@@ -1,10 +1,11 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import F
+from django.db.models import Count, F, Q, Sum
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.common.list_filters import StableOrderingFilter
 from apps.inventory.models import (
     Stock,
     StockMovement,
@@ -54,7 +55,7 @@ class WarehouseViewSet(
     ]
     filter_backends = [
         filters.SearchFilter,
-        filters.OrderingFilter,
+        StableOrderingFilter,
     ]
     search_fields = [
         "name",
@@ -121,9 +122,7 @@ class WarehouseViewSet(
         List active warehouses only.
         """
 
-        warehouses = self.get_queryset().filter(
-            is_active=True,
-        )
+        warehouses = self.filter_queryset(self.get_queryset().filter(is_active=True))
 
         page = self.paginate_queryset(warehouses)
 
@@ -180,7 +179,7 @@ class StockViewSet(
 
     filter_backends = [
         filters.SearchFilter,
-        filters.OrderingFilter,
+        StableOrderingFilter,
     ]
 
     search_fields = [
@@ -230,10 +229,24 @@ class StockViewSet(
                 quantity__lte=(F("low_stock_threshold") + F("reserved_quantity"))
             )
 
+        if self.action == "list" and self.request.query_params.get("available") == "1":
+            queryset = queryset.filter(quantity__gt=F("reserved_quantity"))
+
         if in_stock in ["true", "1", "yes"]:
             queryset = queryset.filter(quantity__gt=0)
 
         return queryset
+
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        if self.action == "list" and self.request.query_params.get("summary") == "1":
+            # Same inventory permission, all warehouses, independent of UI filters.
+            totals = super().get_queryset().aggregate(
+                records=Count("pk"), total=Sum("quantity", default=0), reserved=Sum("reserved_quantity", default=0),
+                low=Count("pk", filter=Q(quantity__lte=F("reserved_quantity") + F("low_stock_threshold"))),
+            )
+            response.data["summary"] = {**totals, "available": totals["total"] - totals["reserved"]}
+        return response
 
     def perform_create(self, serializer):
         serializer.save(updated_by=self.request.user)
@@ -305,7 +318,7 @@ class StockMovementViewSet(
 
     filter_backends = [
         filters.SearchFilter,
-        filters.OrderingFilter,
+        StableOrderingFilter,
     ]
 
     search_fields = [
@@ -444,7 +457,7 @@ class StockTransferViewSet(
 
     filter_backends = [
         filters.SearchFilter,
-        filters.OrderingFilter,
+        StableOrderingFilter,
     ]
 
     search_fields = [
@@ -455,6 +468,7 @@ class StockTransferViewSet(
         "to_warehouse__name",
         "to_warehouse__code",
         "tracking_number",
+        "requested_by__full_name", "approved_by__full_name", "shipped_by__full_name", "received_by__full_name",
         "reason",
     ]
 

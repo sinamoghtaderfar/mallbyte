@@ -38,7 +38,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
   return (
     <article className="group relative min-w-0">
-      <Link href={`/products/${product.id}`} className="block rounded-2xl focus-visible:outline-offset-4">
+      <Link prefetch={false} href={`/products/${product.id}`} className="block rounded-2xl focus-visible:outline-offset-4">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sunken ring-1 ring-inset ring-black/[0.04]">
           {imageUrl ? (
             <ResponsiveImage variants={product.main_image_variants} sizes="(max-width: 639px) 48vw, (max-width: 1023px) 32vw, 300px"
@@ -89,7 +89,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             {product.name}
           </h2>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-            <Price value={price} compare={product.compare_price} />
+            <Price showDiscount={false} value={price} compare={product.compare_price} />
             <p className={`text-xs font-medium ${stock.tone}`}>{stock.text}</p>
           </div>
         </div>

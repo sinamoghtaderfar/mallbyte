@@ -27,6 +27,8 @@
     "unitPrice": "Adet fiyatı {price}",
     "lowStock": "Yalnızca {count} adet kaldı",
     "quantity": "Adet {quantity}",
+    "increase": "{name} miktarını artır",
+    "decrease": "{name} miktarını azalt",
     "remove": "Kaldır"
   },
   "summary": {
