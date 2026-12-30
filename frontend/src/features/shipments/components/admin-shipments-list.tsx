@@ -169,7 +169,7 @@ export function AdminShipmentsList() {
         <div className="grid gap-4 p-5 sm:p-6">
           <CardHeader title={t("shipments.eligible.title")}
             description={t("shipments.eligible.description")}
-            action={<label className="flex items-center gap-2 text-sm">
+            action={<label className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
               <span className="font-medium text-foreground">{t("shipments.eligible.carrier")}</span>
               <select value={carrier} onChange={(event) => setCarrier(event.target.value as ShipmentCarrier)} className="mb-control mb-select w-40">
                 {SHIPMENT_CARRIERS.map((value) => <option key={value} value={value}>{shipmentLabels.carrier(value)}</option>)}

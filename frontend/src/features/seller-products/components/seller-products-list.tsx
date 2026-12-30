@@ -73,18 +73,19 @@ export function SellerProductsList() {
   }, [page, retry]);
 
   const pages = Math.max(1, Math.ceil(pagination.count / PAGE_SIZE));
-  const pager = (
+  const summary = t("list.summary", { count: pagination.count, page: format.number(page), pages: format.number(pages) });
+  const pager = page > 1 || pagination.next ? (
     <nav aria-label={t("list.pagesLabel")} className="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-700">
-      <span>{t("list.summary", { count: pagination.count, page: format.number(page), pages: format.number(pages) })}</span>
+      <span>{summary}</span>
       <button type="button" disabled={page <= 1} onClick={() => changePage(page - 1)} className="mb-btn mb-btn-secondary mb-btn-sm">{t("list.previous")}</button>
       <button type="button" disabled={isLoading || Boolean(error) || !pagination.next} onClick={() => changePage(page + 1)} className="mb-btn mb-btn-secondary mb-btn-sm">{t("list.next")}</button>
     </nav>
-  );
+  ) : pagination.count > 0 ? <p className="mt-6 text-sm text-muted">{summary}</p> : null;
 
   if (isLoading) {
     return (
-      <div className="mb-card p-5 sm:p-6 sm:p-8 shadow-sm">
-        <p className="text-sm text-muted">{t("list.loading")}</p>
+      <div className="mb-card p-5 sm:p-6 shadow-sm" aria-busy="true">
+        <p role="status" className="text-sm text-muted">{t("list.loading")}</p>
         {pager}
       </div>
     );

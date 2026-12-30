@@ -65,7 +65,7 @@ export function ReturnRequestForm() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState("");
 
   const selectedItems = useMemo(() => {
@@ -87,7 +87,7 @@ export function ReturnRequestForm() {
     async function loadOrder() {
       try {
         setIsLoading(true);
-        setError("");
+        setError(null);
 
         const data = await getOrder(params.id, controller.signal);
         if (!isMounted) return;
@@ -197,10 +197,11 @@ export function ReturnRequestForm() {
     );
   }
 
-  if (error) {
+  // An unavailable summary can reject without a message. Keep the retry path visible.
+  if (error !== null) {
     return (
       <section className="grid max-w-2xl gap-4">
-        <h1>{t("title")}</h1>
+        <PageHeader title={t("title")} />
         <Notice tone="danger" title={t("loadError")}>{error}</Notice>
         <div className="flex flex-wrap gap-3">
           <Button onClick={() => setAttempt((value) => value + 1)}>{actions("retry")}</Button>
@@ -219,7 +220,7 @@ export function ReturnRequestForm() {
   if (!Object.values(items).some((item) => item.maxQuantity > 0)) {
     return (
       <section className="grid max-w-2xl gap-4">
-        <h1>{t("notReturnableTitle")}</h1>
+        <PageHeader title={t("notReturnableTitle")} />
         <Notice tone="warning">{t("notReturnableDescription")}</Notice>
         <div><Link href={`/orders/${order.id}`} className={buttonStyles({ variant: "secondary" })}>{t("backToOrder")}</Link></div>
       </section>

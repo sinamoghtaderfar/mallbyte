@@ -113,8 +113,8 @@ export default function AdminOrdersPage() {
                 {data.results.map((order) => (
                   <tr key={order.id}>
                     <td className="font-mono text-[0.8125rem] font-semibold text-foreground"><Ltr>{order.order_number}</Ltr></td>
-                    <td><StatusBadge status={order.status} label={labels.status(order.status)} /></td>
-                    <td><StatusBadge status={order.payment_status} label={labels.paymentStatus(order.payment_status)} /></td>
+                    <td><StatusBadge className="whitespace-nowrap" status={order.status} label={labels.status(order.status)} /></td>
+                    <td><StatusBadge className="whitespace-nowrap" status={order.payment_status} label={labels.paymentStatus(order.payment_status)} /></td>
                     <td className="text-end font-medium text-foreground">{format.amount(order.total_amount)}</td>
                     <td className="whitespace-nowrap text-muted">{format.date(order.created_at)}</td>
                     <td className="text-end">

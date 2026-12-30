@@ -252,7 +252,7 @@ export function ObservabilityDashboard() {
 
     <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-4 py-3 text-sm ${healthy?"border-success-line bg-success-soft/70 text-success":"border-warning-line bg-warning-soft/70 text-warning"}`}>
       <span className="flex items-center gap-2 font-medium"><span aria-hidden="true" className={`size-2 rounded-full ${healthy?"bg-emerald-500":"bg-amber-500"}`}/>{health?.is_stale?t("dashboard.staleSnapshot"):health?.status?valueLabel("health",health.status):t("dashboard.unknownHealth")}</span>
-      <span className="text-xs opacity-80">{t("dashboard.snapshotAt",{time:dateLabel(format,health?.created_at)})}</span>
+      <span className="text-xs">{t("dashboard.snapshotAt",{time:dateLabel(format,health?.created_at)})}</span>
     </div>
 
     <SegmentedNav label={t("dashboard.sectionsLabel")} value={tab} onChange={openTab}
