@@ -49,6 +49,10 @@ def catalog_translations_prefetch(prefix=""):
 
 
 def catalog_queryset(queryset):
+    return with_catalog_data(queryset.order_by("-created_at", "-pk"))
+
+
+def with_catalog_data(queryset):
     return queryset.select_related("brand", "category").prefetch_related(
         product_images_prefetch(), *catalog_translations_prefetch(),
     ).annotate(
@@ -61,4 +65,4 @@ def catalog_queryset(queryset):
             ),
             Value(0), output_field=IntegerField(),
         ),
-    ).order_by("-created_at", "-pk")
+    )

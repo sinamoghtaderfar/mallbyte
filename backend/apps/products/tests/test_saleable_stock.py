@@ -92,3 +92,24 @@ class SaleableStockTests(APITestCase):
         self.assertTrue(all(row["available_stock"] == 7 for row in data))
         # +3 at most: published product, brand and category translations (one query each).
         self.assertLessEqual(len(queries), 5)
+
+    def test_selects_page_before_summing_stock_and_preserves_filter_and_order(self):
+        older = self.product("first", active=(8, 3), inactive=(15, 2))
+        newer = self.product("second", active=(7, 4))
+        unavailable = self.product("reserved", active=(9, 9), inactive=(20, 0))
+        Product.objects.filter(pk=newer.pk).update(created_at=older.created_at)
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(reverse("product-list"), {"in_stock": "true", "page_size": 1, "page": 2})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 2)
+        row, = response.data["results"]
+        self.assertEqual((row["id"], row["stock"], row["reserved_stock"], row["available_stock"]), (older.pk, 23, 5, 5))
+        counts = [q["sql"] for q in queries if "COUNT(" in q["sql"]]
+        self.assertEqual(len(counts), 1)
+        self.assertIn("EXISTS", counts[0])
+        self.assertNotIn("GROUP BY", counts[0])
+        sums = [q["sql"] for q in queries if "SUM(" in q["sql"]]
+        self.assertEqual(len(sums), 1)
+        self.assertIn("LIMIT 1 OFFSET 1", sums[0])
+        other = self.client.get(reverse("product-list"), {"in_stock": "false"})
+        self.assertEqual([p["id"] for p in other.data["results"]], [unavailable.pk])

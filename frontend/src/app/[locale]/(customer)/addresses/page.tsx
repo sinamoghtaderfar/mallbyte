@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { SiteShell } from "@/components/layout/site-shell";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { AddressManager } from "@/features/addresses/components/address-manager";
 import { routing } from "@/i18n/routing";
@@ -19,14 +18,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default function AddressesPage() {
   return (
-    <SiteShell>
-      <main className="px-4 py-12">
-        <div className="mx-auto w-full max-w-6xl">
-          <ProtectedRoute>
-            <AddressManager />
-          </ProtectedRoute>
-        </div>
-      </main>
-    </SiteShell>
+    <main className="px-4 py-12">
+      <div className="mx-auto w-full max-w-6xl">
+        <ProtectedRoute>
+          <AddressManager />
+        </ProtectedRoute>
+      </div>
+    </main>
   );
 }

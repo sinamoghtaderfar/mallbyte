@@ -95,6 +95,10 @@ msgid "Paid"
 msgstr "پرداخت‌شده"
 
 #: apps/orders/models.py
+msgid "Payment requires reconciliation."
+msgstr "پرداخت نیاز به مغایرت‌گیری دارد."
+
+#: apps/orders/models.py
 msgid "Pending Payment"
 msgstr "در انتظار پرداخت"
 

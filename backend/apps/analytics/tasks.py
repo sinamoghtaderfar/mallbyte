@@ -1,11 +1,10 @@
-import csv
-import io
 import logging
 from datetime import timedelta
 from functools import partial
+from tempfile import TemporaryFile
 
 from celery import shared_task
-from django.core.files.base import ContentFile
+from django.core.files import File
 from django.db import OperationalError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -16,9 +15,13 @@ from apps.analytics.models import (
     AnalyticsReportType,
 )
 from apps.analytics.services import build_csv_export_data
-from apps.common.exports import safe_spreadsheet_value
+from apps.common.exports import csv_lines
 
 logger = logging.getLogger(__name__)
+
+# A report that is still "processing" when its claim expires has lost its worker, to the time limit or to the memory limit.
+MAX_REPORT_ATTEMPTS = 3
+INTERRUPTED_PREFIX = "WorkerInterrupted:"
 
 
 @shared_task(name="apps.analytics.tasks.analytics_ping")
@@ -37,6 +40,19 @@ def generate_analytics_report(self, generated_report_id):
                            and report.started_at > timezone.now() - timedelta(minutes=35))
             if report.status == report.StatusChoices.SUCCESS or fresh_claim:
                 return {"report_id": str(report.id), "status": report.status, "rows_count": report.rows_count}
+            # Celery can retry even a failed lookup. Only the task that owned
+            # a failed generation may use its remaining retries past the limit.
+            retrying_claim = (
+                self.request.retries
+                and report.status == report.StatusChoices.FAILED
+                and report.task_id == self.request.id
+                and not report.error_message.startswith(INTERRUPTED_PREFIX)
+            )
+            if report.attempts >= MAX_REPORT_ATTEMPTS and not retrying_claim:
+                if report.status == report.StatusChoices.PROCESSING:
+                    report.mark_failed(f"{INTERRUPTED_PREFIX} report generation failed after {report.attempts} attempts.")
+                    logger.error("Analytics report %s given up after %s attempts.", report.pk, report.attempts)
+                return {"report_id": str(report.id), "status": report.status, "rows_count": report.rows_count}
             report.mark_processing(task_id=self.request.id)
             claim_started_at = report.started_at
         export_data = build_csv_export_data(
@@ -50,26 +66,22 @@ def generate_analytics_report(self, generated_report_id):
         rows = export_data.get("rows", [])
         filename = export_data.get("filename") or build_report_filename(report)
 
-        csv_buffer = io.StringIO()
-        writer = csv.writer(csv_buffer)
+        # The complete file is staged first, without a name, so that it disappears with a failed task.
+        with TemporaryFile() as staged:
+            rows_count = -1  # The first line holds the headers.
+            for line in csv_lines(headers, rows):
+                staged.write(line.encode("utf-8"))
+                rows_count += 1
 
-        writer.writerow(headers)
-
-        for row in rows:
-            writer.writerow([safe_spreadsheet_value(value) for value in row])
-
-        csv_content = csv_buffer.getvalue()
-        file_content = ContentFile(csv_content.encode("utf-8"))
-
-        with transaction.atomic():
-            current = AnalyticsGeneratedReport.objects.select_for_update().get(pk=report.pk)
-            # A worker recovered after the lease expired owns a new started_at.
-            # The superseded worker must never publish a file or overwrite it.
-            if current.status != current.StatusChoices.PROCESSING or current.started_at != claim_started_at:
-                return {"report_id": str(current.id), "status": current.status, "rows_count": current.rows_count}
-            current.file.save(filename, file_content, save=False)
-            current.mark_success(file=current.file.name, filename=filename, rows_count=len(rows))
-            report = current
+            with transaction.atomic():
+                current = AnalyticsGeneratedReport.objects.select_for_update().get(pk=report.pk)
+                # A worker recovered after the lease expired owns a new started_at.
+                # The superseded worker must never publish a file or overwrite it.
+                if current.status != current.StatusChoices.PROCESSING or current.started_at != claim_started_at:
+                    return {"report_id": str(current.id), "status": current.status, "rows_count": current.rows_count}
+                current.file.save(filename, File(staged), save=False)
+                current.mark_success(file=current.file.name, filename=filename, rows_count=rows_count)
+                report = current
 
         return {
             "report_id": str(report.id),

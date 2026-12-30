@@ -7,7 +7,6 @@ from rest_framework.test import APIClient, APITestCase
 from apps.accounts.tests.test_accounts import AccountsTestMixin
 from apps.accounts.utils import generate_email_verification_token
 
-
 EMAIL_TEST_SETTINGS = {
     "EMAIL_BACKEND": "django.core.mail.backends.locmem.EmailBackend",
     "DEFAULT_FROM_EMAIL": "MallByte <no-reply@mallbyte.test>",

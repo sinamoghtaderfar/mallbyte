@@ -10,7 +10,7 @@ import { mayOpenWorkspace } from "@/features/auth/roles";
 import { ADMIN_NAV } from "@/components/layout/workspace-nav";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { getAdminPendingSellers } from "@/features/admin-sellers/api";
-import { getAdminInsights } from "@/features/insights/api";
+import { getAdminDashboard } from "@/features/insights/api";
 import { getAdminReturns } from "@/features/returns/admin-api";
 import { useFormat } from "@/i18n/use-format";
 
@@ -61,7 +61,7 @@ export function ControlCenter() {
       (value: number) => { if (active) set({ value, state: "ready" }); },
       () => { if (active) set({ value: null, state: "unavailable" }); },
     ] as const;
-    if (showAnalytics) void getAdminInsights("month").then((r) => r.dashboard.orders.total_orders).then(...settle(setOrders));
+    if (showAnalytics) void getAdminDashboard("month", () => active).then((r) => r.orders.total_orders).then(...settle(setOrders));
     if (showSellers) void getAdminPendingSellers(1, controller.signal).then((r) => r.count).then(...settle(setPendingSellers));
     if (showReturns) void getAdminReturns(1, controller.signal).then((r) => r.count).then(...settle(setReturns));
     return () => { active = false; controller.abort(); };

@@ -6,6 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import MockAdapter from "axios-mock-adapter";
 import {
   afterEach,
   beforeEach,
@@ -23,13 +24,16 @@ import {
 } from "@/features/notifications/api";
 import { useNotificationStore } from "@/features/notifications/notification-store";
 import type { Notification } from "@/features/notifications/types";
+import { apiClient } from "@/lib/api/client";
 import { invalidateSession } from "@/lib/auth/session-storage";
 
 import { NotificationBell } from "../components/notification-bell";
 
 const pushMock = vi.fn();
+const navigation = vi.hoisted(() => ({ pathname: "/orders" }));
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => navigation.pathname,
   useRouter: () => ({
     push: pushMock,
   }),
@@ -82,6 +86,7 @@ describe("NotificationBell", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     pushMock.mockReset();
+    navigation.pathname = "/orders";
 
     useNotificationStore.getState().reset();
 
@@ -134,6 +139,58 @@ describe("NotificationBell", () => {
       1,
       6,
     );
+  });
+
+  it("closes its panel when another page opens, and does not ask for the count again", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<NotificationBell />);
+    await user.click(screen.getByRole("button", { name: "Notifications" }));
+    expect(await screen.findByText("Shipment shipped")).toBeInTheDocument();
+    mockedGetUnreadCount.mockClear();
+
+    navigation.pathname = "/profile";
+    rerender(<NotificationBell />);
+    expect(screen.queryByText("Shipment shipped")).not.toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+    expect(mockedGetUnreadCount).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["reads", { method: "get", status: 200 }, 0],
+    ["changes something", { method: "post", status: 201 }, 1],
+    ["sends a change whose answer is lost", { method: "post", status: 504 }, 1],
+  ] as const)("asks for the count with the next page after this tab %s", async (_action, { method, status }, requests) => {
+    const { rerender } = render(<NotificationBell />);
+    const open = (pathname: string) => { navigation.pathname = pathname; rerender(<NotificationBell />); };
+    expect(await screen.findByText("2")).toBeInTheDocument();
+    mockedGetUnreadCount.mockClear();
+    mockedGetUnreadCount.mockResolvedValue(3);
+
+    // An order, a payment or a return creates a notification for the person who made it.
+    const api = new MockAdapter(apiClient);
+    api.onAny("/api/orders/orders/checkout/").reply(status, {});
+    await apiClient.request({ method, url: "/api/orders/orders/checkout/" }).catch(() => undefined);
+    api.restore();
+    open("/orders/20");
+    expect(await screen.findByText(requests ? "3" : "2")).toBeInTheDocument();
+    open("/profile");
+    open("/orders");
+    expect(mockedGetUnreadCount).toHaveBeenCalledTimes(requests);
+  });
+
+  it("does not follow a notification after another page has opened", async () => {
+    const user = userEvent.setup();
+    let marked!: () => void;
+    mockedMarkRead.mockImplementation(() => new Promise((resolve) => { marked = () => resolve(makeNotification({ is_read: true })); }));
+    const { rerender } = render(<NotificationBell />);
+    await user.click(screen.getByRole("button", { name: "Notifications" }));
+    await user.click(await screen.findByText("Shipment shipped"));
+
+    navigation.pathname = "/profile";
+    rerender(<NotificationBell />);
+    await act(async () => marked());
+    expect(mockedMarkRead).toHaveBeenCalledTimes(1);
+    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it("refreshes unread count while polling when the tab is visible", async () => {

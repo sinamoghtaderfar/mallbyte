@@ -1,9 +1,12 @@
+import { page } from "@/test/page";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createStockTransfer,
+  getStocks,
+  getWarehouses,
   type StockListItem,
   type StockTransferDetail,
   type WarehouseListItem,
@@ -18,6 +21,8 @@ vi.mock("@/features/inventory/api", async () => {
   return {
     ...actual,
     createStockTransfer: vi.fn(),
+    getStocks: vi.fn(),
+    getWarehouses: vi.fn(),
   };
 });
 
@@ -110,6 +115,8 @@ function makeTransfer(): StockTransferDetail {
 describe("StockTransferModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getStocks).mockResolvedValue(page(stocks));
+    vi.mocked(getWarehouses).mockResolvedValue(page(warehouses));
   });
 
   it("creates a valid transfer", async () => {
@@ -120,13 +127,12 @@ describe("StockTransferModal", () => {
 
     render(
       <StockTransferModal
-        stocks={stocks}
-        warehouses={warehouses}
         onClose={vi.fn()}
         onCreated={onCreated}
       />,
     );
 
+    await screen.findAllByRole("option", {name: /Main Warehouse/i});
     await user.selectOptions(
       screen.getByRole("combobox", {
         name: /source warehouse/i,
@@ -134,6 +140,7 @@ describe("StockTransferModal", () => {
       "1",
     );
 
+    await screen.findByRole("option", {name: /Mechanical Keyboard/i});
     await user.selectOptions(
       screen.getByRole("combobox", {
         name: /^product$/i,
@@ -188,13 +195,12 @@ describe("StockTransferModal", () => {
 
     render(
       <StockTransferModal
-        stocks={stocks}
-        warehouses={warehouses}
         onClose={vi.fn()}
         onCreated={vi.fn()}
       />,
     );
 
+    await screen.findAllByRole("option", {name: /Main Warehouse/i});
     await user.selectOptions(
       screen.getByRole("combobox", {
         name: /source warehouse/i,
@@ -218,13 +224,12 @@ describe("StockTransferModal", () => {
 
     render(
       <StockTransferModal
-        stocks={stocks}
-        warehouses={warehouses}
         onClose={vi.fn()}
         onCreated={vi.fn()}
       />,
     );
 
+    await screen.findAllByRole("option", {name: /Main Warehouse/i});
     await user.selectOptions(
       screen.getByRole("combobox", {
         name: /source warehouse/i,
@@ -232,6 +237,7 @@ describe("StockTransferModal", () => {
       "1",
     );
 
+    await screen.findByRole("option", {name: /Mechanical Keyboard/i});
     await user.selectOptions(
       screen.getByRole("combobox", {
         name: /^product$/i,

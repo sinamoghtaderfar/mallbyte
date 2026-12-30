@@ -2,13 +2,14 @@
 
 import { Bell } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import {
   useEffect,
   useRef,
   useState,
 } from "react";
 
+import { useOpenOnPage } from "@/components/layout/use-frame-state";
 import {
   getNotificationsPage,
   markAllNotificationsRead,
@@ -25,6 +26,7 @@ export function NotificationBell() {
   const t = useTranslations("notifications.bell");
   const format = useFormat();
   const router = useRouter();
+  const pathname = usePathname();
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +38,11 @@ export function NotificationBell() {
     (state) => state.refreshUnreadCount,
   );
 
-  const [isOpen, setIsOpen] = useState(false);
+  const refreshAfterChanges = useNotificationStore(
+    (state) => state.refreshAfterChanges,
+  );
+
+  const [isOpen, setIsOpen] = useOpenOnPage();
   const pageVersion = useRef(0);
   const mounted = useRef(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -91,6 +97,12 @@ export function NotificationBell() {
   }, [refreshUnreadCount]);
 
   useEffect(() => {
+    void refreshAfterChanges();
+    // Answers that arrive after another page has opened belong to the closed panel.
+    return () => { pageVersion.current += 1; };
+  }, [pathname, refreshAfterChanges]);
+
+  useEffect(() => {
     if (!isOpen) {
       return;
     }
@@ -143,7 +155,7 @@ export function NotificationBell() {
         handleKeyDown,
       );
     };
-  }, [isOpen]);
+  }, [isOpen, setIsOpen]);
 
   async function handleToggle() {
     const nextOpen = !isOpen;

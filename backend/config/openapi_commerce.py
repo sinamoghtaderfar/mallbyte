@@ -10,6 +10,7 @@ from drf_spectacular.utils import (
     extend_schema,
     extend_schema_field,
     extend_schema_serializer,
+    extend_schema_view,
 )
 from rest_framework import serializers
 
@@ -326,6 +327,13 @@ class SchemaQuerysetExtension(OpenApiViewExtension):
 class OrderQuerysetSchema(SchemaQuerysetExtension):
     target_class = "apps.orders.views.OrderViewSet"
     model = Order
+
+    def view_replacement(self):
+        # Checkout changes only the row lock. It uses the same bearer contract.
+        return extend_schema_view(
+            list=extend_schema(parameters=[OpenApiParameter("status", OpenApiTypes.STR, enum=Order.StatusChoices.values)]),
+            checkout=extend_schema(auth=[{"jwtAuth": []}]),
+        )(super().view_replacement())
 
 
 class ProductImageQuerysetSchema(SchemaQuerysetExtension):

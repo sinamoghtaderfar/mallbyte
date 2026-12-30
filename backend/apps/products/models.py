@@ -1,12 +1,13 @@
-from apps.localization.models import original_language_field
-from apps.localization.search import SearchFold
-from apps.mediaopt.fields import MediaManifestField
-
 from django.contrib.auth import get_user_model
+from django.contrib.postgres.search import SearchVector, SearchVectorField
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models import F, Q
 from django.utils.text import slugify
+
+from apps.localization.models import original_language_field
+from apps.localization.search import SearchFold
+from apps.mediaopt.fields import MediaManifestField, public_image_field
 
 User = get_user_model()
 
@@ -26,7 +27,7 @@ class Category(models.Model):
     )
     description = models.TextField(blank=True, verbose_name="Description")
     original_language = original_language_field()
-    image = models.ImageField(upload_to='categories/', null=True, blank=True)
+    image = public_image_field(upload_to='categories/', null=True, blank=True)
     is_active = models.BooleanField(default=True)
     order = models.IntegerField(default=0, verbose_name="Display Order")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -50,8 +51,15 @@ class Brand(models.Model):
     """Product brands"""
     media_manifest = MediaManifestField(default=dict, db_default={}, editable=False)
     name = models.CharField(max_length=100, unique=True)
+    name_folded = models.GeneratedField(
+        expression=SearchFold("name"), output_field=models.TextField(), db_persist=True,
+    )
+    search_vector = models.GeneratedField(
+        expression=SearchVector(SearchFold("name"), weight="B", config="simple"),
+        output_field=SearchVectorField(), db_persist=True,
+    )
     slug = models.SlugField(unique=True)
-    logo = models.ImageField(upload_to='brands/', null=True, blank=True)
+    logo = public_image_field(upload_to='brands/', null=True, blank=True)
     description = models.TextField(blank=True)
     original_language = original_language_field()
     website = models.URLField(blank=True)
@@ -167,6 +175,19 @@ class Product(models.Model):
     meta_title = models.CharField(max_length=200, blank=True)
     meta_description = models.TextField(max_length=500, blank=True)
     original_language = original_language_field()
+    name_folded = models.GeneratedField(
+        expression=SearchFold("name"), output_field=models.TextField(), db_persist=True,
+    )
+    sku_folded = models.GeneratedField(
+        expression=SearchFold("sku"), output_field=models.TextField(), db_persist=True,
+    )
+    search_vector = models.GeneratedField(
+        expression=(
+            SearchVector(SearchFold("name"), weight="A", config="simple")
+            + SearchVector(SearchFold("sku"), weight="A", config="simple")
+        ),
+        output_field=SearchVectorField(), db_persist=True,
+    )
     # Search copy of the description, folded once on write by PostgreSQL. Searching a
     # stored column keeps index rechecks cheap; folding long text per row was not.
     description_folded = models.GeneratedField(
@@ -297,7 +318,7 @@ class ProductImage(models.Model):
         related_name='images',
         verbose_name="Product"
     )
-    image = models.ImageField(upload_to='products/', verbose_name="Image")
+    image = public_image_field(upload_to='products/', verbose_name="Image")
     alt_text = models.CharField(max_length=255, blank=True, verbose_name="Alt Text")
     is_main = models.BooleanField(default=False, verbose_name="Main Image")
     order = models.IntegerField(default=0, verbose_name="Display Order")

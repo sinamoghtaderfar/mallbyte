@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
 import { getUnreadNotificationCount } from "./api";
+import { getChangeCount } from "@/lib/api/changes";
 import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 
 type NotificationStore = {
@@ -10,10 +11,12 @@ type NotificationStore = {
   incrementUnreadCount: (amount?: number) => void;
   decrementUnreadCount: (amount?: number) => void;
   refreshUnreadCount: (force?: boolean) => Promise<void>;
+  refreshAfterChanges: () => Promise<void>;
   reset: () => void;
 };
 
 let countRevision = 0;
+let countedChanges = 0;
 let refreshId = 0;
 let pendingRefresh: {
   revision: number;
@@ -21,7 +24,7 @@ let pendingRefresh: {
   promise: Promise<void>;
 } | null = null;
 
-export const useNotificationStore = create<NotificationStore>((set) => ({
+export const useNotificationStore = create<NotificationStore>((set, get) => ({
   unreadCount: 0,
   isRefreshing: false,
   reset: () => {
@@ -53,6 +56,7 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
     if (pendingRefresh?.revision === revision && pendingRefresh.session === generation) {
       return pendingRefresh.promise;
     }
+    countedChanges = getChangeCount();
     const request = ++refreshId;
     set({ isRefreshing: true });
     const promise = (async () => {
@@ -75,5 +79,10 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
     })();
     pendingRefresh = { revision, session: generation, promise };
     return promise;
+  },
+
+  // An order, a payment or a return creates a notification for the person who made it.
+  refreshAfterChanges: async () => {
+    if (countedChanges !== getChangeCount()) await get().refreshUnreadCount(true);
   },
 }));

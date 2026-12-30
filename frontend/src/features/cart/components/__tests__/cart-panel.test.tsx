@@ -97,6 +97,9 @@ describe("CartPanel", () => {
     expect(screen.getByText("K")).toBeInTheDocument();
     expect(screen.getByText("2,100,000 each")).toBeInTheDocument();
     expect(screen.getByText("1 item in cart")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "+" })).toHaveAccessibleDescription("Increase quantity of Keyboard");
+    expect(screen.getByRole("button", { name: "-" })).toHaveAccessibleDescription("Decrease quantity of Keyboard");
+    expect(screen.getByRole("button", { name: "Remove" })).toHaveAccessibleDescription("Keyboard");
     expect(
       screen.getByRole("link", { name: /continue to checkout/i }),
     ).toHaveAttribute("href", "/checkout");

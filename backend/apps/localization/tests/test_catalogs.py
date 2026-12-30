@@ -4,10 +4,13 @@ import gettext
 import tempfile
 from pathlib import Path
 
+from django.apps import apps
+from django.conf import settings
 from django.core.management import call_command
 from django.test import SimpleTestCase
 
 from apps.localization.catalogs import catalog_paths, placeholders, read_po, render_po, sync_app
+from apps.localization.management.commands.localization_catalogs import app_directories
 
 
 class CommittedCatalogTests(SimpleTestCase):
@@ -15,6 +18,11 @@ class CommittedCatalogTests(SimpleTestCase):
         # Fails when a string was added or changed without running `manage.py localization_catalogs`
         # and translating it, or when a translation drops or invents a placeholder.
         call_command("localization_catalogs", "--check")
+
+    def test_django_loads_every_catalog(self):
+        # Django finds the folders of installed apps. A helper package needs an entry in LOCALE_PATHS.
+        loaded = {Path(config.path) / "locale" for config in apps.get_app_configs()} | set(map(Path, settings.LOCALE_PATHS))
+        self.assertEqual({app / "locale" for app in app_directories() if (app / "locale").is_dir()} - loaded, set())
 
 
 class CatalogToolTests(SimpleTestCase):

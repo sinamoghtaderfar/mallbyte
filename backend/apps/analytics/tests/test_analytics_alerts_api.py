@@ -1,13 +1,13 @@
 from decimal import Decimal
 from typing import cast
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
 from apps.accounts.models import User
 from apps.content.models import Announcement, Banner, ContentPage
+from apps.content.tests.images import image
 from apps.inventory.models import Stock, Warehouse
 from apps.orders.models import Order
 from apps.payments.models import Payment
@@ -247,11 +247,7 @@ class AnalyticsAlertsAPITests(APITestCase):
         Banner.objects.create(
             title="Draft Alerts Banner",
             subtitle="Draft banner subtitle.",
-            image=SimpleUploadedFile(
-                "draft-alerts-banner.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_HERO,
             status=Banner.StatusChoices.DRAFT,
         )

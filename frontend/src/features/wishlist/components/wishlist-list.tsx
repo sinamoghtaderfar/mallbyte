@@ -90,7 +90,7 @@ export function WishlistList() {
   if (isLoading) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-surface p-5 sm:p-8 shadow-sm">
-        <p className="text-sm text-slate-500">{t("loading")}</p>
+        <p role="status" className="text-sm text-slate-500">{t("loading")}</p>
       </div>
     );
   }
@@ -172,7 +172,7 @@ export function WishlistList() {
 
             return (
               <li key={item.id} className="group min-w-0">
-                <Link href={`/products/${item.product}`} tabIndex={-1} aria-hidden="true" className="block aspect-[4/5] overflow-hidden rounded-2xl bg-sunken">
+                <Link prefetch={false} href={`/products/${item.product}`} tabIndex={-1} aria-hidden="true" className="block aspect-[4/5] overflow-hidden rounded-2xl bg-sunken">
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
@@ -184,10 +184,10 @@ export function WishlistList() {
                 <div className="mt-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Link
-                      href={`/products/${item.product}`}
-                      className="line-clamp-2 text-[0.9375rem] font-medium leading-snug text-slate-950 underline-offset-4 hover:underline"
+                      prefetch={false} href={`/products/${item.product}`}
+                      className="line-clamp-2 [overflow-wrap:anywhere] text-[0.9375rem] font-medium leading-snug text-slate-950 underline-offset-4 hover:underline"
                     >
-                      <bdi>{item.product_name}</bdi>
+                      <bdi id={`wishlist-${item.id}`}>{item.product_name}</bdi>
                     </Link>
 
                     <p data-numeric className="mt-1 text-sm font-semibold text-slate-900">
@@ -197,6 +197,7 @@ export function WishlistList() {
                 </div>
                 <button
                   type="button"
+                  aria-describedby={`wishlist-${item.id}`}
                   onClick={() => void handleRemoveItem(item.id)}
                   disabled={removingItemId !== null}
                   className="mt-3 w-full mb-btn mb-btn-secondary mb-btn-sm rounded-full hover:text-danger"
@@ -211,7 +212,7 @@ export function WishlistList() {
 
       <nav
         aria-label={t("paginationLabel")}
-        className="mt-6 flex items-center justify-between gap-3 text-sm text-slate-700"
+        className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-700"
       >
         <button
           type="button"
