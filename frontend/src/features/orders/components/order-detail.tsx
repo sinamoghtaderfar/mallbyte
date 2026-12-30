@@ -49,7 +49,8 @@ function isStepCompleted(orderStatus: string, stepValue: string) {
 }
 
 export function OrderDetail() {
-  return <OrderReturnHistory><OrderDetailContent /></OrderReturnHistory>;
+  const { id } = useParams<{ id: string }>();
+  return <OrderReturnHistory order={Number(id)} key={id}><OrderDetailContent /></OrderReturnHistory>;
 }
 
 function OrderDetailContent() {
@@ -70,6 +71,7 @@ function OrderDetailContent() {
     value ? format.dateTime(value) : tCommon("states.notAvailable");
 
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
 
     async function loadOrder() {
@@ -79,7 +81,8 @@ function OrderDetailContent() {
       setActionMessage("");
 
       try {
-        const data = await getOrder(params.id);
+        const data = await getOrder(params.id, controller.signal);
+        if (!isMounted) return;
 
         if (isMounted) {
           setOrder(data);
@@ -98,6 +101,7 @@ function OrderDetailContent() {
     void loadOrder();
 
     return () => {
+      controller.abort();
       isMounted = false;
     };
   }, [params.id]);

@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.localization.models import original_language_field
-from apps.mediaopt.fields import MediaManifestField
+from apps.mediaopt.fields import MediaManifestField, public_image_field
 
 
 def generate_unique_slug(instance, value, slug_field="slug"):
@@ -147,7 +147,6 @@ class ContentPage(TimeStampedModel, PublishableModel, SEOModel):
         verbose_name_plural = "Content Pages"
         ordering = ["order", "title"]
         indexes = [
-            models.Index(fields=["slug"]),
             models.Index(fields=["status", "page_type"]),
             models.Index(fields=["is_featured", "status"]),
             models.Index(fields=["published_at"]),
@@ -184,8 +183,8 @@ class Banner(TimeStampedModel, PublishableModel):
     title = models.CharField(max_length=255)
     subtitle = models.TextField(blank=True)
 
-    image = models.ImageField(upload_to="content/banners/")
-    mobile_image = models.ImageField(
+    image = public_image_field(upload_to="content/banners/")
+    mobile_image = public_image_field(
         upload_to="content/banners/mobile/",
         null=True,
         blank=True,
@@ -245,7 +244,6 @@ class FAQCategory(TimeStampedModel):
         verbose_name_plural = "FAQ Categories"
         ordering = ["order", "name"]
         indexes = [
-            models.Index(fields=["slug"]),
             models.Index(fields=["is_active", "order"]),
         ]
 
@@ -365,7 +363,6 @@ class NavigationMenu(TimeStampedModel):
         verbose_name_plural = "Navigation Menus"
         ordering = ["placement", "order", "name"]
         indexes = [
-            models.Index(fields=["slug"]),
             models.Index(fields=["placement", "is_active"]),
             models.Index(fields=["order"]),
         ]
@@ -426,7 +423,6 @@ class NavigationItem(TimeStampedModel):
         indexes = [
             models.Index(fields=["menu", "is_active"]),
             models.Index(fields=["parent", "order"]),
-            models.Index(fields=["page"]),
             models.Index(fields=["order"]),
         ]
 

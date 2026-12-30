@@ -198,6 +198,8 @@ describe("AddressManager", () => {
 
     expect(await screen.findByText("Home")).toBeInTheDocument();
 
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveAccessibleDescription("Home");
+    expect(screen.getByLabelText(/receiver phone/i)).toHaveAttribute("autocomplete", "shipping tel");
     await user.click(screen.getByRole("button", { name: /set default/i }));
 
     await waitFor(() => {
@@ -240,5 +242,7 @@ describe("AddressManager", () => {
     expect(
       await screen.findByText("Postal code is invalid."),
     ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveFocus();
+    expect(screen.getByLabelText(/postal code/i)).toHaveValue("96052");
   });
 });

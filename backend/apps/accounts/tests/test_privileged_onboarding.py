@@ -119,6 +119,7 @@ class PrivilegedOnboardingTests(APITestCase):
     def test_native_admin_session_must_match_verified_device(self):
         from django.http import HttpResponse
         from django.test import RequestFactory
+
         from apps.accounts.mfa_authentication import BearerTransactionMiddleware
 
         request = RequestFactory().get("/admin/")
@@ -154,7 +155,8 @@ class PrivilegedOnboardingTests(APITestCase):
         self.assertEqual(self.client.post("/api/auth/mfa/setup/", payload).status_code, 200)
 
     def test_django_review_group_moderator_requires_mfa_without_staff_access(self):
-        from django.contrib.auth.models import Group, Permission as DjangoPermission
+        from django.contrib.auth.models import Group
+        from django.contrib.auth.models import Permission as DjangoPermission
         group = Group.objects.create(name="Delegated review team")
         review = DjangoPermission.objects.get(content_type__app_label="reviews", codename="change_productreview")
         group.permissions.add(review)

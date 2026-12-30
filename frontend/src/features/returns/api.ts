@@ -8,7 +8,14 @@ import type {
   ReturnListItem,
 } from "./types";
 
+export type Availability = {
+  claimed: Record<number, number>;
+  has_seller_shipments: boolean;
+  delivered_sellers: number[];
+};
+
 type PaginatedReturnsResponse = {
+  availability?: Availability | null;
   count: number;
   next: string | null;
   previous: string | null;
@@ -16,32 +23,18 @@ type PaginatedReturnsResponse = {
 };
 
 /** One bounded history page for shared order status displays. */
-export async function getReturnsPage(page = 1, signal?: AbortSignal): Promise<PaginatedReturnsResponse> {
+export async function getReturnsPage(page = 1, signal?: AbortSignal, order?: number): Promise<PaginatedReturnsResponse> {
   const response = await apiClient.get<ReturnListItem[] | PaginatedReturnsResponse>(
     API_ENDPOINTS.returns.requests,
-    { params: { page, page_size: 20 }, signal },
+    { params: { page, page_size: 20, ...(order === undefined ? {} : {order}) }, signal },
   );
   return Array.isArray(response.data)
     ? { count: response.data.length, next: null, previous: null, results: response.data }
     : response.data;
 }
 
-export async function getReturns(): Promise<ReturnListItem[]> {
-  const all: ReturnListItem[] = [];
-  const visited = new Set<string>();
-  let next: string | null = API_ENDPOINTS.returns.requests;
-  while (next) {
-    if (visited.has(next)) throw new Error("Returns pagination loop detected");
-    visited.add(next);
-    const page: ReturnListItem[] | PaginatedReturnsResponse = (
-      await apiClient.get<ReturnListItem[] | PaginatedReturnsResponse>(next)
-    ).data;
-
-    if (Array.isArray(page)) return [...all, ...page];
-    all.push(...page.results);
-    next = page.next;
-  }
-  return all;
+export function getReturns({ page }: { page?: number | string | boolean }, signal: AbortSignal) {
+  return getReturnsPage(Number(page), signal);
 }
 
 export async function getReturnRequest(returnId: number | string) {

@@ -537,6 +537,7 @@ function TagManager({
 }
 
 type TicketDetailProps = {
+  headingRef: React.RefObject<HTMLHeadingElement | null>;
   ticket: SupportTicket;
   currentUserId: number;
   capabilities: SupportCapabilities;
@@ -549,6 +550,7 @@ type TicketDetailProps = {
 };
 
 function TicketDetail({
+  headingRef,
   ticket,
   currentUserId,
   capabilities,
@@ -707,7 +709,7 @@ function TicketDetail({
               <Ltr>{ticket.ticket_number}</Ltr>
             </p>
 
-            <h2 dir="auto" className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <h2 ref={headingRef} tabIndex={-1} dir="auto" className="mt-1 scroll-mt-40 text-xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-2xl">
               {ticket.subject}
             </h2>
 
@@ -1467,6 +1469,16 @@ export function SupportCenter({
   const [selection, setSelection] = useState<{ id: number | null; revision: number }>({ id: null, revision: 0 });
   const selectedTicketId = selection.id;
   const [detailLoading, setDetailLoading] = useState(false);
+  const ticketTrigger = useRef<HTMLButtonElement>(null);
+  const ticketHeading = useRef<HTMLHeadingElement>(null);
+  const focusTicket = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!selectedTicket || focusTicket.current !== selectedTicket.id) return;
+    focusTicket.current = null;
+    // A reply refresh must never take focus away from the editor.
+    if (document.activeElement === ticketTrigger.current) ticketHeading.current?.focus();
+  }, [selectedTicket]);
 
   const [showCreate, setShowCreate] =
     useState(false);
@@ -1693,6 +1705,9 @@ export function SupportCenter({
   }, [userId]);
 
   const closeTicket = useCallback(() => {
+    focusTicket.current = null;
+    ticketTrigger.current?.focus();
+    ticketTrigger.current = null;
     detailRequestRef.current += 1;
     selectedTicketIdRef.current = null;
     setSelection({ id: null, revision: ++selectionRevisionRef.current });
@@ -2071,12 +2086,11 @@ export function SupportCenter({
                 <button
                   key={ticket.id}
                   type="button"
-                  onClick={() =>
-                    void loadTicket(
-                      ticket.id,
-                      true,
-                    )
-                  }
+                  onClick={(event) => {
+                    ticketTrigger.current = event.currentTarget;
+                    focusTicket.current = ticket.id;
+                    void loadTicket(ticket.id, true);
+                  }}
                   aria-current={selectedTicketId === ticket.id ? "true" : undefined}
                   className={[
                     "relative w-full px-5 py-4 text-start transition-colors hover:bg-slate-50 focus-visible:z-10",
@@ -2187,6 +2201,7 @@ export function SupportCenter({
 
         {selectedTicket ? (
           <TicketDetail
+            headingRef={ticketHeading}
             key={selectedTicket.id}
             ticket={selectedTicket}
             currentUserId={user.id}

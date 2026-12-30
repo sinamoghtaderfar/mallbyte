@@ -109,7 +109,7 @@
     "loading": "Benachrichtigungseinstellungen werden geladen…",
     "loadError": "Die Benachrichtigungseinstellungen konnten nicht geladen werden",
     "eyebrow": "Benachrichtigungen",
-    "title": "Benachrichtigungseinstellungen",
+    "title": "Benachrichtigungen verwalten",
     "description": "Legen Sie fest, wie Sie Benachrichtigungen erhalten möchten und welche Arten von Neuigkeiten Sie stummschalten möchten.",
     "channelsTitle": "Kanäle",
     "channels": {

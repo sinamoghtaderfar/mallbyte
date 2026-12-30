@@ -110,6 +110,9 @@
     "profile": "Profil ansehen"
   },
   "session": {
+    "unavailable": "Ihre Sitzung konnte nicht geprüft werden. Bitte versuchen Sie es in Kürze erneut.",
+    "limited": "Zu viele Sitzungsprüfungen. Bitte warten Sie vor dem nächsten Versuch.",
+    "retrySession": "Sitzung erneut prüfen",
     "expired": "Ihre Sitzung ist abgelaufen. <link>Melden Sie sich erneut an</link>, um fortzufahren.",
     "signedOutLocally": "Sie sind in diesem Browser abgemeldet.",
     "confirming": "Abmeldung auf dem Server wird bestätigt…",
