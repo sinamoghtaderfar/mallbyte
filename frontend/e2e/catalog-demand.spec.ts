@@ -59,7 +59,7 @@ test("featured products load immediately and lower rows load once on approach", 
   await page.goto("/en");
   await expect(page.locator("main h1")).toBeVisible();
   await expect.poll(() => calls.some(params => params.has("is_featured"))).toBe(true);
-  expect(calls).toHaveLength(1);
+  expect(calls.map(params => params.toString())).toHaveLength(1);
   expect(calls[0].get("page_size")).toBe("4");
   await page.locator("#arrivals-heading").scrollIntoViewIfNeeded();
   await expect.poll(() => calls.some(params => params.has("ordering"))).toBe(true);
@@ -67,5 +67,5 @@ test("featured products load immediately and lower rows load once on approach", 
   await expect.poll(() => calls.some(params => params.has("has_discount"))).toBe(true);
   await expect(page.locator('[aria-labelledby="deals-heading"] article')).toContainText("Notebook");
   await page.locator("#arrivals-heading").scrollIntoViewIfNeeded();
-  expect(calls).toHaveLength(3);
+  expect(calls.map(params => params.toString())).toHaveLength(3);
 });

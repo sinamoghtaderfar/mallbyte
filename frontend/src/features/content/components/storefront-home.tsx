@@ -160,7 +160,8 @@ function useFeed(params: Parameters<typeof getProducts>[0], section?: RefObject<
       observer.observe(target);
       target.addEventListener("focusin", load);
     } else {
-      load();
+      // Skip a mount discarded by React before it can dispatch a network read.
+      queueMicrotask(load);
     }
     return () => {
       controller.abort();
@@ -189,11 +190,18 @@ export function StorefrontHome() {
   const arrivals = useFeed({ ordering: "-created_at", page_size: "8" }, arrivalSection);
   const deals = useFeed({ has_discount: "true", page_size: "4" }, dealSection);
   useEffect(() => {
-    let active = true;
-    void fetchPublicHomepage().then((v) => { if (active) setData(v); }).catch(() => { if (active) setError(true); });
     const controller = new AbortController();
-    void getStorefrontCategories(controller.signal).then((c) => { if (active) setCategories(c); }).catch(() => { if (active) setCategories([]); });
-    return () => { active = false; controller.abort(); };
+    const { signal } = controller;
+    queueMicrotask(() => {
+      if (signal.aborted) return;
+      void fetchPublicHomepage()
+        .then((content) => { if (!signal.aborted) setData(content); })
+        .catch(() => { if (!signal.aborted) setError(true); });
+      void getStorefrontCategories(signal)
+        .then((items) => { if (!signal.aborted) setCategories(items); })
+        .catch(() => { if (!signal.aborted) setCategories([]); });
+    });
+    return () => controller.abort();
   }, []);
   const hero = data?.banners.find((b) => b.placement === "home_hero" && b.is_visible) ?? null;
   const notices = data?.announcements.filter((a) => a.is_visible) ?? [];
