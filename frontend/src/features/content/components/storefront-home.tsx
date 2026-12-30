@@ -6,7 +6,8 @@ import { ResponsiveImage } from "@/lib/media/responsive-image";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight, ArrowUpRight, LifeBuoy, PackageCheck, RotateCcw, ShieldCheck, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Skeleton } from "@/components/ui/states";
 import { buttonStyles } from "@/components/ui/button";
 import { getProducts, getStorefrontCategories } from "@/features/products/api";
 import { ProductCard, ProductCardSkeleton } from "@/features/products/components/product-card";
@@ -81,7 +82,7 @@ function Hero({ banner, loading, spotlight, categories }: { categories: boolean;
           })}
         </div>}
       </div> : loading ? (
-        <div aria-hidden="true" className="mb-skeleton min-h-56 rounded-3xl sm:min-h-96" />
+        <Skeleton still className="min-h-56 rounded-3xl sm:min-h-96" />
       ) : spotlight.length > 0 && (
         <div className="grid min-w-0 auto-cols-fr grid-flow-col gap-3 self-center sm:gap-5">
           {spotlight.slice(0, 2).map((product, index) => {
@@ -116,7 +117,9 @@ function ViewAll({ href, children }: { href: string; children: ReactNode }) {
   return <Link href={href} className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">{children}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true" /></Link>;
 }
 
-function ProductRail({ products, loading, failed, count = 4 }: { products: ProductListItem[]; loading: boolean; failed: boolean; count?: number }) {
+// Independent responses should only rebuild the shelf that changed.
+const ProductRail = memo(function ProductRail({ feed, count = 4 }: { feed: Feed; count?: number }) {
+  const { items: products, loading, failed } = feed;
   const t = useTranslations("storefront");
   if (failed) return <p role="status" className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-sm text-muted">{t.rich("home.rail.unavailable", { link: (chunks) => <Link href="/products" className="font-medium text-ink underline underline-offset-4">{chunks}</Link> })}</p>;
   const grid = "mb-scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-4";
@@ -124,7 +127,7 @@ function ProductRail({ products, loading, failed, count = 4 }: { products: Produ
   if (loading) return <div className={grid} role="status"><span className="sr-only">{t("home.rail.loading")}</span>{Array.from({ length: count }, (_, i) => <div key={i} className={item}><ProductCardSkeleton /></div>)}</div>;
   if (!products.length) return null;
   return <div className={grid}>{products.slice(0, count).map((product) => <div key={product.id} className={item}><ProductCard product={product} /></div>)}</div>;
-}
+});
 
 type Feed = { items: ProductListItem[]; loading: boolean; failed: boolean };
 const emptyFeed: Feed = { items: [], loading: true, failed: false };
@@ -229,7 +232,7 @@ export function StorefrontHome() {
       <SectionHeading eyebrow={t("home.categories.eyebrow")} title={t.rich("home.categories.title", { em })} id="categories" action={<ViewAll href="/products">{t("home.categories.action")}</ViewAll>} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         {categories === null
-          ? Array.from({ length: 8 }, (_, i) => <div key={i} className="mb-skeleton aspect-[5/4] rounded-2xl" aria-hidden="true" />)
+          ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} still className="aspect-[5/4] rounded-2xl" />)
           : categories.slice(0, 9).map((category, index, shown) => {
             const feature = index === 0 && (shown.length === 5 || shown.length === 9);
             return <Link key={category.id} href={`/products?category=${category.id}`} className={`group relative isolate flex aspect-[5/4] flex-col justify-end overflow-hidden rounded-2xl bg-sunken p-4 sm:p-5 ${feature ? "md:col-span-2 md:row-span-2 md:aspect-auto" : ""}`}>
@@ -246,20 +249,20 @@ export function StorefrontHome() {
 
     {(featured.loading || featured.items.length > 0 || featured.failed) && <section aria-labelledby="featured-heading" className="mb-container mt-24">
       <SectionHeading eyebrow={t("home.featured.eyebrow")} title={t.rich("home.featured.title", { em })} id="featured-heading" action={<ViewAll href="/products">{t("home.featured.action")}</ViewAll>} />
-      <ProductRail {...featured} products={featured.items} count={4} />
+      <ProductRail feed={featured} />
     </section>}
 
     <BannerGroup placement="home_middle" banners={banners} className="mb-container mt-24" />
 
     <section ref={arrivalSection} aria-labelledby="arrivals-heading" className="mb-container mt-24">
       <SectionHeading eyebrow={t("home.arrivals.eyebrow")} title={t.rich("home.arrivals.title", { em })} id="arrivals-heading" action={<ViewAll href="/products?ordering=-created_at">{t("home.arrivals.action")}</ViewAll>} />
-      <ProductRail {...arrivals} products={arrivals.items} count={8} />
+      <ProductRail feed={arrivals} count={8} />
     </section>
 
     {(deals.loading || deals.items.length > 0) && !deals.failed && <section ref={dealSection} aria-labelledby="deals-heading" className="mt-24 bg-ember-50/70 py-20">
       <div className="mb-container">
         <SectionHeading eyebrow={t("home.deals.eyebrow")} title={t.rich("home.deals.title", { em })} id="deals-heading" action={<ViewAll href="/products?has_discount=true">{t("home.deals.action")}</ViewAll>} />
-        <ProductRail {...deals} products={deals.items} count={4} />
+        <ProductRail feed={deals} />
       </div>
     </section>}
 

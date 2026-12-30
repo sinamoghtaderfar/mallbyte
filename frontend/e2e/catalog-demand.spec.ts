@@ -61,6 +61,13 @@ test("featured products load immediately and lower rows load once on approach", 
   await expect.poll(() => calls.some(params => params.has("is_featured"))).toBe(true);
   expect(calls.map(params => params.toString())).toHaveLength(1);
   expect(calls[0].get("page_size")).toBe("4");
+  const pending = page.locator('[aria-labelledby="arrivals-heading"], [aria-labelledby="deals-heading"]');
+  await expect(pending.getByRole("status")).toHaveCount(2);
+  // Shelves may stay below the fold for the entire visit. Keep their space without continuous repaint.
+  expect(await pending.evaluateAll(sections => sections.map(section => ({
+    reserved: section.getBoundingClientRect().height > 0,
+    repeating: section.getAnimations({ subtree: true }).some(animation => animation.effect?.getTiming().iterations === Infinity),
+  })))).toEqual([{ reserved: true, repeating: false }, { reserved: true, repeating: false }]);
   await page.locator("#arrivals-heading").scrollIntoViewIfNeeded();
   await expect.poll(() => calls.some(params => params.has("ordering"))).toBe(true);
   await page.locator("#deals-heading").scrollIntoViewIfNeeded();

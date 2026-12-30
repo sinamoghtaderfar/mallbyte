@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { ImageOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { Skeleton } from "@/components/ui/states";
 import { discountPercent, Price } from "@/components/ui/price";
 import { contentLanguageProps } from "@/i18n/content-language";
 import { useFormat } from "@/i18n/use-format";
@@ -100,9 +101,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
 export function ProductCardSkeleton() {
   return <div aria-hidden="true" className="min-w-0">
-    <div className="mb-skeleton aspect-[4/5] rounded-2xl" />
-    <div className="mb-skeleton mt-4 h-3 w-1/3" />
-    <div className="mb-skeleton mt-2.5 h-4 w-4/5" />
-    <div className="mb-skeleton mt-3 h-4 w-1/4" />
+    <Skeleton still className="aspect-[4/5] rounded-2xl" />
+    <Skeleton still className="mt-4 h-3 w-1/3" />
+    <Skeleton still className="mt-2.5 h-4 w-4/5" />
+    <Skeleton still className="mt-3 h-4 w-1/4" />
   </div>;
 }
