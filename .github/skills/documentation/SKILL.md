@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: Writes and maintains Mallbyte project documentation. Use when editing READMEs, architecture records, guides, runbooks, API guidance or validation reports.
+description: Writes and maintains Mallbyte project documentation. Use when editing READMEs, architecture records, ADRs, diagrams, guides, runbooks, API guidance, agent skills or validation reports, or when prose and code disagree.
 ---
 
 # Documentation
@@ -11,13 +11,17 @@ Classify documentation as active behavior, operator procedure or historical evid
 
 1. Update the existing topic home rather than duplicating content. Prefer a concise link to authoritative implementation or runbook.
 2. Verify each command, path, setting, port, endpoint, version, relative link and anchor against this checkout.
-3. Mark destructive steps and prerequisites. Never write credential values or personal data.
-4. Distinguish implemented features from plans, mock flows from real providers, and static checks from runtime/deployment evidence.
-5. Keep prose direct, headings sentence case, commands copy-pasteable, and validation claims precise.
+3. Never change the findings, dates or results of an audit, report or evidence folder. Add a dated note when facts move.
+4. Mark destructive steps and prerequisites. Never write credential values or personal data.
+5. Distinguish implemented features from open pull requests and plans, mock flows from real providers, and static checks from runtime/deployment evidence. Name the revision behind a status claim.
+6. For a skill, follow "Add or update a skill" in `docs/engineering/CODEX_SKILLS_GUIDE.md` and keep each agent's native format.
+7. Keep prose direct, headings sentence case, commands copy-pasteable, and validation claims precise.
+
+Product requirements and a data dictionary exist only for `business-intelligence/`, which needs an explicit request to change. There is no marketplace-wide PRD, TRD, data dictionary or product changelog yet, so do not imply one.
 
 ## References
 
-`README.md`, `docs/architecture/CURRENT.md`, `docs/architecture/README.md`, `docs/i18n/README.md`, `docs/ci-gate.md`, `docs/deployment.md`, `docs/linux-verification.md`, `backend/docs/STAGING_AND_RECOVERY.md`, and `DOCUMENTATION_AUDIT_REPORT.md`.
+`README.md`, `docs/architecture/CURRENT.md`, `docs/architecture/README.md`, `docs/architecture/DOMAIN_MODEL.md` (business rules), `docs/i18n/README.md`, `docs/ci-gate.md`, `docs/deployment.md`, `docs/linux-verification.md`, `backend/docs/STAGING_AND_RECOVERY.md`, and `DOCUMENTATION_AUDIT_REPORT.md`.
 
 ## Validation
 

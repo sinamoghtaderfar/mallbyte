@@ -20,7 +20,7 @@ export function Pagination({
   const t = useTranslations("common.pagination");
   return <nav aria-label={label} className={`flex flex-wrap items-center justify-between gap-3 text-sm text-muted ${className}`}>
     {summary !== undefined && <p data-numeric aria-live="polite" className="min-w-0">{summary}</p>}
-    <div className="ms-auto flex gap-2">
+    <div className="ms-auto flex min-w-0 max-w-full gap-2 [&>button]:min-w-0 [&_svg]:shrink-0">
       <button type="button" className={buttonStyles({ variant: "secondary", size: "small" })}
         disabled={disabled || !canPrevious} onClick={onPrevious}>
         <ChevronLeft size={16} aria-hidden="true" />{previousLabel ?? t("previous")}

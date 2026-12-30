@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -14,6 +15,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { DashboardSkeleton, RefreshButton, Toolbar, useMoney } from "@/features/insights/components/insight-kit";
 import { useFormat } from "@/i18n/use-format";
+import { useAuthStore } from "@/features/auth/auth-store";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import {
   downloadFinancialCsv,
@@ -23,6 +25,11 @@ import {
 import type { PayoutEligibility, SellerStatement } from "../types";
 
 export function SellerFinanceDashboard() {
+  const sellerId = useAuthStore((state) => state.user?.id);
+  return sellerId == null ? null : <SellerStatementView key={sellerId} />;
+}
+
+function SellerStatementView() {
   const t = useTranslations("finance");
   const format = useFormat();
   const money = useMoney();
@@ -46,7 +53,7 @@ export function SellerFinanceDashboard() {
 
     // The request is an external operation. All state changes happen
     // in its asynchronous callbacks, not synchronously in this effect.
-    void fetchSellerStatement()
+    void fetchSellerStatement(() => active)
       .then((data) => {
         if (!active) return;
         setStatement(data);
@@ -62,7 +69,11 @@ export function SellerFinanceDashboard() {
         setEligibilityVersion((previous) => previous + 1);
       })
       .catch((err: unknown) => {
-        if (active) setError(getApiErrorMessage(err));
+        if (active) {
+          setStatement(null);
+          setEligibility(null);
+          setError(getApiErrorMessage(err));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -74,6 +85,8 @@ export function SellerFinanceDashboard() {
   }, [statementVersion]);
 
   const refresh = () => {
+    setStatement(null);
+    setEligibility(null);
     setLoading(true);
     setError("");
     setStatementVersion((previous) => previous + 1);
@@ -86,7 +99,7 @@ export function SellerFinanceDashboard() {
     let active = true;
     const load = async () => {
       try {
-        const data = await fetchPayoutEligibility(currency);
+        const data = await fetchPayoutEligibility(currency, () => active);
         if (active) {
           setEligibility(data);
           setEligibilityError("");
@@ -180,7 +193,7 @@ export function SellerFinanceDashboard() {
           <Card padded={false} className="overflow-hidden">
             <CardHeader className="p-5 sm:p-6" title={t("seller.activity.title")} description={t("seller.activity.description")} />
             {statement.recent_entries.length === 0 ? <p className="border-t border-line px-5 py-6 text-sm text-muted sm:px-6">{t("seller.activity.empty")}</p> : (
-              <div className="overflow-x-auto border-t border-line">
+              <TableScroll label={t("seller.activity.title")} className="border-t border-line">
                 <table className="mb-table min-w-[30rem]">
                   <thead><tr>
                     <th scope="col">{t("seller.activity.columns.date")}</th>
@@ -195,7 +208,7 @@ export function SellerFinanceDashboard() {
                     </tr>
                   ))}</tbody>
                 </table>
-              </div>
+              </TableScroll>
             )}
           </Card>
           {/* Backend-supplied accounting notice; shown as sent, in its own language. */}

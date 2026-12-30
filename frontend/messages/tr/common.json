@@ -1,4 +1,5 @@
 {
+  "scrollTable": "Diğer sütunlar için yana kaydırın",
   "actions": {
     "add": "Ekle",
     "apply": "Uygula",
@@ -38,7 +39,8 @@
     "yes": "Evet",
     "no": "Hayır",
     "optional": "İsteğe bağlı",
-    "required": "Zorunlu"
+    "required": "Zorunlu",
+    "chartUnavailable": "Grafik yüklenemedi. Sayfanın geri kalanı kullanılabilir. Yeniden denemek için sayfayı yenileyin."
   },
   "status": {
     "pending": "Beklemede",

@@ -1,3 +1,4 @@
+import { useCurrentLink } from "@/components/layout/use-current-link";
 import { Link } from "@/i18n/navigation";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -17,7 +18,8 @@ const itemActive = "bg-surface text-foreground shadow-sm ring-1 ring-line";
 export function SegmentedNav<T extends string>({ label, items, value, onChange, className = "" }: {
   label: string; items: SegmentItem<T>[]; value: T; onChange?: (id: T) => void; className?: string;
 }) {
-  return <nav aria-label={label} className={`-mx-1 overflow-x-auto px-1 mb-scrollbar-none ${className}`}>
+  const rail = useCurrentLink(value);
+  return <nav ref={rail} aria-label={label} className={`-mx-1 overflow-x-auto px-1 mb-scrollbar-none ${className}`}>
     <div className="inline-flex min-w-max gap-1 rounded-xl border border-line bg-slate-100/70 p-1">
       {items.map(({ id, label: text, icon: Icon, count, href, disabled }) => {
         const active = id === value;

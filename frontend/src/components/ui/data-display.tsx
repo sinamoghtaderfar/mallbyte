@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
+import { TableScroll } from "./table-scroll";
 import type { Tone } from "./badge";
 
 export type DetailItem = { label: ReactNode; value: ReactNode; mono?: boolean; wide?: boolean };
@@ -20,9 +21,9 @@ export function DetailList({ items, columns = 2, className = "" }: {
 }
 
 /** Card-framed horizontally scrollable table. Pass `<table className="mb-table">` as children. */
-export function TableFrame({ className = "", children, ...props }: ComponentProps<"div">) {
+export function TableFrame({ label, className = "", children, ...props }: ComponentProps<"div"> & { label: string }) {
   return <div {...props} className={`mb-card min-w-0 overflow-hidden ${className}`}>
-    <div className="overflow-x-auto overscroll-x-contain">{children}</div>
+    <TableScroll label={label}>{children}</TableScroll>
   </div>;
 }
 

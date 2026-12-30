@@ -448,7 +448,7 @@ function UsersPanel({ status, onStatus, manageRoles, onView, onDelete, users, lo
       ? <div className="grid gap-2" aria-busy="true"><p role="status" className="sr-only">{t("users.loading")}</p>{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16" />)}</div>
       : users.length === 0
         ? <EmptyState icon={<Users size={24} />} title={t("users.emptyTitle")} description={t("users.emptyDescription")} />
-        : <TableFrame>
+        : <TableFrame label={t("sections.users")}>
           <table className="mb-table min-w-[48rem]">
             <thead><tr><th scope="col">{t("users.columns.user")}</th><th scope="col">{t("users.columns.typeRoles")}</th><th scope="col">{t("users.columns.status")}</th><th scope="col">{t("users.columns.joined")}</th><th scope="col" className="text-end">{t("users.columns.action")}</th></tr></thead>
             <tbody>{users.map((item) => {

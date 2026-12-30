@@ -22,6 +22,7 @@ from rest_framework.test import APIClient
 
 from apps.accounts.mfa_models import AdminMFADevice
 from apps.accounts.models import Seller, User
+from apps.analytics.marketplace_demo.fixture import Fixture
 from apps.analytics.models import MarketplaceDemoRun
 from apps.discounts.models import Discount
 from apps.inventory.models import Stock, Warehouse
@@ -382,6 +383,35 @@ class MarketplaceDemoTests(TestCase):
         self.assertFalse(default_storage.exists(legacy.image.name))
         self.assertTrue(default_storage.exists(manual))
         self.assertTrue(Category.objects.filter(pk=outsider.pk).exists())
+
+    def test_an_autovacuum_worker_cannot_record_the_tables_as_empty(self):
+        """The rows are not committed yet, so a worker sees none of them.
+
+        PostgreSQL then plans the payout checks for zero rows. With the default dataset they took minutes.
+        """
+        tables = [model._meta.db_table for model in (Order, OrderItem, ItemAllocation)]
+        finish = Fixture.finish
+
+        def visit():
+            worker = connection.copy()
+            try:
+                with worker.cursor() as cursor:
+                    # Like autovacuum, which passes over a table that somebody else has locked.
+                    cursor.execute(f"VACUUM (SKIP_LOCKED) {', '.join(tables)}")
+            finally:
+                worker.close()
+
+        def finish_after_a_visit(fixture, orders):
+            visit()
+            finish(fixture, orders)
+
+        with patch.object(Fixture, "finish", finish_after_a_visit):
+            self.command(**SMALL)
+        visit()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT relname, reltuples FROM pg_class WHERE relname = ANY(%s)", [tables])
+            estimates = dict(cursor.fetchall())
+        self.assertEqual(estimates, {model._meta.db_table: model.objects.count() for model in (Order, OrderItem, ItemAllocation)})
 
     def test_production_and_identity_guards(self):
         for variables in (

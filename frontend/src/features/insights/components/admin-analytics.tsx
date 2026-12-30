@@ -44,7 +44,7 @@ export function AdminAnalytics() {
 
   useEffect(() => {
     let active = true;
-    void getAdminInsights(period)
+    void getAdminInsights(period, () => active)
       .then((result) => {
         if (!active) return;
         setData(result);

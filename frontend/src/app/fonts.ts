@@ -1,7 +1,7 @@
 import localFont from "next/font/local";
 
 /*
- * Self-hosted (SIL OFL) variable fonts: no runtime font CDN request. The latin subsets are
+ * Self-hosted (SIL OFL) variable fonts: no runtime font CDN request. The main Latin fonts are
  * preloaded on every page. Extended subsets declare their unicode-range, so browsers fetch them
  * only for text that needs them (Turkish ğ/ş/İ, Persian script). See fonts/README.md.
  *
@@ -13,7 +13,7 @@ export const geistExtended = localFont({
   src: "./fonts/geist-latin-ext-wght.woff2", variable: "--font-geist-ext", weight: "100 900", display: "swap", preload: false,
   declarations: [{ prop: "unicode-range", value: "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF" }],
 });
-export const geistMono = localFont({ src: "./fonts/geist-mono-latin-wght.woff2", variable: "--font-geist-mono", weight: "100 900", display: "swap" });
+export const geistMono = localFont({ src: "./fonts/geist-mono-latin-wght.woff2", variable: "--font-geist-mono", preload: false, weight: "100 900", display: "swap" });
 export const geistMonoExtended = localFont({
   src: "./fonts/geist-mono-latin-ext-wght.woff2", variable: "--font-geist-mono-ext", weight: "100 900", display: "swap", preload: false,
   declarations: [{ prop: "unicode-range", value: "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF" }],
