@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { AccessibleDialog } from "@/components/ui/accessible-dialog";
 import { Ltr } from "@/components/ui/ltr";
 
@@ -380,7 +381,7 @@ function StockTransfersPanelContent({
             {t("empty")}
           </p>
         ) : (
-          <div className="mt-6 overflow-x-auto rounded-xl border border-line">
+          <TableScroll label={t("title")} className="mt-6 rounded-xl border border-line">
             <table className="mb-table min-w-[64rem]">
               <thead>
                 <tr>
@@ -602,7 +603,7 @@ function StockTransfersPanelContent({
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
         <ListPager list={list} label={t("title")} />
       </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Component, lazy, Suspense, useCallback, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
@@ -153,12 +154,12 @@ export function ChartDataTable({ caption, summary, children }: { caption: string
   return (
     <details className="group mt-4 rounded-xl border border-line bg-slate-50/60 text-sm">
       <summary className="flex min-h-11 items-center rounded-xl px-4 font-medium text-slate-700 hover:text-foreground">{summary}</summary>
-      <div className="max-h-80 overflow-auto border-t border-line">
+      <TableScroll label={caption} bounded className="border-t border-line">
         <table className="mb-table">
           <caption className="sr-only">{caption}</caption>
           {children}
         </table>
-      </div>
+      </TableScroll>
     </details>
   );
 }

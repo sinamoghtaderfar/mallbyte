@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -192,7 +193,7 @@ function SellerStatementView() {
           <Card padded={false} className="overflow-hidden">
             <CardHeader className="p-5 sm:p-6" title={t("seller.activity.title")} description={t("seller.activity.description")} />
             {statement.recent_entries.length === 0 ? <p className="border-t border-line px-5 py-6 text-sm text-muted sm:px-6">{t("seller.activity.empty")}</p> : (
-              <div className="overflow-x-auto border-t border-line">
+              <TableScroll label={t("seller.activity.title")} className="border-t border-line">
                 <table className="mb-table min-w-[30rem]">
                   <thead><tr>
                     <th scope="col">{t("seller.activity.columns.date")}</th>
@@ -207,7 +208,7 @@ function SellerStatementView() {
                     </tr>
                   ))}</tbody>
                 </table>
-              </div>
+              </TableScroll>
             )}
           </Card>
           {/* Backend-supplied accounting notice; shown as sent, in its own language. */}

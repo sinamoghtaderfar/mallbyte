@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ListPager, useServerPage } from "@/components/ui/server-page";
@@ -194,7 +195,7 @@ export function AdminShipmentsList() {
             <p className="mt-1 text-xs text-muted">{t("shipments.eligible.emptyDescription")}</p>
           </div>
         ) : (
-          <div className="relative overflow-x-auto border-t border-line">
+          <TableScroll label={t("shipments.eligible.title")} className="relative border-t border-line">
             <table className="mb-table min-w-[58rem]">
               <thead><tr><th scope="col">{t("shipments.eligible.columns.order")}</th><th scope="col">{t("shipments.eligible.columns.customer")}</th><th scope="col" className="text-end">{t("shipments.eligible.columns.total")}</th><th scope="col">{t("shipments.eligible.columns.destination")}</th><th scope="col">{t("shipments.eligible.columns.paid")}</th><th scope="col"><span className="sr-only">{t("shipments.eligible.columns.action")}</span></th></tr></thead>
               <tbody>
@@ -243,7 +244,7 @@ export function AdminShipmentsList() {
                 })}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
         <Pagination className="border-t border-line px-5 py-3" label={t("shipments.eligible.pagesLabel")}
           summary={eligiblePagination ? t("shipments.eligible.pageSummary", {
@@ -274,7 +275,7 @@ export function AdminShipmentsList() {
         ) : filteredShipments.length === 0 ? (
           <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">{t("shipments.list.empty")}</p>
         ) : (
-          <div className="relative overflow-x-auto border-t border-line">
+          <TableScroll label={t("shipments.list.title")} className="relative border-t border-line">
             <table className="mb-table min-w-[54rem]">
               <thead><tr><th scope="col">{t("shipments.list.columns.shipment")}</th><th scope="col">{t("shipments.list.columns.order")}</th><th scope="col">{t("shipments.list.columns.status")}</th><th scope="col">{t("shipments.list.columns.carrier")}</th><th scope="col">{t("shipments.list.columns.created")}</th><th scope="col"><span className="sr-only">{t("shipments.list.columns.action")}</span></th></tr></thead>
               <tbody>
@@ -301,7 +302,7 @@ export function AdminShipmentsList() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
         <ListPager list={list} label={t("shipments.list.title")} />
       </Card>

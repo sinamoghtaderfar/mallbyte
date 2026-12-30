@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ListPager, useServerPage } from "@/components/ui/server-page";
@@ -178,7 +179,7 @@ function AdminInventoryContent({
                 description={t("list.emptyDescription")} />
             </div>
           ) : (
-            <div className="relative overflow-x-auto border-t border-line">
+            <TableScroll label={t("list.stockTitle")} className="relative border-t border-line">
               <table className="mb-table min-w-[60rem]">
                 <thead>
                   <tr>
@@ -231,7 +232,7 @@ function AdminInventoryContent({
                   })}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           )}
 
           {!isLoading && stocks.length > 0 ? (

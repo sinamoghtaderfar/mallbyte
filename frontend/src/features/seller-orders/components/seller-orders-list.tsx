@@ -131,7 +131,7 @@ export function SellerOrdersList() {
         <EmptyState icon={<ClipboardList size={24} />} title={t("list.emptyTitle")}
           description={t("list.emptyDescription")} />
       ) : (
-        <TableFrame>
+        <TableFrame label={t("list.title")}>
           <table className="mb-table min-w-[44rem]">
             <thead>
               <tr>

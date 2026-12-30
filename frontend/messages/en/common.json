@@ -1,4 +1,5 @@
 {
+  "scrollTable": "Scroll horizontally for more columns",
   "actions": {
     "add": "Add",
     "apply": "Apply",

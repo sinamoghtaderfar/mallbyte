@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { useTranslations } from "next-intl";
 import { ListPager, useServerPage } from "@/components/ui/server-page";
 import { type ReactNode, useState } from "react";
@@ -76,7 +77,7 @@ export function StockMovementHistory({
           <p className="mt-1 text-xs text-muted">{t("history.emptyDescription")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto border-t border-line">
+        <TableScroll label={t("history.title")} className="border-t border-line">
           <table className="mb-table min-w-[64rem]">
             <thead>
               <tr>
@@ -124,7 +125,7 @@ export function StockMovementHistory({
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       )}
 
       {!isLoading && movements.length > 0 ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -96,7 +97,7 @@ export default function AdminOrdersPage() {
         ) : data.results.length === 0 ? (
           <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">{t("orders.empty")}</p>
         ) : (
-          <div className="overflow-x-auto border-t border-line">
+          <TableScroll label={t("orders.listTitle")} className="border-t border-line">
             <table className="mb-table min-w-[44rem]">
               <thead>
                 <tr>
@@ -123,7 +124,7 @@ export default function AdminOrdersPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
         {data && data.count > 0 && (
           <Pagination
