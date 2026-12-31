@@ -60,13 +60,14 @@ A scan of 60 routes in four languages at five widths counted 44 cut words on #96
 | Area | Evidence of this review | Result |
 | --- | --- | --- |
 | Scope | Diff of all 90 files read | No backend, configuration, session, cart store, endpoint or report admission file changed. Only optional cancellation signals were added to three product reads |
+| Repeated requests | API calls per visit on 12 pages, on the production build and on the development server with React Strict Mode | Production: no address is asked twice, before or after. Strict Mode: 8 calls instead of 15 on the homepage, 10 instead of 12 on the list; a product view is recorded once instead of twice |
 | Stale requests | Late answers for a superseded search and a left product page | Both cancelled. The baseline also recorded a view of the product that the reader had left; this is gone |
 | Session, private data, cart, checkout, returns | Code read; component and browser suites | Server totals, payload and permissions unchanged |
 | Deferred shelves | Component and browser suites | Each shelf loads once, by scrolling, by focus or without `IntersectionObserver` |
 | Gallery | 12 pictures by keyboard, `en` and `fa`, 390 and 1440 px | All 12 reachable (6 before); the large view returns the focus |
 | Search engines | Status, robots, canonical and language links of 29 addresses | Only change: malformed product numbers answer 404 instead of 200, now with header and footer |
-| Layout and languages | 60 routes, four languages, 320 to 1440 px | No page overflow, no hidden current link, no page error. Status words that the baseline cut on phones are whole |
-| Layout stability | 24 pages, two widths, three answer orders of 20 to 600 ms | Highest shift 0.014 on the final revision, 0.312 on the baseline |
+| Layout and languages | 60 routes, four languages including Persian from right to left, 320 to 1440 px | No page overflow, no hidden current link, no page error. Status words that the baseline cut on phones are whole |
+| Loading states and layout stability | 24 pages, two widths, three answer orders of 20 to 600 ms | Highest shift 0.014 on the final revision, 0.312 on the baseline |
 | Accessibility | axe, WCAG 2.0 to 2.2 A and AA: 11 pages, four languages, 320 and 1440 px | 0 findings in 88 runs of the final revision |
 
 The published evidence was recounted from the raw records: 2,160 layout samples and 240 axe runs. The CI logs show 1,292 Vitest and 167 browser tests at the exact heads of #94, #96 and #97.
@@ -96,7 +97,7 @@ Own control: five cold visits per build in alternating order, 390 px, 3× CPU sl
 - **Likely, with overlapping ranges:** blocking time on the homepage and the list.
 - **No clear change:** LCP of the list and the product page. The published rise of the list from 632 to 2,124 ms did not repeat.
 - **Desktop:** the published Lighthouse runs at `926f1917` rose from 87 to 100 (list) and from 96 to 99 (homepage). They were inspected, not repeated.
-- **Context:** the published blocking time gains of 18.5% and 59.2% compare #96 with #94, not with the baseline. #96 stops placeholders that had moved permanently since #93.
+- **Context:** the published blocking time gains of 18.5% and 59.2% compare #96 with #94, not with the baseline. #96 stops placeholders that had moved permanently since #93; the final revision has no running animation at rest.
 
 Not achieved, and not a reason to reopen the work:
 
