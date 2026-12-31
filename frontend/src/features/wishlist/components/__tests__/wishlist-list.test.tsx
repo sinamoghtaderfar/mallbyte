@@ -75,6 +75,7 @@ describe("WishlistList server pages", () => {
     await screen.findByText("Product 1");
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     await screen.findByText("Product 21");
+    expect(screen.getByRole("button", { name: "Remove" })).toHaveAccessibleDescription("Product 21");
     await userEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(await screen.findByText("Product 1")).toBeInTheDocument();
     expect(screen.getByText("20 saved products")).toBeInTheDocument();

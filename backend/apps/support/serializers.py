@@ -232,6 +232,15 @@ class SupportTicketSerializer(serializers.ModelSerializer):
             "attachments",
         ]
 
+    def get_fields(self):
+        fields = super().get_fields()
+        user = getattr(self.context.get("request"), "user", None)
+        if not user or not user.is_authenticated or not is_support_staff(user):
+            uid = getattr(user, "pk", None)
+            fields["order"].queryset = fields["order"].queryset.filter(user_id=uid)
+            fields["return_request"].queryset = fields["return_request"].queryset.filter(customer_id=uid)
+        return fields
+
     def get_messages(self, obj):
         messages = getattr(obj, "visible_messages", None)
         if messages is None:

@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -200,7 +201,7 @@ export function FinancialMonitoring() {
             <Card padded={false} className="overflow-hidden">
               <CardHeader className="p-5 sm:p-6" title={t("history.title")} description={t("history.description")} />
               {runs?.results.length ? (
-                <div className="overflow-x-auto border-t border-line">
+                <TableScroll label={t("history.title")} className="border-t border-line">
                   <table className="mb-table min-w-[34rem]">
                     <thead><tr>
                       <th scope="col">{t("history.columns.date")}</th>
@@ -219,7 +220,7 @@ export function FinancialMonitoring() {
                       </tr>
                     ))}</tbody>
                   </table>
-                </div>
+                </TableScroll>
               ) : <EmptyState className="mx-5 mb-5 py-10" icon={<FileSearch size={22} />} title={t("history.emptyTitle")} description={t("history.emptyDescription")} />}
               <Pagination className="border-t border-line px-5 py-3" label={t("history.pagesLabel")}
                 summary={pagination("pageOf", { page: format.number(page), pages: format.number(totalPages) })}
@@ -277,7 +278,7 @@ export function FinancialMonitoring() {
               <div className="flex flex-wrap items-center gap-3 text-sm text-muted"><AuditStatus status={detail.status} /><span className="font-medium text-foreground">{t("detail.runTitle", { id: detail.id })}</span><span className="inline-flex items-center gap-1.5"><Clock3 size={14} aria-hidden="true" />{format.dateTime(detail.finished_at)}</span></div>
               {detail.error && <Notice tone="danger">{t("detail.failed", { error: detail.error })}</Notice>}
               {findings.length ? (
-                <div className="overflow-x-auto rounded-xl border border-line"><table className="mb-table min-w-[30rem]"><caption className="sr-only">{t("detail.tableCaption")}</caption>
+                <TableScroll label={t("detail.tableCaption")} className="rounded-xl border border-line"><table className="mb-table min-w-[30rem]"><caption className="sr-only">{t("detail.tableCaption")}</caption>
                   <thead><tr>
                     <th scope="col">{t("detail.columns.check")}</th>
                     <th scope="col" className="text-end">{t("detail.columns.findings")}</th>
@@ -288,7 +289,7 @@ export function FinancialMonitoring() {
                     <td className="text-end font-semibold" data-numeric>{format.number(finding.count)}</td>
                     <td className="font-mono text-xs text-muted">{finding.samples ? <Ltr>{finding.samples}</Ltr> : EMPTY_VALUE}</td>
                   </tr>)}</tbody>
-                </table></div>
+                </table></TableScroll>
               ) : <p className="flex items-center gap-2 text-sm text-muted"><FileSearch size={16} aria-hidden="true" />{t("detail.noFindings")}</p>}
               <details className="rounded-xl border border-line"><summary className="flex min-h-11 items-center px-4 text-sm font-medium text-slate-700 hover:text-foreground">{t("detail.rawJson")}</summary><pre dir="ltr" className="max-h-80 overflow-auto rounded-b-xl border-t border-line bg-ink p-4 font-mono text-xs leading-5 text-slate-100">{JSON.stringify(detail.summary, null, 2)}</pre></details>
             </>}

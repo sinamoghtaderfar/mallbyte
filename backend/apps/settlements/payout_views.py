@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.analytics.permissions import CanViewPlatformAnalytics, CanViewSellerAnalytics
+from apps.common.report_deadlines import bounded_report
 from apps.settlements.readiness import financial_readiness
 from apps.settlements.settlement_policy import payout_eligibility
 
@@ -15,6 +16,7 @@ class PayoutEligibilityQuerySerializer(serializers.Serializer):
 class SellerPayoutEligibilityView(APIView):
     permission_classes = [IsAuthenticated, CanViewSellerAnalytics]
 
+    @bounded_report()
     def get(self, request):
         serializer = PayoutEligibilityQuerySerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
@@ -25,5 +27,6 @@ class SellerPayoutEligibilityView(APIView):
 class SettlementReadinessView(APIView):
     permission_classes = [IsAuthenticated, CanViewPlatformAnalytics]
 
+    @bounded_report()
     def get(self, request):
         return Response(financial_readiness())

@@ -1,8 +1,7 @@
-import csv
 from functools import partial
 
 from django.db import transaction
-from django.http import FileResponse, HttpResponse
+from django.http import FileResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from rest_framework import status, viewsets
@@ -37,12 +36,13 @@ from apps.analytics.services import (
     get_analytics_breakdown,
     get_analytics_timeseries,
     get_dashboard_analytics,
-    safe_csv_value,
 )
 from apps.analytics.tasks import (
     create_reports_for_schedule,
     queue_report,
 )
+from apps.common.exports import csv_lines
+from apps.common.report_deadlines import bounded_report
 
 
 class DashboardAnalyticsView(APIView):
@@ -51,6 +51,7 @@ class DashboardAnalyticsView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = DashboardQuerySerializer(
             data=request.query_params,
@@ -79,6 +80,7 @@ class AnalyticsTimeSeriesView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = TimeSeriesQuerySerializer(
             data=request.query_params,
@@ -107,6 +109,7 @@ class AnalyticsBreakdownView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = AnalyticsBreakdownQuerySerializer(
             data=request.query_params,
@@ -139,6 +142,7 @@ class AnalyticsAlertsView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         serializer = AnalyticsAlertsQuerySerializer(
             data=request.query_params,
@@ -161,6 +165,7 @@ class AnalyticsExportView(APIView):
         CanExportAnalytics,
     ]
 
+    @bounded_report(export=True)
     def get(self, request):
         serializer = AnalyticsExportQuerySerializer(
             data=request.query_params,
@@ -184,18 +189,13 @@ class AnalyticsExportView(APIView):
             ),
         )
 
-        response = HttpResponse(
+        response = StreamingHttpResponse(
+            csv_lines(export_data["headers"], export_data["rows"]),
             content_type="text/csv",
         )
         response["Content-Disposition"] = (
             f'attachment; filename="{export_data["filename"]}"'
         )
-
-        writer = csv.writer(response)
-        writer.writerow(export_data["headers"])
-
-        for row in export_data["rows"]:
-            writer.writerow([safe_csv_value(value) for value in row])
 
         return response
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -169,7 +170,7 @@ export function SellerOrderDetail() {
         <div className="grid min-w-0 gap-6">
           <Card padded={false} className="overflow-hidden">
             <CardHeader className="p-5 sm:p-6" title={t("detail.items.title")} description={t("detail.items.description")} />
-            <div className="overflow-x-auto border-t border-line">
+            <TableScroll label={t("detail.items.title")} className="border-t border-line">
               <table className="mb-table min-w-[32rem]">
                 <thead><tr>
                   <th scope="col">{t("detail.items.columns.product")}</th>
@@ -195,7 +196,7 @@ export function SellerOrderDetail() {
                   </tr>
                 </tfoot>
               </table>
-            </div>
+            </TableScroll>
           </Card>
 
           <Card>

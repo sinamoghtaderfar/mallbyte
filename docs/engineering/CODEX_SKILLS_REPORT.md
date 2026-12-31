@@ -2,6 +2,8 @@
 
 15 December 2026 · [Usage guide](CODEX_SKILLS_GUIDE.md) · [Shared instructions](../../AGENTS.md)
 
+> **Note, 24 December 2026.** This is the record of the first 17 Codex skills, and its results describe 15 December. The skills have been revised since, Claude Code now covers the same capabilities, and the guide links to local documents instead of the audited snapshot. See the [capability matrix](CODEX_SKILLS_GUIDE.md#capability-matrix) for the current set.
+
 ## Result
 
 The system adds 17 repository skills, 17 picker definitions, one shared instruction file and two engineering documents. All 37 paths are new. No existing file was edited. The skills cover the current marketplace and its engineering workflows, including how to assess future BI work without implementing it.

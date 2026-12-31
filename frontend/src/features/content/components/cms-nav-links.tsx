@@ -2,6 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
+import { useFrameVersion } from "@/components/layout/use-frame-state";
 import { fetchPublicNavigation } from "../api";
 import { safeContentUrl } from "../safety";
 import { publicNavigationItems } from "../navigation";
@@ -9,13 +10,14 @@ import type { NavigationItem } from "../types";
 
 export function CmsNavLinks({ onNavigate, mobile = false }: { onNavigate?: () => void; mobile?: boolean }) {
   const [items, setItems] = useState<NavigationItem[]>([]);
+  const frameVersion = useFrameVersion();
   useEffect(() => {
     let active = true;
     void fetchPublicNavigation(mobile ? "mobile" : "header")
       .then((menus) => { if (active) setItems(publicNavigationItems(menus)); })
       .catch(() => {});
     return () => { active = false; };
-  }, [mobile]);
+  }, [frameVersion, mobile]);
   const builtIns = new Set(["/", "/products", "/orders", "/support", "/faq", "/profile"]);
   return <>{items.filter((item) => mobile || !builtIns.has(item.url)).map((item) => {
     const href = safeContentUrl(item.url);
