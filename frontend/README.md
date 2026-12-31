@@ -200,6 +200,8 @@ All endpoint paths the client uses are collected in [`src/lib/api/endpoints.ts`]
 
 See the [December 2026 frontend review](docs/frontend-validation-2026-12.md) for before-and-after screenshots, mobile and desktop profiles, locale coverage, test results and outstanding release checks. Its measurements use isolated synthetic data.
 
+The [independent review](docs/frontend-independent-review-2026-12.md) of 31 December 2026 records the verdict for every draft, two corrected defects, the js-yaml correction and the integration order.
+
 ## Testing and quality checks
 
 ```bash
