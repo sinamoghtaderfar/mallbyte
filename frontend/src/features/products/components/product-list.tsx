@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { ArrowLeft, ArrowRight, PackageSearch, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -94,6 +94,7 @@ function toFilterForm(params: ProductQueryParams): FilterFormState {
 
 export function ProductList({ initialSearch = "", header: initialHeader }: { initialSearch?: string; header?: CatalogHeader } = {}) {
   const t = useTranslations("products");
+  const storefront = useTranslations("storefront");
   const tc = useTranslations("common");
   const format = useFormat();
   const { label: productLabel } = useProductLabels();
@@ -110,17 +111,30 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
   const [hasNextPage, setHasNextPage] = useState(false);
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [rangeError, setRangeError] = useState(false);
+  const filterPanel = useRef<HTMLDivElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const results = useRef<HTMLElement>(null);
+  const revealResults = useRef(false);
+
+  useEffect(() => {
+    if (!filtersOpen && revealResults.current) {
+      revealResults.current = false;
+      results.current?.focus();
+    }
+  }, [filtersOpen]);
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     async function loadProducts() {
       setIsLoadingProducts(true);
       setError("");
 
       try {
-        const data = await getProducts({ ...appliedFilters, ...(page > 1 ? { page: String(page) } : {}), ...(pageSize !== 20 ? { page_size: String(pageSize) } : {}) });
+        const data = await getProducts({ ...appliedFilters, ...(page > 1 ? { page: String(page) } : {}), ...(pageSize !== 20 ? { page_size: String(pageSize) } : {}) }, controller.signal);
 
         if (isMounted) {
           setProducts(data.results);
@@ -142,13 +156,15 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
-  }, [urlSearch]);
+  }, [urlSearch, attempt]);
 
   function handleFilterChange(
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) {
     const { name, type, value } = event.target;
+    if (name === "min_price" || name === "max_price") setRangeError(false);
     const nextValue =
       type === "checkbox" ? (event.target as HTMLInputElement).checked : value;
 
@@ -165,7 +181,8 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       draftFilters.max_price &&
       Number(draftFilters.min_price) > Number(draftFilters.max_price)
     ) {
-      setError(t("list.filters.priceRangeInvalid"));
+      setRangeError(true);
+      event.currentTarget.querySelector<HTMLInputElement>('[name="min_price"]')?.focus();
       return;
     }
     navigateCatalog({
@@ -173,11 +190,17 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       page: 1,
       pageSize,
     });
+    if (filtersOpen && window.matchMedia?.("(width < 64rem)").matches) {
+      revealResults.current = true;
+      setFiltersOpen(false);
+    }
+    setRangeError(false);
     setEditedFilters(null);
   }
 
   function handleClearFilters() {
     navigateCatalog({ filters: {}, page: 1, pageSize });
+    setRangeError(false);
     setEditedFilters(null);
   }
 
@@ -205,15 +228,19 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
     const next = { ...appliedFilters };
     delete next[key];
     navigateCatalog({ filters: next, page: 1, pageSize });
+    setRangeError(false);
     setEditedFilters(null);
   }
   function handleSortChange(event: ChangeEvent<HTMLSelectElement>) {
     const next = { ...draftFilters, ordering: event.target.value };
     if (next.min_price && next.max_price && Number(next.min_price) > Number(next.max_price)) {
+      setRangeError(true);
+      setFiltersOpen(true);
       setEditedFilters(next);
       return;
     }
     navigateCatalog({ filters: buildProductQueryParams(next), page: 1, pageSize });
+    setRangeError(false);
     setEditedFilters(null);
   }
   const fieldLabel = "text-sm font-medium text-slate-800";
@@ -224,7 +251,9 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
       <header className="border-b border-line pb-8">
         <div className="max-w-2xl">
           <p className="mb-eyebrow">{t("list.eyebrow")}</p>
-          <h1 className="mb-display mt-3 text-[2.75rem] text-foreground sm:text-[3.75rem]">
+          <h1 className={`mb-display mt-3 text-foreground [overflow-wrap:anywhere] ${
+            (appliedFilters.search?.length ?? 0) > 32 ? "text-[1.625rem] sm:text-[2.25rem]" : "text-[2.75rem] sm:text-[3.75rem]"
+          }`}>
             {appliedFilters.search
               ? t.rich("list.resultsFor", { query: appliedFilters.search, em: (chunks) => <span className="italic">{chunks}</span> })
               : t("list.title")}
@@ -240,11 +269,9 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
           <SlidersHorizontal size={16} aria-hidden="true" />{filtersOpen ? t("list.hideFilters") : t("list.showFilters")}
           {hasAppliedFilters ? <span className="rounded-full bg-ink px-1.5 text-xs leading-5 text-on-action">{format.number(Object.keys(appliedFilters).length)}</span> : null}
         </Button>
-        {(resultCount !== null || appliedFilters.category) ? (
-          <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
-            {resultCount !== null && t("list.resultCount", { count: resultCount })}
-          </p>
-        ) : null}
+        <p className="order-last min-h-5 w-full text-sm text-muted sm:order-none sm:w-auto" aria-live="polite">
+          {!isLoadingProducts && !error && resultCount !== null && t("list.resultCount", { count: resultCount })}
+        </p>
         <div className="ms-auto flex items-center gap-3">
           <label htmlFor="catalog-sort" className="sr-only sm:not-sr-only sm:whitespace-nowrap sm:text-sm sm:text-muted">{t("list.sortBy")}</label>
           <Select id="catalog-sort" name="ordering" form="catalog-filters" value={draftFilters.ordering} onChange={handleSortChange} className="w-44 rounded-full bg-surface sm:w-52">
@@ -261,9 +288,9 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted">
           <span>{t("list.activeFilters")}</span>
           {(Object.entries(appliedFilters) as [keyof ProductQueryParams, string][]).map(([key, value]) => (
-            <span key={key} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line-strong/80 bg-surface py-0.5 ps-3 pe-1 text-[0.8125rem] font-medium text-slate-800">
-              {describeFilter(key, value)}
-              <button type="button" onClick={() => removeFilter(key)} aria-label={t("list.chips.remove", { filter: describeFilter(key, value) })} className="flex size-6 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink">
+            <span key={key} className="inline-flex max-w-full min-w-0 min-h-8 items-center gap-1 rounded-full border border-line-strong/80 bg-surface py-0.5 ps-3 pe-1 text-[0.8125rem] font-medium text-slate-800">
+              <span className="truncate">{describeFilter(key, value)}</span>
+              <button type="button" onClick={() => removeFilter(key)} aria-label={t("list.chips.remove", { filter: describeFilter(key, value) })} className="flex size-8 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-ink">
                 <X size={13} aria-hidden="true" />
               </button>
             </span>
@@ -290,8 +317,9 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
               />
             </label>
 
-            <div className="space-y-5 border-t border-line pt-5">
+            <div ref={filterPanel} className="space-y-5 border-t border-line pt-5">
               <ProductReferenceFields
+                panel={filterPanel}
                 category={draftFilters.category}
                 brand={draftFilters.brand}
                 onChange={handleFilterChange}
@@ -309,6 +337,8 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
                     type="number"
                     min="0"
                     inputMode="numeric"
+                    aria-invalid={rangeError || undefined}
+                    aria-describedby={rangeError ? "price-range-error" : undefined}
                     value={draftFilters.min_price}
                     onChange={handleFilterChange}
                     placeholder={format.number(0)}
@@ -322,6 +352,8 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
                     type="number"
                     min="0"
                     inputMode="numeric"
+                    aria-invalid={rangeError || undefined}
+                    aria-describedby={rangeError ? "price-range-error" : undefined}
                     value={draftFilters.max_price}
                     onChange={handleFilterChange}
                     placeholder={t("list.filters.maxPricePlaceholder")}
@@ -329,6 +361,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
                   />
                 </label>
               </div>
+              {rangeError && <p id="price-range-error" role="alert" className="mt-2 text-sm text-danger">{t("list.filters.priceRangeInvalid")}</p>}
             </div>
 
             <label className="block border-t border-line pt-5">
@@ -385,7 +418,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
           </form>
         </aside>
 
-        <section aria-label={t("list.results.label")} className="min-w-0">
+        <section ref={results} tabIndex={-1} aria-label={t("list.results.label")} className="min-w-0 scroll-mt-40">
 
           {isLoadingProducts ? (
             <div role="status">
@@ -397,7 +430,8 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
           ) : null}
 
           {!isLoadingProducts && error ? (
-            <Notice tone="danger" title={t("list.results.error")} className="p-5">
+            <Notice tone="danger" title={t("list.results.error")} className="p-5"
+              action={<Button variant="secondary" onClick={() => setAttempt((value) => value + 1)}>{tc("actions.retry")}</Button>}>
               <p>{error}</p>
             </Notice>
           ) : null}
@@ -415,6 +449,7 @@ export function ProductList({ initialSearch = "", header: initialHeader }: { ini
                   ? t("list.results.emptyFilteredDescription")
                   : t("list.results.emptyDescription")}
               </p>
+              {hasAppliedFilters && <Button className="mt-5" variant="secondary" onClick={handleClearFilters}>{storefront("home.categories.action")}</Button>}
             </div>
           ) : null}
 

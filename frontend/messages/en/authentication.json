@@ -110,6 +110,9 @@
     "profile": "View profile"
   },
   "session": {
+    "unavailable": "We couldn’t check your session. Please try again shortly.",
+    "limited": "Too many session checks. Wait before trying again.",
+    "retrySession": "Retry session check",
     "expired": "Your session has expired. <link>Sign in again</link> to continue.",
     "signedOutLocally": "You are signed out on this browser.",
     "confirming": "Confirming server sign-out…",

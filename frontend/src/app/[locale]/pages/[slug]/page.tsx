@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { SiteShell } from "@/components/layout/site-shell";
 import { PublicContentPage } from "@/features/content/components/public-content-page";
+import { GlobalBanner } from "@/features/content/components/storefront-banners";
 import type { ContentPage } from "@/features/content/types";
 import { routing } from "@/i18n/routing";
 import { localizedAlternates } from "@/i18n/seo";
@@ -43,5 +44,5 @@ export default async function CmsPage({ params }: Props) {
   const { locale, slug } = await params;
   const page = await getPage(slug, routeLocale(locale));
   if (!page) notFound();
-  return <SiteShell promotions><PublicContentPage page={page}/></SiteShell>;
+  return <SiteShell><GlobalBanner /><PublicContentPage page={page}/></SiteShell>;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChangeEvent, FormEvent, useEffect, useState, type ReactNode } from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Ltr } from "@/components/ui/ltr";
 import { useFormat } from "@/i18n/use-format";
@@ -53,6 +53,10 @@ export function AddressManager() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeAddressId, setActiveAddressId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const addressError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) addressError.current?.focus();
+  }, [error]);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
@@ -151,10 +155,10 @@ export function AddressManager() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[420px_1fr]">
+    <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <form
         onSubmit={handleSubmit}
-        className="h-fit rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm"
+        className="mb-card h-fit min-w-0 p-4 sm:p-6"
       >
         <h1 className="text-2xl font-semibold text-slate-950">{t("form.title")}</h1>
 
@@ -162,8 +166,11 @@ export function AddressManager() {
           {t("form.description")}
         </p>
 
+        <a href="#saved-addresses" className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4 xl:hidden">
+          {t("list.title")}
+        </a>
         {error ? (
-          <div className="mt-5 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+          <div ref={addressError} role="alert" tabIndex={-1} className="mt-5 scroll-mt-40 rounded-2xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </div>
         ) : null}
@@ -190,6 +197,7 @@ export function AddressManager() {
               </span>
               <input
                 name="province"
+                autoComplete="shipping address-level1"
                 value={form.province}
                 onChange={handleChange}
                 required
@@ -207,6 +215,7 @@ export function AddressManager() {
               </span>
               <input
                 name="city"
+                autoComplete="shipping address-level2"
                 value={form.city}
                 onChange={handleChange}
                 required
@@ -225,6 +234,7 @@ export function AddressManager() {
             </span>
             <input
               name="street"
+              autoComplete="shipping address-line1"
               value={form.street}
               onChange={handleChange}
               required
@@ -285,6 +295,7 @@ export function AddressManager() {
             </span>
             <input
               name="postal_code"
+              autoComplete="shipping postal-code"
               value={form.postal_code}
               onChange={handleChange}
               required
@@ -303,6 +314,7 @@ export function AddressManager() {
               </span>
               <input
                 name="receiver_name"
+                autoComplete="shipping name"
                 value={form.receiver_name}
                 onChange={handleChange}
                 required
@@ -316,6 +328,8 @@ export function AddressManager() {
               </span>
               <input
                 name="receiver_phone"
+                type="tel"
+                autoComplete="shipping tel"
                 value={form.receiver_phone}
                 onChange={handleChange}
                 required
@@ -349,8 +363,8 @@ export function AddressManager() {
         </button>
       </form>
 
-      <section className="rounded-3xl border border-slate-200 bg-surface p-6 shadow-sm">
-        <h2 className="text-2xl font-semibold text-slate-950">{t("list.title")}</h2>
+      <section className="mb-card min-w-0 p-4 sm:p-6">
+        <h2 tabIndex={-1} id="saved-addresses" className="scroll-mt-40 text-2xl font-semibold text-slate-950">{t("list.title")}</h2>
 
         <p className="mt-2 text-sm text-slate-500">
           {t("list.description")}
@@ -372,7 +386,7 @@ export function AddressManager() {
         ) : null}
 
         {isLoading ? (
-          <p className="mt-8 text-sm text-slate-500">{t("list.loading")}</p>
+          <p role="status" className="mt-8 text-sm text-slate-500">{t("list.loading")}</p>
         ) : null}
 
         {!isLoading && !loadError && !addresses.length ? (
@@ -391,12 +405,12 @@ export function AddressManager() {
             ? addresses.map((address) => (
                 <article
                   key={address.id}
-                  className="rounded-3xl border border-slate-200 p-5"
+                  className="min-w-0 rounded-2xl border border-line p-4 [overflow-wrap:anywhere]"
                 >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between xl:flex-col">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 dir="auto" className="text-base font-semibold text-slate-950">
+                        <h3 id={`address-${address.id}`} dir="auto" className="text-base font-semibold text-slate-950">
                           {address.title}
                         </h3>
 
@@ -424,6 +438,7 @@ export function AddressManager() {
                       {!address.is_default ? (
                         <button
                           type="button"
+                          aria-describedby={`address-${address.id}`}
                           onClick={() => handleSetDefault(address.id)}
                           disabled={activeAddressId !== null || isSubmitting}
                           className="mb-btn mb-btn-secondary"
@@ -434,6 +449,7 @@ export function AddressManager() {
 
                       <button
                         type="button"
+                        aria-describedby={`address-${address.id}`}
                         onClick={() => handleDelete(address.id)}
                         disabled={activeAddressId !== null || isSubmitting}
                         className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50"
@@ -448,7 +464,7 @@ export function AddressManager() {
         </div>
         <nav
           aria-label={t("list.pagesLabel")}
-          className="mt-6 flex items-center justify-between gap-3 text-sm text-slate-700"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-700"
         >
           <button
             type="button"
@@ -459,7 +475,7 @@ export function AddressManager() {
               isSubmitting ||
               activeAddressId !== null
             }
-            className="rounded-xl border px-4 py-2 disabled:opacity-50"
+            className="mb-btn mb-btn-secondary mb-btn-sm"
           >
             {tPagination("previous")}
           </button>
@@ -479,7 +495,7 @@ export function AddressManager() {
               isSubmitting ||
               activeAddressId !== null
             }
-            className="rounded-xl border px-4 py-2 disabled:opacity-50"
+            className="mb-btn mb-btn-secondary mb-btn-sm"
           >
             {tPagination("next")}
           </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { useTranslations } from "next-intl";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 
@@ -251,7 +252,7 @@ export function SellerProductVariantsManager({
         ) : null}
 
         {variants.length ? (
-          <div className="overflow-x-auto rounded-xl border border-line">
+          <TableScroll label={t("variants.tableCaption")} className="rounded-xl border border-line">
             <table className="mb-table min-w-[36rem]">
               <caption className="sr-only">{t("variants.tableCaption")}</caption>
               <thead><tr>
@@ -285,7 +286,7 @@ export function SellerProductVariantsManager({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         ) : null}
       </div>
     </Card>

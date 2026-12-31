@@ -260,7 +260,7 @@ class AnalyticsExportAPITests(APITestCase):
         self.get_api_client().force_authenticate(user=self.customer)
 
     def read_csv_response(self, response):
-        decoded_content = response.content.decode("utf-8")
+        decoded_content = b"".join(response).decode("utf-8")
         return list(csv.reader(io.StringIO(decoded_content)))
 
     def test_anonymous_user_cannot_access_export(self):

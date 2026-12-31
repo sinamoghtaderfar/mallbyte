@@ -16,6 +16,7 @@ from rest_framework.parsers import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.mediaopt.limits import AttachmentThrottle
 from apps.support.attachment_validation import SUPPORT_ATTACHMENT_MIME_TYPES
 from apps.support.models import (
     SupportTag,
@@ -427,6 +428,7 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
             MultiPartParser,
             FormParser,
         ],
+        throttle_classes=[AttachmentThrottle],
     )
     @transaction.atomic
     def attachments(

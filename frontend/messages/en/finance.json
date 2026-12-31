@@ -12,6 +12,7 @@
     "monitoring": "Audit monitoring"
   },
   "findings": {
+    "unresolved_item_ownership": "Items with missing or conflicting seller records",
     "captured_items_missing_snapshot": "Captured items missing snapshot",
     "order_snapshot_total_mismatch": "Order snapshot total mismatch",
     "captured_allocations_missing_sale_credit": "Captured allocations missing sale credit",

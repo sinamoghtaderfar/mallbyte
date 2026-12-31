@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { ImageOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { Skeleton } from "@/components/ui/states";
 import { discountPercent, Price } from "@/components/ui/price";
 import { contentLanguageProps } from "@/i18n/content-language";
 import { useFormat } from "@/i18n/use-format";
@@ -38,7 +39,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
   return (
     <article className="group relative min-w-0">
-      <Link href={`/products/${product.id}`} className="block rounded-2xl focus-visible:outline-offset-4">
+      <Link prefetch={false} href={`/products/${product.id}`} className="block rounded-2xl focus-visible:outline-offset-4">
         <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sunken ring-1 ring-inset ring-black/[0.04]">
           {imageUrl ? (
             <ResponsiveImage variants={product.main_image_variants} sizes="(max-width: 639px) 48vw, (max-width: 1023px) 32vw, 300px"
@@ -89,7 +90,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             {product.name}
           </h2>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-            <Price value={price} compare={product.compare_price} />
+            <Price showDiscount={false} value={price} compare={product.compare_price} />
             <p className={`text-xs font-medium ${stock.tone}`}>{stock.text}</p>
           </div>
         </div>
@@ -100,9 +101,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
 export function ProductCardSkeleton() {
   return <div aria-hidden="true" className="min-w-0">
-    <div className="mb-skeleton aspect-[4/5] rounded-2xl" />
-    <div className="mb-skeleton mt-4 h-3 w-1/3" />
-    <div className="mb-skeleton mt-2.5 h-4 w-4/5" />
-    <div className="mb-skeleton mt-3 h-4 w-1/4" />
+    <Skeleton still className="aspect-[4/5] rounded-2xl" />
+    <Skeleton still className="mt-4 h-3 w-1/3" />
+    <Skeleton still className="mt-2.5 h-4 w-4/5" />
+    <Skeleton still className="mt-3 h-4 w-1/4" />
   </div>;
 }

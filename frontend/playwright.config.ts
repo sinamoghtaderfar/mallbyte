@@ -23,6 +23,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}/auth`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000" },
+    // The browser's API calls are mocked. The web server's own calls must not find a real API either.
+    env: { NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000", INTERNAL_API_BASE_URL: "http://127.0.0.1:9" },
   },
 });

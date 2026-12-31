@@ -1,16 +1,18 @@
 ---
 name: mallbyte-api-engineering
-description: "Design or verify Mallbyte DRF routes, payloads, pagination, status codes, OpenAPI and TypeScript compatibility. Use backend for internal service refactors."
+description: "Use when adding or changing a Mallbyte DRF route, payload, status or error code, pagination, idempotent retry, OpenAPI schema or TypeScript type, or when client and server disagree about a response. Use backend for internal service refactors."
 ---
 
 # Mallbyte API Contracts
 
-Write down the old and intended contract for each method and actor. Include the URL, trailing slash, credentials, required fields, response, error code and pagination.
+Write down the old and intended contract for each method and actor. Include the URL, trailing slash, credentials, required fields, response, error code, pagination and the effect of a repeated request.
 
 1. Follow [URL includes](../../../backend/config/urls.py) to the router or action. Verify the complete path. The app include and [orders router](../../../backend/apps/orders/urls.py) combine to produce `/api/orders/orders/checkout/`. Inspect authentication overrides, permission classes, queryset visibility, object checks and serializer relations. Restrict writable fields and forged related IDs. Test both list and detail visibility.
-2. Trace the transaction and [exception mapper](../../../backend/apps/common/api_errors.py). Unhandled Django validation becomes a 400 with field or non-field errors. Protected and restricted deletes map to 409 with `code=protected`. These mappings mark open atomic blocks for rollback. Inspect local handlers separately. A returned 4xx alone does not guarantee rollback.
-3. Match [schema conventions](../../../backend/docs/OPENAPI_CONTRACTS.md) to actual responses, including MFA challenge versus successful sign-in. Preserve machine codes, money precision, nullability and localized messages. Scope and filter before pagination. Keep ordering stable.
-4. Compare [client endpoints](../../../frontend/src/lib/api/endpoints.ts), feature types, error branches and [browser fixtures](../../../frontend/e2e/helpers/mock-api.ts). Document compatibility for old consumers before removing or renaming fields.
+2. Trace the transaction and [exception mapper](../../../backend/apps/common/api_errors.py). Unhandled Django validation becomes a 400 with field or non-field errors. Protected and restricted deletes map to 409 with `code=protected`, and domain conflicts also use 409. These mappings mark open atomic blocks for rollback. Inspect local handlers separately. A returned 4xx alone does not guarantee rollback.
+3. Separate a missing or revoked credential (401) from a missing permission (403), an object outside the actor's scope (404) and throttling (429). The defaults set no throttle, so a sensitive or expensive endpoint declares its own scope.
+4. Match [schema conventions](../../../backend/docs/OPENAPI_CONTRACTS.md) to actual responses, including MFA challenge versus successful sign-in. Preserve machine codes, money precision, nullability and localized messages. Scope and filter before pagination. Lists return 20 rows by default and [100 at most](../../../backend/config/pagination.py). End the ordering with a unique column.
+5. For a write that clients may retry, compare the [checkout key](../../../backend/apps/orders/serializers.py). The same key and content return the first result. The same key with other content is rejected.
+6. Compare [client endpoints](../../../frontend/src/lib/api/endpoints.ts), feature types, error branches and [browser fixtures](../../../frontend/e2e/helpers/mock-api.ts). Change every caller together with the API. Document compatibility for old consumers before removing or renaming fields.
 
 ## Evidence
 

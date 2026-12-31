@@ -12,6 +12,7 @@
     "monitoring": "Denetim izleme"
   },
   "findings": {
+    "unresolved_item_ownership": "Satıcı kaydı eksik veya çelişkili kalemler",
     "captured_items_missing_snapshot": "Anlık görüntüsü eksik tahsil edilmiş kalemler",
     "order_snapshot_total_mismatch": "Sipariş anlık görüntüsü toplam uyuşmazlığı",
     "captured_allocations_missing_sale_credit": "Satış alacağı eksik tahsil edilmiş dağıtımlar",
