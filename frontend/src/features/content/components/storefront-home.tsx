@@ -216,7 +216,8 @@ export function StorefrontHome() {
   return <main className="pb-24">
     <AnnouncementStrip notices={notices} />
     <BannerGroup placement="global" banners={banners} className="mb-container pt-4" />
-    <Hero banner={hero} loading={loadingContent} spotlight={featured.items} categories={categories === null || categories.length > 0} />
+    {/* Without a banner the hero shows featured products, so its picture space waits for both answers. */}
+    <Hero banner={hero} loading={loadingContent || featured.loading} spotlight={featured.items} categories={categories === null || categories.length > 0} />
     <BannerGroup placement="home_top" banners={banners} className="mb-container mt-10" />
 
     <section aria-label={t("home.features.label")} className="mb-container mt-16">

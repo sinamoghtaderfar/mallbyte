@@ -1,4 +1,4 @@
-import { act, render } from "@testing-library/react";
+import { act, render, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { getProducts, getStorefrontCategories } from "@/features/products/api";
@@ -31,4 +31,20 @@ it("skips discarded renders and requests each shelf once without IntersectionObs
   expect(calls.every(([, signal]) => signal?.aborted === false)).toBe(true);
   view.unmount();
   expect(calls.every(([, signal]) => signal?.aborted)).toBe(true);
+});
+
+it("keeps the hero's picture space until the featured products have answered", async () => {
+  type Page = Awaited<ReturnType<typeof getProducts>>;
+  let answer!: (page: Page) => void;
+  // The page content usually answers first. An empty column in between moves the page twice.
+  vi.mocked(getProducts).mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+  const { container } = render(<StorefrontHome />);
+  await act(async () => {});
+  const hero = container.querySelector<HTMLElement>('[data-placement="home_hero"]')!;
+  expect(hero.querySelector(".mb-skeleton")).toBeInTheDocument();
+
+  const product = { id: 7, name: "Ochre journal", price: "240000", main_image: null, labels: [], label_display: [] };
+  await act(async () => answer({ results: [product] } as unknown as Page));
+  expect(hero.querySelector(".mb-skeleton")).not.toBeInTheDocument();
+  expect(within(hero).getByRole("link", { name: /Ochre journal/ })).toHaveAttribute("href", "/products/7");
 });
