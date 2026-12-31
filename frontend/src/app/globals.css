@@ -214,7 +214,8 @@
     justify-content: center;
     gap: 0.5rem;
     max-width: 100%;
-    overflow-wrap: anywhere;
+    /* `anywhere` would let a full-width neighbour squeeze the label below its longest word. */
+    overflow-wrap: break-word;
   }
 
   /* Shared control + button recipes for legacy markup (mirrors components/ui). */
