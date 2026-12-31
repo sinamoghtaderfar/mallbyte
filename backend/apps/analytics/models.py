@@ -120,8 +120,6 @@ class AnalyticsReportSchedule(models.Model):
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["is_active", "next_run_at"]),
-            models.Index(fields=["frequency"]),
-            models.Index(fields=["period"]),
         ]
 
     def __str__(self):
@@ -309,6 +307,8 @@ class AnalyticsGeneratedReport(models.Model):
     error_message = models.TextField(blank=True)
     task_id = models.CharField(max_length=255, blank=True)
 
+    # How often a worker started this report. The default in the database serves releases without this field.
+    attempts = models.PositiveSmallIntegerField(default=0, db_default=0)
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
@@ -328,9 +328,6 @@ class AnalyticsGeneratedReport(models.Model):
         verbose_name_plural = "Analytics Generated Reports"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["status"]),
-            models.Index(fields=["report_type"]),
-            models.Index(fields=["period"]),
             models.Index(fields=["-created_at"]),
         ]
 
@@ -340,11 +337,13 @@ class AnalyticsGeneratedReport(models.Model):
     def mark_processing(self, task_id=""):
         self.status = self.StatusChoices.PROCESSING
         self.task_id = task_id or self.task_id
+        self.attempts += 1
         self.started_at = timezone.now()
         self.save(
             update_fields=[
                 "status",
                 "task_id",
+                "attempts",
                 "started_at",
                 "updated_at",
             ]

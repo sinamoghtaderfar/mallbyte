@@ -1,5 +1,4 @@
 from datetime import timedelta
-from io import BytesIO
 from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
@@ -7,19 +6,13 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
-from PIL import Image
 from rest_framework.test import APIClient
 
 from apps.content.models import Banner
+from apps.content.tests.images import image
 from apps.products.models import Category, Product
 from apps.rbac.models import Role
 from apps.rbac.utils import assign_role
-
-
-def image(ext="png"):
-    data = BytesIO()
-    Image.new("RGB", (22, 16)).save(data, format={"png": "PNG", "jpg": "JPEG", "webp": "WEBP"}[ext])
-    return SimpleUploadedFile(f"art.{ext}", data.getvalue(), content_type=f"image/{'jpeg' if ext == 'jpg' else ext}")
 
 
 class StorefrontBannerTests(TestCase):

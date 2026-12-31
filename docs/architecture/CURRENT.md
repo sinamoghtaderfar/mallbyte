@@ -4,6 +4,15 @@ Reviewed on 15 December 2026 against `a9bf7711`. The [original architecture audi
 
 Mallbyte is a personal computer science and software engineering laboratory. The deployable unit is a modular monolith with Django apps sharing PostgreSQL. Next.js serves the storefront and workspaces, Django owns authorization and transactions, and Celery workers consume asynchronous jobs from Redis. One Beat instance dispatches scheduled work. [Business intelligence](../../business-intelligence/README.md) is a separate planning area.
 
+## Scoped update for 4cd0cfdc
+
+Reviewed on 24 December 2026. The original review date and audit findings above still refer to their respective revisions. The [technical requirements](TRD.md) map the following checks on main.
+
+- [Email verification](../../backend/apps/accounts/views.py) removes only the failing request's proof. [Permission reads](../../backend/apps/rbac/utils.py) query the database. Legacy cache cleanup does not supply current authority.
+- [Refund evidence v2](../../backend/docs/REFUND_EVIDENCE_REPORTING.md) separates verified, unverified and invalid records. [Return completion](../../backend/apps/returns/services.py) sums valid evidence and rejects zero-value monetary closure. The summary below includes these later clarifications.
+- [Seller attribution](DOMAIN_MODEL.md#ownership-and-evidence) varies across operational queries. [Checkout](DATA_FLOW.md#checkout) accepts a replay key that the current browser client omits. These limits matter when interpreting older diagrams.
+- [Release and dependency checks](TRD.md#trd-ci-001) apply to the actual revision. [Open proposals](../product/PRD.md#pending-changes) remain outside this baseline. The [assessment backlog](ARCHITECTURE_ROADMAP.md#next-assessment) separates remaining measurements from accepted behavior.
+
 ## Identity and request ordering
 
 - [OTP](../../backend/apps/accounts/models.py) stores a versioned HMAC-SHA256 of the trimmed, lowercased email, a zero byte and the code. [The helper](../../backend/apps/accounts/otp_security.py) compares digests using `compare_digest`. A nonempty `OTP_HASH_KEY` wins. Otherwise a domain-separated key is derived from `SECRET_KEY`. The database stores the digest in place of the plaintext column. Identifying metadata remains and mail delivery still needs plaintext. Keep development console mail private.
@@ -28,6 +37,8 @@ Set [environment origins](../ports-and-environments.md) first. The backend build
 The [release check](../deployment.md) follows the English auth redirect. [Backup verification](../../backend/docs/STAGING_AND_RECOVERY.md#backup) supports relocating a new dump together with its basename-only sidecar. [Portability tests](../../scripts/test_deployment_and_backup_portability.py) inspect workflow and script text and exercise synthetic bytes.
 
 ## Commerce and model boundaries
+
+[Historical seller access](../../backend/docs/HISTORICAL_SELLER_OWNERSHIP.md) follows the checkout user or a consistent legacy item allocation. Catalog reassignment never changes the historical principal. Unresolved lines stay in platform records and out of seller views. Apply [orders 0006](../../backend/apps/orders/migrations/0006_checkout_seller.py) before enabling the new readers and writers.
 
 Checkout validates a locked cart and eligibility, records whole-IRR snapshots, reserves stock per warehouse and applies discounts. Capture releases the reservation and posts the sale movement. Cancellation and expiry release reservations without a sale. [Payment.mark_success](../../backend/apps/payments/models.py) writes the event and customer notification for mock, demo and signed capture transitions. Settlement postings are feature-gated and use two-place decimals. ARCH-001 is intentionally deferred. The mock path remains deliberate and production guards remain in place. A signed confirmation is evidence of an external event. It does not move money. The ledger flag controls whether new settlement evidence is produced, not how recorded evidence is reported: [cash-flow reporting](../../backend/apps/analytics/financial.py) counts each valid confirmed refund once on its confirmation time, keeps full reversals that exist only on a refunded payment header as a separately labelled unverified amount, reports confirmations that fail the read-side checks in [refund_evidence.py](../../backend/apps/settlements/refund_evidence.py) apart as invalid evidence, and flags incomplete or excessive evidence. See [refund evidence reporting](../../backend/docs/REFUND_EVIDENCE_REPORTING.md).
 

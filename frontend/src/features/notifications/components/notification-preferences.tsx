@@ -201,7 +201,7 @@ export function NotificationPreferencesCard() {
   }
 
   return (
-    <section className="mb-card p-5 sm:p-6">
+    <section className="mb-card p-5 [overflow-wrap:anywhere] sm:p-6">
       <div>
         <p className="mb-eyebrow">
           {t("eyebrow")}
@@ -232,9 +232,9 @@ export function NotificationPreferencesCard() {
             return (
               <div
                 key={option.channel}
-                className="flex items-center justify-between gap-6 p-4"
+                className="flex items-center justify-between gap-3 p-4 sm:gap-6"
               >
-                <div>
+                <div className="min-w-0 hyphens-auto">
                   <p className="text-sm font-semibold text-slate-900">
                     {label}
                   </p>

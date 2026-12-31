@@ -121,7 +121,7 @@ export function CmsResourcePanel({ resource }: { resource: CmsResource }) {
           title={query ? t("panel.noMatchesTitle") : t("panel.noRecordsTitle")}
           description={query ? t("panel.noMatchesDescription") : access.canEdit ? t(`resources.${resource}.emptyCreate`) : t("panel.readOnlyEmpty")}
           action={query ? <Button variant="secondary" onClick={() => setQuery("")}>{t("panel.clearFilter")}</Button> : newButton} />
-        : <TableFrame>
+        : <TableFrame label={t(`resources.${resource}.title`)}>
           <table className="mb-table min-w-[44rem]">
             <thead><tr>
               {definition.columns.map((key) => <th key={key} scope="col">{t(`columns.${key}`)}</th>)}

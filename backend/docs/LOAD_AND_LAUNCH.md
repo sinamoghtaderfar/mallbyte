@@ -7,6 +7,14 @@ No orders, email, payments, private data or privileged sessions are mutated.
 
 This script is not a benchmark result. Performance depends on the real
 infrastructure, dataset, network conditions and realistic traffic mix.
+The [performance audit](../../docs/performance/README.md) holds measured baselines from an
+isolated local stack, load, stress, spike and soak profiles, and the optimization roadmap.
+
+## Offline CI check
+
+[Static CI](../../.github/workflows/loadtest-static-ci.yml) checks JavaScript syntax and looks for the guard and metric names, then loads the catalog script with `k6 inspect`. A digest-pinned k6 2.4.0 container receives only the script on standard input. It has no network access, repository mount or account data. Inspection runs initialization only. No scenario sends traffic.
+
+To reproduce from `backend/`, run the workflow's Docker command. On the original `4cd0cfdc` script, Node accepted the syntax but k6 failed to resolve `k6/url`. The repaired script from #43 loads with three virtual users, a 20-second duration and the existing four thresholds. Keep the inspection step when updating the image digest and verify the resulting options. Revert the workflow change to remove this additional check if necessary. The original syntax and safety checks remain in place.
 
 ## Run against isolated staging
 

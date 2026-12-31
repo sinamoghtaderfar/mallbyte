@@ -13,7 +13,8 @@ from django.utils import timezone
 from apps.orders.models import Order, SellerOrderFulfillmentHistory
 from apps.returns.models import ReturnItem, ReturnRequest
 from apps.settlements.models import SellerLedgerEntry
-from apps.settlements.services import money, seller_balance
+from apps.settlements.ownership import checked_statement_entries
+from apps.settlements.services import money
 
 ZERO = Decimal("0.00")
 
@@ -51,9 +52,8 @@ def payout_eligibility(seller_id, currency, *, as_of=None):
         ),
     )
 
-    sale_credits = SellerLedgerEntry.objects.filter(
-        seller_id=seller_id,
-        currency=currency,
+    entries = checked_statement_entries(seller_id, currency)
+    sale_credits = entries.filter(
         kind=SellerLedgerEntry.Kind.SALE,
         occurred_at__lte=as_of,
         allocation__isnull=False,
@@ -70,15 +70,13 @@ def payout_eligibility(seller_id, currency, *, as_of=None):
     )
     eligible_credits = money(sale_credits.aggregate(v=Sum("amount"))["v"] or ZERO)
 
-    debits = SellerLedgerEntry.objects.filter(
-        seller_id=seller_id,
-        currency=currency,
+    debits = entries.filter(
         kind__in=(SellerLedgerEntry.Kind.REFUND, SellerLedgerEntry.Kind.PAYOUT),
         occurred_at__lte=as_of,
     ).aggregate(v=Sum("amount"))["v"] or ZERO
 
     raw = money(eligible_credits + debits)
-    total_balance = seller_balance(seller_id, currency)
+    total_balance = money(entries.aggregate(v=Sum("amount"))["v"] or ZERO)
     withdrawable = max(ZERO, min(total_balance, raw))
     return {
         "currency": currency,

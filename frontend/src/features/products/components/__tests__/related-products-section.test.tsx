@@ -73,7 +73,7 @@ describe("RelatedProductsSection", () => {
 
     expect(await screen.findByText("Related Mouse")).toBeInTheDocument();
     expect(screen.getByText("Related Headset")).toBeInTheDocument();
-    expect(mockedGetRelatedProducts).toHaveBeenCalledWith("10");
+    expect(mockedGetRelatedProducts).toHaveBeenCalledWith("10", expect.any(AbortSignal));
   });
 
   it("shows empty state", async () => {

@@ -30,8 +30,8 @@ _PAIRS = (
     ("ي", "ی"), ("ى", "ی"), ("ئ", "ی"), ("ك", "ک"), ("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ٱ", "ا"),
     ("ة", "ه"), ("ۀ", "ه"), ("ؤ", "و"),
     # Persian and Arabic-Indic digits
-    *zip("۰۱۲۳۴۵۶۷۸۹", "0123456789"),
-    *zip("٠١٢٣٤٥٦٧٨٩", "0123456789"),
+    *zip("۰۱۲۳۴۵۶۷۸۹", "0123456789", strict=True),
+    *zip("٠١٢٣٤٥٦٧٨٩", "0123456789", strict=True),
     # Turkish
     ("İ", "i"), ("I", "i"), ("ı", "i"), ("Ç", "c"), ("ç", "c"), ("Ş", "s"), ("ş", "s"), ("Ğ", "g"), ("ğ", "g"),
     # German and other common Latin diacritics
@@ -46,9 +46,7 @@ _DELETED = "\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0670\u0640\u200c\u
 
 TRANSLATE_FROM = "".join(source for source, _target in _PAIRS) + _DELETED
 TRANSLATE_TO = "".join(target for _source, target in _PAIRS)
-_TABLE = str.maketrans(
-    {source: target for source, target in _PAIRS} | {character: None for character in _DELETED},
-)
+_TABLE = str.maketrans(dict(_PAIRS) | dict.fromkeys(_DELETED))
 _MAX_TERM_LENGTH = 200
 
 

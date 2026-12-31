@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { SiteShell } from "@/components/layout/site-shell";
 import { SupportCenter } from "@/features/support/components/support-center";
 import { routing } from "@/i18n/routing";
 
@@ -21,10 +20,8 @@ export default async function SupportTicketPage({ params }: PageProps) {
   const ticketId = Number(id);
 
   return (
-    <SiteShell>
-      <SupportCenter
-        initialTicketId={Number.isFinite(ticketId) ? ticketId : undefined}
-      />
-    </SiteShell>
+    <SupportCenter
+      initialTicketId={Number.isFinite(ticketId) ? ticketId : undefined}
+    />
   );
 }

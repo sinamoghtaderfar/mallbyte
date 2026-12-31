@@ -30,6 +30,11 @@ export async function fulfillJson(route: Route, body: unknown, status = 200) {
   await route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(body) });
 }
 
+/** An answer that did not pass the API's JSON error handler, for example Django's page for an unexpected error. */
+export async function fulfillHtml(route: Route, body: string, status: number) {
+  await route.fulfill({ status, contentType: "text/html; charset=utf-8", headers, body });
+}
+
 export async function installApiMocks(page: Page, handlers: Record<string, (route: Route) => Promise<void>>) {
   await page.route(`${API}/api/**`, async route => {
     const request = route.request();

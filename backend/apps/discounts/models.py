@@ -111,7 +111,6 @@ class Discount(models.Model):
         verbose_name_plural = "Discounts"
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["code"]),
             models.Index(fields=["is_active"]),
             models.Index(fields=["start_at", "end_at"]),
             models.Index(fields=["-created_at"]),

@@ -53,6 +53,15 @@ class ReturnRequestCreateSerializer(serializers.Serializer):
     )
     items = ReturnItemCreateSerializer(many=True, allow_empty=False, max_length=100)
 
+    def get_fields(self):
+        fields = super().get_fields()
+        # Resolve both input IDs in the buyer's namespace before validation.
+        user = getattr(self.context.get("request"), "user", None)
+        uid = getattr(user, "pk", None)
+        fields["order"].queryset = Order.objects.filter(user_id=uid)
+        fields["items"].child.fields["order_item"].queryset = OrderItem.objects.filter(order__user_id=uid)
+        return fields
+
     def create(self, validated_data):
         request = self.context["request"]
 

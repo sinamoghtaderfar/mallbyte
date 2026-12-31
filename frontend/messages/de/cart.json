@@ -27,6 +27,8 @@
     "unitPrice": "{price} pro Stück",
     "lowStock": "Nur noch {count} verfügbar",
     "quantity": "Menge {quantity}",
+    "increase": "Menge von {name} erhöhen",
+    "decrease": "Menge von {name} verringern",
     "remove": "Entfernen"
   },
   "summary": {

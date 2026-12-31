@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import F, Prefetch
+from django.db.models import F, Prefetch, Sum
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from rest_framework import mixins, status, viewsets
@@ -8,6 +8,9 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.common.list_filters import order_filter
+from apps.orders.models import Order
+from apps.orders.ownership import can_access_seller_history, seller_items
 from apps.rbac.commerce import can_manage
 from apps.returns.models import ReturnAttachment, ReturnItem, ReturnRequest, ReturnStatusHistory
 from apps.returns.serializers import (
@@ -28,6 +31,7 @@ from apps.returns.services import (
     mark_return_refunded,
     reject_return_request,
 )
+from apps.shipping.models import Shipment
 
 
 class ReturnRequestViewSet(
@@ -53,6 +57,39 @@ class ReturnRequestViewSet(
             return queryset.all()
 
         return queryset.filter(customer=self.request.user)
+
+    def filter_queryset(self, queryset):
+        if self.action == "list":
+            if (order_id := order_filter(self.request)) is not None:
+                queryset = queryset.filter(order_id=order_id)
+            queryset = queryset.order_by("-created_at", "-pk")
+        return super().filter_queryset(queryset)
+
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        if self.action == "list" and (order_id := order_filter(self.request)) is not None:
+            response.data["availability"] = self._availability(order_id)
+        return response
+
+    def _availability(self, order_id):
+        # Advisory data for the purchaser only. Submission still validates
+        # delivery and quantities inside the existing locked return workflow.
+        actor = self.request.user
+        if not Order.objects.filter(pk=order_id, user=actor).exists():
+            return None
+        claimed = ReturnItem.objects.filter(
+            return_request__order_id=order_id, order_item__order_id=order_id, return_request__customer=actor,
+        ).exclude(
+            return_request__status__in=[ReturnRequest.Status.CANCELLED, ReturnRequest.Status.REJECTED],
+        ).order_by().values("order_item_id").annotate(total=Sum("quantity"))
+        deliveries = Shipment.objects.filter(
+            order_id=order_id, user=actor, seller_fulfillment__order_id=order_id,
+        ).order_by().values_list("seller_fulfillment__seller_id", "status").distinct()
+        return {
+            "claimed": {str(row["order_item_id"]): row["total"] for row in claimed},
+            "has_seller_shipments": bool(deliveries),
+            "delivered_sellers": [seller for seller, state in deliveries if state == Shipment.StatusChoices.DELIVERED],
+        }
 
     def get_serializer_class(self):
         if self.action == "seller":
@@ -87,7 +124,7 @@ class ReturnRequestViewSet(
 
     @staticmethod
     def _require_seller(user):
-        if not getattr(user, "is_seller", False):
+        if not can_access_seller_history(user):
             raise PermissionDenied(_("Only sellers can access seller returns."))
 
     def create(self, request, *args, **kwargs):
@@ -113,21 +150,25 @@ class ReturnRequestViewSet(
     def _get_seller_return_queryset(self):
         seller_id = self.request.user.pk
         own_items = (
-            ReturnItem.objects.filter(order_item__product__seller_id=seller_id)
+            ReturnItem.objects.filter(
+                order_item__in=seller_items(seller_id),
+                order_item__order_id=F("return_request__order_id"),
+                return_request__customer_id=F("return_request__order__user_id"),
+            )
             .select_related("order_item")
             .order_by("pk")
         )
         own_attachments = (
             ReturnAttachment.objects.filter(
-                return_item__order_item__product__seller_id=seller_id,
+                return_item__in=own_items,
+                return_item__return_request_id=F("return_request_id"),
                 uploaded_by_id=F("return_request__customer_id"),
             )
             .order_by("-created_at")
         )
         return (
             ReturnRequest.objects.select_related("customer", "order", "reviewed_by")
-            .filter(items__order_item__product__seller_id=seller_id)
-            .distinct()
+            .filter(pk__in=own_items.values("return_request_id"))
             .prefetch_related(
                 Prefetch("items", queryset=own_items, to_attr="seller_visible_items"),
                 Prefetch(
