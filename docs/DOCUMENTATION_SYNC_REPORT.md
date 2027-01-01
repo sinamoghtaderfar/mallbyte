@@ -149,7 +149,7 @@ Run in the night from 1 to 2 January 2027 on the final text of both drafts. Ever
 | --- | --- | --- |
 | Files in the change | 29 Markdown files and one CSV file | Documents only: the files of #102, the 23 files of [#87](https://github.com/sinamoghtaderfar/mallbyte/pull/87) and 80 corrected documents |
 | Relative links and headings | 181 Markdown files, none broken | 260 Markdown files, none broken |
-| Links to GitHub in the changed files: pull request, commit, file, line and heading | 1,663 links, none broken | 2,119 links, none broken |
+| Links to GitHub in the changed files: pull request, commit, file, line and heading | 1,665 links, none broken | 2,121 links, none broken |
 | Every document can be reached from the [index](README.md) | 181 of 181 in two steps | 260 of 260 in three steps |
 | Tables, code blocks and headings | 29 files, no problem | No problem in the edited files. Three records of [#75](https://github.com/sinamoghtaderfar/mallbyte/pull/75) have no title and stay as they are |
 | Mermaid diagrams, read with Mermaid 11.17.2 | 119, no error | 124, no error. All 31 embedded copies equal their source files |
@@ -167,7 +167,8 @@ Run in the night from 1 to 2 January 2027 on the final text of both drafts. Ever
 | [Environment variables](operations/ENVIRONMENT.md) | Names and defaults compared with the settings of both revisions |
 | Advisories and releases | 11 advisories and the newest Pillow release read again |
 | Repository settings | Branch rule, environments and runs of the release workflow read again |
-| Second reading of all new pages against the source and against each other | 17 lines in seven pages made exact, for example who can confirm a payment, which locks exist only in the candidate and which targets are missed |
+| Second reading of all new pages against the source and against each other | 18 lines in eight pages made exact, for example who can confirm a payment, which locks exist only in the candidate and which targets are missed |
+| Topics that were requested for the guides | 187 topics looked up one by one. A section on [screen sizes](architecture/FRONTEND_GUIDE.md#screen-sizes) and some usual terms were added, so that a search finds them |
 | [Inventory](DOCUMENTATION_INVENTORY.md) | 1,362 files from 68 sources. Each has a source, a verdict and a reason, and each announced change was compared with the real one |
 
 ### Not run

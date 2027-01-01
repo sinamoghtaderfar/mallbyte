@@ -4,7 +4,8 @@ Verified on 1 January 2027 against `main` ([`4cd0cfdc`](https://github.com/sinam
 
 **In short**
 
-- One Django project with 18 applications and one shared helper package. It is a **modular monolith**: one database, one process type for the API, one worker service, one scheduler.
+- One Django project with 18 applications and one shared helper package. It is a **modular monolith**: one database, one process type for the API, one Celery worker service, one Celery Beat scheduler.
+- Python 3.13, Django 5.2, Django REST framework 3.18, PostgreSQL 16, Redis 7 and Celery 5. Exact versions: [`backend/requirements/`](../../backend/requirements/).
 - Django owns every rule about access, money and stock. The frontend only presents.
 - Each signed-in request is one database transaction that holds the account row.
 - The candidate changes no endpoint address. It adds 9 columns, 12 migrations, filters on existing lists and a few new error answers.
@@ -153,7 +154,7 @@ The default throttle class of the candidate is [`UploadThrottle`](https://github
 
 ## Background jobs
 
-16 jobs share one queue. They have fixed names, take identifiers instead of objects, and can run twice without harm. Schedules are rows in the database. Intervals, installers and time limits are in [operations](../operations/README.md#workers-and-schedules). The candidate stops restarting a report that kills its worker each time ([#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62), [#68](https://github.com/sinamoghtaderfar/mallbyte/pull/68)).
+16 Celery tasks share one queue. They have fixed names, take identifiers instead of objects, and can run twice without harm. One worker service runs them, and Celery Beat starts the periodic ones. Schedules are rows in the database. Intervals, installers and time limits are in [operations](../operations/README.md#workers-and-schedules). The candidate stops restarting a report that kills its worker each time ([#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62), [#68](https://github.com/sinamoghtaderfar/mallbyte/pull/68)).
 
 ## Errors, logs and audit
 

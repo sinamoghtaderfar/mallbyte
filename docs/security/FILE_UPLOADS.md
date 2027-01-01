@@ -21,7 +21,7 @@ Verified on 1 January 2027 against the source of `main` ([`4cd0cfdc`](https://gi
 | Truncated or damaged files | `verify()` only, which accepts some truncated JPEG files | The picture is decoded completely before it is accepted |
 | Structure of a JPEG | Not checked | At most 64 scans and 512 segments, Huffman coding only (SOF0 to SOF2), no reserved markers, an end marker is required. Checked before a decoder runs |
 | Decompression bombs | Pixel limit | Pixel limit, and for WebP the header is checked before the decoder allocates its canvas |
-| Published original | As uploaded, with all metadata | Re-encoded: orientation applied, colors converted to sRGB, all metadata removed |
+| Published original | As uploaded, with all metadata | Normalized by re-encoding: orientation applied, colors converted to sRGB, all metadata removed |
 | File name | Chosen from the upload by Django's storage | Random UUID, never from the client |
 | Profile pictures | Only Django's own image check | Same policy as all public pictures |
 | Private evidence | Type, signature and size | Same policy for pictures, decoded completely, **original bytes kept** |
