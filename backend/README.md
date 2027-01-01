@@ -71,7 +71,9 @@ The backend is split into separate Django apps to keep business domains isolated
 
 ## Project Documentation
 
-A more detailed backend case study is available here:
+The [backend guide](../docs/architecture/BACKEND_GUIDE.md) explains the applications, the path of a request, transactions, background tasks and data rules. The [documentation index](../docs/README.md) lists all other guides.
+
+An older case study is kept outside this repository. Nobody checks it against the code:
 
 [Detailed Backend Documentation](https://petite-pheasant-cb4.notion.site/MallByte-Backend-API-Project-Case-Study-3b673a96044080c085e4d3b46b806a9a)
 
@@ -351,7 +353,7 @@ Never commit real values for:
 
 ## Email OTP Authentication
 
-The API sends a six-digit code by email and stores an email-bound keyed digest. The response includes the effective expiry in seconds. Base settings and root Compose default to 120 seconds. The backend-only Docker example below overrides this to 300. Base OTP throttles default to 30 per IP and 10 per email per hour. Production defaults to 10 and 5 respectively. Both are configurable. See [authentication and migration details](../docs/architecture/CURRENT.md#identity-and-request-ordering).
+The API sends a six-digit code by email and stores an email-bound keyed digest. The response includes the effective expiry in seconds. Base settings and root Compose default to 120 seconds. The backend-only Docker example in [Environment Configuration](#environment-configuration) overrides this to 300. Base OTP throttles default to 30 per IP and 10 per email per hour. Production defaults to 10 and 5 respectively. Both are configurable. See [authentication and migration details](../docs/architecture/CURRENT.md#identity-and-request-ordering).
 
 ### Request OTP
 
@@ -733,6 +735,8 @@ The backend currently supports:
 - automated test execution through Django test runner
 
 The Next.js frontend is in the monorepo's [`frontend/`](../frontend/README.md) directory and communicates with this API over HTTP.
+
+Reviewed backend changes wait in draft pull requests, for example time limits for reports, stored search texts and stricter upload checks. The [project status](../docs/PROJECT_STATUS.md) lists what is on `main` and what is not.
 
 ---
 

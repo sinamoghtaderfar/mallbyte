@@ -298,6 +298,9 @@ docs/                       Design system, production and E2E notes, UI evidence
 
 **Known limitations**
 - Catalogue and order amounts are shown without a currency because those endpoints do not return one. Finance screens show currencies only where the API provides them.
-- Some list filters (orders, returns, seller returns) apply to the loaded page only, because the corresponding endpoints paginate but do not filter on the server. The screens say so.
-- A few legacy confirmations (deleting seller products, images and variants, and acknowledging or resolving observability alerts) still use the browser's native confirm dialog.
+- Some list filters apply to the loaded page only: the orders of a customer, the returns lists of staff and sellers, and the content lists. The screens say so.
+- The order list for staff shows 20 orders in no fixed order and has no page navigation. [#45](https://github.com/sinamoghtaderfar/mallbyte/pull/45) corrects this and waits for its merge.
+- Some confirmations still use the browser's native dialog: cancelling an order, deleting seller products, images, variants and support tags, the steps of a stock transfer, and acknowledging or resolving observability alerts and errors.
 - The payment step is a simulator for development.
+
+Reviewed frontend changes wait in draft pull requests. The [frontend guide](../docs/architecture/FRONTEND_GUIDE.md) compares them with `main` and holds the measured loading times. The [project status](../docs/PROJECT_STATUS.md) shows where they stand.

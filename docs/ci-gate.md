@@ -26,6 +26,8 @@ Both audits fail on any finding rated low or higher and propagate npm errors, in
 
 Existing PRs may need to update their branch or receive a new commit before the gate is emitted. Check all existing PRs before enabling the required status. The ruleset should target only the default branch; no bypass is necessary for a solo maintainer with zero required reviews.
 
+**State on 1 January 2027.** The ruleset Protect Main Branch is active. It forbids deletion and force pushes, and it requires a pull request with resolved conversations. Step 3 is still open: the ruleset contains no required status check, so GitHub allows a merge after a failed gate. Until this changes, check the gate by hand before every merge. The [pull request register](PR_INTEGRATION_REGISTER.md) shows the last result of every open pull request.
+
 ## Troubleshooting
 
 Inspect failed reusable jobs in the PR Actions run. The final gate prints each dependency result and never treats skipped or cancelled jobs as success. Fix the cause and rerun failed jobs or push a new commit. A superseded run is cancelled by the concurrency policy. Keep the gate dependency list and expected job count synchronized when adding or removing verification workflows.

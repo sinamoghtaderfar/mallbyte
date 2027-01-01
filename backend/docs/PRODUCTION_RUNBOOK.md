@@ -4,6 +4,8 @@ These manual commands run from `backend/` with the reviewed source release. Set 
 
 This is a deployment **scaffold**, not a completed deployment. Do not expose it publicly before the security and disaster-recovery checklist is complete.
 
+The [operations overview](../../docs/operations/README.md) lists all procedures, settings and checks in one place. Several open pull requests extend this runbook. The [register](../../docs/PR_INTEGRATION_REGISTER.md) shows which of them need an operational step.
+
 ## Prerequisites
 
 - A trusted HTTPS reverse proxy terminating TLS and forwarding only expected headers.

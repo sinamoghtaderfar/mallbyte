@@ -99,6 +99,8 @@ Next.js delivers backend images directly with native responsive markup. Product 
 
 The existing Nginx public-media location uses a ten-minute cache lifetime, content sniffing protection and a sandbox policy. Versioned derivative paths allow browser reuse and avoid cache purges on replacement. Private routes retain their existing gateway exclusions. For a future CDN or object store, preserve the public URL contract or extend the frontend's explicit derivative-origin policy. A new encoding policy must increment the version.
 
+This page covers optimized copies of public pictures. Limits for uploads, private files and the stricter checks that wait in pull requests are described in [file uploads](security/FILE_UPLOADS.md).
+
 ## Rollout, operation and rollback
 
 Platform initialization applies the additive migrations before starting workers. Accounts, content and products gain manifest columns with a database default for old application writers. The mediaopt migrations create the job registry and a separate discovery checkpoint table. Existing registrations, manifests and files retain their identifiers. Migrations do no image processing. Web, worker and Beat require the same settings, writable public storage and broker. Use the settings below in the intended environment. The existing Celery queue is sufficient. The benchmark used one prefork child and a prefetch multiplier of one. Size concurrency from measured workload and available memory. No change to a running service is implicit.
