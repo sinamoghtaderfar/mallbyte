@@ -416,7 +416,7 @@ The baseline is the backend candidate `740563d7`, the final revision is `3466d48
 | Largest paint 2.5 s or less | 1.2 s, met | 3.51 s |
 
 - Lighthouse was not repeated on `3466d480`. [#99](https://github.com/sinamoghtaderfar/mallbyte/pull/99) and [#100](https://github.com/sinamoghtaderfar/mallbyte/pull/100) change only a placeholder and the wrapping of buttons.
-- Interaction time in the field (INP), real devices and a run against the live API were never measured.
+- Interaction time in the field (INP) and real devices were never measured. The runs of these drafts used prepared answers. Pages with the real API were measured in the audit ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)) and for P2 ([#63](https://github.com/sinamoghtaderfar/mallbyte/pull/63)), both at older revisions.
 - The published gains in blocking time of 18.5 % and 59.2 % compare [#96](https://github.com/sinamoghtaderfar/mallbyte/pull/96) with [#94](https://github.com/sinamoghtaderfar/mallbyte/pull/94), not with the baseline.
 
 These misses are documented and do not reopen the closed frontend phase.

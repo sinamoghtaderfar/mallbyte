@@ -126,8 +126,8 @@ Conditions that can hurt the operation without being an error in the code. "Meas
 
 | Risk | What is known | Certainty | What reduces it |
 | --- | --- | --- | --- |
-| A release path that never ran | The release workflow has never run. Host command, boot installation, TLS, mail and outer proxy are written, not tried | **Unverified** | Rehearsal on a staging host before the first release ([operations](operations/README.md#not-verified)) |
-| Loss of data | The backup script covers PostgreSQL only and has no schedule. Nobody has decided how much data and time may be lost | Read. A database restore was measured, a restore of media or of a whole host was **never tried** | Schedule, off-site copy and a full rehearsal ([backup](operations/README.md#backup-and-restore)) |
+| A release path that never ran | The release workflow has never run. The repository only [specifies](deployment.md#host-command) the command that it calls on the host, so the operator must write it. A server reboot, TLS, mail to real addresses and the outer proxy have no recorded trial. The local deploy and boot commands were rehearsed once ([record](verification/media-initialization/README.md)) | **Unverified** | Rehearsal on a staging host before the first release ([operations](operations/README.md#not-verified)) |
+| Loss of data | The backup script covers PostgreSQL only and has no schedule. Nobody has decided how much data and time may be lost | Read. A database restore was measured. Database and files were restored together once, with eight pictures ([record](verification/media-initialization/README.md)). A restore from off-site storage or of a whole host has **no recorded rehearsal** | Schedule, off-site copy and a full rehearsal ([backup](operations/README.md#backup-and-restore)) |
 | Restart of the API | One instance. Each replacement interrupts requests for 7.3 to 10.7 seconds. On `main` the gateway then answers 502 until someone reloads it | Measured | [#47](https://github.com/sinamoghtaderfar/mallbyte/pull/47) for the gateway, a quiet hour for releases |
 | Outage of Redis | Nobody can sign in, and the renewal of a session answers 500. On `main` the browser also shows signed-in users as signed out | Measured | [#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46) for the browser, a provider with failover |
 | Outage of PostgreSQL | Metrics, alerts and incidents live in the same database and fail with it. Nothing outside reports the outage | Read | An external probe of an address that reads the database, for example the product list. `/healthz/` does not read it |
@@ -149,7 +149,7 @@ Run in the night from 1 to 2 January 2027 on the final text of both drafts. Ever
 | --- | --- | --- |
 | Files in the change | 29 Markdown files and one CSV file | Documents only: the files of #102, the 23 files of [#87](https://github.com/sinamoghtaderfar/mallbyte/pull/87) and 80 corrected documents |
 | Relative links and headings | 181 Markdown files, none broken | 260 Markdown files, none broken |
-| Links to GitHub in the changed files: pull request, commit, file, line and heading | 1,665 links, none broken | 2,121 links, none broken |
+| Links to GitHub in the changed files: pull request, commit, file, line and heading | 1,668 links, none broken | 2,124 links, none broken |
 | Every document can be reached from the [index](README.md) | 181 of 181 in two steps | 260 of 260 in three steps |
 | Tables, code blocks and headings | 29 files, no problem | No problem in the edited files. Three records of [#75](https://github.com/sinamoghtaderfar/mallbyte/pull/75) have no title and stay as they are |
 | Mermaid diagrams, read with Mermaid 11.17.2 | 119, no error | 124, no error. All 31 embedded copies equal their source files |
@@ -167,7 +167,7 @@ Run in the night from 1 to 2 January 2027 on the final text of both drafts. Ever
 | [Environment variables](operations/ENVIRONMENT.md) | Names and defaults compared with the settings of both revisions |
 | Advisories and releases | 11 advisories and the newest Pillow release read again |
 | Repository settings | Branch rule, environments and runs of the release workflow read again |
-| Second reading of all new pages against the source and against each other | 18 lines in eight pages made exact, for example who can confirm a payment, which locks exist only in the candidate and which targets are missed |
+| Three readings of all new pages: against the source, against each other and against older records | 43 lines in eleven pages made exact. Examples: who can confirm a payment, which targets are missed, that a restore with files was rehearsed once, and that the operator must write the host command of the release |
 | Topics that were requested for the guides | 187 topics looked up one by one. A section on [screen sizes](architecture/FRONTEND_GUIDE.md#screen-sizes) and some usual terms were added, so that a search finds them |
 | [Inventory](DOCUMENTATION_INVENTORY.md) | 1,362 files from 68 sources. Each has a source, a verdict and a reason, and each announced change was compared with the real one |
 

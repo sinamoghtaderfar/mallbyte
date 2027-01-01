@@ -66,7 +66,7 @@ Passwords pass Django's four validators. Changes of address, password, status or
 | Revocation | Every token carries the version of the account. Changing credentials, status or privileges raises the version, which ends all sessions at once. So does signing out. Privileged tokens also carry the version of the MFA device and a digest of the permissions, so a changed role ends them |
 | Order of changes | Each Bearer request runs in one database transaction that holds the account row. A revocation therefore commits before or after a request, never in the middle. [ADR-0003](../architecture/adr/0003-request-scoped-transaction.md) |
 | Exceptions | Three routes that send mail manage their own short transactions. In the candidate the signed capture route is the fourth ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) |
-| Sign-out | Ends all sessions of the account, clears the cookie and tells other tabs. Only a sign-out marker is stored in the browser, never a token |
+| Sign-out | Ends all sessions of the account, clears the cookie and tells other tabs. Of the session only a sign-out marker stays in the browser, never a token |
 | Errors | In the candidate only 401 and 403 end a session. Before, every failed renewal did, also a timeout ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)) |
 
 **Limits of this design.** A stolen access token stays valid until it expires or the account version changes. The refresh token is not rotated, so its reuse is not detected. Sign-in and renewal answer 500 while Redis is unavailable.
@@ -167,7 +167,7 @@ The retention of request logs runs from a schedule. Logs and evidence live in th
 
 ## Secure deployment
 
-Production images run as an ordinary user, not as root. The [host deployment file](../../deploy/compose.remote.yaml) also drops all Linux capabilities of the **frontend** container and forbids privilege escalation in it. The backend, worker and gateway containers have no such setting. Database and Redis ports are never published. Actions are pinned to full commits, and workflows have read-only permissions by default. PostgreSQL requires TLS (`DB_SSLMODE`). The manual release workflow deploys images by digest after all checks and an approval.
+Production images run as an ordinary user, not as root. The [host deployment file](../../deploy/compose.remote.yaml) also drops all Linux capabilities of the **frontend** container and forbids privilege escalation in it. The backend, worker and gateway containers have no such setting. Staging and production files publish no port of PostgreSQL or Redis. Actions are pinned to full commits, and workflows have read-only permissions by default. PostgreSQL requires TLS (`DB_SSLMODE`). The manual release workflow deploys images by digest after all checks and an approval.
 
 **No production deployment has ever been run.** The operator's part is listed in [deployment](../deployment.md#runtime-prerequisites).
 

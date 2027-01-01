@@ -16,7 +16,7 @@ Next.js 16 with the App Router, React 19, TypeScript in strict mode, Tailwind CS
 | Folder | Content |
 | --- | --- |
 | [`src/app/[locale]/`](../../frontend/src/app/%5Blocale%5D/) | 59 page templates. They stay thin and render a feature |
-| [`src/features/`](../../frontend/src/features/) | 31 modules, one per subject, each with its API calls, types, components and tests |
+| [`src/features/`](../../frontend/src/features/) | 31 modules, one per subject. Most hold their own API calls, types, components and tests |
 | [`src/components/ui/`](../../frontend/src/components/ui/) | The design system: buttons, inputs, dialogs, states, prices, tables |
 | [`src/components/layout/`](../../frontend/src/components/layout/) | Header, footer, account and workspace navigation |
 | [`src/lib/`](../../frontend/src/lib/) | API client, endpoint list, error texts, session storage |
@@ -78,7 +78,7 @@ Every page is responsive: one layout serves phone, tablet and desktop. The large
 
 ## Session
 
-- The access token exists in memory only. The refresh token is a cookie that scripts cannot read. Browser storage holds only a mark that the user signed out.
+- The access token exists in memory only. The refresh token is a cookie that scripts cannot read. Browser storage holds no credential, only a mark that the user signed out and the chosen appearance.
 - After a 401 the client refreshes once and repeats the request once. Several requests share one refresh.
 - Each sign-in has a number. An answer that belongs to an earlier sign-in is dropped, also after a sign-out in another tab.
 - **Candidate:** only 401 and 403 end a session. A limit or a server failure keeps it, waits for `Retry-After` and offers a button ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)). Requests of a guest are no longer repeated when the session check ends ([#48](https://github.com/sinamoghtaderfar/mallbyte/pull/48)).
@@ -120,7 +120,7 @@ Rules: [i18n conventions](../i18n/conventions.md). Adding a language: [i18n guid
 | Returns for staff and sellers, orders of a customer, content lists | In pages, and filters apply to the loaded page only | The same | |
 | Reports of one tab | In parallel | One after another, because the API calculates one report per account | [#82](https://github.com/sinamoghtaderfar/mallbyte/pull/82) |
 
-A failed request never empties the screen without a message. Each screen has a loading state, an empty state with a next step, and an error with a retry. Two error boundaries catch unexpected failures: one for every page below a language and one for content pages.
+**Rule for every screen:** a loading state, an empty state with a next step, and an error message with a retry. A failed request must not leave an empty screen. Two error boundaries catch unexpected failures: one for every page below a language and one for content pages.
 
 ## Store
 

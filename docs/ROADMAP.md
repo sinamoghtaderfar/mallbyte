@@ -108,7 +108,7 @@ Details: [dependency security](security/README.md#dependency-security).
 | Handling of order lines without a recorded seller | [Plan with quarantine as the default](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/ownership-plan.md) |
 | Own queue for short tasks | New measurement after PERF-02 and PERF-03 |
 | One origin for web and API | [Requirements](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/origin.md) |
-| Recovery objectives (data loss, duration) | Backup scripts and one local rehearsal exist |
+| Recovery objectives (data loss, duration) | Backup scripts and two local rehearsals exist |
 | Open policy questions of the BI specification | [Readiness checklist](../business-intelligence/docs/READINESS_CHECKLIST.md) |
 
 ## Mandatory before release
@@ -118,8 +118,8 @@ Details: [dependency security](security/README.md#dependency-security).
 3. Migrations `orders.0006` and `products.0015` rehearsed on an isolated restore, maintenance windows planned.
 4. PERF-02, PERF-03, Financial Snapshot Consistency, handling of old order lines and a signed reconciliation. The approved order places them before any deployment.
 5. Final dependency, security and architecture review on the final revision.
-6. Operator prerequisites: environment, secrets, TLS, mail, external PostgreSQL and Redis, monitoring, encrypted backups. See [deployment](deployment.md#runtime-prerequisites) and the [launch checklist](../backend/docs/LOAD_AND_LAUNCH.md#release-checklist).
-7. Staging rehearsal with its own data: sign-in with MFA, checkout, private files, load smoke test, and a restore that includes the media files. The restore of media has never been rehearsed.
+6. Operator prerequisites: environment, secrets, the [host command](deployment.md#host-command) of the release, which the repository only specifies, TLS, mail, external PostgreSQL and Redis, monitoring, encrypted backups. See [deployment](deployment.md#runtime-prerequisites) and the [launch checklist](../backend/docs/LOAD_AND_LAUNCH.md#release-checklist).
+7. Staging rehearsal with its own data: sign-in with MFA, checkout, private files, load smoke test, and a restore that includes the media files. So far a database was restored together with its files only once, with a small synthetic library ([record](verification/media-initialization/README.md)).
 
 ## Mandatory before Power BI
 

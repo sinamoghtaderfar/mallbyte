@@ -67,7 +67,7 @@ Guides with the details of both states: [backend](architecture/BACKEND_GUIDE.md)
 | CI gate | Red on all 66 heads | The rows above, then a green run on every new head |
 | Controlled integration | Approved order. Merging was rehearsed in memory only, nothing was integrated | [Register](PR_INTEGRATION_REGISTER.md#dependency-order-and-merge-plan) |
 | Branch rule | The ruleset for `main` requires a pull request and forbids force pushes and deletion. It does **not** require the CI gate, so GitHub would allow a merge with a red gate | Owner decision, see [CI gate](ci-gate.md) |
-| Production environment | GitHub has no `production` environment yet, and `deploy.yml` has never run | Operator steps in [deployment](deployment.md) |
+| Production environment | GitHub has no `production` environment yet, `deploy.yml` has never run, and the repository only specifies the host command that it calls | Operator steps in [deployment](deployment.md) |
 
 ## Work packages
 
