@@ -40,7 +40,7 @@ Next.js 16 App Router (`output: "standalone"`), React 19, TypeScript strict, Tai
 
 ## Mandatory rules
 
-- Reuse `src/components/ui` (Button, Input, Card, Badge/StatusBadge, PageHeader, Pagination, AccessibleDialog, ConfirmDialog, states, Price, Ltr) before writing new primitives.
+- Reuse `src/components/ui` (Button, Input, Card, Badge/StatusBadge, PageHeader, Pagination, `useServerPage` for lists that the API pages, `TableScroll` for wide tables, AccessibleDialog, ConfirmDialog, states, Price, Ltr) before writing new primitives.
 - Consequential actions (reject, suspend, cancel, delete, decide) confirm through `ConfirmDialog`.
 - Every screen has loading (skeleton), empty (with next action) and inline error (with retry) states.
 - Stores that fetch must respect the session generation in `src/lib/auth/session-storage.ts` so responses arriving after logout or account switch are discarded (see `cart-store.ts`).
@@ -54,7 +54,7 @@ Next.js 16 App Router (`output: "standalone"`), React 19, TypeScript strict, Tai
 - `useTranslations("<namespace>")` with a literal namespace; format numbers, money and dates only through `useFormat()` from `@/i18n/use-format`.
 - Navigation imports come from `@/i18n/navigation`, with unprefixed paths.
 - Logical Tailwind utilities only (`ms-*`, `pe-*`, `start-*`, `text-start`, `border-s`). Wrap identifiers, emails, URLs and codes in `<Ltr>`. Chart containers use `dir="ltr"`.
-- Storefront and account routes receive only public namespaces; `src/i18n/__tests__/route-namespaces.test.ts` enforces it.
+- Storefront routes receive the public namespaces, `(customer)` routes also the customer ones, workspaces all of them (`src/i18n/namespaces.ts`). `src/i18n/__tests__/route-namespaces.test.ts` enforces it.
 
 ## Accessibility and responsive design
 

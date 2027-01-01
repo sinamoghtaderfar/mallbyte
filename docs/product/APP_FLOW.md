@@ -1,6 +1,6 @@
 # Mallbyte application flows
 
-**IMPLEMENTED** at [4cd0cfdc](PRD.md). Follow one role or trace the same business event across sections. The [matrix](../engineering/TRACEABILITY.md) links each flow to code, data and tests. The [design brief](DESIGN_BRIEF.md) describes the workspaces.
+**IMPLEMENTED** at [4cd0cfdc](PRD.md). The open pull requests change the details of some flows, and the [table below](#changes-in-the-combined-drafts) lists them. Follow one role or trace the same business event across sections. The [matrix](../engineering/TRACEABILITY.md) links each flow to code, data and tests. The [design brief](DESIGN_BRIEF.md) describes the workspaces.
 
 ## Reading a journey
 
@@ -17,7 +17,7 @@ Browser paths omit the leading locale segment. Brackets denote App Router parame
 
 ### Ownership boundary
 
-Order lines carry product and financial facts. An allocation can preserve seller attribution. Some legacy and operational lookups use the current product owner. A seller-specific fulfilment row alone cannot attribute every historical line. Investigate gaps before certifying a statement. See [domain evidence](../architecture/DOMAIN_MODEL.md#ownership-and-evidence) and [pending changes](PRD.md#pending-changes) for #36, the #38 media changes and #39 appearance work. These flows do not rely on those proposals.
+Order lines carry product and financial facts. An allocation can preserve seller attribution. Some legacy and operational lookups use the current product owner. A seller-specific fulfilment row alone cannot attribute every historical line. Investigate gaps before certifying a statement. See [domain evidence](../architecture/DOMAIN_MODEL.md#ownership-and-evidence) and [pending changes](PRD.md#pending-changes). The flows below do not rely on open proposals.
 
 ### Sequence and state references
 
@@ -42,6 +42,30 @@ flowchart TD
 ```
 
 A successful provider operation with a rejected local event needs reconciliation before replay. Preserve the reference and the verified facts. Never manufacture a matching history entry. The [engineering assessment](../architecture/ARCHITECTURE_ROADMAP.md#next-assessment) includes late capture handling and report snapshots.
+
+### Changes in the combined drafts
+
+**PENDING PR.** Compared on 1 January 2027 at `f5994ce7`, which combines [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) to [#74](https://github.com/sinamoghtaderfar/mallbyte/pull/74), [#76](https://github.com/sinamoghtaderfar/mallbyte/pull/76) to [#84](https://github.com/sinamoghtaderfar/mallbyte/pull/84) and [#88](https://github.com/sinamoghtaderfar/mallbyte/pull/88) to [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101). Steps, routes and roles of the flows stay the same. Nothing in this table is on main.
+
+| Flow | Difference | Source |
+| --- | --- | --- |
+| [Session](#flow-session) | Renewal has its own limits and no longer uses up the sign-in limit. Only 401 and 403 end a session. After a limit or a server failure the screen waits and offers a retry | [#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46) |
+| [Find](#flow-browse) and [inspect](#flow-detail) | Active filters can be removed one by one. A malformed product number answers 404 | [#90](https://github.com/sinamoghtaderfar/mallbyte/pull/90) |
+| [Place an order](#flow-order) | Every line records its seller. A purchase no longer waits for requests and reports of that seller | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36), [#53](https://github.com/sinamoghtaderfar/mallbyte/pull/53), [#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83) |
+| [Cancel](#flow-cancel), [pay](#flow-pay) and [expiry](#flow-expiry) | Refused or skipped while a signed capture of the order waits for a decision | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) |
+| [Customer returns](#flow-return), [stock](#flow-stock), [transfers](#flow-transfer) and [shipments](#flow-ship) | Lists are read page by page, and the server filters and sums | [#52](https://github.com/sinamoghtaderfar/mallbyte/pull/52) |
+| [Staff orders](#flow-stafforder) | All orders in pages, newest first, filtered by status on the server | [#45](https://github.com/sinamoghtaderfar/mallbyte/pull/45) |
+| Pictures in [profile](#flow-profile), [store](#flow-store), [listing](#flow-list) and [content](#flow-cms) | Decoded completely, written again without metadata and stored under a generated name | [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) |
+| Files in [return evidence](#flow-evidence) and [support](#flow-help) | Pictures pass the same structural checks. The original bytes are kept | [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) |
+| Every upload | 429 or 400 above a limit, but only after the limits are switched on. **Off by default** | [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65), [#71](https://github.com/sinamoghtaderfar/mallbyte/pull/71) |
+| [Seller orders](#flow-fulfil), [returns](#flow-sellreturn) and [sales](#flow-sales) | The recorded seller decides. A line without a proven seller stays hidden from every seller | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) |
+| [Statement](#flow-ledger) and [payout eligibility](#flow-hold) | 409 with `statement_unavailable` when a posting has no proven seller | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) |
+| [Cash flow](#flow-cash), [export](#flow-export), [sales](#flow-sales), [statement](#flow-ledger), [eligibility](#flow-hold) and [reconciliation](#flow-recon) | At most 12 seconds, 45 for an export, and by default one at a time. Otherwise 503 with `report_busy` or `report_timeout`, which means not calculated and never zero | [#49](https://github.com/sinamoghtaderfar/mallbyte/pull/49), [#74](https://github.com/sinamoghtaderfar/mallbyte/pull/74), [#78](https://github.com/sinamoghtaderfar/mallbyte/pull/78), [#79](https://github.com/sinamoghtaderfar/mallbyte/pull/79), [#82](https://github.com/sinamoghtaderfar/mallbyte/pull/82) |
+| [Scheduled reports](#flow-report) | A report that ends its worker each time is started three times at most | [#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62), [#68](https://github.com/sinamoghtaderfar/mallbyte/pull/68) |
+| [Capture](#flow-capture) | The signed receipt is stored before anything is posted. If posting is refused, it stays for review | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) |
+| [Store closure](#flow-exit) | The check follows the recorded seller. Lines without a proven seller need a separate review before the decision | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36), [#84](https://github.com/sinamoghtaderfar/mallbyte/pull/84) |
+
+Rules, limits and reasons are in [finance](../finance/README.md), [security](../security/README.md), [file uploads](../security/FILE_UPLOADS.md) and the [frontend guide](../architecture/FRONTEND_GUIDE.md).
 
 ## Identity and account access
 

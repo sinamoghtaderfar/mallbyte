@@ -34,7 +34,7 @@ Some existing views, serializers and models still contain transaction logic, inc
 
 - `BearerTransactionMiddleware` runs a Bearer API request in one transaction (ADR-0003). A 5xx response, or an exception mapped by `apps/common/api_errors.py`, rolls everything back.
 - A 4xx response that a view builds and returns itself commits the writes made before it. Validate before writing, or raise.
-- `otp_request`, `password_reset_request` and `email_verify_request` opt out so that they commit before SMTP. Keep them outside the wrapper.
+- `otp_request`, `password_reset_request` and `email_verify_request` opt out so that they commit before SMTP. `settlement-capture-confirmed` opts out so that the receipt of a capture is stored even when posting fails. Keep all four outside the wrapper.
 - Celery tasks, commands and anonymous requests have no request transaction. Open one explicitly.
 
 ## Mandatory rules

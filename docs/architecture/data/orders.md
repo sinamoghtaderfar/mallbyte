@@ -1,8 +1,8 @@
 # Ordering and fulfilment data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [orders](../../../backend/apps/orders) · [Migration leaf 0005](../../../backend/apps/orders/migrations/0005_checkout_integrity.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [orders](../../../backend/apps/orders) · [Migration leaf 0006](../../../backend/apps/orders/migrations/0006_checkout_seller.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` does not have this column yet: `checkout_seller` in OrderItem ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)). Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Cart
 
@@ -88,13 +88,14 @@ Customer commitment, idempotency fingerprint, totals, delivery snapshot and rese
 
 `orders.OrderItem` → `orders_orderitem` · Financial · [Source](../../../backend/apps/orders/models.py)
 
-Purchased line with warehouse, quantity, name, SKU and price. Main has no direct seller field here.
+Purchased line with warehouse, quantity, name, SKU and price. In the combined drafts `checkout_seller` records who sold it. It is empty in lines from before [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) and is never filled in later.
 
 | Field | Column | Django / PostgreSQL | Null / blank | Default or generation | Key, relation and rules | Handling |
 | --- | --- | --- | --- | --- | --- | --- |
 | `id` | `id` | `BigAutoField` / `bigint` | no / yes | `identity` | PK | row |
 | `order` | `order_id` | `ForeignKey` / `bigint` | no / no | `—` | index · FK → `orders_order.id` CASCADE | row |
 | `product` | `product_id` | `ForeignKey` / `bigint` | no / no | `—` | index · FK → `products_product.id` PROTECT | row |
+| `checkout_seller` | `checkout_seller_id` | `ForeignKey` / `bigint` | yes / no | `—` | index · FK → `accounts_user.id` PROTECT · not editable | row |
 | `warehouse` | `warehouse_id` | `ForeignKey` / `bigint` | yes / yes | `—` | index · FK → `inventory_warehouse.id` PROTECT | row |
 | `product_name` | `product_name` | `CharField` / `varchar(255)` | no / no | `—` | max 255 | row |
 | `product_sku` | `product_sku` | `CharField` / `varchar(100)` | no / no | `—` | max 100 | row |
@@ -104,6 +105,7 @@ Purchased line with warehouse, quantity, name, SKU and price. Main has no direct
 | `created_at` | `created_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on insert` | — | row |
 
 - Constraint `CheckConstraint: condition=(AND: ('quantity__gt', 0)) name='order_item_quantity_positive'`
+- Trigger `orders_checkout_seller_immutable` refuses every change of a recorded `checkout_seller`. See [migration 0006](../../../backend/apps/orders/migrations/0006_checkout_seller.py) and [historical ownership](../../../backend/docs/HISTORICAL_SELLER_OWNERSHIP.md).
 - Constraint `CheckConstraint: condition=(AND: ('unit_price__gte', 0)) name='order_item_unit_price_non_negative'`
 - Constraint `CheckConstraint: condition=(AND: ('total_price__gte', 0)) name='order_item_total_price_non_negative'`
 

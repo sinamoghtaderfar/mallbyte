@@ -37,11 +37,11 @@ Scope: any change that decides who can do what, that handles credentials, tokens
 
 ## Uploads and resource limits
 
-- Public images go through `PublicImageField` in `apps/mediaopt/policy.py`: JPEG, PNG or WebP with a matching extension, at most 8 MiB, 8,192 px per side and 16 million pixels.
-- Support and return evidence goes through `validate_support_attachment` in `apps/support/attachment_validation.py`: PDF, PNG, JPEG or TXT, at most 8 MiB, checked by content. Stored names are generated, never taken from the client.
-- DRF has no default throttle. Give a new anonymous, expensive or mail-sending endpoint its own scope. Page size is capped at 100, the gateway body at 15 MB (`backend/deploy/nginx/mallbyte-api.conf`) and signed bridge bodies at 64 KiB.
+- Public images go through `PublicImageField` in `apps/mediaopt/policy.py`: one static JPEG, PNG or WebP with a matching extension, at most 8 MiB, 8,192 px per side and 16 million pixels. The picture is decoded completely, encoded again without metadata and stored under a generated name.
+- Support and return evidence goes through `validate_support_attachment` in `apps/support/attachment_validation.py`: PDF, PNG, JPEG or TXT, at most 8 MiB, checked by content. Stored names are generated, never taken from the client, and the original bytes are kept.
+- The default throttle, `apps.mediaopt.limits.UploadThrottle`, counts uploads only, and only while `UPLOAD_LIMITS_ENABLED` is on. It is off by default, and switching it on needs the owner's approval. Give a new anonymous, expensive or mail-sending endpoint its own scope. Page size is capped at 100, the gateway body at 15 MB (`backend/deploy/nginx/mallbyte-api.conf`) and signed bridge bodies at 64 KiB.
 - Reject oversized input before decoding it, and bound every loop, page, export range and task batch that a client can influence.
-- Open pull requests may propose stricter limits. Describe the limits on `origin/main` and check the status table in `docs/engineering/CODEX_SKILLS_GUIDE.md`.
+- `docs/security/FILE_UPLOADS.md` lists every upload control, its switch and the known gaps.
 
 ## Dependencies and secrets
 

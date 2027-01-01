@@ -25,7 +25,7 @@ Fill one row per method and actor before editing:
 ## How a request resolves
 
 1. `backend/config/urls.py` mounts an app under `/api/<app>/`, and the app's router adds its own segment. Checkout is therefore `/api/orders/orders/checkout/`. Resolve the path with `reverse()` or the schema instead of guessing.
-2. Defaults apply unless the view overrides them: `MFAGuardedJWTAuthentication`, `IsAuthenticated`, 20 rows per page with `page_size` up to 100. No throttle applies by default, so a sensitive or expensive endpoint declares its own scope.
+2. Defaults apply unless the view overrides them: `MFAGuardedJWTAuthentication`, `IsAuthenticated`, 20 rows per page with `page_size` up to 100. The default throttle, `apps.mediaopt.limits.UploadThrottle`, counts uploads only, and only while its switch is on. A sensitive or expensive endpoint declares its own scope.
 3. The queryset is limited to the actor before filtering and pagination. An object outside that scope returns the same status as its neighbouring endpoints.
 4. The Bearer transaction rolls back a 5xx and a mapped exception. A 4xx response that the view builds itself keeps earlier writes.
 
@@ -39,6 +39,7 @@ Fill one row per method and actor before editing:
 | Object outside the actor's scope | 404 when the queryset is scoped |
 | Record still referenced, or a domain conflict | 409. A protected delete has `code: protected` |
 | Throttled | 429 |
+| Report limit reached | 503 with `code: report_busy` and `Retry-After`, or `code: report_timeout` |
 | Unexpected failure | 5xx without internals. The response carries `X-Request-ID` |
 
 Clients branch on the status, the field name and the machine code. `detail` and other messages are translated through `Accept-Language`, so their text is no contract.
@@ -48,7 +49,7 @@ Clients branch on the status, the field name and the machine code. `detail` and 
 - **Compatibility.** Adding an optional response field is compatible. Removing, renaming or retyping a field, adding a required input or changing a status is not: list the consumers, and change every one in this repository in the same pull request. A metric payload also raises its `metric_contract_version`.
 - **Idempotency.** A write that a client may retry accepts an `Idempotency-Key` header (checkout: 8–128 characters). The same key with the same content returns the first result. The same key with different content is rejected.
 - **Money and time.** Decimals travel as strings and timestamps as ISO 8601 with an offset. Pair an amount with its currency where the payload can hold more than one.
-- **Headers.** Browser code reads a response header across origins only when `CORS_EXPOSE_HEADERS` lists it. `Retry-After` and `X-Request-ID` are not listed.
+- **Headers.** Browser code reads a response header across origins only when `CORS_EXPOSE_HEADERS` lists it. `Link`, `X-Total-Count` and `Retry-After` are listed, `X-Request-ID` is not.
 - **Pagination.** Paginate every list, and end the ordering with a unique column so that pages do not repeat or skip rows.
 - **Validation.** Shape checks belong in the serializer. State checks run again on locked rows in the service.
 - **Schema.** Annotate the view, or extend `backend/config/openapi.py`, `openapi_commerce.py`, `openapi_finance.py`, `openapi_returns.py` or `openapi_fields.py`. Describe every status the endpoint returns. Fix a generator warning instead of silencing it.

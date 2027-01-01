@@ -32,7 +32,8 @@ gh run view <run-id> --json headSha,conclusion,jobs --jq '.headSha, (.jobs[] | "
 - For a pull request, GitHub tests the merge of the head with the base. When `main` moved after the run, the result describes an older merge.
 - A local run, a run on another commit and a green badge are not evidence for this SHA.
 - A failing dependency audit is a blocker with a package, an advisory and a fixed version. Never recommend merging past it, ignoring the advisory or changing the gate. When no fixed version exists, the answer is hold.
-- Open pull requests that add checks, such as the npm audits proposed in PR #40, count only after they are merged.
+- Open pull requests that add checks count only after they are merged.
+- `docs/PR_INTEGRATION_REGISTER.md` holds the dependencies, the patches that exist twice and the approved order. It is dated, so confirm heads and CI yourself.
 
 ## 3. Check what CI cannot prove
 

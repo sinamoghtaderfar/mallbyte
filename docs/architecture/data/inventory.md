@@ -1,8 +1,8 @@
 # Warehouse operations data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [inventory](../../../backend/apps/inventory) · [Migration leaf 0006](../../../backend/apps/inventory/migrations/0006_protect_product_history.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [inventory](../../../backend/apps/inventory) · [Migration leaf 0007](../../../backend/apps/inventory/migrations/0007_remove_duplicate_indexes.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has 4 indexes that repeat another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `inventory_s_product_112b63_idx` and `inventory_s_warehou_ecb923_idx` on Stock; `inventory_s_product_5b102b_idx` on StockTransfer; `inventory_w_code_2cdc02_idx` on Warehouse. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Stock
 
@@ -28,8 +28,6 @@ Product quantity and reservation counter at one warehouse. Availability depends 
 - Constraint `CheckConstraint: condition=(AND: ('quantity__gte', 0)) name='stock_quantity_non_negative'`
 - Constraint `CheckConstraint: condition=(AND: ('reserved_quantity__gte', 0)) name='stock_reserved_quantity_non_negative'`
 - Constraint `CheckConstraint: condition=(AND: ('reserved_quantity__lte', F(quantity))) name='stock_reserved_lte_quantity'`
-- Index `Index: fields=['product', 'warehouse'] name='inventory_s_product_112b63_idx'`
-- Index `Index: fields=['warehouse'] name='inventory_s_warehou_ecb923_idx'`
 - Index `Index: fields=['quantity'] name='inventory_s_quantit_287c3e_idx'`
 - Index `Index: fields=['last_updated'] name='inventory_s_last_up_75ebfc_idx'`
 
@@ -88,7 +86,6 @@ Request and movement between two locations with handoff actors and milestones.
 
 - Constraint `CheckConstraint: condition=(AND: ('quantity__gt', 0)) name='stock_transfer_quantity_positive'`
 - Constraint `CheckConstraint: condition=(NOT (AND: ('from_warehouse', F(to_warehouse)))) name='stock_transfer_different_warehouses'`
-- Index `Index: fields=['product'] name='inventory_s_product_5b102b_idx'`
 - Index `Index: fields=['from_warehouse', 'to_warehouse'] name='inventory_s_from_wa_fc172e_idx'`
 - Index `Index: fields=['status'] name='inventory_s_status_8e22d4_idx'`
 - Index `Index: fields=['-created_at'] name='inventory_s_created_c8896c_idx'`
@@ -118,7 +115,6 @@ Physical location, operating status and contact for inventory.
 | `created_at` | `created_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on insert` | — | row |
 | `updated_at` | `updated_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on save` | — | row |
 
-- Index `Index: fields=['code'] name='inventory_w_code_2cdc02_idx'`
 - Index `Index: fields=['is_active'] name='inventory_w_is_acti_3ddeac_idx'`
 - Index `Index: fields=['city'] name='inventory_w_city_950b2f_idx'`
 

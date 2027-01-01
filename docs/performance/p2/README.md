@@ -1,5 +1,7 @@
 # P2 execution report
 
+> **1 January 2027.** The report below is unchanged. Three of the [observations](#found-on-the-way) at its end were corrected later: the lock test of `initialize_platform` in [#76](https://github.com/sinamoghtaderfar/mallbyte/pull/76), the shine of the placeholders in [#96](https://github.com/sinamoghtaderfar/mallbyte/pull/96), and the moving home and product page in the frontend drafts up to [#100](https://github.com/sinamoghtaderfar/mallbyte/pull/100). The independent review of these drafts is in [#75](https://github.com/sinamoghtaderfar/mallbyte/pull/75). The [performance status](../STATUS.md) gives the present state of every finding. The [proposal for the task log](PROPOSAL_TASK_LOG_RETENTION.md) and the [plan for the upload limits](PLAN_UPLOAD_LIMITS.md) belong to this report.
+
 27 December 2026. This report covers the twelve findings with priority P2 of the [performance audit](../README.md). It records what was built, measured and left open. The audit itself and its evidence are unchanged.
 
 In the evening of that day the owner approved three more tasks: the correction of #38, PERF-17 and PERF-19. This version contains them. The section [approved follow-up](#approved-follow-up) collects their results. The measurements of the other findings are older and were not repeated.

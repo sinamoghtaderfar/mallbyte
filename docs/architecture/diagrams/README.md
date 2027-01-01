@@ -4,6 +4,8 @@ Editable Mermaid sources for every diagram in [docs/architecture](../README.md).
 
 At `4cd0cfdc` the [checkout](seq-checkout.mmd), [commerce](dataflow-commerce.mmd) and [refund](seq-refund.mmd) sources clarify browser replay keys, settlement gating and evidence validation. The separate product [refund decision flow](../../product/APP_FLOW.md#from-refund-evidence-to-platform-cash) covers reporting.
 
+On 1 January 2027 seven sources were updated to the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55): [sign-in](seq-authentication.mmd) (own limits for renewal, [#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)), [request order](seq-authorization-request.mmd) and [capture](seq-payment-capture.mmd) ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)), [checkout](seq-checkout.mmd) ([#53](https://github.com/sinamoghtaderfar/mallbyte/pull/53)), [refund](seq-refund.mmd) ([#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83)), [reservation](flow-inventory-reservation.mmd) (symbol instead of line numbers) and [observability](dataflow-observability.mmd) ([#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64)). `main` still behaves as in the previous versions.
+
 Sources beginning `%% PROPOSED` describe the original target. See the [roadmap](../ARCHITECTURE_ROADMAP.md) for partial adoption. The two module dependency graphs preserve historical import evidence at `9f5f2cf`. The other diagrams were reviewed against [the merged implementation](../CURRENT.md) at `a9bf7711`. The original audit copies remain available in Git at `454734c5`.
 
 | File | Type | Used in |

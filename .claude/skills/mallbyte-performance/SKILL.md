@@ -30,7 +30,7 @@ Use an isolated environment. A developer laptop can compare two versions of the 
 | Does the index help? | The plan with and without it, the rows removed by the filter, and the write cost it adds |
 | Is a lock the delay? | `pg_stat_activity` and `pg_locks` while two sessions compete |
 | Is the page slow? | Browser network and rendering trace of a production build, `npm run build` output |
-| Does the service hold under load? | `backend/ops/loadtest/catalog-smoke.js` as a starting script |
+| Does the service hold under load? | `backend/ops/loadtest/catalog-smoke.js` for the catalogue, `backend/ops/loadtest/marketplace.js` for mixed traffic on a local benchmark stack |
 
 Read a plan from the slowest node: compare estimated with actual rows, check whether a sequential scan reads far more than it returns, and look for sorts that spill to disk. A small test table hides all of this because PostgreSQL scans it anyway.
 
@@ -39,7 +39,7 @@ Read a plan from the slowest node: compare estimated with actual rows, check whe
 - One user's unsafe requests run one after another, because the Bearer transaction locks the user row (ADR-0003). Parallel writes in a benchmark therefore need different users.
 - Serializer fields that follow relations are the usual N+1 source. The seller order list may add at most one query between one and six orders.
 - Permissions are read from the database on every check, on purpose. Do not cache them.
-- Celery has one queue and a 30-minute task limit, so a long report can delay other tasks. No such delay has been measured (ARCH-010).
+- Celery has one queue and a 30-minute task limit, so a long report delays other tasks. Beside two reports on the large synthetic dataset a short task waited up to 18.9 s (PERF-13).
 - Image work runs in the worker. Its limits are in `docs/media-optimization.md`.
 - Redis holds the broker, the cache and the results. A cache entry needs a key per language and actor scope, a lifetime and an invalidation on every write path.
 - Most API requests write an observability record. The recorded benchmark found that cost small (ARCH-009), so measure before you blame it.
@@ -58,7 +58,7 @@ Work in this order: remove needless work, fix the query, select fewer columns or
 | Spike | Does it survive a sudden rise and recover? |
 | Soak | Does memory, storage, connection count or queue depth creep over hours? |
 
-- Only the smoke script exists. Its thresholds (errors below 1 %, p95 below 1,200 ms) are a starting gate, not a service level. No staging result has been recorded.
+- The thresholds of the smoke script (errors below 1 %, p95 below 1,200 ms) are a starting gate, not a service level. Recorded results come from one laptop with synthetic data. No staging result exists.
 - The other types need an agreed target, representative synthetic data and an isolated staging host. `backend/docs/LOAD_AND_LAUNCH.md` lists the conditions.
 - Never set `ALLOW_EXTERNAL_LOAD` or aim at a shared or production host unless the owner authorizes that host and that time.
 - Record throughput, latency percentiles, error rate, CPU, memory, database connections and queue depth together. Latency alone hides a failing server.
@@ -81,4 +81,4 @@ Give baseline and result side by side, with the same data, state and number of r
 
 ## Deeper references
 
-`backend/docs/COMMERCE_PAGINATION_AND_QUERIES.md`, `backend/docs/CMS_QUERY_AND_WRITE_INTEGRITY.md`, `docs/architecture/FINDINGS_REGISTER.md` (ARCH-004, ARCH-009, ARCH-010).
+`backend/docs/COMMERCE_PAGINATION_AND_QUERIES.md`, `backend/docs/CMS_QUERY_AND_WRITE_INTEGRITY.md`, `docs/architecture/FINDINGS_REGISTER.md` (ARCH-004, ARCH-009, ARCH-010), `docs/performance/STATUS.md` (state, evidence and limits of every finding).

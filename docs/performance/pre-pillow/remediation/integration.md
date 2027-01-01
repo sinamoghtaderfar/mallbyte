@@ -1,5 +1,7 @@
 # Integration order and Power BI checklist after the corrections
 
+> **1 January 2027.** The order below remains the approved one. The [pull request register](../../../PR_INTEGRATION_REGISTER.md#dependency-order-and-merge-plan) continues it with the frontend drafts [#88](https://github.com/sinamoghtaderfar/mallbyte/pull/88) to [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101). It also adds one condition to step 2: [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40) brings the complete npm audit into the gate, so that step now needs [#95](https://github.com/sinamoghtaderfar/mallbyte/pull/95) and [#98](https://github.com/sinamoghtaderfar/mallbyte/pull/98) as well. The [readiness checklist](../../../../business-intelligence/docs/READINESS_CHECKLIST.md) continues the Power BI part.
+
 This replaces the order in [post-pillow.md](../post-pillow.md) and section 11 of the independent review where they differ. Every step needs a green gate on the new head and the owner's approval. Stop at a red required check, an unexplained financial difference or a breach of seller isolation.
 
 ## Order

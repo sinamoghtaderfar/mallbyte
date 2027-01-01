@@ -33,5 +33,5 @@ Codex has skills with the same names in `.agents/skills/`. They cover the same c
 
 - Personal, plugin and built-in skills can add method, such as test-first development or systematic debugging. Their instructions to commit, create a worktree, spawn agents or run a whole test suite still need the authorization and isolation in the contract.
 - Do not add or change `.claude/settings.json`, hooks, permissions, MCP servers, plugins or user-level configuration without a separate request.
-- Auto memory is personal working context. Record durable engineering facts in the canonical document.
+- Auto memory is personal working context. Record durable engineering facts in the canonical document, which the [documentation index](docs/README.md) names for each topic.
 - When the owner asks for subagents, give each one its scope, its file ownership and the authorization limits that apply to you. Let them read this worktree. Give agents that write their own worktree.

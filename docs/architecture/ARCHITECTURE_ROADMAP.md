@@ -4,6 +4,26 @@
 
 ## Next assessment
 
+**Carried out.** The audit of 25 December 2026 ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)) measured most of these questions, and the drafts [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) to [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101) implement corrections. The table below keeps its text of 24 December 2026. This is where each item stands on 1 January 2027:
+
+| Item | Result |
+| --- | --- |
+| Financial report snapshots | **Open.** Waits for [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36): [mandatory before Power BI](../ROADMAP.md#mandatory-before-power-bi) |
+| PostgreSQL access paths | Measured and corrected: [PERF-04](../performance/STATUS.md#perf-04), [PERF-05](../performance/STATUS.md#perf-05), [PERF-16](../performance/STATUS.md#perf-16) |
+| Request-wide locks | Kept. Checkout and money operations hold seller accounts shared: [PERF-11](../performance/STATUS.md#perf-11) |
+| Dependency exceptions | Unchanged: 20 known exceptions |
+| Local worker topology | Measured. One queue is kept until PERF-02 and PERF-03 are done: [PERF-13](../performance/STATUS.md#perf-13) |
+| Request instrumentation | Measured. Cleanup of the task log is built and off: [PERF-17](../performance/STATUS.md#perf-17). Request logging is unchanged |
+| Public raster processing | [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38), awaiting merge: [file uploads](../security/FILE_UPLOADS.md) |
+| Throttle configuration | Session renewal has its own limits ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)). Upload limits are built and off ([#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65), [#71](https://github.com/sinamoghtaderfar/mallbyte/pull/71)) |
+| Product image writes | At most 12 pictures per product, off together with the upload limits ([#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65)) |
+| Checkout caller | **Open and optional.** The browser still sends no replay key |
+| Provider port | **Deferred** on purpose (ARCH-001) |
+| Capture bridge | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) stores every receipt and marks what needs a review. The review itself is manual |
+| Smoke profile | Local load and endurance measured once. Nothing was measured on a staging system |
+| Recovery procedure | Backup and restore timed once on synthetic data. Recovery objectives are **undecided** |
+
+
 **PLANNED** for a measured Performance and Architecture Audit, based on [main at 4cd0cfdc](TRD.md). These are questions and validation proposals. A risk does not establish an incident. The delivery history below retains the original package IDs, estimates and scope. Use [the current controls](TRD.md#trd-perf-001) when interpreting older observations.
 
 Use synthetic data and isolated services. Record revision, configuration, workload distribution, correctness checks and uncertainty before comparing results. The approval column identifies the decision that requires the owner. An assessment authorizes no release, external traffic or change to shared systems.
@@ -45,7 +65,7 @@ Use synthetic data and isolated services. Record revision, configuration, worklo
 | C4 | Partly done: [analytics service package](../../backend/apps/analytics/services/) split by report family; demo tooling not moved |
 | C5 | Done for guards; one-way feature type imports not done |
 | C6 | Done (Phase 4 skills, Phase 6 `backend/README.md`; ARCH-012 accepted) |
-| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks; staging load tests not run |
+| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks and the local load tests of [#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43); staging load tests not run |
 
 Security items outside the roadmap (final remediation): OTP codes stored as keyed hashes, host runner and LLM egress reviewed and fixed, SEC-003 resolved. See [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md#final-remediation-status).
 

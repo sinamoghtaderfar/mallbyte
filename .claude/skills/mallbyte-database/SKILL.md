@@ -21,13 +21,14 @@ The settings do not choose an isolation level, so PostgreSQL's READ COMMITTED ap
 
 | Operation | Existing lock order |
 | --- | --- |
-| Checkout | cart, cart items, seller accounts, products, seller profiles, stock, discount |
-| Capture | order, payment, stock by product and warehouse |
-| Refund evidence | order, payment, return, item allocations, seller accounts |
+| Checkout | cart, cart items, seller accounts (shared), products, seller profiles, stock, discount |
+| Capture | order, payment, provider reference (advisory), stock by product and warehouse |
+| Refund evidence | seller accounts (shared), ledger of each seller (advisory), order, payment, return, item allocations, return items |
+| Payout | seller account (shared), ledger of the seller (advisory) |
 | Shipment | order, then shipment or seller fulfilment |
 | Restock of a return | order, return, return item, warehouse, stock |
 
-For ordinary Bearer `/api/` requests using guarded JWT authentication, the caller's user row also stays locked through commit (ADR-0003): `FOR SHARE` for GET, HEAD and OPTIONS, `FOR NO KEY UPDATE` for other methods (`apps/accounts/mfa_authentication.py`). Safe-method handlers must not update or `select_for_update` the caller's own user row, because two parallel reads would then deadlock upgrading their shared locks; put such writes behind an unsafe method. `otp_request`, `password_reset_request` and `email_verify_request` own short transactions instead.
+For ordinary Bearer `/api/` requests using guarded JWT authentication, the caller's user row also stays locked through commit (ADR-0003): `FOR SHARE` for GET, HEAD and OPTIONS, `FOR NO KEY UPDATE` for other methods (`apps/accounts/mfa_authentication.py`). Safe-method handlers must not update or `select_for_update` the caller's own user row, because two parallel reads would then deadlock upgrading their shared locks; put such writes behind an unsafe method. `otp_request`, `password_reset_request`, `email_verify_request` and the signed capture confirmation own short transactions instead.
 
 ## Mandatory rules
 

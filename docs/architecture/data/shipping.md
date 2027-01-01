@@ -1,8 +1,8 @@
 # Outbound logistics data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [shipping](../../../backend/apps/shipping) · [Migration leaf 0002](../../../backend/apps/shipping/migrations/0002_shipment_seller_fulfillment.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [shipping](../../../backend/apps/shipping) · [Migration leaf 0003](../../../backend/apps/shipping/migrations/0003_remove_duplicate_index.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has one index that repeats another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `shipping_sh_shipmen_33cb73_idx` on Shipment. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Shipment
 
@@ -38,7 +38,6 @@ Delivery for an order or seller fulfilment, including a recipient snapshot and t
 
 - Constraint `CheckConstraint: condition=(AND: ('shipping_cost__gte', 0)) name='shipment_shipping_cost_non_negative'`
 - Constraint `UniqueConstraint: fields=('seller_fulfillment',) name='unique_active_shipment_per_seller_order' condition=(AND: ('seller_fulfillment__isnull', False), (NOT (AND: ('status__in', ['cancelled', 'returned']))))`
-- Index `Index: fields=['shipment_number'] name='shipping_sh_shipmen_33cb73_idx'`
 - Index `Index: fields=['order', '-created_at'] name='shipping_sh_order_i_a287c9_idx'`
 - Index `Index: fields=['seller_fulfillment', 'status'] name='shipping_sh_seller__1924a6_idx'`
 - Index `Index: fields=['user', '-created_at'] name='shipping_sh_user_id_970bf4_idx'`

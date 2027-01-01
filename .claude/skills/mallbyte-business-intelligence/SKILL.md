@@ -42,9 +42,10 @@ Keep cash (captures and refunds), merchandise (gross, discount, net), seller obl
 - **Refund evidence.** A valid `ConfirmedRefund` counts once, on `confirmed_at`. A refunded payment without one is a legacy full reversal, labelled unverified. Invalid confirmations appear only in the diagnostic fields. `valid_confirmed_refunds` in `backend/apps/settlements/refund_evidence.py` is the only validity rule.
 - **Additivity.** Sum `refund_events_count` and amounts. Never sum `refunded_payments_count` across days or providers.
 - **Ledger flag.** It decides whether new evidence is produced. It never changes how recorded history is reported.
-- **Seller scope.** Filter by seller before aggregating. Use the allocation snapshot. On `main`, lines without one fall back to the current product owner, and the response says so in `accounting_notes`. Keep that note visible to the reader. PR #36 proposes to exclude such lines instead.
+- **Seller scope.** Filter by seller before aggregating. Use the recorded seller of the line (`backend/docs/HISTORICAL_SELLER_OWNERSHIP.md`). A line without a proven seller is left out, and `accounting_notes` states the coverage. Keep that note visible to the reader. Statements, their export and payout eligibility answer 409 while an entry has no proven seller.
 - **Time.** Resolve the period once, use half-open windows, and pin a scheduled report to its creation instant (`backend/docs/ANALYTICS_REPORT_CORRECTNESS.md`).
 - **Access.** Check the permission in `backend/apps/analytics/permissions.py` on the endpoint, the export and the file download. Pass text cells through `safe_spreadsheet_value`.
+- **Load.** A synchronous report uses `bounded_report` from `backend/apps/common/report_deadlines.py`. It limits the time of a report and how many run at once, and answers 503 `report_busy` or `report_timeout`.
 - **Contract.** A changed meaning needs a new `metric_contract_version` and a migration note, even when the field name stays.
 
 Worked example for one seller and one window: gross 1,000 IRR, discount 100, merchandise refunded 200, net 700. If the refund is confirmed a day later, day one shows 900 and day two shows −200.
@@ -53,7 +54,7 @@ Worked example for one seller and one window: gross 1,000 IRR, discount 100, mer
 
 Use these to answer questions, review a proposal or implement an authorized phase:
 
-- **Authorization.** `business-intelligence/README.md` gates each phase. P1-lite needs named reviewers and explicit authorization, and starts with synthetic, ledger-enabled data.
+- **Authorization.** `business-intelligence/README.md` gates each phase. P1-lite needs named reviewers and explicit authorization, and starts with synthetic, ledger-enabled data. `business-intelligence/docs/READINESS_CHECKLIST.md` lists the open conditions.
 - **Extraction.** One `REPEATABLE READ READ ONLY` transaction, versioned views such as `reporting.v_capture_v1`, typed CSV and an immutable manifest. Several refreshes of changing tables cannot make one consistent cut.
 - **Data quality.** Before a batch is published, check types, required keys, enum values, references, uniqueness and bounds, and quarantine the rows that fail. A missing event date is a failed control, never a reason to use the creation date.
 - **Model.** Star schema. Each fact has one declared grain, and shared dimensions filter it one-to-many in a single direction. Never join two facts. Compare them through shared dimensions.

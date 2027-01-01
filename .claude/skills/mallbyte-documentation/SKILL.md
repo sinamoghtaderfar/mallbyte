@@ -19,6 +19,10 @@ Classify a file by its content before editing it. Dated measurements, screenshot
 
 | Topic | Canonical home |
 | --- | --- |
+| List of all documents by reader and topic | `docs/README.md` |
+| State of the project, open pull requests, remaining work | `docs/PROJECT_STATUS.md`, `docs/PR_INTEGRATION_REGISTER.md`, `docs/ROADMAP.md`. Change them together after a merge. |
+| Product requirements, flows, technical requirements, data dictionary | `docs/product/`, `docs/architecture/TRD.md`, `docs/architecture/DATA_DICTIONARY.md` |
+| Security, uploads, finance, testing, operations and performance overviews | `docs/security/`, `docs/finance/`, `docs/testing/`, `docs/operations/`, `docs/performance/STATUS.md` |
 | Shared agent rules, skill selection and capability matrix | `AGENTS.md`, `docs/engineering/CODEX_SKILLS_GUIDE.md` |
 | Merged architecture, open findings, decisions | `docs/architecture/CURRENT.md`, `docs/architecture/FINDINGS_REGISTER.md`, `docs/architecture/adr/` |
 | Domain rules, state machines, data flow | `docs/architecture/DOMAIN_MODEL.md`, `docs/architecture/DATA_FLOW.md`, topic records in `backend/docs/` |
@@ -28,7 +32,7 @@ Classify a file by its content before editing it. Dated measurements, screenshot
 | Localization rules | `docs/i18n/conventions.md` |
 | Change history | Merged pull requests and dated records. There is no product changelog. |
 
-A marketplace-wide PRD, TRD, application flow, design brief or data dictionary does not exist yet. The files with those names under `business-intelligence/docs/` cover BI only. Create the wider set only when the owner asks for it.
+Files with similar names under `business-intelligence/docs/` cover BI only. Do not mix the two sets.
 
 ## Mandatory rules
 

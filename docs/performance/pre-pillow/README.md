@@ -4,6 +4,8 @@
 
 **Later on 29 December 2026:** an independent review reported nine findings for this state. Their corrections, evidence and the updated integration order are in [remediation/](remediation/README.md). The pages below stay as they were written.
 
+**1 January 2027:** the state of all pull requests, including the later frontend drafts, is in the [register](../../PR_INTEGRATION_REGISTER.md) and the [project status](../../PROJECT_STATUS.md). The corrected candidate `740563d7` replaced the one described here. It is published as an ancestor of [#88](https://github.com/sinamoghtaderfar/mallbyte/pull/88) to [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101).
+
 ## Start here
 
 - [Exact GitHub revisions, branches and CI](revisions.md) and [local integration results](validation.md)

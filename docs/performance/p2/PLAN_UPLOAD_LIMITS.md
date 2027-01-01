@@ -1,5 +1,7 @@
 # Upload limits: implementation and regression-test plan (PERF-19)
 
+> **1 January 2027.** The approved numbers still apply, and the limits are still off. The counting was changed later: [#71](https://github.com/sinamoghtaderfar/mallbyte/pull/71) reserves all counters of a request in one Redis transaction, so a refused request uses up nothing. Present behavior and known gaps: [file uploads](../../security/FILE_UPLOADS.md#limits-per-account).
+
 27 December 2026. The owner approved the numbers of the [proposal](PROPOSAL_UPLOAD_LIMITS.md) on this day. The limits are built and tested in the draft pull request [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65). They are not merged and not active anywhere.
 
 | | |

@@ -1,8 +1,8 @@
 # Editorial content data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [content](../../../backend/apps/content) · [Migration leaf 0005](../../../backend/apps/content/migrations/0005_content_translations.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [content](../../../backend/apps/content) · [Migration leaf 0006](../../../backend/apps/content/migrations/0006_remove_duplicate_indexes.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has 4 indexes that repeat another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `content_con_slug_06b9a6_idx` on ContentPage; `content_faq_slug_5ca6ff_idx` on FAQCategory; `content_nav_page_id_73805a_idx` on NavigationItem; `content_nav_slug_e4c949_idx` on NavigationMenu. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Announcement
 
@@ -145,7 +145,6 @@ Editorial source body and search metadata at a stable slug.
 | `created_by` | `created_by_id` | `ForeignKey` / `bigint` | yes / yes | `—` | index · FK → `accounts_user.id` SET_NULL | row |
 | `updated_by` | `updated_by_id` | `ForeignKey` / `bigint` | yes / yes | `—` | index · FK → `accounts_user.id` SET_NULL | row |
 
-- Index `Index: fields=['slug'] name='content_con_slug_06b9a6_idx'`
 - Index `Index: fields=['status', 'page_type'] name='content_con_status_435103_idx'`
 - Index `Index: fields=['is_featured', 'status'] name='content_con_is_feat_9ee2c2_idx'`
 - Index `Index: fields=['published_at'] name='content_con_publish_62c17c_idx'`
@@ -195,7 +194,6 @@ Grouping and display order for help topics.
 | `is_active` | `is_active` | `BooleanField` / `boolean` | no / no | `True` | index | row |
 | `order` | `order` | `PositiveIntegerField` / `integer` | no / no | `0` | `"order" >= 0` | row |
 
-- Index `Index: fields=['slug'] name='content_faq_slug_5ca6ff_idx'`
 - Index `Index: fields=['is_active', 'order'] name='content_faq_is_acti_44a9b8_idx'`
 
 ## FAQCategoryTranslation
@@ -292,7 +290,6 @@ Ordered link with an optional parent or page and a visibility rule.
 
 - Index `Index: fields=['menu', 'is_active'] name='content_nav_menu_id_477d71_idx'`
 - Index `Index: fields=['parent', 'order'] name='content_nav_parent__e73986_idx'`
-- Index `Index: fields=['page'] name='content_nav_page_id_73805a_idx'`
 - Index `Index: fields=['order'] name='content_nav_order_f78308_idx'`
 
 ## NavigationItemTranslation
@@ -334,6 +331,5 @@ Publication container for links at a named placement.
 | `is_active` | `is_active` | `BooleanField` / `boolean` | no / no | `True` | index | row |
 | `order` | `order` | `PositiveIntegerField` / `integer` | no / no | `0` | `"order" >= 0` | row |
 
-- Index `Index: fields=['slug'] name='content_nav_slug_e4c949_idx'`
 - Index `Index: fields=['placement', 'is_active'] name='content_nav_placeme_62b271_idx'`
 - Index `Index: fields=['order'] name='content_nav_order_a1f3b7_idx'`

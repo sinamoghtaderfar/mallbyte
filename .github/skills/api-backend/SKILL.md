@@ -11,7 +11,7 @@ Scope: `backend/apps/` and `backend/config/`. Python 3.13, Django 5.2, DRF, Simp
 
 1. Trace the URL mount, view, serializer, permission, service/model behavior and existing tests before editing. Routers repeat the segment: checkout is `/api/orders/orders/checkout/`.
 2. Put HTTP wiring in `views.py`/`urls.py`, input validation in serializers, and multi-step business transitions in the owning service/workflow module, so API, admin action and task share one rule. Do not opportunistically move existing view logic.
-3. Declare endpoint permissions explicitly. Keep ownership in querysets and reject unauthorized paths; the API, not the UI, enforces access. No throttle applies by default, so sensitive endpoints declare a scope.
+3. Declare endpoint permissions explicitly. Keep ownership in querysets and reject unauthorized paths; the API, not the UI, enforces access. The default throttle counts uploads only, and only while its switch is on, so sensitive endpoints declare a scope.
 4. Keep response fields, status codes, machine error codes and enum values stable. Use the shared error mapping in `apps/common/api_errors.py`: 400 for validation, 409 for conflicts and protected deletes. Paginate lists (20 rows, 100 at most) with a stable order.
 5. Make state changes and their audit/notification writes atomic. A 5xx or mapped exception rolls the request back, but a 4xx the view returns itself keeps earlier writes, so validate first or raise. Put external effects after commit.
 6. Give retryable writes an idempotency key or a uniqueness constraint. A replay returns the first result. Reused keys with other content are rejected.

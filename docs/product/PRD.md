@@ -21,14 +21,18 @@ The intended commercial product would need an authorized provider, settlement ag
 
 ### Pending changes
 
-| Status | Proposal | What must remain explicit on this baseline |
+Checked on 1 January 2027. The pull requests are drafts, and none of them is part of this baseline. The [register](../PR_INTEGRATION_REGISTER.md) lists every one with its commit, review and order. The [project status](../PROJECT_STATUS.md) compares both states by area.
+
+| Status | Proposals | What must remain explicit on this baseline |
 | --- | --- | --- |
-| PENDING PR | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) Historical seller ownership and financial security | Some historical attribution still depends on current product ownership. Do not promise universal seller snapshots or the proposed privacy guarantees. |
-| PENDING PR | [#37](https://github.com/sinamoghtaderfar/mallbyte/pull/37) sqlparse | The backend pin remains at 0.6.0. |
-| PENDING PR | [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) Upload hardening | Stronger JPEG complexity, metadata and bounded re-encoding controls cannot be assumed on main. |
-| PENDING PR | [#39](https://github.com/sinamoghtaderfar/mallbyte/pull/39) Appearance reliability | Baseline theme choices exist. Additional recovery protections require separate verification after integration. |
-| PENDING PR | [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40) Frontend dependency security | The dependency gate here audits Python. Do not assume the proposed npm audit runs. |
-| PENDING PR | [#41](https://github.com/sinamoghtaderfar/mallbyte/pull/41) Unified engineering skills | Use the instructions present in the checked-out revision. |
+| PENDING PR | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) and [#84](https://github.com/sinamoghtaderfar/mallbyte/pull/84) · Historical seller ownership and financial security | Some historical attribution still depends on current product ownership. Do not promise universal seller snapshots or the proposed privacy guarantees. |
+| PENDING PR | [#37](https://github.com/sinamoghtaderfar/mallbyte/pull/37), [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40), [#95](https://github.com/sinamoghtaderfar/mallbyte/pull/95) and [#98](https://github.com/sinamoghtaderfar/mallbyte/pull/98) · Dependency security | The backend pin remains at sqlparse 0.6.0, and npm packages with published advisories remain installed. The dependency gate here audits Python only. |
+| PENDING PR | [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) · Upload hardening | Stronger JPEG complexity, metadata and bounded re-encoding controls cannot be assumed on main. |
+| PENDING PR, off by default | [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65) and [#71](https://github.com/sinamoghtaderfar/mallbyte/pull/71) · Upload limits. [#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64) and [#77](https://github.com/sinamoghtaderfar/mallbyte/pull/77) · Retention of the task log | Nothing limits uploads per account and no job deletes old task rows. A merge does not change that. Switching either on needs the owner's approval. |
+| PENDING PR | [#44](https://github.com/sinamoghtaderfar/mallbyte/pull/44) to [#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62), [#66](https://github.com/sinamoghtaderfar/mallbyte/pull/66) to [#70](https://github.com/sinamoghtaderfar/mallbyte/pull/70), [#72](https://github.com/sinamoghtaderfar/mallbyte/pull/72) to [#74](https://github.com/sinamoghtaderfar/mallbyte/pull/74), [#76](https://github.com/sinamoghtaderfar/mallbyte/pull/76), [#78](https://github.com/sinamoghtaderfar/mallbyte/pull/78) to [#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83) · Performance and its corrections | Report deadlines, stored search text, paged staff lists and own limits for session renewal exist only there. The [performance status](../performance/STATUS.md) names the targets that were missed. |
+| PENDING PR | [#39](https://github.com/sinamoghtaderfar/mallbyte/pull/39) · Appearance reliability. [#88](https://github.com/sinamoghtaderfar/mallbyte/pull/88) to [#100](https://github.com/sinamoghtaderfar/mallbyte/pull/100) · Storefront, accounts and workspaces | Baseline theme choices exist. Recovery after errors, keyboard access to wide tables and stable loading require verification after integration. |
+| PENDING PR | [#41](https://github.com/sinamoghtaderfar/mallbyte/pull/41) · Engineering skills. [#42](https://github.com/sinamoghtaderfar/mallbyte/pull/42) · This document set. [#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43), [#63](https://github.com/sinamoghtaderfar/mallbyte/pull/63), [#75](https://github.com/sinamoghtaderfar/mallbyte/pull/75), [#85](https://github.com/sinamoghtaderfar/mallbyte/pull/85), [#87](https://github.com/sinamoghtaderfar/mallbyte/pull/87), [#97](https://github.com/sinamoghtaderfar/mallbyte/pull/97) and [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101) · Reports and reviews | Use the instructions present in the checked-out revision. |
+| PENDING PR | [#86](https://github.com/sinamoghtaderfar/mallbyte/pull/86) · Time limit of the backend job | The job stops after 20 minutes here. |
 
 ## People and authority
 
@@ -62,7 +66,7 @@ These are responsibilities. One person may have several grants. Check the [live 
 | Commission and payout | Optional allocations apply stored rates. Delivery, holds and unresolved claims affect eligibility. | Commercial rates, reserve policy, settlement calendar, payout authority and dispute liability. |
 | Retention | Account closure preserves necessary history. | Jurisdiction-specific deletion, retention and evidence schedules. |
 
-**PLANNED** work includes [measured engineering assessment](../architecture/ARCHITECTURE_ROADMAP.md#next-assessment) and a separately gated [BI specification](../../business-intelligence/docs/product/PRD.md). Neither supplies an operating commitment.
+**PLANNED** work is listed in the [roadmap](../ROADMAP.md): the financial corrections that follow [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36), the first release and a separately gated [BI specification](../../business-intelligence/docs/product/PRD.md). The [engineering assessment](../architecture/ARCHITECTURE_ROADMAP.md#next-assessment) was carried out in December 2026 ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)). None of this supplies an operating commitment.
 
 ## Functional requirements
 

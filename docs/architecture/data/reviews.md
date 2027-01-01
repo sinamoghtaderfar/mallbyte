@@ -1,8 +1,8 @@
 # Customer feedback data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [reviews](../../../backend/apps/reviews) · [Migration leaf 0002](../../../backend/apps/reviews/migrations/0002_productreviewvote.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [reviews](../../../backend/apps/reviews) · [Migration leaf 0003](../../../backend/apps/reviews/migrations/0003_remove_duplicate_index.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has one index that repeats another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `reviews_pro_is_veri_29ea6c_idx` on ProductReview. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## ProductReview
 
@@ -34,7 +34,6 @@ Customer assessment with moderation decision and optional purchase linkage.
 - Index `Index: fields=['product', 'status', '-created_at'] name='reviews_pro_product_174dc0_idx'`
 - Index `Index: fields=['customer', '-created_at'] name='reviews_pro_custome_1e3df2_idx'`
 - Index `Index: fields=['rating'] name='reviews_pro_rating_eb0f2d_idx'`
-- Index `Index: fields=['is_verified_purchase'] name='reviews_pro_is_veri_29ea6c_idx'`
 
 ## ProductReviewVote
 

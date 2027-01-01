@@ -20,7 +20,8 @@ sequenceDiagram
     Note over A,PSP: money movement happens outside Mallbyte
     PSP->>BR: POST /api/settlements/integrations/refund-confirmed/ HMAC
     BR->>SS: post_verified_refund
-    SS->>DB: lock Order, Payment, ReturnRequest, allocations, sellers
+    SS->>DB: lock seller accounts shared and the ledger of each seller
+    SS->>DB: lock Order, Payment, ReturnRequest, allocations, return items
     SS->>DB: ConfirmedRefund, RefundAllocation, seller ledger debit
     opt total confirmed equals captured amount
         SS->>DB: Payment refunded, Order refunded, OrderStatusHistory

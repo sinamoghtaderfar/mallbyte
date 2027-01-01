@@ -1,8 +1,8 @@
 # Identity and seller lifecycle data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [accounts](../../../backend/apps/accounts) · [Migration leaf 0026](../../../backend/apps/accounts/migrations/0026_otp_code_hash.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [accounts](../../../backend/apps/accounts) · [Migration leaf 0027](../../../backend/apps/accounts/migrations/0027_remove_duplicate_index.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has one index that repeats another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `accounts_se_store_s_b1b1f3_idx` on Seller. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Address
 
@@ -160,7 +160,6 @@ Merchant application, storefront, verification decision and commercial terms. Cu
 | `updated_at` | `updated_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on save` | — | row |
 
 - Index `Index: fields=['status'] name='accounts_se_status_5844c2_idx'`
-- Index `Index: fields=['store_slug'] name='accounts_se_store_s_b1b1f3_idx'`
 - Index `Index: fields=['-total_sales'] name='accounts_se_total_s_7bcbb3_idx'`
 
 ## SellerExitCase

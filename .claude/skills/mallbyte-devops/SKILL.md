@@ -25,8 +25,8 @@ For host and internal URLs see `docs/ports-and-environments.md`. The release smo
 ## CI (`.github/workflows/`)
 
 - `pr-ci-gate.yml` calls the reusable verification workflows on every PR to `main`; the final **Mallbyte CI Gate** job fails closed on any failed, cancelled or skipped dependency (`docs/ci-gate.md`). Adding or removing a workflow requires updating the gate's `needs` list and its expected count; read both from the file rather than from docs.
-- Component workflows are the other files in `.github/workflows/` (`ls .github/workflows`); read a workflow's `run:` steps for its exact commands. `monorepo-ci.yml` is the full-stack integration check and `dependency-security.yml` audits runtime Python dependencies.
-- `main` has no npm audit job. PR #40 proposes two lockfile audits. Check `gh pr view 40 --json state,mergedAt` before you describe them.
+- Component workflows are the other files in `.github/workflows/` (`ls .github/workflows`); read a workflow's `run:` steps for its exact commands. `monorepo-ci.yml` is the full-stack integration check and `dependency-security.yml` audits the Python runtime packages and the npm lockfile.
+- The npm audit runs twice on the committed lockfile, for the runtime packages and for the complete tree. Both must be clean.
 - Conventions to keep: third-party actions pinned to a full commit SHA with a version comment, `persist-credentials: false` on checkout, `permissions: contents: read` unless a job needs more, the Node and Python versions already used by the other workflows, no secrets passed to reusable verification workflows.
 - Evidence belongs to one commit. Read a run's `headSha` and compare it with the branch head before you quote its result.
 

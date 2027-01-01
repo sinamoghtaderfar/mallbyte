@@ -1,5 +1,5 @@
 %% Sequence: checkout and order creation (implemented).
-%% orders/views.py:283 checkout action -> CheckoutSerializer.create (orders/serializers.py:712-806)
+%% orders/views.py checkout action -> CheckoutSerializer.create in orders/serializers.py
 sequenceDiagram
     autonumber
     actor C as Customer
@@ -18,7 +18,7 @@ sequenceDiagram
         S->>DB: find Order by user and checkout_key
         S-->>V: same order, or 400 if fingerprint differs
     else new checkout
-        S->>DB: lock cart items, seller users, products, seller profiles
+        S->>DB: lock cart items, seller accounts shared, products, seller profiles
         S->>S: reject closed stores, inactive or unapproved products and sellers
         S->>S: server shipping_charge, reject client mismatch
         S->>D: validate_discount_for_cart

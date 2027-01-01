@@ -22,7 +22,7 @@ Build the smallest complete user-to-persistence path inside existing domain boun
 - Commission is discounted merchandise times the seller's rate at checkout. The ledger is append-only and off by default. A payout needs delivery, the hold period and no open return.
 - A refund needs a trusted confirmation. `refund_line_reversals` and `backend/apps/settlements/refund_evidence.py` state the same rule and change together.
 - When evidence is missing or contradictory, stop and report it. Never create an allocation, confirmation, ledger entry or past owner from current data.
-- On `main` only orders placed with the ledger flag on have a seller snapshot per line. PR #36 proposes one for every line; check `gh pr view 36 --json state,mergedAt`.
+- Checkout records the seller on every order line, and a database trigger refuses a later change. Older lines without a proven seller stay hidden from sellers (`backend/docs/HISTORICAL_SELLER_OWNERSHIP.md`).
 - No source defines return time limits, paid-order cancellation, replacements, disposal of returned goods, shipping and tax refunds, delivery zones, split-warehouse lines, zero-value returns or money captured after a reservation expired. Ask the owner.
 
 ## References

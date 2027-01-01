@@ -10,6 +10,25 @@ The [dictionary](DATA_DICTIONARY.md) reconciles 98 explicit models and six impli
 
 Read the ER diagrams as relationship summaries. Review [seller evidence](DOMAIN_MODEL.md#ownership-and-evidence) before deriving historical ownership from a product reference. Use [the recovery contract](TRD.md#trd-recovery-001) for rehearsal requirements.
 
+## Operational schema of the combined pull requests
+
+Loaded offline from [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55) on 1 January 2027 and compared with `main`. None of this is on `main` yet.
+
+| | `main` | Combined drafts |
+| --- | ---: | ---: |
+| Explicit models and implicit join tables | 98 + 6 | 98 + 6 |
+| Columns | 1,141 | 1,150 |
+| Named constraints | 76 | 76 |
+| Declared indexes | 145 | 126 |
+| First-party migrations | 103 | 115 |
+
+- `orders.0006` ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) adds `OrderItem.checkout_seller` and the trigger `orders_checkout_seller_immutable`, which refuses every later change of a recorded seller. Apply it before the new code starts, and keep column and trigger after a rollback of the code.
+- `products.0015` ([#51](https://github.com/sinamoghtaderfar/mallbyte/pull/51)) adds seven stored search columns in one rewrite per table. Each table is locked while it is rewritten. With `pg_trgm` it also creates four trigram indexes. The expression indexes of `products.0014` stay for a rollback.
+- `analytics.0005` ([#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62)) adds the attempt counter of a generated report.
+- Nine migrations ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)) remove 19 indexes that repeat another index, one by one and without a long lock. Three duplicates remain: two in `orders` and one in `products`.
+
+Order, duration and operator steps are in [operations](../operations/README.md#initialization-and-migrations).
+
 ## Schema organisation
 
 - One PostgreSQL 16 database, default `public` schema, Django-managed tables named `<app>_<model>`. `DEFAULT_AUTO_FIELD` is `BigAutoField`; `AUTH_USER_MODEL` is `accounts.User`.
@@ -260,11 +279,12 @@ The 66 lines describe selected schema relationships. The left marker `|o` means 
 | Mechanism | Use | Evidence |
 | --- | --- | --- |
 | Row locks | `select_for_update` in 173 non-test call sites; `no_key=True` variants where only the row must not change | `grep -rn select_for_update backend/apps` (non-test) |
-| Lock order | Order before payment before stock; order before return; documented in code comments | `backend/apps/payments/models.py:172-175`, `backend/apps/returns/services.py:440-442` |
+| Lock order | Order before payment before stock; order before return; documented in code comments. In the combined drafts a refund or payout first takes the seller accounts shared and one ledger lock per seller ([#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83)). [Complete order](../finance/README.md#locks-and-concurrency) | `backend/apps/payments/models.py:172-175`, `backend/apps/returns/services.py:440-442` |
 | Counters | `F()` updates for discount usage and stock-related counters | `backend/apps/discounts/services.py:48` |
-| Request transaction | Ordinary guarded Bearer requests hold the user lock through commit. See the [three exceptions](CURRENT.md#identity-and-request-ordering) | ARCH-004 |
+| Request transaction | Ordinary guarded Bearer requests hold the user lock through commit. See the [exceptions](CURRENT.md#identity-and-request-ordering) | ARCH-004 |
 | Idempotency in the database | Unique checkout key per user, unique ledger `source_key`, unique refund and payout idempotency keys and references | [DOMAIN_MODEL.md](DOMAIN_MODEL.md#aggregates-and-their-invariants) |
 | Singletons | PostgreSQL advisory locks for Beat dispatch and platform initialization | `backend/apps/observability/beat_scheduler.py:7-23`, `backend/apps/observability/management/commands/initialize_platform.py:20-27` |
+| Short advisory locks in the combined drafts | Ledger of a seller ([#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83)), reference of a capture ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)), report slots per account and system ([#49](https://github.com/sinamoghtaderfar/mallbyte/pull/49), [#82](https://github.com/sinamoghtaderfar/mallbyte/pull/82)), one batch of the log cleanup ([#77](https://github.com/sinamoghtaderfar/mallbyte/pull/77)) | `backend/apps/settlements/services.py`, `backend/apps/payments/models.py`, `backend/apps/common/report_deadlines.py`, `backend/apps/observability/task_log_retention.py` |
 
 Data ownership is per app by convention; orchestrating code writes across apps inside one transaction (see [DOMAIN_MODEL.md](DOMAIN_MODEL.md#cross-domain-dependencies)).
 
@@ -292,5 +312,6 @@ There is no catalog, CMS or permission cache. `clear_user_permissions_cache` del
 | Audit log | Deleted after `OBSERVABILITY_AUDIT_RETENTION_DAYS` (default 365) | same function |
 | Celery task log | Kept, unless `OBSERVABILITY_TASK_LOG_RETENTION_ENABLED` is on: then successful tasks go 30 days and failed ones 90 days after their end. Other statuses and financial audit runs stay | `backend/apps/observability/task_log_retention.py`, [runbook](../../backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md) |
 | Orders, payments, ledger, returns, stock movements | Kept indefinitely; no archival job exists | no cleanup code found |
-| OTP rows, notifications, cart rows | No cleanup job found | `grep -rn "cleanup\|purge\|retention" backend/apps` |
+| OTP rows, cart rows | No cleanup job found | `grep -rn "cleanup\|purge\|retention" backend/apps` |
+| Notifications | No scheduled cleanup. An operator can delete old read messages with `python manage.py cleanup_notifications` | `backend/apps/notifications/management/commands/cleanup_notifications.py` |
 | Backups | `pg_dump --format=custom` scripts and staging restore | `backend/ops/postgres-backup.sh:34`, [backend/docs/STAGING_AND_RECOVERY.md](../../backend/docs/STAGING_AND_RECOVERY.md) |

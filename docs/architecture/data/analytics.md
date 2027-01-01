@@ -1,8 +1,8 @@
 # Operational reporting data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [analytics](../../../backend/apps/analytics) · [Migration leaf 0003](../../../backend/apps/analytics/migrations/0003_marketplacedemorun.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [analytics](../../../backend/apps/analytics) · [Migration leaf 0005](../../../backend/apps/analytics/migrations/0005_report_attempts.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` does not have this column yet: `attempts` in AnalyticsGeneratedReport ([#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62)). `main` still has 5 indexes that repeat another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `analytics_a_period_d8e15b_idx`, `analytics_a_report__79a202_idx` and `analytics_a_status_48781d_idx` on AnalyticsGeneratedReport; `analytics_a_frequen_b16844_idx` and `analytics_a_period_1f1054_idx` on AnalyticsReportSchedule. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## AnalyticsGeneratedReport
 
@@ -22,15 +22,13 @@ Run status and private export artifact for a report. A saved result can predate 
 | `rows_count` | `rows_count` | `PositiveIntegerField` / `integer` | no / no | `0` | `"rows_count" >= 0` | row |
 | `error_message` | `error_message` | `TextField` / `text` | no / yes | `—` | — | row |
 | `task_id` | `task_id` | `CharField` / `varchar(255)` | no / yes | `—` | max 255 | row |
+| `attempts` | `attempts` | `PositiveSmallIntegerField` / `smallint` | no / no | `0` | DB default `0` · `"attempts" >= 0` | row |
 | `started_at` | `started_at` | `DateTimeField` / `timestamp with time zone` | yes / yes | `—` | — | row |
 | `completed_at` | `completed_at` | `DateTimeField` / `timestamp with time zone` | yes / yes | `—` | — | row |
 | `generated_by` | `generated_by_id` | `ForeignKey` / `bigint` | yes / yes | `—` | index · FK → `accounts_user.id` SET_NULL | row |
 | `created_at` | `created_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on insert` | — | row |
 | `updated_at` | `updated_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on save` | — | row |
 
-- Index `Index: fields=['status'] name='analytics_a_status_48781d_idx'`
-- Index `Index: fields=['report_type'] name='analytics_a_report__79a202_idx'`
-- Index `Index: fields=['period'] name='analytics_a_period_d8e15b_idx'`
 - Index `Index: fields=['-created_at'] name='analytics_a_created_8a03f7_idx'`
 
 ## AnalyticsReportSchedule
@@ -58,8 +56,6 @@ Recurring report selection, due time and execution metadata.
 | `updated_at` | `updated_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on save` | — | row |
 
 - Index `Index: fields=['is_active', 'next_run_at'] name='analytics_a_is_acti_57bbe7_idx'`
-- Index `Index: fields=['frequency'] name='analytics_a_frequen_b16844_idx'`
-- Index `Index: fields=['period'] name='analytics_a_period_1f1054_idx'`
 
 ## MarketplaceDemoRun
 

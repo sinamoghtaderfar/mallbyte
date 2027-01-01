@@ -17,11 +17,11 @@ Classify documentation as active behavior, operator procedure or historical evid
 6. For a skill, follow "Add or update a skill" in `docs/engineering/CODEX_SKILLS_GUIDE.md` and keep each agent's native format.
 7. Keep prose direct, headings sentence case, commands copy-pasteable, and validation claims precise.
 
-Product requirements and a data dictionary exist only for `business-intelligence/`, which needs an explicit request to change. There is no marketplace-wide PRD, TRD, data dictionary or product changelog yet, so do not imply one.
+`docs/README.md` lists every document. Marketplace requirements are in `docs/product/`, technical requirements and the data dictionary in `docs/architecture/`. Files with similar names under `business-intelligence/` cover BI only and need an explicit request to change. There is no product changelog. After a merge, change `docs/PROJECT_STATUS.md`, `docs/PR_INTEGRATION_REGISTER.md` and `docs/ROADMAP.md` together.
 
 ## References
 
-`README.md`, `docs/architecture/CURRENT.md`, `docs/architecture/README.md`, `docs/architecture/DOMAIN_MODEL.md` (business rules), `docs/i18n/README.md`, `docs/ci-gate.md`, `docs/deployment.md`, `docs/linux-verification.md`, `backend/docs/STAGING_AND_RECOVERY.md`, and `DOCUMENTATION_AUDIT_REPORT.md`.
+`README.md`, `docs/README.md`, `docs/architecture/CURRENT.md`, `docs/architecture/README.md`, `docs/architecture/DOMAIN_MODEL.md` (business rules), `docs/i18n/README.md`, `docs/ci-gate.md`, `docs/deployment.md`, `docs/linux-verification.md`, `backend/docs/STAGING_AND_RECOVERY.md`, and `DOCUMENTATION_AUDIT_REPORT.md`.
 
 ## Validation
 

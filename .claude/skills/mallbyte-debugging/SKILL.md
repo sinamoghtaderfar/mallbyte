@@ -33,7 +33,7 @@ Walk the path in order and stop at the first difference between a healthy and a 
 | Schedule | Row exists, is enabled, one Beat runs | `python manage.py verify_platform_runtime schedules` |
 | Stored result | The row, its history and its media file | Owning model |
 
-One request ID does not reach the worker. Correlate through time, task name and record ID. The `schedules` probe passes even when a required row is disabled, so check `enabled` yourself. The `worker` and `media` probes enqueue tasks, so leave them out of a passive inspection.
+A 503 with code `report_busy` or `report_timeout` is the report limit in `backend/apps/common/report_deadlines.py`, not an outage. One request ID does not reach the worker. Correlate through time, task name and record ID. The `schedules` probe passes even when a required row is disabled, so check `enabled` yourself. The `worker` and `media` probes enqueue tasks, so leave them out of a passive inspection.
 
 ## 4. State one falsifiable cause
 

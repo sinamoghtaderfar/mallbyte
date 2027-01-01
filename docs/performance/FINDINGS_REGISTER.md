@@ -1,5 +1,7 @@
 # Performance findings register
 
+> **1 January 2027.** This register keeps the original problems, causes and criteria. What has been done about each finding since then is in the [performance status](STATUS.md).
+
 Confirmed findings of the audit of 25 December 2026, and the suspicions its measurements disproved. Line numbers refer to `4cd0cfdc`. S, M and L are the [three datasets](BASELINE.md#data), and labels such as **Measured** and **Prototype** are explained in the [README](README.md#how-to-read-the-numbers). The [roadmap](OPTIMIZATION_ROADMAP.md) puts the corrections in order. Commands in the "Reproduce" rows are short forms, and the [README](README.md#reproduce) shows how to start each script.
 
 ## Scales

@@ -21,7 +21,7 @@ Review only the changed scope against the stated intent. Do not turn a focused r
 2. Look for N+1 access by comparing query counts for one and many rows, as in `backend/apps/orders/tests/test_commerce_query_performance.py`. Read `EXPLAIN (ANALYZE, BUFFERS)` on realistic disposable data before adding an index.
 3. Know the shared limits: one user's unsafe requests run one at a time, Celery has one queue, permissions are read live on purpose, and Redis serves broker, cache and results.
 4. Change one thing, then repeat the same measurement and confirm unchanged rows, order, totals and access. Leave a query-count test or another cheap guard.
-5. `backend/ops/loadtest/catalog-smoke.js` is the only load script. Load, stress, spike and soak tests need an agreed target, isolated staging and the owner's authorization. Its thresholds are not a service level.
+5. `backend/ops/loadtest/catalog-smoke.js` checks the catalogue, `marketplace.js` beside it runs mixed traffic on a local benchmark stack. Load, stress, spike and soak tests need an agreed target, isolated staging and the owner's authorization. Thresholds in the scripts are not a service level. `docs/performance/STATUS.md` holds the state of every measured finding.
 
 ## References and checks
 

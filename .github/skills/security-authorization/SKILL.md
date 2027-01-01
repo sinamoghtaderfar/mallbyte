@@ -13,7 +13,7 @@ The Django API is the security authority. Frontend visibility checks never grant
 2. Preserve email OTP digesting and the stable effective `OTP_HASH_KEY`; privileged accounts require MFA before receiving tokens. Access tokens stay in memory; refresh is an HttpOnly cookie.
 3. Preserve `auth_version` invalidation, security-epoch-bound challenges, throttles, trusted-proxy IP handling, and short transactions before SMTP. Use `User.invalidate_sessions()` rather than manually editing the version.
 4. Keep role grants non-escalating and permission checks database-backed. `is_staff` is not commerce authorization. Serve private files only through permission-checked views.
-5. Bound untrusted input. Reuse `PublicImageField` in `backend/apps/mediaopt/policy.py` and `backend/apps/support/attachment_validation.py` for uploads. Give sensitive or expensive endpoints a throttle scope, and cap lists, batches and exports.
+5. Bound untrusted input. Reuse `PublicImageField` in `backend/apps/mediaopt/policy.py` and `backend/apps/support/attachment_validation.py` for uploads. Limits per account are off by default and need the owner's approval. `docs/security/FILE_UPLOADS.md` lists the controls and gaps. Give sensitive or expensive endpoints a throttle scope, and cap lists, batches and exports.
 6. For a vulnerable dependency, take a reviewed upgrade or hold. Never ignore the advisory or relax the audit.
 7. Test allowed and denied behavior: anonymous, wrong owner, other seller, missing permission and non-MFA privileged actors where applicable. A rejected write changes nothing and queues nothing. Do not log tokens, OTPs, MFA/recovery secrets, passwords or auth request bodies.
 

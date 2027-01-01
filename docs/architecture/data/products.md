@@ -1,8 +1,8 @@
 # Catalog and discovery data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [products](../../../backend/apps/products) · [Migration leaf 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [products](../../../backend/apps/products) · [Migration leaf 0015](../../../backend/apps/products/migrations/0015_stored_catalog_search.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` does not have these columns yet: `name_folded` and `search_vector` in Brand ([#51](https://github.com/sinamoghtaderfar/mallbyte/pull/51)); `name_folded`, `sku_folded` and `search_vector` in Product ([#51](https://github.com/sinamoghtaderfar/mallbyte/pull/51)); `name_folded` and `search_vector` in ProductTranslation ([#51](https://github.com/sinamoghtaderfar/mallbyte/pull/51)). Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Attribute
 
@@ -44,6 +44,8 @@ Brand identity, artwork and activation state.
 | `id` | `id` | `BigAutoField` / `bigint` | no / yes | `identity` | PK | row |
 | `media_manifest` | `media_manifest` | `MediaManifestField` / `jsonb` | no / no | `builtins.dict` | DB default `{}` | row |
 | `name` | `name` | `CharField` / `varchar(100)` | no / no | `—` | unique · max 100 | row |
+| `name_folded` | `name_folded` | `GeneratedField` / `text` | no / yes | `stored SearchFold(name)` | — | row |
+| `search_vector` | `search_vector` | `GeneratedField` / `tsvector` | no / yes | `stored SearchVector(SearchFold(name), weight B)` | — | row |
 | `slug` | `slug` | `SlugField` / `varchar(50)` | no / no | `—` | unique · max 50 | row |
 | `logo` | `logo` | `ImageField` / `varchar(100)` | yes / yes | `—` | max 100 | row |
 | `description` | `description` | `TextField` / `text` | no / yes | `—` | — | row |
@@ -53,6 +55,7 @@ Brand identity, artwork and activation state.
 | `created_at` | `created_at` | `DateTimeField` / `timestamp with time zone` | no / yes | `on insert` | — | row |
 
 - Conditional GIN `products_brand_name_fold_trgm` on folded `name` with `gin_trgm_ops`. See [migration 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py).
+- Conditional GIN `products_brand_name_folded_trgm` on stored `name_folded` with `gin_trgm_ops`. See [migration 0015](../../../backend/apps/products/migrations/0015_stored_catalog_search.py).
 
 ## BrandTranslation
 
@@ -156,6 +159,9 @@ Current seller assignment, listing, price, publication decision and discovery da
 | `meta_title` | `meta_title` | `CharField` / `varchar(200)` | no / yes | `—` | max 200 | row |
 | `meta_description` | `meta_description` | `TextField` / `text` | no / yes | `—` | max 500 | row |
 | `original_language` | `original_language` | `CharField` / `varchar(8)` | no / yes | `''` | max 8 · choices `'en'`, `'fa'`, `'de'`, `'tr'` · DB default `` | row |
+| `name_folded` | `name_folded` | `GeneratedField` / `text` | no / yes | `stored SearchFold(name)` | — | row |
+| `sku_folded` | `sku_folded` | `GeneratedField` / `text` | no / yes | `stored SearchFold(sku)` | — | row |
+| `search_vector` | `search_vector` | `GeneratedField` / `tsvector` | no / yes | `stored SearchVector(SearchFold(name) + SearchFold(sku), weight A)` | — | row |
 | `description_folded` | `description_folded` | `GeneratedField` / `text` | no / yes | `stored SearchFold(description)` | — | row |
 | `approved_by` | `approved_by_id` | `ForeignKey` / `bigint` | yes / yes | `—` | index · FK → `accounts_user.id` SET_NULL | row |
 | `approved_at` | `approved_at` | `DateTimeField` / `timestamp with time zone` | yes / yes | `—` | — | row |
@@ -178,6 +184,8 @@ Current seller assignment, listing, price, publication decision and discovery da
 - Conditional GIN `products_product_name_fold_trgm` on folded `name` with `gin_trgm_ops`. See [migration 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py).
 - Conditional GIN `products_product_desc_fold_trgm` on stored `description_folded` with `gin_trgm_ops`. See [migration 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py).
 - Conditional GIN `products_product_sku_fold_trgm` on folded `sku` with `gin_trgm_ops`. See [migration 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py).
+- Conditional GIN `products_product_name_folded_trgm` on stored `name_folded` with `gin_trgm_ops`. See [migration 0015](../../../backend/apps/products/migrations/0015_stored_catalog_search.py).
+- Conditional GIN `products_product_sku_folded_trgm` on stored `sku_folded` with `gin_trgm_ops`. See [migration 0015](../../../backend/apps/products/migrations/0015_stored_catalog_search.py).
 
 ## Product_tags
 
@@ -249,12 +257,15 @@ Language-specific copy and publication decision for one product. Source changes 
 | `description` | `description` | `TextField` / `text` | no / yes | `—` | — | row |
 | `meta_title` | `meta_title` | `CharField` / `varchar(200)` | no / yes | `—` | max 200 | row |
 | `meta_description` | `meta_description` | `TextField` / `text` | no / yes | `—` | max 500 | row |
+| `name_folded` | `name_folded` | `GeneratedField` / `text` | no / yes | `stored SearchFold(name)` | — | row |
+| `search_vector` | `search_vector` | `GeneratedField` / `tsvector` | no / yes | `stored SearchVector(SearchFold(name), weight A)` | — | row |
 | `description_folded` | `description_folded` | `GeneratedField` / `text` | no / yes | `stored SearchFold(description)` | — | row |
 
 - Constraint `UniqueConstraint: fields=('product', 'language') name='products_producttranslation_one_per_language'`
 - Index `Index: fields=['language', 'status', 'product'] name='prod_tr_lang_status'`
 - Conditional GIN `products_prodtr_name_fold_trgm` on folded `name` with `gin_trgm_ops`. See [migration 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py).
 - Conditional GIN `products_prodtr_desc_fold_trgm` on stored `description_folded` with `gin_trgm_ops`. See [migration 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py).
+- Conditional GIN `products_producttranslation_name_folded_trgm` on stored `name_folded` with `gin_trgm_ops`. See [migration 0015](../../../backend/apps/products/migrations/0015_stored_catalog_search.py).
 
 ## ProductVariant
 

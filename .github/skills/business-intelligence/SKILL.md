@@ -15,7 +15,7 @@ Separate existing product behavior from the planning area. Django analytics and 
 4. Follow the refund evidence contract, version 2: a valid confirmation counts once at `confirmed_at`, a refunded header without one is legacy and unverified, and invalid evidence stays in diagnostics. The ledger flag never changes how history is reported.
 5. Treat Power BI, ERP, Power Query/DAX and n8n work as new capability. Judge a proposal by the specification: one read-only consistent extraction, data-quality checks before an immutable batch is published, a star-shaped semantic model with one grain per fact and shared dimensions, typing in M, explicit DAX measures, and deny-by-default row-level security before sharing.
 6. Keep both certification gates: Django parity and independent refund evidence. A failure blocks promotion. K12, K22 and K31 have no approved source.
-7. Do not modify `business-intelligence/`, Power BI or ERP material unless the owner explicitly requests that scope. Each phase needs named reviewers and authorization, starting with synthetic data.
+7. Do not modify `business-intelligence/`, Power BI or ERP material unless the owner explicitly requests that scope. Each phase needs named reviewers and authorization, starting with synthetic data. `business-intelligence/docs/READINESS_CHECKLIST.md` lists the open conditions.
 
 ## References
 

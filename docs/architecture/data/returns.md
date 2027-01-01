@@ -1,8 +1,8 @@
 # Returns and restoration data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [returns](../../../backend/apps/returns) · [Migration leaf 0004](../../../backend/apps/returns/migrations/0004_return_inventory_restoration.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [returns](../../../backend/apps/returns) · [Migration leaf 0005](../../../backend/apps/returns/migrations/0005_remove_duplicate_index.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has one index that repeats another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `return_order_idx` on ReturnRequest. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## ReturnAttachment
 
@@ -81,7 +81,6 @@ Customer case, order and approval lifecycle. An approved amount alone is not a r
 - Constraint `CheckConstraint: condition=(AND: ('total_approved_amount__lte', F(total_requested_amount))) name='return_approved_lte_requested'`
 - Index `Index: fields=['status', '-created_at'] name='return_status_created_idx'`
 - Index `Index: fields=['customer', '-created_at'] name='return_customer_created_idx'`
-- Index `Index: fields=['order'] name='return_order_idx'`
 
 ## ReturnShipment
 

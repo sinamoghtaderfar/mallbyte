@@ -1,5 +1,7 @@
 # Performance and architecture audit
 
+> **1 January 2027.** Most findings are corrected in draft pull requests, and three have not been started. The [performance status](STATUS.md) gives the state, pull request, result and remaining limit of every finding. The audit below is the evidence of 25 December 2026 and stays unchanged.
+
 Measured on 25 December 2026 against `main` at [`4cd0cfdc`](https://github.com/sinamoghtaderfar/mallbyte/commit/4cd0cfdc0ad24e6bad92b383d18b398289ff1a13) with synthetic data on a development laptop. The audit changed no application code, model, migration, dependency or setting. It repaired one tool, the k6 script of the launch smoke test, which could not start ([PERF-20](FINDINGS_REGISTER.md#perf-20)). Start with the [optimization roadmap](OPTIMIZATION_ROADMAP.md) for what to do next, or with the [findings register](FINDINGS_REGISTER.md) for the evidence.
 
 | Document | Question it answers |

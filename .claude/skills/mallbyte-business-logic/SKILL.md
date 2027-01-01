@@ -66,7 +66,7 @@ Stop the operation and leave the state unchanged. Report the affected IDs and th
 - A payout above the ledger balance is rejected for manual reconciliation.
 - Never create a missing allocation, confirmation or ledger entry from current data.
 
-**Seller attribution.** On `main` the only per-line seller snapshot is `ItemAllocation.seller`, and it exists only for orders placed while the ledger flag was on. Other order, shipping, return and reporting code reads the current product owner. PR #36 proposes a snapshot on every line. Run `gh pr view 36 --json state,mergedAt` before you rely on either behavior, and never derive a past owner from the current one.
+**Seller attribution.** Checkout records the seller on every order line (`OrderItem.checkout_seller`), with the ledger on or off, and a database trigger refuses a later change. Older lines take the seller of their allocation. Without one, or when two sources disagree, the line is unresolved and hidden from everyone who acts as a seller. Never derive a past owner from the current product. The rules are in `backend/docs/HISTORICAL_SELLER_OWNERSHIP.md`.
 
 ## Undecided policies
 

@@ -1,5 +1,7 @@
 # Independent review handoff for Claude
 
+> **1 January 2027.** The review took place on 31 December 2026. Its answers are in the [independent frontend review](frontend-independent-review-2026-12.md): [#88](https://github.com/sinamoghtaderfar/mallbyte/pull/88) to [#97](https://github.com/sinamoghtaderfar/mallbyte/pull/97) are accepted, [#88](https://github.com/sinamoghtaderfar/mallbyte/pull/88) only with [#100](https://github.com/sinamoghtaderfar/mallbyte/pull/100) and [#90](https://github.com/sinamoghtaderfar/mallbyte/pull/90) only with [#99](https://github.com/sinamoghtaderfar/mallbyte/pull/99). The final combined frontend is `3466d480ceb710c3b555cdb97ec8fe065c61d35d`, no longer the revision named below. The text below stays as it was handed over.
+
 Review [frontend validation](frontend-validation-2026-12.md) and the [frontend changes only](https://github.com/sinamoghtaderfar/mallbyte/compare/740563d7cdb0395be669f1f973c6682b7e7ca48b...d566360766c62ac8f4aeb5447c0761edd80bdebb). Start at the reviewed Pre-Pillow candidate `740563d7cdb0395be669f1f973c6682b7e7ca48b`. The combined application ends at `d566360766c62ac8f4aeb5447c0761edd80bdebb`. The documentation branch adds only review material. The default main-based comparisons also contain earlier work.
 
 ## Review questions

@@ -19,7 +19,7 @@ Source, settings, migrations and tests at the requested revision decide how the 
 ## Start here
 
 - Run `git status --short --branch` and `git worktree list`, then confirm the requested base. Existing changes, other worktrees and other Compose projects belong to someone else.
-- Read the [repository guide](README.md) and [current architecture](docs/architecture/CURRENT.md). The [architecture index](docs/architecture/README.md) separates baseline evidence from current decisions.
+- Read the [repository guide](README.md) and [current architecture](docs/architecture/CURRENT.md). The [architecture index](docs/architecture/README.md) separates baseline evidence from current decisions, and the [documentation index](docs/README.md) names the home of every topic.
 - `backend/apps/` holds the Django 5.2 and DRF domains. `backend/config/` holds settings, routing and the [module layers](backend/config/module_layers.py). PostgreSQL is authoritative. Redis supports caching and Celery. Run one Beat dispatcher per database.
 - `frontend/` uses Next.js 16 App Router, React 19, TypeScript, next-intl, Tailwind 4, Axios and Zustand. [Root Compose](compose.yaml) connects both applications.
 - [Business intelligence](business-intelligence/README.md) is a planning area. Live reports belong to `backend/apps/analytics/`.
@@ -27,10 +27,10 @@ Source, settings, migrations and tests at the requested revision decide how the 
 ## Implemented, proposed and planned
 
 - **Implemented** means present on `origin/main`. Name the revision behind a status claim.
-- **Proposed** means an open pull request or an ADR marked Proposed. Run `gh pr list --state open`, and never describe that work as merged.
+- **Proposed** means an open pull request or an ADR marked Proposed. Run `gh pr list --state open`, and never describe that work as merged. The [pull request register](docs/PR_INTEGRATION_REGISTER.md) records order, dependencies and blockers as of its date.
 - **Planned or deferred** covers Power BI, ERP and n8n integration, a real payment gateway and whatever the [findings register](docs/architecture/FINDINGS_REGISTER.md#final-remediation-status) defers.
 
-A build is not a deployment, a mock payment is not a provider integration and a local check is not CI. The [status table](docs/engineering/CODEX_SKILLS_GUIDE.md#implemented-proposed-and-planned) lists the current split.
+A build is not a deployment, a mock payment is not a provider integration and a local check is not CI. The [project status](docs/PROJECT_STATUS.md) lists the current split.
 
 ## Engineering boundaries
 

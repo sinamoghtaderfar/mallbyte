@@ -12,7 +12,7 @@ PostgreSQL 16 stores business data. Redis backs broker/cache/results; see `backe
 1. Inspect the owning model, migration history, query paths, related tests and current constraints before choosing a pattern.
 2. Express invariants in named database constraints, not only serializer checks. Add a migration for every model change and account for existing data. Never edit an applied migration.
 3. No isolation level is configured, so READ COMMITTED applies. For concurrent changes to stock, balances, order/return/payment/shipment state or defaults, lock first, re-read under `transaction.atomic()`, and use `F()` updates where appropriate.
-4. Keep the existing lock order. Checkout: cart, items, seller accounts, products, seller profiles, stock, discount. Capture: order, payment, stock. Refund evidence: order, payment, return, item allocations, sellers.
+4. Keep the existing lock order. Checkout: cart, items, seller accounts (shared), products, seller profiles, stock, discount. Capture: order, payment, provider reference, stock. Refund evidence: seller accounts (shared), ledger of each seller, order, payment, return, item allocations, return items. Payout: the same seller locks.
 5. Preserve safe-method bearer lock rules in `backend/apps/accounts/mfa_authentication.py`; GET/HEAD/OPTIONS must not upgrade the actor's shared row lock.
 6. Treat orders, payments, refunds, payouts, allocations, ledger entries, movements and status histories as history. Append events. If old rows break a new rule, report the count and stop. Never recompute, backfill or delete them from current data.
 7. Namespace and invalidate caches on every source write path. Never make Redis the sole copy of durable data. Never use development/live stores for tests.

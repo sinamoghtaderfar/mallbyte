@@ -1,8 +1,8 @@
 # Promotions data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [discounts](../../../backend/apps/discounts) · [Migration leaf 0001](../../../backend/apps/discounts/migrations/0001_initial.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [discounts](../../../backend/apps/discounts) · [Migration leaf 0002](../../../backend/apps/discounts/migrations/0002_remove_duplicate_index.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has one index that repeats another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `discounts_d_code_3a970a_idx` on Discount. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Discount
 
@@ -35,7 +35,6 @@ Promotion parameters, applicability and limits. Later edits must not reprice a c
 - Constraint `CheckConstraint: condition=(AND: ('value__gte', 0)) name='discount_value_non_negative'`
 - Constraint `CheckConstraint: condition=(AND: ('min_order_amount__gte', 0)) name='discount_min_order_non_negative'`
 - Constraint `CheckConstraint: condition=(AND: ('used_count__gte', 0)) name='discount_used_count_non_negative'`
-- Index `Index: fields=['code'] name='discounts_d_code_3a970a_idx'`
 - Index `Index: fields=['is_active'] name='discounts_d_is_acti_ae32b7_idx'`
 - Index `Index: fields=['start_at', 'end_at'] name='discounts_d_start_a_f3ecf0_idx'`
 - Index `Index: fields=['-created_at'] name='discounts_d_created_7af897_idx'`

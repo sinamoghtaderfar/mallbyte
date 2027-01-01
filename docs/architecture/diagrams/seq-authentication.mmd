@@ -31,5 +31,6 @@ sequenceDiagram
     end
     Note over FE,API: later, on 401 the client calls refresh once
     FE->>API: POST /api/auth/token/refresh/ with cookie
+    Note over API: own limits, refresh_ip first and refresh_session once the session is verified
     API->>DB: check auth_version and MFA claim of refresh token
     API-->>FE: new access token or 401, clearing a rejected cookie when present

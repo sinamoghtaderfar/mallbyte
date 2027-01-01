@@ -1,5 +1,7 @@
 # Optimization roadmap
 
+> **1 January 2027.** The plan below was written before the work began. Except for PERF-02, PERF-03 and PERF-06, which wait for [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36), its steps are implemented in draft pull requests. Nothing is merged. Results and limits are in the [performance status](STATUS.md), open work is in the [project roadmap](../ROADMAP.md).
+
 A plan from the audit of 25 December 2026. Nothing in it is implemented. Each step names its [finding](FINDINGS_REGISTER.md), which holds the evidence, the affected code, the regression tests and the security and financial notes. S, M and L are the [datasets](BASELINE.md#data) with 1,000, 10,000 and 100,000 orders.
 
 ## The short version

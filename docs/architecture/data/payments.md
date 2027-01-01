@@ -1,8 +1,8 @@
 # Payment attempts data
 
-[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [payments](../../../backend/apps/payments) · [Migration leaf 0003](../../../backend/apps/payments/migrations/0003_verified_gateway_reference_unique.py)
+[Operational dictionary and column key](../DATA_DICTIONARY.md) · Owner [payments](../../../backend/apps/payments) · [Migration leaf 0004](../../../backend/apps/payments/migrations/0004_remove_duplicate_index.py)
 
-Storage contract at `4cd0cfdc` · IMPLEMENTED. The owner is the Django app. Each row inherits the table handling class unless marked separately.
+Storage contract of the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55), compared with `main` on 1 January 2027. `main` still has one index that repeats another index ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)): `payments_pa_payment_a0847d_idx` on Payment. Everything else is **IMPLEMENTED** at `4cd0cfdc`. The owner is the Django app. Each row inherits the table handling class unless marked separately.
 
 ## Payment
 
@@ -34,7 +34,6 @@ Attempt against an order with currency, amount and outcome timestamps. Failed at
 - Constraint `CheckConstraint: condition=(AND: ('amount__gt', 0)) name='payment_amount_positive'`
 - Constraint `UniqueConstraint: fields=('order',) name='unique_successful_payment_per_order' condition=(AND: ('status', 'success'))`
 - Constraint `UniqueConstraint: fields=('provider', 'gateway_reference') name='unique_provider_verified_capture_reference' condition=(AND: ('gateway_reference__gt', ''), ('status__in', ('success', 'refunded')))`
-- Index `Index: fields=['payment_number'] name='payments_pa_payment_a0847d_idx'`
 - Index `Index: fields=['order', '-created_at'] name='payments_pa_order_i_288dd3_idx'`
 - Index `Index: fields=['user', '-created_at'] name='payments_pa_user_id_7a85fd_idx'`
 - Index `Index: fields=['provider'] name='payments_pa_provide_502c98_idx'`
