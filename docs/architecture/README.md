@@ -13,6 +13,8 @@ Architecture audit package for the Mallbyte monorepo. It describes the system as
 
 Counts and line references are measured at the baseline commit. They drift as the code changes; [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#method) lists the commands that regenerate them.
 
+For daily work read the [backend guide](BACKEND_GUIDE.md) and the [frontend guide](FRONTEND_GUIDE.md). They describe the applications on `main` and with the reviewed pull requests, as of 1 January 2027. The [project status](../PROJECT_STATUS.md) covers the project as a whole.
+
 ## Reading order
 
 1. [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md): executive summary, method, strengths, top findings, risks, validation report.
@@ -24,6 +26,8 @@ Counts and line references are measured at the baseline commit. They drift as th
 
 | Document | Content | Status |
 | --- | --- | --- |
+| [BACKEND_GUIDE.md](BACKEND_GUIDE.md) | Applications, requests, transactions, background tasks and data rules | Implemented, pending changes marked |
+| [FRONTEND_GUIDE.md](FRONTEND_GUIDE.md) | Routes, components, loading rules, languages, accessibility and measured speed | Implemented, pending changes marked |
 | [ARCHITECTURE_AS_IS.md](ARCHITECTURE_AS_IS.md) | Style, layers, boundaries, cross-cutting concerns, quality attributes | Implemented |
 | [SYSTEM_CONTEXT.md](SYSTEM_CONTEXT.md) | C4 level 1 and 2, actors, external systems | Implemented |
 | [COMPONENT_ARCHITECTURE.md](COMPONENT_ARCHITECTURE.md) | C4 level 3 for backend, commerce, frontend and platform | Implemented |

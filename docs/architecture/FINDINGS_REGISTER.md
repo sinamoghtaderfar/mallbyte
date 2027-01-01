@@ -441,3 +441,14 @@ Merged in PR #26 at `0373e5b3` after `454734c5`. The original patch archive and 
 | ARCH-013 | The former 1,631-line module is now a [package](../../backend/apps/analytics/services/) of six report-family modules; `apps.analytics.services` re-exports the same 41 names. | Partially fixed: demo tooling still ships in production apps |
 | ARCH-014 | `frontend/src/features/auth/admin-area-guards.ts` is the one declaration of admin area guards; the admin layout uses it; a test fails when an admin route directory has no declared guard. Guards remain presentation only; the API enforces permissions. | **Fixed** (guards); feature-level two-way imports unchanged |
 | ARCH-015 | `apps/common/api_errors.py` is the DRF `EXCEPTION_HANDLER` (messages translated in the `common` catalog): existing bodies unchanged; uncaught Django `ValidationError` returns 400 in serializer-error shape; `ProtectedError`/`RestrictedError` return 409 `{"detail", "code": "protected"}`; both mark the request transaction for rollback as the former 500 did. The remediation reported a byte-identical OpenAPI schema. The documentation pass validated generation separately. | **Fixed** |
+
+## Later work, 1 January 2027
+
+The entries above stay as written. Four of them were touched again by pull requests that wait for their merge. Their state is in the [pull request register](../PR_INTEGRATION_REGISTER.md).
+
+| ID | Later change | Source |
+| --- | --- | --- |
+| SEC-003 | New advisories for `minimatch` appeared after this correction. They need 11.0.25. | [#95](https://github.com/sinamoghtaderfar/mallbyte/pull/95) |
+| ARCH-004 | The signed capture confirmation becomes the fourth route outside the request transaction. | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) |
+| ARCH-009 | Finished task logs can be deleted after 30 days, failed ones after 90. The switch is off. Request logging itself is unchanged. | [#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64), [#77](https://github.com/sinamoghtaderfar/mallbyte/pull/77) |
+| ARCH-010 | The wait in the shared queue was measured: up to 18.9 s beside two long reports on the large synthetic dataset. The queue was not split. | [PERF-13](../performance/STATUS.md#perf-13) |
