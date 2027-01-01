@@ -6,7 +6,7 @@ Verified on 1 January 2027 against `main` ([`4cd0cfdc`](https://github.com/sinam
 
 - Backend tests need their own PostgreSQL and Redis. **Never run them inside the development stack**: they clear the configured cache.
 - On the final combined code ([`3466d480`](https://github.com/sinamoghtaderfar/mallbyte/commit/3466d480ceb710c3b555cdb97ec8fe065c61d35d)) all suites pass: 1,704 backend, 1,293 unit and 169 browser tests in [one GitHub run](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52883343946).
-- The browser suite uses a **mocked API**. Only the full-stack check of `monorepo-ci`, the demo journey and the opt-in language check use the real one.
+- The browser suite uses a **mocked API**. The real one is used by the full-stack check of `monorepo-ci`, by three [scripts that are started by hand](#what-is-covered) and by the page measurements of the benchmark ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)).
 - No automated accessibility scan, no coverage threshold and no test on real devices exists. Keyboard, focus and dialogs are covered by [ordinary browser tests](#accessibility-layout-and-languages).
 
 ## Results by revision
@@ -51,6 +51,7 @@ A passing suite does not make a draft ready for release. The gate is red on ever
 | Languages | [Backend catalogs](../../backend/apps/localization/tests/), [messages](../../frontend/src/i18n/__tests__/) | Missing keys, placeholders and plural forms in four languages. Components render the real English texts |
 | Layout | Browser tests for narrow screens, tables, layout shift ([#90](https://github.com/sinamoghtaderfar/mallbyte/pull/90), [#92](https://github.com/sinamoghtaderfar/mallbyte/pull/92), [#93](https://github.com/sinamoghtaderfar/mallbyte/pull/93)) | Specific pages and widths |
 | [Accessibility](#accessibility-layout-and-languages) | Keyboard, focus, dialogs, contrast of forms | Written as ordinary browser tests |
+| Integration and end to end | `monorepo-ci` starts the complete stack and checks it with plain requests. Three scripts drive Chromium against a real Django server: [store closure](../seller-offboarding.md#verification), [pictures](../media-optimization.md#reproducing-the-isolated-check) and [languages](../i18n/verification/README.md) | The scripts are from December 2026 and not part of CI. No run on the candidate is recorded |
 
 ## Commands
 

@@ -61,6 +61,21 @@ The [design system](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb
 - Actions with consequences ask through `ConfirmDialog`. Some older screens still use the plain browser question, see [known limits](#known-limits).
 - New in the candidate: `TableScroll` for wide tables ([#92](https://github.com/sinamoghtaderfar/mallbyte/pull/92)), paged lists with their own request ([#52](https://github.com/sinamoghtaderfar/mallbyte/pull/52)), a navigation placeholder ([#58](https://github.com/sinamoghtaderfar/mallbyte/pull/58)) and still placeholders ([#96](https://github.com/sinamoghtaderfar/mallbyte/pull/96)).
 
+## Screen sizes
+
+Every page is responsive: one layout serves phone, tablet and desktop. The largest change happens at 1,024 pixels.
+
+| Part | Below 1,024 pixels | From 1,024 pixels (`lg`) |
+| --- | --- | --- |
+| Header | Menu behind a button, search in a row of its own | Menu always visible, search beside the logo |
+| Menu of the account and the workspaces | A row that scrolls sideways | A column that stays in view |
+| Filters of the product list | Behind a button | A column beside the products |
+| Product, cart, checkout and order | One column | Two columns. In cart, checkout and order the summary stays in view |
+
+- Below 640 pixels (`sm`) the choice of language and appearance moves into the menu, and confirmations open at the lower edge of the screen.
+- A wide table scrolls inside its own frame, so that the page itself does not move sideways. In the candidate the frame also works with the keyboard ([#92](https://github.com/sinamoghtaderfar/mallbyte/pull/92)).
+- Widths from 320 to 1,920 pixels were checked in a browser, see [accessibility](#accessibility). Real phones and tablets were not.
+
 ## Session
 
 - The access token exists in memory only. The refresh token is a cookie that scripts cannot read. Browser storage holds only a mark that the user signed out.
@@ -74,8 +89,8 @@ Code: [`client.ts`](../../frontend/src/lib/api/client.ts), [`session-storage.ts`
 
 | Language | Direction | Digits |
 | --- | --- | --- |
-| English `en`, German `de`, Turkish `tr` | Left to right | Latin |
-| Persian `fa` | Right to left | Persian, except in identifiers and codes |
+| English `en`, German `de`, Turkish `tr` | Left to right (LTR) | Latin |
+| Persian `fa` | Right to left (RTL) | Persian, except in identifiers and codes |
 
 - English is the source. Every text exists in all four languages: 3,415 messages each in the candidate. Tests fail on a missing key, a wrong placeholder or a text that an area does not load.
 - Layout uses logical sides (`start`, `end`), so Persian needs no separate styles. Order numbers, addresses and codes stand in `<Ltr>`. Charts run left to right.
@@ -94,12 +109,12 @@ Rules: [i18n conventions](../i18n/conventions.md). Adding a language: [i18n guid
 
 | Topic | On `main` | Candidate | Source |
 | --- | --- | --- | --- |
-| Loading state | Placeholders; some pages move when the data arrives | Placeholders have the size of the content and stand still while they wait | [#58](https://github.com/sinamoghtaderfar/mallbyte/pull/58), [#96](https://github.com/sinamoghtaderfar/mallbyte/pull/96), [#99](https://github.com/sinamoghtaderfar/mallbyte/pull/99) |
-| Outdated requests | The answer is ignored | The request is also cancelled: search, lists, product page | [#93](https://github.com/sinamoghtaderfar/mallbyte/pull/93) |
-| Repeated requests | Header data again on every page | Shared between the pages of an area | [#61](https://github.com/sinamoghtaderfar/mallbyte/pull/61) |
-| Lower shelves of the home page | Requested at once | Requested when they come near the screen or get the focus | [#93](https://github.com/sinamoghtaderfar/mallbyte/pull/93) |
+| Loading state (skeletons) | Placeholders; some pages move when the data arrives | Placeholders have the size of the content and stand still while they wait | [#58](https://github.com/sinamoghtaderfar/mallbyte/pull/58), [#96](https://github.com/sinamoghtaderfar/mallbyte/pull/96), [#99](https://github.com/sinamoghtaderfar/mallbyte/pull/99) |
+| Outdated requests (cancellation) | The answer is ignored | The request is also cancelled: search, lists, product page | [#93](https://github.com/sinamoghtaderfar/mallbyte/pull/93) |
+| Repeated requests (deduplication) | Header data again on every page | Shared between the pages of an area | [#61](https://github.com/sinamoghtaderfar/mallbyte/pull/61) |
+| Lower shelves of the home page (deferred content) | Requested at once | Requested when they come near the screen or get the focus | [#93](https://github.com/sinamoghtaderfar/mallbyte/pull/93) |
 | Charts | Part of the page | Loaded after the figures. If a chart fails, the table stays | [#72](https://github.com/sinamoghtaderfar/mallbyte/pull/72), [#80](https://github.com/sinamoghtaderfar/mallbyte/pull/80) |
-| Links loaded in advance | Nearly every visible link | Not for products, account links and support | [#91](https://github.com/sinamoghtaderfar/mallbyte/pull/91) |
+| Links loaded in advance (prefetch) | Nearly every visible link | Not for products, account links and support | [#91](https://github.com/sinamoghtaderfar/mallbyte/pull/91) |
 | Stock, transfers, shipments and the customer's returns | All rows are loaded and filtered in the browser | One page at a time, filtered by the server | [#52](https://github.com/sinamoghtaderfar/mallbyte/pull/52) |
 | Orders for staff | 20 orders in no fixed order, and no way to the others | All orders in pages, and the server filters by status | [#45](https://github.com/sinamoghtaderfar/mallbyte/pull/45) |
 | Returns for staff and sellers, orders of a customer, content lists | In pages, and filters apply to the loaded page only | The same | |
