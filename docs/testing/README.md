@@ -6,7 +6,7 @@ Verified on 1 January 2027 against `main` ([`4cd0cfdc`](https://github.com/sinam
 
 - Backend tests need their own PostgreSQL and Redis. **Never run them inside the development stack**: they clear the configured cache.
 - On the final combined code ([`3466d480`](https://github.com/sinamoghtaderfar/mallbyte/commit/3466d480ceb710c3b555cdb97ec8fe065c61d35d)) all suites pass: 1,704 backend, 1,293 unit and 169 browser tests in [one GitHub run](https://github.com/sinamoghtaderfar/mallbyte/actions/runs/52883343946).
-- The browser suite uses a **mocked API**. The real one is used by the full-stack check of `monorepo-ci`, by three [scripts that are started by hand](#what-is-covered) and by the page measurements of the benchmark ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)).
+- The browser suite uses a **mocked API**. The real one is used by the full-stack check of `monorepo-ci`, by three [scripts that are started by hand](#what-is-covered), by the page measurements of the benchmark ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)) and by one [purchase that was run by hand](#performance-recovery-and-load).
 - No automated accessibility scan, no coverage threshold and no test on real devices exists. Keyboard, focus and dialogs are covered by [ordinary browser tests](#accessibility-layout-and-languages).
 
 ## Results by revision
@@ -138,7 +138,8 @@ Languages: every message exists in English, Persian, German and Turkish and is c
 | --- | --- |
 | Benchmarks | Measured by hand on synthetic data. Tooling in [scripts/benchmark](https://github.com/sinamoghtaderfar/mallbyte/tree/f5994ce7fb83383e61c39940e284111ade819e55/scripts/benchmark) arrives with [#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43). Not part of CI. Results: [performance status](../performance/STATUS.md) |
 | Load test | `catalog-smoke.js` only reads the catalog. It refuses a target that is neither local nor named staging unless `ALLOW_EXTERNAL_LOAD` is set. `marketplace.js` ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)) adds a mixed load with purchases and accepts a local target only. See [load and launch](../../backend/docs/LOAD_AND_LAUNCH.md) |
-| Backup and restore | CI checks script syntax, client versions and the refusal to restore into production. A full restore of synthetic databases was rehearsed by hand ([record](https://github.com/sinamoghtaderfar/mallbyte/blob/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/docs/performance/DATABASE_AUDIT.md#consistent-extraction-and-recovery)). A restore of media files was not |
+| Complete purchase over the real API | Run by hand on `740563d7`, from the application of two sellers to refund, reports, downloads and sign-out: 46 of 46 checks pass ([record](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/evidence.md#checks-of-the-combined-revision-740563d7)). The script is not in the repository |
+| Backup and restore | CI checks script syntax, client versions and the refusal to restore into production. A full restore of synthetic databases was rehearsed by hand ([record](https://github.com/sinamoghtaderfar/mallbyte/blob/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/docs/performance/DATABASE_AUDIT.md#consistent-extraction-and-recovery)), once also together with public and private files ([record](../verification/media-initialization/README.md)) |
 | Real payments, mail and SMS | Not tested. No provider is connected |
 
 ## Known limits

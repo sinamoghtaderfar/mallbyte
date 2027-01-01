@@ -4,7 +4,7 @@ Verified on 1 January 2027 against `main` ([`4cd0cfdc`](https://github.com/sinam
 
 **In short**
 
-- **No production deployment has ever run.** The production files, the release workflow and the recovery scripts are tested in CI only. The GitHub environment `production` does not exist yet.
+- **No production deployment has ever run.** The production files and the release workflow are checked in CI only. Backup and restore were also rehearsed by hand with synthetic data. The GitHub environment `production` does not exist yet.
 - Local development needs Docker and three commands. PostgreSQL and Redis are never reachable from outside the host.
 - One scheduler (Celery Beat) per database. A PostgreSQL lock enforces it.
 - Backups cover the database only. Media files, Redis and the key `MFA_FERNET_KEY` need their own copies.
@@ -111,7 +111,7 @@ Two paths exist. Both are manual, and both need the owner's approval.
 
 | Path | When | Runbook |
 | --- | --- | --- |
-| GitHub workflow **Deploy approved production release** | A release from `main` to a prepared host. It repeats all checks, builds both images, records their digests and calls one restricted command over SSH | [Deployment](../deployment.md) |
+| GitHub workflow **Deploy approved production release** | A release from `main` to a prepared host. It repeats all checks, builds both images, records their digests and calls one restricted command over SSH. The operator must write that command, the repository only [specifies](../deployment.md#host-command) it | [Deployment](../deployment.md) |
 | `scripts/mallbyte-server.py` with `plan`, `deploy`, `install`, `boot`, `stop` and `uninstall` | A host with a fixed checkout and systemd. `plan` changes nothing | [Server bootstrap](../server-bootstrap.md) |
 
 Before the first release the operator must create the `production` environment with reviewers, prepare the host and its command, provide the external services, and rehearse recovery. The full list is in [runtime prerequisites](../deployment.md#runtime-prerequisites) and [release gates](../migration-report.md#release-gates). The present blockers are in the [project status](../PROJECT_STATUS.md#release-readiness).
@@ -209,7 +209,7 @@ Staff may ask for a restart of the worker or the scheduler in the operations con
 | Redis | Persistence of the provider | Cache can be lost, the job queue needs care. See [server bootstrap](../server-bootstrap.md#4-rollback-backup-and-restore) |
 | `MFA_FERNET_KEY` | Secret manager | Without it no privileged account can use its authenticator |
 
-Follow the [backup and restore runbook](../../backend/docs/STAGING_AND_RECOVERY.md#backup). A rehearsal with 100,000 synthetic orders took 27 seconds for the backup, 94 seconds for the restore and 12 seconds for the analysis on a small computer ([record](https://github.com/sinamoghtaderfar/mallbyte/blob/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/docs/performance/DATABASE_AUDIT.md#consistent-extraction-and-recovery)). Not rehearsed: a restore of media, a restore from off-site storage, and the loss of a whole host. No target for the acceptable loss of data or the recovery time has been decided.
+Follow the [backup and restore runbook](../../backend/docs/STAGING_AND_RECOVERY.md#backup). A rehearsal with 100,000 synthetic orders took 27 seconds for the backup, 94 seconds for the restore and 12 seconds for the analysis on a small computer ([record](https://github.com/sinamoghtaderfar/mallbyte/blob/d9cb9fa14080ddc1157f4c3f1928b8782f90e592/docs/performance/DATABASE_AUDIT.md#consistent-extraction-and-recovery)). A smaller rehearsal, recorded on 4 December 2026, restored a database together with copies of the public and private files, and the checksums were equal ([record](../verification/media-initialization/README.md)). It used eight pictures on one development host, without writes at the same time. Not rehearsed: a backup during writes, a restore from off-site storage, and the loss of a whole host. No target for the acceptable loss of data or the recovery time has been decided.
 
 ## Rollback
 
@@ -251,7 +251,7 @@ Numbers of a laptop with synthetic data do not predict a production server. See 
 
 ## Not verified
 
-- The release workflow and its host command: written and checked, never run.
-- The boot installation on a real server with a reboot.
-- Certificates, DNS, firewall, mail delivery and the outer proxy.
-- A restore outside the synthetic rehearsal.
+- The release workflow: written and checked, never run. The command that it calls on the host is not in the repository.
+- The boot installation on a real server with a reboot. The deploy and boot commands themselves were rehearsed on a development host ([record](../verification/media-initialization/README.md)).
+- Certificates, DNS, firewall, mail to real addresses and the outer proxy.
+- A restore outside the two synthetic rehearsals.
