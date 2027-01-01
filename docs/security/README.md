@@ -37,7 +37,7 @@ The TLS proxy, DNS, firewall, PostgreSQL and Redis of a production system belong
 | [Sign-in](#sign-in) | Code by email, MFA for privileged accounts, password for others | No change | [accounts](../../backend/apps/accounts/) |
 | [Sessions and tokens](#sessions-and-tokens) | HttpOnly cookie for one path, account version in every token | Renewal has its own limits ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)) | [auth_tokens.py](../../backend/apps/accounts/auth_tokens.py) |
 | [Authorization](#authorization) | Permissions from the database at every check, scoped queries | Ownership of order lines from checkout ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) | [privileges.py](../../backend/apps/rbac/privileges.py) |
-| [Browser protection](#browser-protection) | Explicit CORS origins, CSRF checks for the admin, secure cookies | `Retry-After` readable across origins ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)), more private answers ([#82](https://github.com/sinamoghtaderfar/mallbyte/pull/82)) | [production.py](../../backend/config/settings/production.py) |
+| [Browser protection](#browser-protection) | Explicit CORS origins, CSRF checks for the admin, secure cookies | `Retry-After` readable across origins ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)), more answers marked private ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) | [production.py](../../backend/config/settings/production.py) |
 | [Rate limits](#rate-limits) | Sign-in, codes, MFA, reset, evidence | Session renewal ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)), uploads, off by default ([#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65), [#71](https://github.com/sinamoghtaderfar/mallbyte/pull/71)) | [throttles.py](../../backend/apps/accounts/throttles.py) |
 | [Report protection](#rate-limits) | None | Deadlines and one report at a time ([#49](https://github.com/sinamoghtaderfar/mallbyte/pull/49), [#79](https://github.com/sinamoghtaderfar/mallbyte/pull/79), [#82](https://github.com/sinamoghtaderfar/mallbyte/pull/82)) | [Runbook](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb83383e61c39940e284111ade819e55/backend/docs/PRODUCTION_RUNBOOK.md) |
 | [Private files](#private-data) | Separate storage, authorized downloads, gateway denies the paths | Same rules, stronger checks of the content ([#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38)) | [Record](../../backend/docs/PRIVATE_FINANCIAL_AND_RETURN_MEDIA.md) |
@@ -84,7 +84,7 @@ Passwords pass Django's four validators. Changes of address, password, status or
 
 **Seller isolation.** On `main` the seller of an order line is taken from the allocation if one exists, otherwise from the current product. A product that changes hands can therefore show an old sale to the wrong seller. [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) records the seller at checkout, makes the value immutable in the database and hides unresolved old lines from every seller. This correction is awaiting merge. See [seller ownership](../finance/README.md#seller-ownership).
 
-**Financial authorization.** Money is moved only by signed messages or by staff with the matching permission. See [finance](../finance/README.md#who-may-do-what).
+**Financial authorization.** No user account can confirm a capture, a refund or a payout. Only a signed message can, and in development a mock payment. Staff permissions cover returns, reports, audits and the cancellation of a payment attempt. See [finance](../finance/README.md#who-may-do-what).
 
 ## Browser protection
 
@@ -149,8 +149,8 @@ The counters live in Redis and are approximate under very high concurrency, exce
 | Role and account changes (`AdminLog`) | Actor, target, change | Unlimited |
 | Business audit (`AuditLog`) | Create, update, delete, export, approval | 365 days by default |
 | Histories of orders, fulfilments, shipments, returns, store closures, tickets | Every step with actor and time | Unlimited |
-| Payment events | Every signed message and decision | Unlimited |
-| Settlement records | Refunds, allocations, ledger entries, payouts. Never changed, only reversed | Unlimited |
+| Payment events | Creation, success, failure and cancellation of a payment. In the candidate also received signed captures and those that need a review ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) | Unlimited |
+| Settlement records | Refunds, allocations, ledger entries, payouts. The application never changes or deletes them | Unlimited |
 | Request and error logs | Masked | 30 days by default |
 | Task log | One row per background task | Unlimited. 30 and 90 days in the candidate once [retention](../operations/README.md#data-retention) is switched on |
 
@@ -195,7 +195,7 @@ Advisories and lockfiles were read again on 1 January 2027. "Fixed in a draft" m
 | npm in the final frontend revision [`3466d480`](https://github.com/sinamoghtaderfar/mallbyte/commit/3466d480ceb710c3b555cdb97ec8fe065c61d35d) | 0 in both |
 
 - The Pillow advisory concerns integer division and modulo in `ImageMath`. The application does not call it, and the upload checks are no replacement for a fixed release. The finding is not suppressed and there is no exception.
-- CI on `main` audits Python only. [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40) adds both npm audits and a weekly run. Until it is merged, a green job on a `main`-based branch says nothing about npm.
+- CI on `main` audits Python only, for every pull request and every Monday. [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40) adds two npm audits to the same workflow. Until it is merged, a green job on a `main`-based branch says nothing about npm.
 - "0 findings" is true for the day of the check. Four npm advisories appeared on 30 and 31 December 2026 alone.
 
 History: [dependency record](../../backend/docs/DEPENDENCY_SECURITY.md). Next step: the [upgrade checklist](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/final-review.md#upgrade-checklist).

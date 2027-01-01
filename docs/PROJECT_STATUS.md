@@ -49,7 +49,7 @@ All central documents use these words in this sense.
 | Settlements | Allocations, seller ledger, refunds, payouts, reconciliation. The ledger is switched off by default | Common lock order, limits for eligibility and statements (#78, #79, #83) | Financial Snapshot Consistency, large sellers (PERF-02, PERF-03) |
 | Reporting | Dashboards, scheduled reports, exports | Deadlines and admission (#49, #82), exports with bounded memory (#60) | Payments export, one combined seller report (PERF-06) |
 | Uploads | Checks of type, size and dimensions | Validation, re-encoding, memory protection (#38), limits that are off (#65, #71) | No malware scan, no total storage quota |
-| Frontend | Storefront, seller and staff workspaces in English, Persian, German and Turkish | Fewer requests, stable layouts, keyboard access, smaller bundles (#48, #58, #61, #72, #88 to #100) | Two mobile laboratory targets missed |
+| Frontend | Storefront, seller and staff workspaces in English, Persian, German and Turkish | Fewer requests, stable layouts, keyboard access, smaller bundles (#48, #58, #61, #72, #88 to #100) | Mobile laboratory targets missed: blocking time and score, and the largest paint of the product list |
 | Operations | Local stack, staging, production files, manual deployment workflow, backup scripts | API rediscovery and compression at the gateway (#47, #55), task log retention that is off (#64, #77) | First deployment, operator prerequisites |
 | Power BI | Nothing. Specifications only | Updated definitions (#36) | See [readiness](#power-bi) |
 

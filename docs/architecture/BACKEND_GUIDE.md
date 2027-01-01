@@ -119,7 +119,7 @@ An unexpected Django validation error becomes 400 and a protected deletion becom
 - Lock with `select_for_update()`, read the state again after the lock, and change counters with `F()` expressions.
 - Order, payment, shipment and return states change through allowed transitions only. A saved copy that is out of date cannot turn a state back: [`state_machine.py`](../../backend/apps/common/state_machine.py).
 - Several rows are always locked in the same order. The orders for checkout, capture, refund and payout differ between `main` and the candidate ([#53](https://github.com/sinamoghtaderfar/mallbyte/pull/53), [#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83)). They are listed in [finance](../finance/README.md#locks-and-concurrency).
-- PostgreSQL advisory locks protect the scheduler, the initialization, the seller ledgers, report capacity and the log retention.
+- PostgreSQL advisory locks protect the scheduler, the initialization and the conversion of pictures. The candidate also uses them for the seller ledgers ([#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83)), the reference of a signed capture ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)), the report capacity ([#49](https://github.com/sinamoghtaderfar/mallbyte/pull/49), [#82](https://github.com/sinamoghtaderfar/mallbyte/pull/82)) and the cleanup of the task log ([#64](https://github.com/sinamoghtaderfar/mallbyte/pull/64), [#77](https://github.com/sinamoghtaderfar/mallbyte/pull/77)).
 
 ## Lists, search and queries
 
@@ -164,7 +164,7 @@ The default throttle class of the candidate is [`UploadThrottle`](https://github
 | Audit log | Who created, changed, deleted, exported or approved something |
 | Histories | Every state change of orders, fulfilments, shipments, returns, tickets and store closures |
 | Role change log | Every grant and its removal |
-| Payment events | Every signed message and the decision about it |
+| Payment events | Creation, success, failure and cancellation of a payment. In the candidate also received signed captures ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) |
 
 What is stored, masked and deleted: [audit trail](../security/README.md#audit-trail) and [retention](../operations/README.md#data-retention).
 

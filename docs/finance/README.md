@@ -6,7 +6,7 @@ Verified on 1 January 2027 against the source of `main` ([`4cd0cfdc`](https://gi
 
 - Mallbyte **records** money and never moves it. No payment provider is connected, and nothing in the code starts a transfer to a customer or seller.
 - The seller ledger is **switched off by default** (`SETTLEMENTS_LEDGER_ENABLED`). Without it there are no item allocations, no seller balances, and a refund cannot be confirmed for a new order.
-- Posted allocations, ledger entries, refunds and payouts are never edited. A correction is a new record.
+- The application never edits or deletes a posted allocation, ledger entry, refund or payout. The ledger knows only sales, refunds and payouts. There is no entry for a manual correction.
 - On `main` the seller of a past sale is read from the catalog in several places. [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) records the seller at checkout. **It must be merged before any financial report is trusted per seller.**
 - No financial result is certified. The checks compare records inside the database, not with a bank or processor.
 
@@ -264,13 +264,14 @@ Other evidence that is kept: payment events, order, fulfillment, shipment and re
 | Action | Who |
 | --- | --- |
 | Pay, cancel an unpaid order, request a return | The customer, for their own order |
+| Cancel a payment attempt or mark it as failed | The customer, for their own attempt, or staff with `manage_payments` |
 | See sales, statement and payout eligibility | A seller with `view_seller_analytics`, an active account and an approved store, for their own lines |
 | Prepare and ship a line | The seller of the line, or staff with `manage_orders` or `manage_shipments` |
 | See all payments or returns | `view_all_payments`, `view_all_returns` |
 | Approve, receive or complete a return | `manage_returns`. A seller cannot decide on a return |
 | Read platform reports and reconciliation | `view_platform_analytics` |
 | Download them | `export_analytics` |
-| Confirm a capture, refund or payout | Nobody through a user account. Only a signed message |
+| Confirm a capture, refund or payout | Nobody through a user account. Only a signed message, and in development a [mock payment](#payment-and-capture) |
 | Change a posted financial record | Nobody through the application |
 
 All staff permissions require MFA. `is_staff` alone grants none of them. No screen or API changes the commission rate of a store: it stays at the default of 10 % unless someone changes it in the database. See [commerce permissions](../../backend/docs/COMMERCE_AUTHORIZATION.md) and [security](../security/README.md#authorization).

@@ -143,9 +143,9 @@ No approval, no date, not a condition for anything above. An operator can still 
 | Area | Possible improvement |
 | --- | --- |
 | Security | Content Security Policy for pages, malware scan for uploads, storage quota per account, request and connection limits at the gateway |
-| Checkout | Replay key from the web client, so that a lost answer cannot lead to a second order |
+| Checkout | Replay key from the web client, so that a repeated request after a lost answer returns the order. Today it finds an empty cart |
 | Catalog | Remaining milliseconds of PERF-04, product imports in the worker, retiring products |
-| Frontend | Mobile blocking time and score, 404 status for unpublished products, field measurement, tests on real devices and with screen readers |
+| Frontend | Mobile blocking time and score, largest paint of the product list, 404 status for unpublished products, field measurement, tests on real devices and with screen readers |
 | Operations | A second API instance for replacements without interruption, ending statements of killed workers, database statistics from production |
 | P3 items | See the [performance status](performance/STATUS.md#p3-optional-items) |
 

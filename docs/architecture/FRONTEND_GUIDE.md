@@ -7,7 +7,7 @@ Verified on 1 January 2027 against `main` ([`4cd0cfdc`](https://github.com/sinam
 - One Next.js application serves the store, the customer account, the seller workspace and the administration in four languages.
 - It decides only what to show. Django decides what an account may read or change, and it owns every amount.
 - The candidate changes how pages load, how they fit small screens and how they work with a keyboard. It adds no page and no feature.
-- Layout shift and request counts improved and were measured. The mobile targets for blocking time and for the performance score are still missed.
+- Layout shift and request counts improved and were measured. The mobile targets for blocking time and for the performance score are still missed, on the product list also the one for the largest content.
 
 ## Structure
 

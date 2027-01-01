@@ -5,8 +5,8 @@ Verified on 1 January 2027. One entry for every finding of the audit of 25 Decem
 **In short**
 
 - **Every correction is awaiting merge.** `main` still behaves as the audit found it.
-- 12 of 25 findings met their target, 10 are limited, and 3 (PERF-02, PERF-03, PERF-06) are not started because they need [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) on `main`.
-- Two mobile laboratory targets of the frontend are missed. The [frontend section](#frontend) names them.
+- 12 of 25 findings met their target. 10 are built with limits, and one of them (PERF-13) misses its target. 3 (PERF-02, PERF-03, PERF-06) are not started because they need [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) on `main`.
+- Mobile laboratory targets of the frontend are missed: blocking time and score on both measured pages, the largest paint on the product list. See the [frontend section](#frontend).
 - Nothing was measured in production. There is no production.
 
 The state words are defined in the [project status](../PROJECT_STATUS.md#status-terms).
@@ -42,7 +42,7 @@ The state words are defined in the [project status](../PROJECT_STATUS.md#status-
 | [PERF-25](#perf-25) | P1 | Staff screens read whole lists | [#52](https://github.com/sinamoghtaderfar/mallbyte/pull/52), [#73](https://github.com/sinamoghtaderfar/mallbyte/pull/73) | Partly met | Awaiting merge |
 | [PERF-06](#perf-06) | P2 | Seller analytics adds up rows in Python | - | **Not started** | Blocked by [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) |
 | [PERF-12](#perf-12) | P2 | Exports are built in memory | [#60](https://github.com/sinamoghtaderfar/mallbyte/pull/60), [#70](https://github.com/sinamoghtaderfar/mallbyte/pull/70) | Partly met | Awaiting merge |
-| [PERF-13](#perf-13) | P2 | Long reports block the only queue | [#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62), [#68](https://github.com/sinamoghtaderfar/mallbyte/pull/68) | Partly met | Awaiting merge |
+| [PERF-13](#perf-13) | P2 | Long reports block the only queue | [#62](https://github.com/sinamoghtaderfar/mallbyte/pull/62), [#68](https://github.com/sinamoghtaderfar/mallbyte/pull/68) | **Not met**, only restarts are limited | Awaiting merge |
 | [PERF-14](#perf-14) | P2 | API responses are not compressed | [#55](https://github.com/sinamoghtaderfar/mallbyte/pull/55), [#69](https://github.com/sinamoghtaderfar/mallbyte/pull/69) | Met | Awaiting merge |
 | [PERF-15](#perf-15) | P2 | Dashboards run one count per status | [#57](https://github.com/sinamoghtaderfar/mallbyte/pull/57) | Met | Awaiting merge |
 | [PERF-16](#perf-16) | P2 | 22 indexes exist twice | [#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59) | Partly met | Awaiting merge |
