@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .mfa_views import AdminMFACompleteView, AdminMFASetupView, AdminMFAVerifyView
+from .offboarding_views import ExitDetail, ExitList, OwnExitDetail, OwnExitList
 from .translation_views import SellerTranslationDetailView, SellerTranslationListView
 from .views import (
     AddressViewSet,
@@ -30,9 +31,6 @@ from .views import (
 
 router = DefaultRouter()
 router.register("addresses", AddressViewSet, basename="address")
-
-
-from .offboarding_views import ExitDetail, ExitList, OwnExitDetail, OwnExitList
 
 urlpatterns = [
     path("admin/seller-exits/", ExitList.as_view()),

@@ -23,3 +23,7 @@ a new manual audit; exhausted historical runs remain immutable audit evidence.
 Choose a lease longer than the measured worst-case reconciliation duration to
 avoid redundant expensive work. Validate broker/worker/Beat recovery in staging;
 unit tests use an isolated broker and database, without production data.
+
+**Note of 1 January 2027.** The two names in brackets are Django settings. No
+settings module defines them and no environment variable sets them, so the
+defaults above apply.
