@@ -12,12 +12,13 @@
     "editStore": "Edit store settings",
     "newProduct": "New product",
     "stats": {
+      "unavailable": "Unavailable",
       "totalSales": "Total sales",
-      "totalSalesHint": "Lifetime, as reported by the store record",
+      "totalSalesHint": "See Analytics for merchandise by currency",
       "orders": "Orders",
-      "ordersHint": "Total orders containing your products",
+      "ordersHint": "Recorded orders including cancellations",
       "balance": "Balance",
-      "balanceHint": "See Finance for ledger details",
+      "balanceHint": "See Finance for balances by currency",
       "commission": "Commission",
       "commissionHint": "Platform commission rate"
     },

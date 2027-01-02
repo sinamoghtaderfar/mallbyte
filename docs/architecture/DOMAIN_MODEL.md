@@ -4,6 +4,16 @@
 
 Bounded contexts, aggregates, invariants and state machines as implemented at baseline `9f5f2cf`. Entity-level schemas are in [DATABASE_ARCHITECTURE.md](DATABASE_ARCHITECTURE.md).
 
+## Ownership and evidence
+
+**IMPLEMENTED at `4cd0cfdc`**, compared on 1 January 2027 with the combined drafts at [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55). The [enforced layer map](../../backend/config/module_layers.py) supplements the historical grouping below. Use the [operational dictionary](DATA_DICTIONARY.md) for table and field definitions.
+
+- The buyer owns the cart and order. The order groups [lines and seller fulfilments](data/orders.md). A fulfilment pairs a seller with an order. On `main` a line references its product and carries sale facts without a seller of its own. In the combined drafts checkout stores the seller in `OrderItem.checkout_seller`, and a database trigger refuses a later change ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)).
+- On `main`, seller orders and seller returns filter through the product seller, and seller analytics uses the recorded allocation where present and current product ownership for unallocated lines. Reassignment can therefore affect the interpretation of earlier activity.
+- In the combined drafts all of these reads follow [one rule](../../backend/apps/orders/ownership.py) ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36), **PENDING PR**). The seller stored at checkout or a financial allocation proves who sold a line, and a contradiction between them proves nothing. A line without proof belongs to no seller and is never filled in from the present catalog. See [historical ownership](../../backend/docs/HISTORICAL_SELLER_OWNERSHIP.md).
+- A [shipment](data/shipping.md) records physical progress. A [return item](data/returns.md) refers to an order line. Receipt, restoration and monetary approval have distinct histories. A financial reversal cannot prove physical restocking.
+- [Settlement evidence](data/settlements.md) links the payment and return to confirmations and allocation reversals. Credits and debits record seller obligations per currency. Preserve source keys, history and discrepancies. Apply [refund evidence v2](../../backend/docs/REFUND_EVIDENCE_REPORTING.md) before reporting cash.
+
 ## Bounded contexts
 
 The code has no explicit context boundary beyond Django apps. The grouping below follows `.claude/skills/mallbyte-architecture/SKILL.md` and moves generic subdomains (notifications, localization, media optimisation) into a separate "Shared" group because nearly every app depends on them.
@@ -88,6 +98,7 @@ Invariants are listed only when the code enforces them; the enforcing mechanism 
 | `StockMovement` | — | Immutable; physical quantity changes only through a movement that also records before and after quantities | `StockMovement.save` locks `Stock` and rejects edits (`backend/apps/inventory/models.py:400-454`) |
 | `Order` | `OrderItem`, `SellerOrderFulfillment`, `OrderStatusHistory` | Non-negative money; total recomputed on every save; one checkout key per user; one fulfilment per seller | Constraints on `Order`, `OrderItem`, `SellerOrderFulfillment`; `Order.save` (`backend/apps/orders/models.py:260-289`) |
 | `Order` (checkout) | — | Price, name and SKU are snapshotted; shipping charge comes from settings; products and sellers must be active and approved; closed stores cannot sell | `CheckoutSerializer.create` (`backend/apps/orders/serializers.py:712-806`) |
+| `OrderItem` (combined drafts) | — | The seller recorded at checkout never changes | Trigger `orders_checkout_seller_immutable` from `orders.0006` ([#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36)) |
 | `Payment` | `PaymentEvent` | At most one successful payment per order; amount positive and equal to order total at capture; verified capture reference unique per provider | Constraints `unique_successful_payment_per_order`, `payment_amount_positive`, `unique_provider_verified_capture_reference`; checks in `Payment.mark_success` |
 | `Shipment` | `ShipmentEvent` | One active shipment per seller fulfilment; order must be paid | Constraint `unique_active_shipment_per_seller_order`; `_ensure_paid_order` (`backend/apps/shipping/models.py:133-141`) |
 | `ReturnRequest` | `ReturnItem`, `ReturnAttachment`, `ReturnShipment`, history | Approved amount never exceeds requested; one claim line per order item per request; refunded only with matching verified refund evidence | Constraints `return_approved_lte_requested`, `unique_order_item_per_return_request`; `mark_return_refunded` (`backend/apps/returns/services.py:438-494`) |

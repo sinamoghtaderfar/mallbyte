@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { PagePlaceholder } from "@/components/ui/states";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { usePathname } from "@/i18n/navigation";
 import { mayOpenWorkspace } from "@/features/auth/roles";
@@ -24,7 +25,7 @@ export function AdminOnlyRoute({ children }: AdminOnlyRouteProps) {
   if (!isBootstrapped || isLoading) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10">
-        <p className="text-sm text-slate-500">{t("checkingPermissions")}</p>
+        <PagePlaceholder label={t("checkingPermissions")} />
       </main>
     );
   }

@@ -68,6 +68,10 @@ class ExitList(generics.GenericAPIView):
                 Q(seller__store_name__icontains=search) | Q(seller__store_slug__icontains=search)
             )
         stage_counts = dict(cases.order_by().values_list("stage").annotate(total=Count("pk")))
+        if self.personal:
+            response = self.get_paginated_response([summary(case) for case in self.paginate_queryset(cases)])
+            response.data["stage_counts"] = stage_counts
+            return response
         open_fulfillments = (
             SellerOrderFulfillment.objects.filter(seller_id=OuterRef("seller__user_id"))
             .exclude(status__in=["delivered", "refunded", "cancelled"])
@@ -121,15 +125,22 @@ class ExitDetail(generics.GenericAPIView):
         case = get_object_or_404(cases, pk=pk)
         if not self.personal and case.seller.user_id == request.user.pk:
             raise PermissionDenied(_("Use your seller account history to view this case."))
-        ops, finance, revision = assess(case.seller)
         result = summary(case)
+        events = case.events.order_by("-pk")
+        if self.personal:
+            result["actions"] = []
+            result["unsupported"] = ["External chargebacks and bank disputes", "Seller-owned promotions"]
+            result["can_reapply"] = case.stage == "completed" and case.seller.status == "offboarded"
+            result["events"] = list(events.values("action", "resulting", "created_at")[:100])
+            return Response(result)
+        ops, finance, revision = assess(case.seller)
         result.update(
             operational=ops,
             financial_clear=not any(finance.values()),
             finance_current=bool(
                 case.finance_by_id and case.finance_revision == revision and not any(finance.values())
             ),
-            actions=[] if self.personal else actions(case, request.user, grants),
+            actions=actions(case, request.user, grants),
             unsupported=["External chargebacks and bank disputes", "Seller-owned promotions"],
         )
         if case.stage == "restricted":
@@ -139,27 +150,22 @@ class ExitDetail(generics.GenericAPIView):
                 result["next_review"] = "Finance"
             else:
                 result["next_review"] = "Final Super Admin approval"
-        if self.personal or "clear_seller_finances" in grants:
+        if "clear_seller_finances" in grants:
             result["financial"] = finance
-        events = case.events.order_by("-pk")
-        if self.personal:
-            result["can_reapply"] = case.stage == "completed" and case.seller.status == "offboarded"
-            result["events"] = list(events.values("action", "resulting", "created_at")[:100])
-        else:
-            result.update(
-                initiator=case.initiated_by_id,
-                reason=case.reason,
-                reference=case.reference,
-                operations_by=case.operations_by_id,
-                finance_by=case.finance_by_id,
-                user_id=case.seller.user_id,
-            )
-            if "manage_seller_exit" in grants:
-                result["notes"] = case.notes
-            event_fields = ["action", "resulting", "created_at", "actor_id"]
-            if "manage_seller_exit" in grants:
-                event_fields.append("reason")
-            result["events"] = list(events.values(*event_fields)[:100])
+        result.update(
+            initiator=case.initiated_by_id,
+            reason=case.reason,
+            reference=case.reference,
+            operations_by=case.operations_by_id,
+            finance_by=case.finance_by_id,
+            user_id=case.seller.user_id,
+        )
+        if "manage_seller_exit" in grants:
+            result["notes"] = case.notes
+        event_fields = ["action", "resulting", "created_at", "actor_id"]
+        if "manage_seller_exit" in grants:
+            event_fields.append("reason")
+        result["events"] = list(events.values(*event_fields)[:100])
         return Response(result)
 
     @extend_schema(operation_id="decideSellerExit", responses=OpenApiTypes.OBJECT)

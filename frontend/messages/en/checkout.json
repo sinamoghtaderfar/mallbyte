@@ -1,4 +1,7 @@
 {
+  "uncertain": "Order confirmation is pending",
+  "confirmPrevious": "Confirm previous order",
+  "viewOrders": "View orders",
   "meta": {
     "title": "Checkout"
   },

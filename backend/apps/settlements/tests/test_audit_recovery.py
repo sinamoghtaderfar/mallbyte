@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from celery.exceptions import Retry
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from django_celery_beat.models import PeriodicTask
 
@@ -108,3 +108,41 @@ class AuditRecoveryTests(TestCase):
         self.assertEqual(tasks.filter(enabled=True).count(), 2)
         call_command("install_financial_audit_schedule", disable=True, stdout=StringIO())
         self.assertFalse(tasks.filter(enabled=True).exists())
+
+
+@override_settings(FINANCIAL_AUDIT_MAX_ATTEMPTS=2, FINANCIAL_AUDIT_LEASE_SECONDS=120)
+class AuditClaimTests(TransactionTestCase):
+    def test_second_worker_observes_live_claim(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+
+        from django.db import connections
+
+        entered, release = Event(), Event()
+
+        def reconcile(**kwargs):
+            entered.set()
+            if not release.wait(10):
+                raise TimeoutError
+            return CLEAN
+
+        def worker():
+            try:
+                return record_financial_audit(run_key="manual:concurrent")
+            finally:
+                connections.close_all()
+
+        with patch("apps.settlements.monitoring.reconciliation_report", side_effect=reconcile) as report:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                first = pool.submit(worker)
+                try:
+                    self.assertTrue(entered.wait(10))
+                    current, claimed = record_financial_audit(run_key="manual:concurrent")
+                    self.assertFalse(claimed)
+                    self.assertEqual((current.status, current.attempts), ("running", 1))
+                finally:
+                    release.set()
+                finished, claimed = first.result(timeout=10)
+                self.assertTrue(claimed)
+                self.assertEqual((finished.pk, finished.status), (current.pk, "clean"))
+                report.assert_called_once()

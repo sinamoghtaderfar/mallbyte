@@ -7,7 +7,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.analytics.services.common import filter_by_date_range, get_date_range, get_scheduled_report_date_range, money
-from apps.common.exports import safe_spreadsheet_value
+from apps.common.exports import ROWS_PER_FETCH, safe_spreadsheet_value
 from apps.orders.models import Order
 from apps.payments.models import Payment
 from apps.products.models import Product
@@ -24,6 +24,7 @@ def safe_csv_value(value):
 
 
 def build_csv_export_data(*, report, period="month", start_date=None, end_date=None, scheduled=False, at=None):
+    """File name, headers and rows of a report. The rows can be read once: they come from an open query."""
     # One generation instant per export. Rolling ranges end at it, scheduled
     # reports derive their calendar boundaries from it, and the payments
     # export also bounds an all-time cohort and its refund evidence with it.
@@ -102,7 +103,7 @@ def build_sales_export(start_at, end_at):
         "created_at",
     ]
 
-    rows = [
+    rows = (
         [
             payment.payment_number,
             payment.order.order_number,
@@ -114,8 +115,8 @@ def build_sales_export(start_at, end_at):
             payment.paid_at.isoformat() if payment.paid_at else "",
             payment.created_at.isoformat(),
         ]
-        for payment in payments.order_by("-created_at")
-    ]
+        for payment in payments.order_by("-created_at").iterator(chunk_size=ROWS_PER_FETCH)
+    )
 
     return {
         "filename": "analytics_sales_export.csv",
@@ -152,7 +153,7 @@ def build_orders_export(start_at, end_at):
         "created_at",
     ]
 
-    rows = [
+    rows = (
         [
             order.order_number,
             order.user_id,
@@ -170,8 +171,8 @@ def build_orders_export(start_at, end_at):
             order.delivered_at.isoformat() if order.delivered_at else "",
             order.created_at.isoformat(),
         ]
-        for order in orders.order_by("-created_at")
-    ]
+        for order in orders.order_by("-created_at").iterator(chunk_size=ROWS_PER_FETCH)
+    )
 
     return {
         "filename": "analytics_orders_export.csv",
@@ -301,15 +302,13 @@ def build_products_export():
         "created_at",
     ]
 
-    rows = []
+    def rows():
+        for product in products.order_by("-created_at").iterator(chunk_size=ROWS_PER_FETCH):
+            total_stock = product.total_stock_quantity or 0
+            reserved_stock = product.reserved_stock_quantity or 0
+            available_stock = total_stock - reserved_stock
 
-    for product in products.order_by("-created_at"):
-        total_stock = product.total_stock_quantity or 0
-        reserved_stock = product.reserved_stock_quantity or 0
-        available_stock = total_stock - reserved_stock
-
-        rows.append(
-            [
+            yield [
                 product.id,
                 product.name,
                 product.sku,
@@ -329,12 +328,11 @@ def build_products_export():
                 available_stock,
                 product.created_at.isoformat(),
             ]
-        )
 
     return {
         "filename": "analytics_products_export.csv",
         "headers": headers,
-        "rows": rows,
+        "rows": rows(),
     }
 
 
@@ -372,7 +370,7 @@ def build_support_export(start_at, end_at):
         "created_at",
     ]
 
-    rows = [
+    rows = (
         [
             ticket.ticket_number,
             ticket.customer_id,
@@ -390,8 +388,8 @@ def build_support_export(start_at, end_at):
             ticket.closed_at.isoformat() if ticket.closed_at else "",
             ticket.created_at.isoformat(),
         ]
-        for ticket in tickets.order_by("-created_at")
-    ]
+        for ticket in tickets.order_by("-created_at").iterator(chunk_size=ROWS_PER_FETCH)
+    )
 
     return {
         "filename": "analytics_support_export.csv",
@@ -430,7 +428,7 @@ def build_returns_export(start_at, end_at):
         "created_at",
     ]
 
-    rows = [
+    rows = (
         [
             return_request.request_number,
             return_request.customer_id or "",
@@ -447,8 +445,8 @@ def build_returns_export(start_at, end_at):
             return_request.closed_at.isoformat() if return_request.closed_at else "",
             return_request.created_at.isoformat(),
         ]
-        for return_request in returns.order_by("-created_at")
-    ]
+        for return_request in returns.order_by("-created_at").iterator(chunk_size=ROWS_PER_FETCH)
+    )
 
     return {
         "filename": "analytics_returns_export.csv",
@@ -488,7 +486,7 @@ def build_reviews_export(start_at, end_at):
         "created_at",
     ]
 
-    rows = [
+    rows = (
         [
             review.id,
             review.product_id,
@@ -505,8 +503,8 @@ def build_reviews_export(start_at, end_at):
             review.approved_at.isoformat() if review.approved_at else "",
             review.created_at.isoformat(),
         ]
-        for review in reviews.order_by("-created_at")
-    ]
+        for review in reviews.order_by("-created_at").iterator(chunk_size=ROWS_PER_FETCH)
+    )
 
     return {
         "filename": "analytics_reviews_export.csv",

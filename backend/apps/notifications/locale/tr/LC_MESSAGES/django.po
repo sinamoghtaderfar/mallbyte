@@ -22,6 +22,10 @@ msgstr "En fazla 1000 kimlik (ids) gönderilebilir."
 msgid "Channels must be strings."
 msgstr "Kanallar metin (string) olmalıdır."
 
+#: apps/notifications/templates.py
+msgid "Check the signed capture receipts in the payment event history."
+msgstr "Ödeme olay geçmişindeki imzalı tahsilat kayıtlarını inceleyin."
+
 #: apps/notifications/views.py
 msgid "Creating notifications directly is not allowed."
 msgstr "Doğrudan bildirim oluşturulmasına izin verilmez."
@@ -76,6 +80,10 @@ msgstr "Ödeme iptal edildi"
 #: apps/notifications/templates.py
 msgid "Payment failed"
 msgstr "Ödeme başarısız oldu"
+
+#: apps/notifications/templates.py
+msgid "Payment review required"
+msgstr "Ödemenin incelenmesi gerekiyor"
 
 #: apps/notifications/templates.py
 msgid "Payment successful"

@@ -23,3 +23,9 @@ a new manual audit; exhausted historical runs remain immutable audit evidence.
 Choose a lease longer than the measured worst-case reconciliation duration to
 avoid redundant expensive work. Validate broker/worker/Beat recovery in staging;
 unit tests use an isolated broker and database, without production data.
+
+**Note of 1 January 2027.** The two names in brackets are Django settings. No
+settings module defines them and no environment variable sets them, so the
+defaults above apply.
+
+**Candidate amendment of 2 January 2027.** Validated environment values now reach the existing claim and recovery code. FINANCIAL_AUDIT_MAX_ATTEMPTS accepts 1–10 total executions including the initial claim (default 4). One disables another execution. FINANCIAL_AUDIT_LEASE_SECONDS accepts 60–86400 seconds (default 1800). A short lease can duplicate computation, while a long lease delays recovery until the next recovery tick after expiry. Celery delivery retries retain their independent limits. Invalid startup settings and inconsistent preflight values fail closed. Changing these limits can make existing runs eligible or exhausted. Review active claims before changing them. For rollback restore defaults across all roles after active workers drain. No schedule is enabled by defining these values.

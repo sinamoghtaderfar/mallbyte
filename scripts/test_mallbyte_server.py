@@ -20,7 +20,38 @@ def result(stdout="", code=0):
     return SimpleNamespace(stdout=stdout, stderr="redaction-test-sensitive-value", returncode=code)
 
 
+def development_config():
+    names = {"web", "celery_worker", "celery_beat", "frontend", "db", "redis", "migrate"}
+    config = {"services": {name: {"restart": "no" if name == "migrate" else "unless-stopped",
+                                 "environment": {"SECRET_KEY": "test", "DB_PASSWORD": "test", "DB_HOST": "db",
+                                                 "DJANGO_SETTINGS_MODULE": "config.settings.base"}}
+                           for name in names}}
+    for name, targets in server.PERSISTENT_TARGETS.items():
+        config["services"][name]["volumes"] = [{"source": "store", "target": target} for target in targets]
+    return config
+
+
 class BootstrapTests(unittest.TestCase):
+    def test_cache_broker_and_results_are_distinct(self):
+        for database in ("0", "1", "01", "2?db=1"):
+            config = development_config()
+            for service in config["services"].values():
+                service["environment"].update(
+                    CACHE_REDIS_URL="redis://redis:6379/1", CELERY_BROKER_URL="redis://redis/0",
+                    CELERY_RESULT_BACKEND=f"redis://REDIS/{database}",
+                )
+            with self.subTest(database=database), self.assertRaisesRegex(server.Failure, "Redis"):
+                server.validate_config(config, "development")
+
+    def test_invalid_or_inconsistent_audit_limits_stop_boot(self):
+        for value in ("0", "5", "private-invalid"):
+            config = development_config()
+            config["services"]["celery_worker"]["environment"]["FINANCIAL_AUDIT_MAX_ATTEMPTS"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(server.Failure, "audit") as error:
+                server.validate_config(config, "development")
+            if value == "private-invalid":
+                self.assertNotIn(value, str(error.exception))
+
     def test_environment_and_scope_must_be_explicit(self):
         for argv in (["plan"], ["plan", "--environment", "qa"],
                      ["plan", "--environment", "production", "--project", "../other"],
@@ -68,6 +99,20 @@ class BootstrapTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key) as error:
                 server.media_settings({key: value})
             self.assertNotIn(value, str(error.exception).split(" must")[0])
+
+    def test_invalid_upload_limits_stop_the_preflight_without_echoing_input(self):
+        config = development_config()
+        for key, value in (("UPLOAD_LIMITS_ENABLED", "invalid-sensitive"),
+                           ("UPLOAD_IMAGES_PER_HOUR", "0"),
+                           ("UPLOAD_IMAGES_PER_MINUTE", "-20"),
+                           ("UPLOAD_IMAGES_PER_PRODUCT", "1e3"),
+                           ("UPLOAD_ATTACHMENTS_PER_HOUR", "1001"),
+                           ("UPLOAD_IMPORTS_PER_HOUR", "")):
+            with (self.subTest(key=key), patch.dict(config["services"]["celery_beat"]["environment"], {key: value}),
+                  self.assertRaisesRegex(server.Failure, f"celery_beat: {key} must") as error):
+                server.validate_config(config, "development")
+            self.assertNotIn("sensitive", str(error.exception))
+        server.validate_config(config, "development")
 
     def test_check_host_rejects_unsupported_platform(self):
         with patch.object(server.sys, "platform", "darwin"), self.assertRaisesRegex(server.Failure, "Linux"):
@@ -153,13 +198,7 @@ class BootstrapTests(unittest.TestCase):
                 server.assert_project(["compose", "--project-directory", "/owned checkout", "-f", "/owned checkout/compose.yaml"], "mallbyte-development", config)
 
     def test_config_rejects_restart_loops_unsafe_ports_and_socket(self):
-        names = {"web", "celery_worker", "celery_beat", "frontend", "db", "redis", "migrate"}
-        config = {"services": {name: {"restart": "no" if name == "migrate" else "unless-stopped",
-                                     "environment": {"SECRET_KEY": "test", "DB_PASSWORD": "test", "DB_HOST": "db",
-                                                     "DJANGO_SETTINGS_MODULE": "config.settings.base"}}
-                               for name in names}}
-        for name, targets in server.PERSISTENT_TARGETS.items():
-            config["services"][name]["volumes"] = [{"source": "store", "target": target} for target in targets]
+        config = development_config()
         server.validate_config(config, "development")
         with patch.dict(config["services"]["migrate"]["environment"], {"DB_HOST": "foreign-db"}):
             with self.assertRaisesRegex(server.Failure, "differ from web"):

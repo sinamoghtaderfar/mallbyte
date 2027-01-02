@@ -4,6 +4,8 @@
 
 Mallbyte already has [Django analytics](../backend/apps/analytics/services/), [financial cash flow](../backend/apps/analytics/financial.py), [seller reporting](../backend/apps/analytics/seller_services.py) and [operational controls](../backend/apps/settlements/reconciliation.py). See [current architecture](../docs/architecture/CURRENT.md) for the application boundaries. The technical baseline for these specifications is `4fe90a54`. The live Linux database and licensing environment have not been verified.
 
+**Readiness on 1 January 2027.** Neither the Power BI implementation nor an extraction from production is approved. The [readiness checklist](docs/READINESS_CHECKLIST.md) lists every open condition. The [project status](../docs/PROJECT_STATUS.md#power-bi) places them in the overall plan.
+
 ## Documentation
 
 | Area | Document | Start here to answer |
@@ -16,6 +18,7 @@ Mallbyte already has [Django analytics](../backend/apps/analytics/services/), [f
 | Architecture | [Data lineage](docs/architecture/DATA_LINEAGE.md) | Which source changes can invalidate a visual? |
 | Data engineering | [Source dictionary](docs/data-engineering/DATA_DICTIONARY.md) | What fields, constraints and sensitive data exist in Django? |
 | Power BI | [KPI catalog](docs/power-bi/KPI_DEFINITIONS.md) | How do captures, GMV, commissions, refunds and balances differ? |
+| Release | [Readiness checklist](docs/READINESS_CHECKLIST.md) | What must be true before building, and before production data is read? |
 
 ## Proposed architecture and phases
 

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
+import { PagePlaceholder } from "@/components/ui/states";
 import { getMyPermissions } from "@/features/rbac/api";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { AccessDenied } from "./access-denied";
@@ -43,13 +44,13 @@ export function PlatformAnalyticsRoute({ children }: { children: ReactNode }) {
   }, [authenticated, bootstrapped, userId]);
 
   if (!bootstrapped || authLoading) {
-    return <main role="status" className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600">{t("checkingSessionShort")}</main>;
+    return <main className="mx-auto max-w-6xl px-4 py-10"><PagePlaceholder label={t("checkingSessionShort")} /></main>;
   }
   if (!authenticated || userId == null) {
     return <AccessDenied title={t("signInRequired")} description={t("analyticsSignIn")} />;
   }
   if (state?.userId !== userId) {
-    return <main role="status" className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-600">{t("checkingAnalytics")}</main>;
+    return <main className="mx-auto max-w-6xl px-4 py-10"><PagePlaceholder label={t("checkingAnalytics")} /></main>;
   }
   if (!state.allowed) {
     return <AccessDenied description={t("analyticsPermission")} />;

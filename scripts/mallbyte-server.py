@@ -22,7 +22,8 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/deploy/observability_ops"))
 sys.path.insert(0, str(ROOT / "backend/config"))
-from media_settings import media_settings  # noqa: E402
+from media_settings import media_settings, upload_settings  # noqa: E402
+from operational_settings import audit_settings, validate_redis  # noqa: E402
 from install_timer import timer_conflicts  # noqa: E402
 from managed_compose import DOCKER, managed_compose  # noqa: E402
 
@@ -137,6 +138,7 @@ def validate_config(config, environment):
         app = services[name].get("environment", {})
         try:
             media = media_settings(app)
+            upload_settings(app)
         except ValueError as exc:
             raise Failure(f"Invalid media configuration for {name}: {exc}") from None
         if name != "migrate" and media != media_settings(web_env):
@@ -149,6 +151,12 @@ def validate_config(config, environment):
             if (worker_mount.get("source") != web_mount.get("source") or
                     worker_mount.get("type") != web_mount.get("type") or worker_mount.get("read_only")):
                 raise Failure("Media processing requires a shared writable public volume on web and worker.")
+        try:
+            if audit_settings(app) != audit_settings(web_env):
+                raise Failure(f"Financial audit settings in {name} differ from web.")
+            validate_redis(app.get("CACHE_REDIS_URL"), app.get("CELERY_BROKER_URL"), app.get("CELERY_RESULT_BACKEND"))
+        except ValueError as exc:
+            raise Failure(f"Invalid audit or Redis configuration for {name}: {exc}") from None
         secret = app.get("SECRET_KEY") or ""
         database_password = app.get("DB_PASSWORD") or ""
         if not secret or not database_password:

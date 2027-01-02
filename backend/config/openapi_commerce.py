@@ -10,6 +10,7 @@ from drf_spectacular.utils import (
     extend_schema,
     extend_schema_field,
     extend_schema_serializer,
+    extend_schema_view,
 )
 from rest_framework import serializers
 
@@ -20,11 +21,13 @@ from apps.content.serializers import (
     FAQItemSerializer,
 )
 from apps.discounts.serializers import DiscountValidateSerializer, DiscountValidationResultSerializer
+from apps.inventory.models import Stock
 from apps.observability.serializers import SystemHealthSnapshotSerializer
 from apps.orders.models import Order
 from apps.orders.serializers import AddToCartSerializer, CartSerializer, UpdateCartItemSerializer
 from apps.products.models import ProductImage, ProductVariant, Wishlist
 from apps.returns.models import ReturnRequest
+from apps.shipping.models import Shipment
 from apps.support.models import SupportTicket
 
 
@@ -327,6 +330,13 @@ class OrderQuerysetSchema(SchemaQuerysetExtension):
     target_class = "apps.orders.views.OrderViewSet"
     model = Order
 
+    def view_replacement(self):
+        # Checkout changes only the row lock. It uses the same bearer contract.
+        return extend_schema_view(
+            list=extend_schema(parameters=[OpenApiParameter("status", OpenApiTypes.STR, enum=Order.StatusChoices.values)]),
+            checkout=extend_schema(auth=[{"jwtAuth": []}]),
+        )(super().view_replacement())
+
 
 class ProductImageQuerysetSchema(SchemaQuerysetExtension):
     target_class = "apps.products.views.ProductImageViewSet"
@@ -343,9 +353,47 @@ class WishlistQuerysetSchema(SchemaQuerysetExtension):
     model = Wishlist
 
 
+def _list_flag(name, description):
+    return OpenApiParameter(name, OpenApiTypes.INT, enum=[0, 1], default=0, description=description)
+
+
+_ORDER_FILTER = OpenApiParameter(
+    "order", {"type": "integer", "format": "int64", "minimum": 1, "maximum": 2**63 - 1},
+    description="Restrict visible results to this order. Omit for all visible orders.",
+)
+
+
+class StockListSchema(SchemaQuerysetExtension):
+    target_class = "apps.inventory.views.StockViewSet"
+    model = Stock
+
+    def view_replacement(self):
+        return extend_schema_view(list=extend_schema(parameters=[
+            _list_flag("available", "1 returns only stock with positive unreserved quantity."),
+            _list_flag("summary", "1 includes inventory totals before list filters."),
+        ]))(super().view_replacement())
+
+
+class ShipmentListSchema(SchemaQuerysetExtension):
+    target_class = "apps.shipping.views.ShipmentViewSet"
+    model = Shipment
+
+    def view_replacement(self):
+        return extend_schema_view(list=extend_schema(parameters=[
+            _ORDER_FILTER,
+            OpenApiParameter("status", OpenApiTypes.STR, enum=Shipment.StatusChoices.values,
+                             description="Exact shipment status. Omit for all statuses."),
+            _list_flag("summary", "1 includes visible shipment totals before list filters."),
+            _list_flag("tracking", "1 includes tracking details on this page when order is supplied."),
+        ]))(super().view_replacement())
+
+
 class ReturnRequestQuerysetSchema(SchemaQuerysetExtension):
     target_class = "apps.returns.views.ReturnRequestViewSet"
     model = ReturnRequest
+
+    def view_replacement(self):
+        return extend_schema_view(list=extend_schema(parameters=[_ORDER_FILTER]))(super().view_replacement())
 
 
 class SupportTicketQuerysetSchema(SchemaQuerysetExtension):

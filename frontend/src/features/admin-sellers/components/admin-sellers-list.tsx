@@ -1,5 +1,6 @@
 "use client";
 
+import { TableScroll } from "@/components/ui/table-scroll";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -153,7 +154,7 @@ export function AdminSellersList() {
         ) : sellers.length === 0 ? (
           <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">{t("list.empty")}</p>
         ) : (
-          <div className="overflow-x-auto border-t border-line">
+          <TableScroll label={t("list.applicationsTitle")} className="border-t border-line">
             <table className="mb-table min-w-[46rem]">
               <thead><tr><th scope="col">{t("list.columns.store")}</th><th scope="col">{t("list.columns.owner")}</th><th scope="col">{t("list.columns.status")}</th><th scope="col" className="text-end">{t("list.columns.sales")}</th><th scope="col">{t("list.columns.created")}</th><th scope="col"><span className="sr-only">{t("list.columns.action")}</span></th></tr></thead>
               <tbody>
@@ -165,7 +166,7 @@ export function AdminSellersList() {
                     </td>
                     <td className="text-slate-700">{getSellerOwnerLabel(seller)}</td>
                     <td><StatusBadge status={seller.status} label={isSellerStatus(seller.status) ? t(`status.${seller.status}`) : undefined} /></td>
-                    <td className="text-end font-medium text-foreground">{t("amount", { amount: format.amount(seller.total_sales) })}</td>
+                    <td className="text-end font-medium text-foreground">{seller.total_sales == null ? t("unavailable") : t("amount", { amount: format.amount(seller.total_sales) })}</td>
                     <td className="whitespace-nowrap text-muted">{format.date(seller.created_at)}</td>
                     <td className="text-end">
                       <Link href={`/admin/sellers/${seller.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>{t("list.review")}</Link>
@@ -174,7 +175,7 @@ export function AdminSellersList() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
         )}
         <Pagination className="border-t border-line px-5 py-3" label={t("list.pagination")}
           summary={tc("pagination.pageOf", { page: format.number(query.page), pages: format.number(pageCount) })}

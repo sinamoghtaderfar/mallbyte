@@ -24,20 +24,22 @@ function normalizeList<T>(data: ListResponse<T>) {
   return data.results;
 }
 
-export async function getProducts(params: ProductQueryParams = {}) {
+export async function getProducts(params: ProductQueryParams = {}, signal?: AbortSignal) {
   const response = await apiClient.get<PaginatedResponse<ProductListItem>>(
     API_ENDPOINTS.products.products,
     {
       params,
+      signal,
     },
   );
 
   return response.data;
 }
 
-export async function getProduct(productId: string) {
+export async function getProduct(productId: string, signal?: AbortSignal) {
   const response = await apiClient.get<ProductDetail>(
     `${API_ENDPOINTS.products.products}${productId}/`,
+    { signal },
   );
 
   return response.data;
@@ -51,10 +53,11 @@ export async function trackProductView(productId: string) {
   return response.data;
 }
 
-export async function getRelatedProducts(productId: string) {
+export async function getRelatedProducts(productId: string, signal?: AbortSignal) {
   try {
     const response = await apiClient.get<ListResponse<ProductListItem>>(
       API_ENDPOINTS.products.productRelated(productId),
+      { signal },
     );
 
     return normalizeList(response.data);

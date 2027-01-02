@@ -5,6 +5,7 @@ import { ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
+import { useFrameVersion } from "@/components/layout/use-frame-state";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { useFormat } from "@/i18n/use-format";
 
@@ -18,7 +19,9 @@ export function CartLink() {
 
   const totalItems = useCartStore((state) => state.totalItems);
   const loadCart = useCartStore((state) => state.loadCart);
+  const refreshCart = useCartStore((state) => state.refreshCart);
   const clearCartState = useCartStore((state) => state.clearCartState);
+  const frameVersion = useFrameVersion();
 
   useEffect(() => {
     async function load() {
@@ -41,9 +44,21 @@ export function CartLink() {
     void load();
   }, [clearCartState, isAuthenticated, isBootstrapped, loadCart]);
 
+  // The cart may have changed in another tab or on another device.
+  useEffect(() => {
+    if (!isBootstrapped || !isAuthenticated) return;
+    function handleReturn() {
+      if (document.visibilityState === "visible") void refreshCart();
+    }
+    if (frameVersion > 0) void refreshCart();
+    document.addEventListener("visibilitychange", handleReturn);
+    return () => document.removeEventListener("visibilitychange", handleReturn);
+  }, [frameVersion, isAuthenticated, isBootstrapped, refreshCart]);
+
   return (
     <Link
       href="/cart"
+      prefetch={false}
       className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-ink"
     >
       <ShoppingBag size={20} strokeWidth={1.7} aria-hidden="true" />

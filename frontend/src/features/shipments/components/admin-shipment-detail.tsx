@@ -262,9 +262,9 @@ export function AdminShipmentDetail() {
             <dl className="mt-4 grid gap-3 text-sm">
               <div className="flex items-center justify-between gap-4"><dt className="text-muted">{t("shipment.summary.carrier")}</dt><dd className="font-medium text-foreground">{shipmentLabels.carrier(shipment.carrier)}</dd></div>
               <div className="flex items-center justify-between gap-4"><dt className="text-muted">{t("shipment.summary.shippingCost")}</dt><dd className="font-medium text-foreground" data-numeric>{formatMoney(shipment.shipping_cost)}</dd></div>
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <dt className="text-muted">{t("shipment.summary.tracking")}</dt>
-                <dd className="text-end">
+                <dd className="min-w-0 text-end [overflow-wrap:anywhere]">
                   <p className="font-mono font-medium text-foreground">{shipment.tracking_number ? <Ltr>{shipment.tracking_number}</Ltr> : "—"}</p>
                   {shipment.tracking_url ? (
                     <a href={shipment.tracking_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline">

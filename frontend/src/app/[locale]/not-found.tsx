@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 export default async function LocaleNotFound() {
   const t = await getTranslations("errors.notFound");
   return <SiteShell>
-    <section className="mb-container flex min-h-[50vh] flex-col items-start justify-center gap-4 py-16">
+    <main className="mb-container flex min-h-[50vh] flex-col items-start justify-center gap-4 py-16">
       <p className="mb-eyebrow">{t("eyebrow")}</p>
       <h1 className="text-3xl font-semibold tracking-tight text-ink">{t("title")}</h1>
       <p className="max-w-xl text-muted">{t("description")}</p>
@@ -16,6 +16,6 @@ export default async function LocaleNotFound() {
         <Link href="/" className={buttonStyles({ variant: "primary" })}>{t("home")}</Link>
         <Link href="/products" className={buttonStyles({ variant: "secondary" })}>{t("products")}</Link>
       </div>
-    </section>
+    </main>
   </SiteShell>;
 }

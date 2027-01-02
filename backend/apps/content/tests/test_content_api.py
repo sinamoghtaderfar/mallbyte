@@ -2,7 +2,6 @@ import shutil
 import tempfile
 from typing import cast
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -17,6 +16,7 @@ from apps.content.models import (
     FAQCategory,
     FAQItem,
 )
+from apps.content.tests.images import image
 
 TEST_MEDIA_ROOT = tempfile.mkdtemp()
 
@@ -91,11 +91,7 @@ class ContentAPITests(APITestCase):
         self.banner = Banner.objects.create(
             title="Home Hero Banner",
             subtitle="Big sale is live.",
-            image=SimpleUploadedFile(
-                "hero.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_HERO,
             cta_text="Shop now",
             link_url="/products/",
@@ -107,11 +103,7 @@ class ContentAPITests(APITestCase):
         self.draft_banner = Banner.objects.create(
             title="Draft Banner",
             subtitle="Draft banner.",
-            image=SimpleUploadedFile(
-                "draft.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_TOP,
             status=Banner.StatusChoices.DRAFT,
         )

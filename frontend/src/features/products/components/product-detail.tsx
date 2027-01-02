@@ -50,21 +50,21 @@ export function ProductDetail() {
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     async function loadProduct() {
       setIsLoading(true);
       setError("");
 
       try {
-        const data = await getProduct(productId);
+        const data = await getProduct(productId, controller.signal);
+        if (!isMounted) return;
 
         void trackProductView(productId).catch(() => undefined);
 
-        if (isMounted) {
-          setProduct(data);
-          setActiveImage(0);
-          setEnlarged(false);
-        }
+        setProduct(data);
+        setActiveImage(0);
+        setEnlarged(false);
       } catch (loadError) {
         if (isMounted) {
           setError(getApiErrorMessage(loadError));
@@ -80,20 +80,24 @@ export function ProductDetail() {
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [productId]);
 
   if (isLoading) {
     return (
-      <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+      <div key="product-placeholder" role="status">
         <span className="sr-only">{t("detail.loading")}</span>
-        <Skeleton className="aspect-square rounded-3xl" />
-        <div className="space-y-4 py-4">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-12 w-4/5" />
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="mb-6 h-5 w-2/3 max-w-xs sm:mb-8" />
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+          <Skeleton className="aspect-square rounded-3xl" />
+          <div className="space-y-4 py-4">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-12 w-4/5" />
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+          </div>
         </div>
       </div>
     );
@@ -170,8 +174,8 @@ export function ProductDetail() {
         <section aria-label={t("detail.imagesLabel")} className="min-w-0 lg:sticky lg:top-36 lg:self-start">
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             {images.length > 1 ? (
-              <div className="mb-scrollbar-none flex gap-3 overflow-x-auto sm:w-20 sm:shrink-0 sm:flex-col sm:overflow-visible">
-                {images.slice(0, 6).map((image, index) => {
+              <div className="flex gap-3 overflow-x-auto p-1 sm:max-h-[min(60vh,32rem)] sm:w-24 sm:shrink-0 sm:flex-col sm:overflow-y-auto">
+                {images.map((image, index) => {
                   const thumbnailUrl = getImageUrl(image.image);
                   const selected = image.id === current?.id;
                   return (
@@ -189,9 +193,9 @@ export function ProductDetail() {
                 })}
               </div>
             ) : null}
-            <div className="relative aspect-square min-w-0 flex-1 overflow-hidden rounded-3xl bg-sunken">
+            <div className="relative aspect-square w-full min-w-0 flex-none self-start overflow-hidden sm:w-auto sm:flex-1 rounded-3xl bg-sunken">
               {imageUrl ? (
-                <button type="button" className="block size-full cursor-zoom-in" onClick={() => setEnlarged(true)}
+                <button type="button" className="absolute inset-0 size-full cursor-zoom-in" onClick={() => setEnlarged(true)}
                   aria-label={t("detail.openImage", { name: product.name })}>
                   <ResponsiveImage variants={current?.image_variants} sizes="(max-width: 1023px) 90vw, 600px"
                     src={imageUrl} alt={current?.alt_text || product.name} fetchPriority="high" className="size-full object-cover" />
@@ -211,7 +215,7 @@ export function ProductDetail() {
                   alt={current?.alt_text || product.name} className="max-h-[80dvh] max-w-full object-contain" />
               </AccessibleDialog>}
               {product.is_featured || labels.length ? (
-                <div className="absolute start-4 top-4 flex flex-wrap gap-1.5">
+                <div className="pointer-events-none absolute start-4 top-4 flex flex-wrap gap-1.5">
                   {product.is_featured ? (
                     <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-on-action">
                       {t("featured")}
@@ -306,10 +310,10 @@ export function ProductDetail() {
           </dl>
 
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <Link href="/recently-viewed" className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-ink hover:underline">
+            <Link prefetch={false} href="/recently-viewed" className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-ink hover:underline">
               {t("detail.recentlyViewed")}
             </Link>
-            <Link href="/support" className="inline-flex min-h-11 items-center gap-1.5 text-muted underline-offset-4 hover:text-ink hover:underline">
+            <Link prefetch={false} href="/support" className="inline-flex min-h-11 items-center gap-1.5 text-muted underline-offset-4 hover:text-ink hover:underline">
               <LifeBuoy size={15} aria-hidden="true" />{t("detail.contactSupport")}
             </Link>
             <Link href="/products" className="inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-ink hover:underline">

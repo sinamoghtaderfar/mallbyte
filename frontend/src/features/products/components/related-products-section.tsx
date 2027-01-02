@@ -23,13 +23,14 @@ export function RelatedProductsSection({
 
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
 
     async function loadRelatedProducts() {
       setIsLoading(true);
       setError("");
 
       try {
-        const data = await getRelatedProducts(String(productId));
+        const data = await getRelatedProducts(String(productId), controller.signal);
 
         if (isMounted) {
           setProducts(data);
@@ -49,6 +50,7 @@ export function RelatedProductsSection({
 
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [productId]);
 

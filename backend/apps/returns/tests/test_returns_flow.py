@@ -69,7 +69,7 @@ class ReturnsFlowTests(APITestCase):
 
         self.order_item = OrderItem.objects.create(
             order=self.order,
-            product=self.product,
+            product=self.product, checkout_seller_id=self.product.seller_id,
             quantity=2,
             unit_price=Decimal("100000"),
             total_price=Decimal("200000"),

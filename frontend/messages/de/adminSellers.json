@@ -1,4 +1,5 @@
 {
+  "unavailable": "Nicht verfügbar",
   "amount": "{amount} IRR",
   "status": {
     "pending": "Prüfung ausstehend",

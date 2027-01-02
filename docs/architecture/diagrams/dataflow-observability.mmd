@@ -7,6 +7,7 @@ flowchart LR
     beat -->|"cleanup task, retention days from settings"| rl
     beat --> el
     celerysig["Celery task_prerun / task_postrun signals"] --> ctl[("CeleryTaskLog")]
+    beat -.->|"same cleanup task, optional and off by default"| ctl
     rl --> metrics["metrics.py<br/>cached 30 s in default cache"]
     el --> metrics
     metrics --> dash["/api/observability/ dashboards"]

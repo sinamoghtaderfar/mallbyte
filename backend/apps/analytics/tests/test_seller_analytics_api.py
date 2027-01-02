@@ -1,17 +1,25 @@
+from contextlib import closing
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.core.exceptions import ValidationError
+from django.db import connection
+from django.db.models import QuerySet
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import Seller, User
-from apps.orders.models import Order, OrderItem
+from apps.orders.models import Order, OrderItem, SellerOrderFulfillment
 from apps.payments.models import Payment
 from apps.products.models import Category, Product
 from apps.rbac.models import Role
 from apps.rbac.utils import assign_role, remove_role
+from apps.settlements.services import build_order_allocations
+from apps.shipping.models import Shipment
 
 
 class SellerAnalyticsAPITests(APITestCase):
@@ -56,6 +64,7 @@ class SellerAnalyticsAPITests(APITestCase):
         paid_at=None,
         refunded_at=None,
         currency="IRR",
+        record_owner=True,
     ):
         total = sum((Decimal(str(price)) for _, price in items), Decimal("0"))
         order = Order.objects.create(
@@ -74,6 +83,7 @@ class SellerAnalyticsAPITests(APITestCase):
             OrderItem.objects.create(
                 order=order,
                 product=product,
+                checkout_seller_id=product.seller_id if record_owner else None,
                 product_name=product.name,
                 product_sku=product.sku,
                 quantity=1,
@@ -126,6 +136,37 @@ class SellerAnalyticsAPITests(APITestCase):
     def _call(self, user, endpoint, params=None):
         self.client.force_authenticate(user=user)
         return self.client.get(reverse(endpoint), params or {"period": "month"})
+
+    @override_settings(REPORT_READ_MS=12000)
+    def test_seller_cursor_fetches_share_one_report_deadline(self):
+        self._order([(self.p_b, 25)], paid_at=timezone.now())
+        clock = [0]
+        limits = []
+        iterator = QuerySet.iterator
+
+        def timed_rows(queryset, *, chunk_size):
+            # One row per native FETCH so the small fixture spans multiple batches.
+            with closing(iterator(queryset, chunk_size=1)) as rows:
+                for row in rows:
+                    if queryset.model is OrderItem:
+                        with connection.connection.cursor() as cursor:
+                            cursor.execute("SELECT setting::integer FROM pg_settings WHERE name = 'statement_timeout'")
+                            limits.append(cursor.fetchone()[0])
+                        clock[0] += 5
+                    yield row
+
+        with (
+            patch("apps.common.report_deadlines.monotonic", side_effect=lambda: clock[0]),
+            patch.object(QuerySet, "iterator", timed_rows),
+        ):
+            response = self._call(self.b, "analytics-seller-dashboard", {"period": "all"})
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["code"], "report_timeout")
+        self.assertNotIn("currencies", response.data)
+        self.assertEqual(limits, [12000, 7000, 2000])
+        recovered = self._call(self.b, "analytics-seller-dashboard", {"period": "all"})
+        self.assertEqual(recovered.status_code, 200)
+        self.assertEqual(recovered.data["currencies"][0]["gross_merchandise_value"], "1045.00")
 
     def test_multiseller_order_never_exposes_others_amounts(self):
         a = self._call(self.a, "analytics-seller-dashboard")
@@ -260,3 +301,73 @@ class SellerAnalyticsAPITests(APITestCase):
             self._call(superuser, "analytics-seller-dashboard").status_code,
             status.HTTP_403_FORBIDDEN,
         )
+
+    def test_transfer_does_not_transfer_paid_sales_or_refunds(self):
+        Product.objects.filter(pk=self.p_a.pk).update(seller=self.b)
+        for user, gross, net in ((self.b, "1020.00", "900.00"), (self.a, "180.00", "100.00")):
+            with self.subTest(seller=user.pk):
+                response = self._call(user, "analytics-seller-dashboard")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(len(response.data["currencies"]), 1)
+                currency = response.data["currencies"][0]
+                self.assertEqual(currency["gross_merchandise_value"], gross)
+                self.assertEqual(currency["net_merchandise_value"], net)
+
+
+    def test_unknown_lines_reveal_nothing_even_with_one_fulfillment(self):
+        old = self._product(self.a, 7)
+        Product.objects.filter(pk=old.pk).update(seller=self.b)
+        baseline = {(u.pk, url): self._call(u, url).data for u in (self.a, self.b) for url in self.urls}
+        order = self._order([(old, 4321)], paid_at=timezone.now(), record_owner=False)
+        SellerOrderFulfillment.objects.create(order=order, seller=self.b, status="paid")
+        for user in (self.a, self.b):
+            for url in self.urls:
+                data = self._call(user, url).data
+                for key in ("currencies", "accounting_notes", "series", "products_by_currency"):
+                    self.assertEqual(data.get(key), baseline[user.pk, url].get(key))
+            for action in ("seller-detail", "seller-status"):
+                method = self.client.get if action == "seller-detail" else self.client.post
+                response = method(f"/api/orders/orders/{order.pk}/{action}/", {"status": "processing"})
+                self.assertEqual(response.status_code, 404)
+            self.assertEqual(self.client.get(reverse("settlement-reconciliation")).status_code, 403)
+        self.assertEqual(order.seller_fulfillments.get().status, "paid")
+        self.assertFalse(order.status_history.exists())
+        with self.assertRaises(ValidationError):
+            build_order_allocations(order)
+        with self.assertRaises(ValidationError):
+            Shipment.create_from_order(order, seller=self.b)
+        self.assertFalse(Shipment.objects.filter(order=order).exists())
+        self.client.force_authenticate(self.customer)
+        detail = self.client.get(reverse("order-detail", args=[order.pk]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertIsNone(detail.data["items"][0]["seller_id"])
+        self.assertEqual(Decimal(detail.data["total_amount"]), 4321)
+        assign_role(self.staff, Role.objects.get(name="analytics_viewer"))
+        self.client.force_authenticate(self.staff)
+        report = self.client.get(reverse("settlement-reconciliation"))
+        self.assertEqual(report.status_code, 200)
+        finding = report.data["findings"]["unresolved_item_ownership"]
+        self.assertEqual(finding, {"count": 1, "sample_ids": [order.items.get().pk]})
+
+    def test_mixed_legacy_order_only_allocation_can_grant_access(self):
+        from apps.settlements.models import ItemAllocation
+
+        order = self._order([(self.p_a, 140), (self.p_b, 60)], paid_at=timezone.now(), record_owner=False)
+        known = order.items.get(product=self.p_a)
+        ItemAllocation.objects.create(
+            order_item=known, seller=self.a, currency="IRR", quantity=1, gross=140,
+            discount=0, shipping=0, tax=0, charged=140, merchandise_net=140,
+            commission_rate=10, commission=14, seller_payable=126,
+        )
+        Product.objects.filter(pk=self.p_a.pk).update(seller=self.b)
+        url = reverse("order-seller-detail", args=[order.pk])
+        self.client.force_authenticate(self.a)
+        self.assertEqual([i["id"] for i in self.client.get(url).data["items"]], [known.pk])
+        self.client.force_authenticate(self.b)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        for user, gross in ((self.a, "320.00"), (self.b, "1020.00")):
+            data = self._call(user, "analytics-seller-dashboard").data
+            self.assertEqual(data["currencies"][0]["gross_merchandise_value"], gross)
+            self.assertEqual(data["accounting_notes"]["financial_coverage"], "limited")
+            self.assertFalse(data["accounting_notes"]["checkout_discounts_in_net"])
+            self.assertFalse(data["accounting_notes"]["partial_refunds_supported"])
