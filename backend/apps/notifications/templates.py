@@ -44,6 +44,12 @@ NOTIFICATION_TEMPLATES = {
         "notification_type": Notification.NotificationType.ORDER,
         "priority": Notification.Priority.HIGH,
     },
+    "capture_review": {
+        "title": _("Payment review required"),
+        "message": _("Check the signed capture receipts in the payment event history."),
+        "notification_type": Notification.NotificationType.PAYMENT,
+        "priority": Notification.Priority.URGENT,
+    },
     "payment_successful": {
         "title": _("Payment successful"),
         "message": _("Your payment for order #{order_id} was successful."),

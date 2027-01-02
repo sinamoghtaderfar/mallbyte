@@ -1,11 +1,13 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Count, Q
 from django.utils.translation import gettext as _
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.common.list_filters import StableOrderingFilter, order_filter
 from apps.rbac.commerce import can_manage, can_view_all
 from apps.shipping.models import Shipment
 from apps.shipping.querysets import eligible_order_queryset
@@ -51,7 +53,7 @@ class ShipmentViewSet(
         "seller_fulfillment__seller",
     ).prefetch_related("events__created_by")
 
-    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [filters.SearchFilter, StableOrderingFilter]
     search_fields = [
         "shipment_number",
         "order__order_number",
@@ -83,8 +85,29 @@ class ShipmentViewSet(
             return queryset
         return queryset.filter(user=user)
 
+    def filter_queryset(self, queryset):
+        if self.action == "list":
+            if (order_id := order_filter(self.request)) is not None:
+                queryset = queryset.filter(order_id=order_id)
+            if value := self.request.query_params.get("status"):
+                queryset = queryset.filter(status=value)
+        return super().filter_queryset(queryset)
+
+    def get_paginated_response(self, data):
+        response = super().get_paginated_response(data)
+        if self.action == "list" and self.request.query_params.get("summary") == "1":
+            choices = Shipment.StatusChoices
+            response.data["summary"] = self.get_queryset().aggregate(
+                records=Count("pk"), pending=Count("pk", filter=Q(status=choices.PENDING)),
+                delivered=Count("pk", filter=Q(status=choices.DELIVERED)),
+                in_transit=Count("pk", filter=Q(status__in=[choices.SHIPPED, choices.IN_TRANSIT, choices.OUT_FOR_DELIVERY])),
+            )
+        return response
+
     def get_serializer_class(self):
         if self.action == "list":
+            if "order" in self.request.query_params and self.request.query_params.get("tracking") == "1":
+                return ShipmentDetailSerializer
             return ShipmentListSerializer
         if self.action == "eligible_orders":
             return EligibleShipmentOrderSerializer

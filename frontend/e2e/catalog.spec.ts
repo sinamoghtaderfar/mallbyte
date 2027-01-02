@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { fulfillJson, installApiMocks } from "./helpers/mock-api";
+import de from "../messages/de/errors.json";
+import en from "../messages/en/errors.json";
+import fa from "../messages/fa/errors.json";
+import tr from "../messages/tr/errors.json";
+import { fulfillHtml, fulfillJson, installApiMocks } from "./helpers/mock-api";
 
 const product = (id: number, name: string) => ({
   id, name, slug: "test-keyboard", main_image: null, price: "50.00",
@@ -65,4 +69,20 @@ test("inverted price range is rejected before calling the catalog API again", as
   await expect(page.getByText(/minimum price cannot exceed maximum price/i)).toBeVisible();
   expect(page.url()).not.toContain("min_price=");
   expect(catalogCalls).toBe(baselineCalls);
+});
+
+test("an HTML error page of the API becomes one sentence in the page language", async ({ page }) => {
+  await installApiMocks(page, {
+    "/api/products/categories/": async route => fulfillJson(route, []),
+    "/api/products/brands/": async route => fulfillJson(route, []),
+    "/api/products/products/": async route => fulfillHtml(
+      route, "<!doctype html><html lang=\"en\"><head><title>Server Error (500)</title></head><body><h1>Server Error (500)</h1></body></html>", 500,
+    ),
+  });
+
+  for (const [locale, errors] of Object.entries({ en, de, fa, tr })) {
+    await page.goto(`/${locale}/products`);
+    await expect(page.getByText(errors.transport.server, { exact: true })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/Server Error|doctype|\d+: [<!]/);
+  }
 });

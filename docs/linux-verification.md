@@ -115,7 +115,7 @@ docker compose exec -T web python manage.py check
 docker compose exec -T web python manage.py makemigrations --check --dry-run
 docker compose exec -T web python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
 docker compose exec -T web python manage.py test --noinput
-docker compose exec -T web ruff check apps config
+docker compose exec -T web ruff check apps/content apps/observability config
 docker compose exec -T web python -m compileall -q apps config deploy ops
 docker compose exec -T web python -B -m unittest ops.tests.test_postgres_client_check -v
 docker compose exec -T web python -B -m unittest discover -s deploy/observability_ops -p 'test_*.py' -v

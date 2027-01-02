@@ -1,12 +1,16 @@
 """Conservative upload policy: safe download-only formats, size and content checks."""
 
 from pathlib import Path
+from uuid import uuid4
 
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models.fields.files import FieldFile
 from django.utils.translation import gettext as _
-from PIL import Image, UnidentifiedImageError
-from rest_framework import serializers
 
-MAX_SUPPORT_ATTACHMENT_BYTES = 8 * 1024 * 1024
+from apps.mediaopt.policy import MAX_BYTES, checked_raster
+
+MAX_SUPPORT_ATTACHMENT_BYTES = MAX_BYTES
 SUPPORT_ATTACHMENT_EXTENSIONS = frozenset({".pdf", ".png", ".jpg", ".jpeg", ".txt"})
 SUPPORT_ATTACHMENT_MIME_TYPES = {
     ".pdf": "application/pdf",
@@ -17,46 +21,54 @@ SUPPORT_ATTACHMENT_MIME_TYPES = {
 }
 
 
-def validate_support_attachment(upload):
-    """Never trust the filename's MIME type or the browser-provided Content-Type."""
-    extension = Path(upload.name).suffix.lower()
+def validate_support_attachment(upload, *, name=None):
+    """Keep accepted private evidence unchanged. Shared by support and returns."""
+    extension = Path(name or upload.name).suffix.lower()
     if extension not in SUPPORT_ATTACHMENT_EXTENSIONS:
-        raise serializers.ValidationError(_("Allowed attachments: PDF, PNG, JPG, JPEG, or TXT."))
+        raise ValidationError(_("Allowed attachments: PDF, PNG, JPG, JPEG, or TXT."))
 
     if not upload.size or upload.size > MAX_SUPPORT_ATTACHMENT_BYTES:
-        raise serializers.ValidationError(_("Attachment must be between 1 byte and 8 MB."))
+        raise ValidationError(_("Attachment must be between 1 byte and 8 MB."))
+
+    if extension in {".png", ".jpg", ".jpeg"}:
+        try:
+            return checked_raster(upload, name or upload.name, public=False)
+        except ValueError as exc:
+            raise ValidationError(_("Invalid or corrupted image file.")) from exc
 
     try:
         upload.seek(0)
-        header = upload.read(16)
-        upload.seek(0)
-
-        if extension == ".pdf" and not header.startswith(b"%PDF-"):
-            raise serializers.ValidationError(_("Invalid PDF file."))
-        if extension == ".png" and not header.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise serializers.ValidationError(_("Invalid PNG file."))
-        if extension in {".jpg", ".jpeg"} and not header.startswith(b"\xff\xd8\xff"):
-            raise serializers.ValidationError(_("Invalid JPEG file."))
-
-        if extension in {".png", ".jpg", ".jpeg"}:
-            try:
-                with Image.open(upload) as img:
-                    expected = "PNG" if extension == ".png" else "JPEG"
-                    if img.format != expected:
-                        raise serializers.ValidationError(_("Image type does not match its extension."))
-                    img.verify()
-            except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
-                raise serializers.ValidationError(_("Invalid or corrupted image file.")) from exc
-
+        body = upload.read(MAX_SUPPORT_ATTACHMENT_BYTES + 1)
+        if not body or len(body) > MAX_SUPPORT_ATTACHMENT_BYTES:
+            raise ValidationError(_("Attachment must be between 1 byte and 8 MB."))
+        if extension == ".pdf" and not body.startswith(b"%PDF-"):
+            raise ValidationError(_("Invalid PDF file."))
         if extension == ".txt":
-            body = upload.read()
             if b"\x00" in body:
-                raise serializers.ValidationError(_("TXT attachment must contain plain UTF-8 text."))
+                raise ValidationError(_("TXT attachment must contain plain UTF-8 text."))
             try:
                 body.decode("utf-8")
             except UnicodeDecodeError as exc:
-                raise serializers.ValidationError(_("TXT attachment must be UTF-8 encoded.")) from exc
+                raise ValidationError(_("TXT attachment must be UTF-8 encoded.")) from exc
     finally:
         upload.seek(0)
-
     return upload
+
+
+class _EvidenceFile(FieldFile):
+    def save(self, name, content, save=True):
+        validate_support_attachment(content, name=name)
+        super().save(uuid4().hex + Path(name).suffix.lower(), content, save=save)
+
+
+def _validate_new_file(value):
+    # ModelForm validation must report an error before Django admin saves.
+    if not value._committed:
+        validate_support_attachment(value.file, name=value.name)
+
+
+def evidence_field(**kwargs):
+    field = models.FileField(**kwargs)
+    field.attr_class = _EvidenceFile
+    field.validators.append(_validate_new_file)
+    return field

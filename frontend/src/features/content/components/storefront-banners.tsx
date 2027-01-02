@@ -108,3 +108,9 @@ export function BannerSlot({ placement, target, className }: { placement: Placem
   }, [placement, target, key, valid]);
   return valid && result?.key === key ? <BannerGroup placement={placement} banners={result.banners} className={className} /> : null;
 }
+
+/** Announcements above the content of a page. `banners` holds them when the server has already read them. */
+export function GlobalBanner({ banners }: { banners?: ContentBanner[] }) {
+  const className = "mb-container pt-4";
+  return banners ? <BannerGroup placement="global" banners={banners} className={className} /> : <BannerSlot placement="global" className={className} />;
+}

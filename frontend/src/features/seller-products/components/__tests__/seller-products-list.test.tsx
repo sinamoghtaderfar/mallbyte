@@ -79,6 +79,9 @@ describe("SellerProductsList", () => {
     expect(screen.getByText("Gaming Mouse")).toBeInTheDocument();
     expect(screen.getByText("Accessories · Keychron")).toBeInTheDocument();
     expect(screen.getByText("3 available")).toBeInTheDocument();
+    expect(screen.getByText("2 products · Page 1 of 1")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Previous products" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next products" })).toBeNull();
 
     expect(screen.getByRole("link", { name: /new product/i })).toHaveAttribute(
       "href",

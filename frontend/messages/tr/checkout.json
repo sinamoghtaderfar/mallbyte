@@ -1,4 +1,7 @@
 {
+  "uncertain": "Sipariş onayı bekleniyor",
+  "confirmPrevious": "Önceki siparişi kontrol et",
+  "viewOrders": "Siparişleri görüntüle",
   "meta": {
     "title": "Siparişi tamamla"
   },

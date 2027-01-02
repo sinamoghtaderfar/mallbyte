@@ -2,6 +2,8 @@
 
 15 December 2026 · [Individual review checklist](DOCUMENTATION_REVIEW_CHECKLIST.md) · [Exact changed paths and line counts](DOCUMENTATION_CHANGELOG.md)
 
+**Later work.** This report stays as written. The synchronization of 1 January 2027 covers `main` at [`4cd0cfdc`](https://github.com/sinamoghtaderfar/mallbyte/commit/4cd0cfdc0ad24e6bad92b383d18b398289ff1a13) and all open pull requests: [report](docs/DOCUMENTATION_SYNC_REPORT.md) · [inventory](docs/DOCUMENTATION_INVENTORY.md).
+
 ## Result
 
 The documentation is synchronized with the merged implementation at `a9bf7711bdd7271a7535c5bf98b63fb864963ff3`. The [implementation guide](docs/architecture/CURRENT.md) records current behavior, partial remediation and operational limits. The [environment guide](docs/ports-and-environments.md) distinguishes host ports, internal listeners, redirect origins and bindings. No documentation entry is pending. The implementation findings below remain open. A dated [follow-up](#follow-up-remediation-of-r1r6-15-december-2026) records their later disposition.

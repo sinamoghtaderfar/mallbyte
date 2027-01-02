@@ -55,6 +55,8 @@ export function ReturnRequestForm() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const t = useTranslations("returns.form");
+  const actions = useTranslations("common.actions");
+  const [attempt, setAttempt] = useState(0);
   const format = useFormat();
   const labels = useReturnLabels();
 
@@ -63,7 +65,7 @@ export function ReturnRequestForm() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState("");
 
   const selectedItems = useMemo(() => {
@@ -79,15 +81,17 @@ export function ReturnRequestForm() {
   }, [items]);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
 
     async function loadOrder() {
       try {
         setIsLoading(true);
-        setError("");
+        setError(null);
 
-        const data = await getOrder(params.id);
-        const available = await getReturnAvailability(data);
+        const data = await getOrder(params.id, controller.signal);
+        if (!isMounted) return;
+        const available = await getReturnAvailability(data, controller.signal);
 
         if (!isMounted) return;
 
@@ -120,9 +124,10 @@ export function ReturnRequestForm() {
     loadOrder();
 
     return () => {
+      controller.abort();
       isMounted = false;
     };
-  }, [params.id]);
+  }, [params.id, attempt]);
 
   function updateItem(orderItemId: number, updates: Partial<ItemFormState>) {
     setItems((current) => {
@@ -192,9 +197,17 @@ export function ReturnRequestForm() {
     );
   }
 
-  if (error) {
+  // An unavailable summary can reject without a message. Keep the retry path visible.
+  if (error !== null) {
     return (
-      <Notice tone="danger" title={t("loadError")}>{error}</Notice>
+      <section className="grid max-w-2xl gap-4">
+        <PageHeader title={t("title")} />
+        <Notice tone="danger" title={t("loadError")}>{error}</Notice>
+        <div className="flex flex-wrap gap-3">
+          <Button onClick={() => setAttempt((value) => value + 1)}>{actions("retry")}</Button>
+          <Link href="/orders" className={buttonStyles({ variant: "secondary" })}>{t("viewOrders")}</Link>
+        </div>
+      </section>
     );
   }
 
@@ -207,7 +220,7 @@ export function ReturnRequestForm() {
   if (!Object.values(items).some((item) => item.maxQuantity > 0)) {
     return (
       <section className="grid max-w-2xl gap-4">
-        <h1>{t("notReturnableTitle")}</h1>
+        <PageHeader title={t("notReturnableTitle")} />
         <Notice tone="warning">{t("notReturnableDescription")}</Notice>
         <div><Link href={`/orders/${order.id}`} className={buttonStyles({ variant: "secondary" })}>{t("backToOrder")}</Link></div>
       </section>

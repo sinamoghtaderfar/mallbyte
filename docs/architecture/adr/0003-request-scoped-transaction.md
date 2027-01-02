@@ -39,3 +39,14 @@ The three endpoints that send email (`otp_request`, `password_reset_request`, `e
 Delivery failure behaviour is unchanged: SMTP failure returns `503` with the existing message; the OTP is marked used, or the pending verification address is cleared. No API contract changed. Amendment (2026-12-15, finding R4): the verification cleanup deletes the pending entry only while it still holds this request's proof, comparing under the same user-row lock, so a newer request's proof survives an older failed delivery (`apps/accounts/tests/test_email_verification_delivery_race.py`). Tests: `apps/accounts/tests/test_mail_outside_transaction.py` asserts that each send runs outside any transaction and after the code is committed, that a revoked token is refused before any mail, and that other Bearer writes still run inside the request transaction.
 
 The request-wide transaction for all other Bearer requests is kept on purpose: it is the commit-order guarantee, and narrowing it further would need a per-endpoint audit of views that rely on rollback on 5xx. Status: decision recorded, in effect.
+
+## Amendment (1 January 2027): the signed capture is a fourth exception
+
+#36 adds `settlement-capture-confirmed` to `OWN_TRANSACTION_URL_NAMES`. It is not on `main` yet. The view accepts a signature only, so an `Authorization` header that happens to be sent must not join its two steps:
+
+1. The receipt of the capture is committed under the order and payment locks.
+2. A second transaction posts stock, order and ledger, or records that the capture needs a review.
+
+A refused posting can therefore never remove the evidence that money was taken. No account acts in this request, so the order between a request and a security change of its account is not affected. Tests: `apps/settlements/tests/test_capture_receipts.py`.
+
+The decision itself is unchanged: every other Bearer request keeps its request-wide transaction.

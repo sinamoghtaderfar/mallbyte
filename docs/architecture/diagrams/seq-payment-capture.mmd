@@ -20,11 +20,14 @@ sequenceDiagram
         Note over FE,DM: active superuser and mock payment required
         FE->>DM: POST /api/settlements/demo/capture/
         DM->>PM: mark_success for a new capture
-    else signed bridge, needs SETTLEMENTS_LEDGER_ENABLED
+    else signed bridge
         PSP->>BR: POST /api/settlements/integrations/capture-confirmed/ HMAC
         BR->>DB: lock Order then Payment, check provider, amount, currency, duplicate reference
         Note over BR: provider mock rejected unless signed mock events are allowed, DEBUG only
-        BR->>PM: mark_success
+        BR->>DB: commit the receipt as PaymentEvent before any posting
+        Note over BR: ledger disabled, receipt kept for review and answer 503
+        BR->>PM: mark_success in a second transaction, needs SETTLEMENTS_LEDGER_ENABLED
+        Note over BR: a refused posting keeps the receipt, adds capture_requires_review and answers 409
     end
     PM->>DB: lock Order then Payment, verify pending, amount, reservation not expired
     loop each OrderItem

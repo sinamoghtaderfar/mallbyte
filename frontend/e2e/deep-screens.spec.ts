@@ -160,6 +160,44 @@ async function mockApi(target: Page, user: typeof admin | typeof customer) {
   });
 }
 
+for (const [path, label] of [
+  ["/de/admin/analytics", "Angezeigte Diagrammdaten als CSV herunterladen"],
+  ["/tr/admin/analytics", "Gösterilen grafiğin CSV dosyasını indir"],
+  ["/de/admin/finance", "CSV exportieren"],
+] as const) {
+  test(`localized export fits the card at 320px on ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await mockApi(page, admin);
+    await page.goto(path);
+    const button = page.getByRole("button", { name: label, exact: true });
+    await expect(button).toBeVisible();
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+}
+
+test("the German carrier selector stays inside its card on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await mockApi(page, admin);
+  await page.goto("/de/admin/shipments");
+  const carrier = page.getByRole("combobox", { name: "Versanddienstleister" });
+  await expect(carrier).toBeVisible();
+  expect(await carrier.evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+  await carrier.scrollIntoViewIfNeeded();
+  await expect(carrier).toBeInViewport({ ratio: 1 });
+  await carrier.selectOption("dhl");
+  await expect(carrier).toHaveValue("dhl");
+});
+
+test("the German shipment summary fits a phone with an unbroken tracking code", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await mockApi(page, admin);
+  await page.goto("/de/admin/shipments/5");
+  await expect(page.getByText("JD014600006281234")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 const screens = [
   { name: "super-admin", path: "/admin/super", user: admin, heading: "Super Admin Console" },
   { name: "cms", path: "/admin/content", user: admin, heading: "Content management" },

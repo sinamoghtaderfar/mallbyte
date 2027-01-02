@@ -2,7 +2,6 @@ import shutil
 import tempfile
 from datetime import timedelta
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -16,6 +15,7 @@ from apps.content.models import (
     FAQCategory,
     FAQItem,
 )
+from apps.content.tests.images import image
 
 TEST_MEDIA_ROOT = tempfile.mkdtemp()
 
@@ -33,11 +33,7 @@ class HomepageContentAPITests(APITestCase):
         self.visible_banner = Banner.objects.create(
             title="Visible Homepage Banner",
             subtitle="This banner should be visible.",
-            image=SimpleUploadedFile(
-                "visible-banner.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_HERO,
             status=Banner.StatusChoices.PUBLISHED,
             published_at=now,
@@ -47,11 +43,7 @@ class HomepageContentAPITests(APITestCase):
         self.draft_banner = Banner.objects.create(
             title="Draft Homepage Banner",
             subtitle="This banner should not be visible.",
-            image=SimpleUploadedFile(
-                "draft-banner.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_HERO,
             status=Banner.StatusChoices.DRAFT,
             order=2,
@@ -60,11 +52,7 @@ class HomepageContentAPITests(APITestCase):
         self.future_banner = Banner.objects.create(
             title="Future Homepage Banner",
             subtitle="This banner starts in the future.",
-            image=SimpleUploadedFile(
-                "future-banner.jpg",
-                b"fake-image-content",
-                content_type="image/jpeg",
-            ),
+            image=image("jpg"),
             placement=Banner.PlacementChoices.HOME_TOP,
             status=Banner.StatusChoices.PUBLISHED,
             published_at=now,

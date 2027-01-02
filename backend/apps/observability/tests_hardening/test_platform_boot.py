@@ -93,6 +93,24 @@ class SchedulerSetupTests(TestCase):
             self.assertTrue(cursor.fetchone()[0])
             cursor.execute("SELECT pg_advisory_unlock(746925134)")
 
+    @skipUnless(connection.vendor == "postgresql", "Requires PostgreSQL advisory locks")
+    def test_initializer_frees_its_lock_before_its_session_ends(self):
+        # PostgreSQL ends a closed session a moment after the client. A run that follows at once must not depend on it.
+        copy = connection.copy
+
+        def session_that_stays_open(*args, **kwargs):
+            session = copy(*args, **kwargs)
+            self.addCleanup(session.close)
+            session.close = lambda: None
+            return session
+
+        module = "apps.observability.management.commands.initialize_platform"
+        with patch.object(connection, "copy", session_that_stays_open), patch(f"{module}.call_command") as steps, patch(f"{module}.reconcile_schedules"):
+            for run in ("first", "second"):
+                with self.subTest(run=run):
+                    call_command("initialize_platform")
+        self.assertEqual(steps.call_count, 6)
+
 
 class PlatformInitializerScheduleTests(TestCase):
     @skipUnless(connection.vendor == "postgresql", "Requires PostgreSQL advisory locks")

@@ -32,6 +32,8 @@ The [integration base `e10f90e`](https://github.com/sinamoghtaderfar/mallbyte/tr
 
 Treat capability lists, UI measurements and related test references as historical evidence. For current authorization and workflow behavior, consult the application and [architecture documentation](../docs/architecture/README.md).
 
+**Note of 1 January 2027.** Reviewed frontend changes wait in draft pull requests and are not drawn here, for example tables that scroll by keyboard, the complete product gallery and steadier placeholders. The [frontend guide](../docs/architecture/FRONTEND_GUIDE.md) describes them. In its [checks](../docs/architecture/FRONTEND_GUIDE.md#accessibility) no page was wider than the screen, including the inventory pages that overflow in four examples here.
+
 ## How the package fits together
 
 **Design language.** Ink & Ember pairs warm neutral surfaces with high-contrast actions and ember accents. Geist handles interface text, Instrument Serif handles storefront display text, Geist Mono handles identifiers and Vazirmatn supports Persian. Compare [foundations](02_Design_System/index.html) with the [component library](03_Components/index.html) to review color roles, focus, selection, feedback and direction.

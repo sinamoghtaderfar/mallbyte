@@ -1,4 +1,7 @@
 {
+  "uncertain": "Die Bestellbestätigung steht noch aus",
+  "confirmPrevious": "Vorherige Bestellung prüfen",
+  "viewOrders": "Bestellungen ansehen",
   "meta": {
     "title": "Kasse"
   },
