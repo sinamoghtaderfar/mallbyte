@@ -25,11 +25,20 @@ import { useCartStore } from "@/features/cart/cart-store";
 import { validateDiscountCode } from "@/features/discounts/api";
 import type { DiscountValidationResult } from "@/features/discounts/types";
 import { useFormat } from "@/i18n/use-format";
+import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { PaginatedResponse } from "@/types/api";
 
 import { checkout } from "../api";
 import type { CheckoutPayload } from "../types";
+
+type Purchase = {
+  session: number;
+  user: number;
+  cart: number;
+  lines: string;
+  payload: CheckoutPayload;
+};
 
 const initialForm: CheckoutPayload = {
   receiver_name: "",
@@ -101,6 +110,7 @@ export function CheckoutForm() {
   const [discountResult, setDiscountResult] =
     useState<DiscountValidationResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [attempt, setAttempt] = useState<Purchase | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isValidatingDiscount, setIsValidatingDiscount] = useState(false);
   const [error, setError] = useState("");
@@ -304,36 +314,51 @@ export function CheckoutForm() {
     }));
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const currentCart = useCartStore.getState();
-    if (
-      isSubmitting ||
-      currentCart.pendingMutations > 0 ||
-      currentCart.needsReload ||
-      !currentCart.cart?.items.length
-    )
-      return;
+  async function submitPurchase(purchase: Purchase) {
     discountRequest.current += 1;
     setIsValidatingDiscount(false);
-
     setError("");
     setIsSubmitting(true);
-
+    setAttempt(purchase);
     try {
-      const order = await checkoutCart(() =>
-        checkout({
-          ...form,
-          discount_code: form.discount_code?.trim() || "",
-          shipping_cost: 0,
-        }),
-      );
+      const order = await checkoutCart(() => checkout(purchase.payload));
+      setAttempt(null);
       router.push(`/orders/${order.id}`);
     } catch (checkoutError) {
-      setError(getApiErrorMessage(checkoutError));
+      if (isCurrentSession(purchase.session)) setError(getApiErrorMessage(checkoutError));
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const current = useCartStore.getState();
+    const snapshot = current.cart;
+    if (isSubmitting || current.pendingMutations || current.needsReload || !snapshot?.items.length) return;
+
+    // Keep the address and random replay key only in this mounted checkout.
+    // Reconciliation can return new object identities for the same cart.
+    const lines = JSON.stringify(snapshot.items.map(item => [
+      item.id, item.product, item.quantity, item.unit_price, item.updated_at,
+    ]).sort(([a], [b]) => Number(a) - Number(b)));
+    const payload = { ...form, discount_code: form.discount_code?.trim() || "", shipping_cost: 0 };
+    const session = getSessionGeneration();
+    const same = attempt && attempt.session === session && attempt.user === snapshot.user &&
+      attempt.cart === snapshot.id && attempt.lines === lines &&
+      JSON.stringify({ ...attempt.payload, idempotency_key: undefined }) === JSON.stringify(payload);
+    void submitPurchase(same ? attempt : {
+      session, user: snapshot.user, cart: snapshot.id, lines,
+      payload: { ...payload, idempotency_key: crypto.randomUUID() },
+    });
+  }
+
+  function confirmPrevious() {
+    const current = useCartStore.getState();
+    if (!attempt || isSubmitting || current.pendingMutations || current.needsReload ||
+      !isCurrentSession(attempt.session) || current.cart?.user !== attempt.user ||
+      current.cart.id !== attempt.cart || current.cart.items.length) return;
+    void submitPurchase(attempt);
   }
 
   if (isLoading) {
@@ -348,6 +373,20 @@ export function CheckoutForm() {
         </h1>
         <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
       </div>
+    );
+  }
+
+  if (cart && !cart.items.length && attempt && cart.user === attempt.user &&
+      cart.id === attempt.cart && isCurrentSession(attempt.session)) {
+    return (
+      <section className="mx-auto max-w-lg space-y-4 p-8 text-center">
+        <h1 className="text-xl font-semibold">{t("uncertain")}</h1>
+        {error && <p role="alert" ref={orderError} tabIndex={-1}>{error}</p>}
+        <Button type="button" disabled={isSubmitting || pendingMutations > 0 || needsReload} onClick={confirmPrevious}>
+          {t("confirmPrevious")}
+        </Button>
+        <Link className="block underline" href="/orders">{t("viewOrders")}</Link>
+      </section>
     );
   }
 

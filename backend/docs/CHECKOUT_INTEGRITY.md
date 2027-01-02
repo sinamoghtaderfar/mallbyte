@@ -160,3 +160,9 @@ other, because `FOR UPDATE` conflicts with the shared account lock. Keep
 #36's ownership evidence intact. Reverting the locking change restores
 the original contention risk. Monitor deadlocks, blocked sessions,
 reservation counts, duplicate keys and authorization errors.
+
+## Candidate amendment, 2 January 2027
+
+The browser submits the existing optional idempotency_key in the POST body. A random UUID has no customer or cart data. One mounted form holds the last attempt in memory. An explicit retry with identical details and cart lines in the same session reuses it. Changes to items, quantity, unit price, form, account or session start a different attempt. No personal information or credentials are written to browser storage. A reload or leaving checkout loses the attempt. Check order history before purchasing again.
+
+If the server consumed the cart but its response was lost, cart reconciliation shows a confirmation button and a link to orders. Only a user action can resend the original request. The server checks the user-scoped key and detail fingerprint under the cart lock before rejecting an empty cart. A matching replay returns the original order while its key exists, without another reservation, allocation or payment. A different payload under that key is rejected. There is no separate key expiry. Cart mutations retain their existing serialized queue and session checks. The browser navigates only on server confirmation.

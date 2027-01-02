@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { clearSession } from "@/lib/auth/session-storage";
 import { getAddressesPage } from "@/features/addresses/api";
 import type { Address } from "@/features/addresses/types";
 import {
@@ -202,6 +203,32 @@ describe("CheckoutForm", () => {
     vi.clearAllMocks();
     routerMock.push.mockClear();
     useCartStore.getState().clearCartState();
+  });
+
+  it("reuses a lost request only within the same purchase and session", async () => {
+    const user = userEvent.setup();
+    await renderLoadedCheckout();
+    mockedCheckout.mockRejectedValue(new Error("Connection interrupted"));
+    async function submit() {
+      const button = screen.getByRole("button", { name: /place order/i });
+      await user.click(button);
+      await waitFor(() => expect(button).toBeEnabled());
+      return mockedCheckout.mock.calls.at(-1)?.[0].idempotency_key;
+    }
+    const key = await submit();
+    expect(key).toBeTruthy();
+    expect(await submit()).toBe(key);
+    await user.type(screen.getByLabelText(/^receiver name$/i), " Updated");
+    const changed = await submit();
+    expect(changed).not.toBe(key);
+    const cart = makeCart();
+    cart.items[0].quantity++;
+    act(() => useCartStore.getState().setCart(cart));
+    const newCart = await submit();
+    expect(newCart).not.toBe(changed);
+    clearSession();
+    expect(await submit()).not.toBe(newCart);
+    expect(routerMock.push).not.toHaveBeenCalled();
   });
 
   it("loads cart, saved addresses, and order summary", async () => {

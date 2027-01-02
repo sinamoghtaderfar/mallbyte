@@ -68,6 +68,7 @@ export type OrderDetail = {
 };
 
 export type CheckoutPayload = {
+  idempotency_key?: string;
   receiver_name: string;
   receiver_phone: string;
   province: string;

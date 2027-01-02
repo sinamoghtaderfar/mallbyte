@@ -62,6 +62,22 @@ class CheckoutIntegrityTests(APITestCase):
         self.assertFalse(hasattr(line, "financial_allocation"))
         self.assertEqual(line.checkout_seller_id, self.seller.pk)
 
+    @override_settings(SETTLEMENTS_LEDGER_ENABLED=True)
+    def test_lost_response_with_and_without_retry_key(self):
+        from apps.settlements.models import ItemAllocation, SellerLedgerEntry
+
+        # Ignore the response body after commit. A fresh request sees an empty cart.
+        key = "synthetic-purchase-attempt"
+        self.assertEqual(self.checkout(idempotency_key=key).status_code, 201)
+        first = Order.objects.get()
+        self.assertEqual(self.checkout().status_code, 400)
+        self.assertEqual(self.checkout(idempotency_key=key).data["id"], first.pk)
+        self.assertEqual((Order.objects.count(), ItemAllocation.objects.count()), (1, 1))
+        self.stock.refresh_from_db()
+        self.assertEqual(self.stock.reserved_quantity, 2)
+        self.assertFalse(Payment.objects.exists())
+        self.assertFalse(SellerLedgerEntry.objects.exists())
+
     def test_idempotent_replay_returns_one_order_and_one_reservation(self):
         first = self.checkout(idempotency_key="checkout-key-001")
         second = self.checkout(idempotency_key="checkout-key-001")
