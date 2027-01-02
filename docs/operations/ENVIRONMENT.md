@@ -61,6 +61,8 @@ Three logical databases are used locally: 0 for the job queue, 1 for the cache a
 | `CACHE_BACKEND` | `redis` if a Redis address is set or `DEBUG` is off | `redis` or `locmem`. Process-local memory is refused unless `DEBUG` is on. |
 | `CACHE_REDIS_URL` | value of `REDIS_URL` | Address of the cache. Throttles, upload quotas and pending e-mail changes live here. |
 | `CELERY_BROKER_URL` | value of `REDIS_URL` | Address of the job queue. |
+| `FINANCIAL_AUDIT_MAX_ATTEMPTS` | 4 | 1–10 total executions per audit key, including the first. |
+| `FINANCIAL_AUDIT_LEASE_SECONDS` | 1800 | 60–86400 seconds before another worker can reclaim a run. See [recovery](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md). |
 | `CELERY_RESULT_BACKEND` | value of `REDIS_RESULT_URL` | Address of the job results. |
 | `REDIS_RESULT_URL` | `redis://127.0.0.1:6379/2` | Fallback for the job results. |
 
@@ -257,7 +259,6 @@ Used by developers and CI only. The commands are in [testing](../testing/README.
 
 These Django settings exist, but no environment variable feeds them. Changing one means changing a settings file.
 
-- `FINANCIAL_AUDIT_MAX_ATTEMPTS` (4) and `FINANCIAL_AUDIT_LEASE_SECONDS` (1,800): retries of the [financial audit](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md).
 - `OBSERVABILITY_CPU_WARNING_PERCENT` (90), `OBSERVABILITY_MEMORY_WARNING_PERCENT` (90) and `OBSERVABILITY_DISK_WARNING_PERCENT` (85): warning limits of the health snapshot.
 - `CMS_HOMEPAGE_ITEM_LIMIT` (20): entries of a home page list.
 - Token lifetimes: one day for access, seven days for refresh.
@@ -270,7 +271,7 @@ The defaults of these names suit most installations. Look them up here before yo
 
 ## Points to check before production
 
-- The staging and production templates put the cache and the job results into the same Redis database, number 1 ([ports and environments](../ports-and-environments.md)). Locally they are separate. Clearing the shared database also removes job results. This is listed as an [open observation](../DOCUMENTATION_SYNC_REPORT.md#possible-defects).
+- For the 2 January candidate verify separate broker, cache and result databases, including any aliases. See [migration and rollback](README.md#redis-and-audit-settings).
 - `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS` are empty in production until you set them. Without allowed hosts Django refuses every request. Without origins no browser page can use the API.
 - Keep a protected copy of `MFA_FERNET_KEY`. Without it no privileged account can use its authenticator.
 - Set `AUTH_TRUSTED_PROXY_NETWORKS` only to the address of your own gateway. A wider range lets clients choose the address that the limits count.

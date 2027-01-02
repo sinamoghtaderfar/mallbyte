@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 
 from config.media_settings import media_settings, upload_settings
 from config.openapi_settings import ENUM_NAME_OVERRIDES
+from config.operational_settings import audit_settings, validate_redis
 
 from .cache import build_cache_settings
 from .database import configure_jit
@@ -273,6 +274,15 @@ CELERY_RESULT_BACKEND = os.getenv(
     "CELERY_RESULT_BACKEND",
     os.getenv("REDIS_RESULT_URL", "redis://127.0.0.1:6379/2"),
 )
+
+try:
+    _audit = audit_settings(os.environ)
+    if CACHES["default"].get("LOCATION"):
+        validate_redis(CACHES["default"]["LOCATION"], CELERY_BROKER_URL, CELERY_RESULT_BACKEND)
+except ValueError as exc:
+    raise ImproperlyConfigured(str(exc)) from None
+FINANCIAL_AUDIT_MAX_ATTEMPTS = _audit["FINANCIAL_AUDIT_MAX_ATTEMPTS"]
+FINANCIAL_AUDIT_LEASE_SECONDS = _audit["FINANCIAL_AUDIT_LEASE_SECONDS"]
 
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"

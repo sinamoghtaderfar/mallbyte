@@ -255,3 +255,11 @@ Numbers of a laptop with synthetic data do not predict a production server. See 
 - The boot installation on a real server with a reboot. The deploy and boot commands themselves were rehearsed on a development host ([record](../verification/media-initialization/README.md)).
 - Certificates, DNS, firewall, mail to real addresses and the outer proxy.
 - A restore outside the two synthetic rehearsals.
+
+## Redis and audit settings
+
+Candidate amendment of 2 January 2027. On standalone Redis use broker database 0, Django cache 1 and Celery results 2. Check [SELECT support](https://redis.io/docs/latest/commands/select/) with the provider. A cluster with database zero only requires distinct compatible endpoints and separate operator approval. Preflight compares normalized hosts, ports and numeric database paths, ignoring credentials. It rejects ambiguous db query overrides. Check DNS aliases, provider routing and database access separately. Numbered databases still share memory, persistence and service failure.
+
+Before any approved cutover, inventory clients and result lifetimes, pause dispatch, drain workers and wait for old results to expire or be consumed. Retain the old store. Do not copy active results, clear cache, flush Redis or move the broker. Keep cache keys for quotas, sessions, rate limits and admission. Apply identical settings to all roles together. Verify queue depth, a synthetic task and its result, login throttling, cache access and one Beat instance before resuming. On failure pause dispatch again and reconcile any work since cutover. Roll back application code with separate stores or use a previously verified isolated endpoint after drain. Never revert to a shared result/cache database. Old results may require an operator-approved reader.
+
+The root Compose file forwards both financial audit settings. Defaults and retry ownership are unchanged. Apply settings consistently across roles during an approved restart. See [audit recovery](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md).

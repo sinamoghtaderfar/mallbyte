@@ -32,6 +32,26 @@ def development_config():
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_cache_broker_and_results_are_distinct(self):
+        for database in ("0", "1", "01", "2?db=1"):
+            config = development_config()
+            for service in config["services"].values():
+                service["environment"].update(
+                    CACHE_REDIS_URL="redis://redis:6379/1", CELERY_BROKER_URL="redis://redis/0",
+                    CELERY_RESULT_BACKEND=f"redis://REDIS/{database}",
+                )
+            with self.subTest(database=database), self.assertRaisesRegex(server.Failure, "Redis"):
+                server.validate_config(config, "development")
+
+    def test_invalid_or_inconsistent_audit_limits_stop_boot(self):
+        for value in ("0", "5", "private-invalid"):
+            config = development_config()
+            config["services"]["celery_worker"]["environment"]["FINANCIAL_AUDIT_MAX_ATTEMPTS"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(server.Failure, "audit") as error:
+                server.validate_config(config, "development")
+            if value == "private-invalid":
+                self.assertNotIn(value, str(error.exception))
+
     def test_environment_and_scope_must_be_explicit(self):
         for argv in (["plan"], ["plan", "--environment", "qa"],
                      ["plan", "--environment", "production", "--project", "../other"],

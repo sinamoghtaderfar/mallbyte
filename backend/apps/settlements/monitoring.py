@@ -15,10 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def audit_limits():
-    return (
-        max(1, int(getattr(settings, "FINANCIAL_AUDIT_MAX_ATTEMPTS", 4))),
-        max(60, int(getattr(settings, "FINANCIAL_AUDIT_LEASE_SECONDS", 1800))),
-    )
+    return settings.FINANCIAL_AUDIT_MAX_ATTEMPTS, settings.FINANCIAL_AUDIT_LEASE_SECONDS
 
 
 def record_financial_audit(*, run_key, source="manual", sample_limit=20):
