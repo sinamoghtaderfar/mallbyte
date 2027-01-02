@@ -166,7 +166,7 @@ export function AdminSellersList() {
                     </td>
                     <td className="text-slate-700">{getSellerOwnerLabel(seller)}</td>
                     <td><StatusBadge status={seller.status} label={isSellerStatus(seller.status) ? t(`status.${seller.status}`) : undefined} /></td>
-                    <td className="text-end font-medium text-foreground">{t("amount", { amount: format.amount(seller.total_sales) })}</td>
+                    <td className="text-end font-medium text-foreground">{seller.total_sales == null ? t("unavailable") : t("amount", { amount: format.amount(seller.total_sales) })}</td>
                     <td className="whitespace-nowrap text-muted">{format.date(seller.created_at)}</td>
                     <td className="text-end">
                       <Link href={`/admin/sellers/${seller.id}`} className={buttonStyles({ variant: "secondary", size: "small" })}>{t("list.review")}</Link>

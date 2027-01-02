@@ -27,6 +27,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Seller
 from apps.payments.models import Payment
+from apps.settlements.review_notices import notify_capture_review
 from apps.settlements.services import post_confirmed_payout, post_verified_refund
 
 MAX_BODY_BYTES = 64 * 1024
@@ -152,10 +153,13 @@ class CaptureConfirmationView(SignedBridgeView):
     def _record(payment, event_type, data):
         # The payment row serializes all writers, including callbacks arriving
         # while an earlier receipt is waiting for its internal posting.
-        payment.events.get_or_create(
+        _, created = payment.events.get_or_create(
             event_type=event_type, data=data,
             defaults={"old_status": payment.status, "new_status": payment.status},
         )
+
+        if created and event_type == "capture_requires_review":
+            transaction.on_commit(notify_capture_review, robust=True)
 
     @transaction.atomic(durable=True)
     def _receive(self, event):

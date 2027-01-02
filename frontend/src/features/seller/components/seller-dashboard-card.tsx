@@ -161,9 +161,9 @@ export function SellerDashboardCard() {
       </header>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard tone="ink" label={t("stats.totalSales")} value={format.amount(seller.total_sales ?? 0)} icon={<CircleDollarSign size={16} />} hint={t("stats.totalSalesHint")} />
+        <StatCard tone="ink" label={t("stats.totalSales")} value={seller.total_sales == null ? t("stats.unavailable") : format.amount(seller.total_sales)} icon={<CircleDollarSign size={16} />} hint={t("stats.totalSalesHint")} />
         <StatCard label={t("stats.orders")} value={format.number(seller.total_orders)} icon={<ShoppingCart size={16} />} hint={t("stats.ordersHint")} />
-        <StatCard label={t("stats.balance")} value={format.amount(seller.balance ?? 0)} icon={<Wallet size={16} />} hint={t("stats.balanceHint")} />
+        <StatCard label={t("stats.balance")} value={seller.balance == null ? t("stats.unavailable") : format.amount(seller.balance)} icon={<Wallet size={16} />} hint={t("stats.balanceHint")} />
         <StatCard label={t("stats.commission")} value={format.percentPoints(seller.commission_rate ?? 0, 2)} icon={<Percent size={16} />} hint={t("stats.commissionHint")} />
       </div>
 

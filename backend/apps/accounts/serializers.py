@@ -9,6 +9,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.localization.languages import LANGUAGE_CHOICES
 from apps.mediaopt.serializers import PublicImageSerializer, VariantField
+from apps.orders.ownership import recorded_order_counts
 
 from .auth_tokens import issue_user_tokens
 from .models import Address, Profile, Seller
@@ -333,8 +334,31 @@ class SellerApplicationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(_("This store name is already taken"))
         return value
 
+class SellerPageSerializer(serializers.ListSerializer):
+    def to_representation(self, data):
+        sellers = list(data)
+        self.child.order_counts = recorded_order_counts([seller.user_id for seller in sellers])
+        return super().to_representation(sellers)
+
+
 class SellerSerializer(PublicImageSerializer):
-    """Serializer for seller details"""
+    """Seller identity has no single verified monetary amount or currency."""
+
+    order_counts = None
+    total_orders = serializers.SerializerMethodField()
+    total_sales = serializers.SerializerMethodField(method_name="unavailable_amount", allow_null=True)
+    balance = serializers.SerializerMethodField(method_name="unavailable_amount", allow_null=True)
+
+    def unavailable_amount(self, seller) -> str | None:
+        # Only the scoped merchandise report and checked statement can report these by currency.
+        return None
+
+    def get_total_orders(self, seller) -> int:
+        counts = self.order_counts
+        if counts is None:
+            counts = recorded_order_counts([seller.user_id])
+        return counts.get(seller.user_id, 0)
+
 
     user = UserSerializer(read_only=True)
     
@@ -342,7 +366,8 @@ class SellerSerializer(PublicImageSerializer):
     banner_variants = VariantField("banner")
 
     class Meta:
-        model= Seller
+        list_serializer_class = SellerPageSerializer
+        model = Seller
         fields = ['logo_variants', 'banner_variants',
             'id', 'user', 'store_name', 'store_slug', 'logo', 'banner',
             'description', 'status', 'verified_at', 'business_phone',

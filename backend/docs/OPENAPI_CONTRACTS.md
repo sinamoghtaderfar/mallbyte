@@ -85,3 +85,7 @@ Only the paginated GET lists accept these #52 additions. Each flag is an optiona
 | returns/requests/ | order, with availability only for the purchasing account |
 
 See [list behavior](STAFF_LIST_PAGINATION.md). Response shapes, authorization and pagination are unchanged.
+
+### Seller identity, 2 January 2027 candidate
+
+Seller status, dashboard, staff lists, detail and decision responses retain total_orders, total_sales and balance. The count uses distinct recorded orders. Both currency-free amount fields are nullable and unavailable on identity responses. Roll out the null-aware clients together. Existing financial report permissions and per-currency contracts remain authoritative. See [finance](../../docs/finance/README.md#candidate-amendment-2-january-2027).

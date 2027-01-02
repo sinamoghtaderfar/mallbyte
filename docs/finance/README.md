@@ -305,3 +305,11 @@ These are also the conditions for [Power BI](../../business-intelligence/docs/RE
 | Report limits (candidate) | [report_deadlines.py](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb83383e61c39940e284111ade819e55/backend/apps/common/report_deadlines.py) |
 | Returns | [customer workflows](../../backend/docs/CUSTOMER_RETURN_WORKFLOWS.md), [refund consistency](../../backend/docs/REFUND_CONSISTENCY.md) |
 | Decisions | [ADR-0005](../architecture/adr/0005-ledger-flag-and-signed-bridge.md), [ADR-0103](../architecture/adr/0103-payment-gateway-port.md) |
+
+## Candidate amendment, 2 January 2027
+
+The proposed seller profile counts distinct orders containing at least one attributable line, including cancelled and pending orders as in the demo. This is a count of recorded participation. Unknown or contradictory lines grant no attribution. One grouped read covers a seller page. The profile's old scalar sales and balance fields return null. The store record has no currency, verified financial cut-off or approved single sales measure. See the seller analytics and statement routes above for authorized merchandise and checked ledger balances by currency. An unavailable balance must never be formatted as zero. Store settings expose no such figures.
+
+The existing finance clearance already rechecks each currency, missing allocations for captured sales, payment evidence and reconciliation under final locks. A nonzero legacy figure is a conservative veto only. A zero legacy figure cannot authorize closure. Payouts use checked entries and eligibility independently. Review unknown ownership platform-wide before closing accounts. Never assign unknown lines from catalog ownership.
+
+Each new signed capture review event schedules one in-app alert after commit. Recipients are active, undeleted staff with live payment management rights or active superusers. The alert contains no transaction identifiers or payment data. Muting, delivery failure or no qualified staff can leave a receipt without a notice. Inspect the event history directly, including receipts from before this change. Check for subsequent capture success before acting. Delivery errors log a generic warning signal. No automatic decision or movement of funds follows a notice.

@@ -1,5 +1,5 @@
 """Line-level authority for historical transactions, independent of catalog state."""
-from django.db.models import BigIntegerField, Case, Exists, F, OuterRef, Q, Value, When
+from django.db.models import BigIntegerField, Case, Count, Exists, F, OuterRef, Q, Value, When
 
 from apps.accounts.models import Seller
 from apps.orders.models import OrderItem
@@ -54,4 +54,16 @@ def order_seller_ids(order):
     return set(
         historical_items().filter(order_id=order.pk).order_by()
         .values_list("historical_seller_id", flat=True).distinct()
+    )
+
+
+def recorded_order_counts(user_ids):
+    """Count each order once per recorded seller, including pending and cancelled orders."""
+    return dict(
+        historical_items().filter(
+            Q(checkout_seller_id__in=user_ids) | Q(financial_allocation__seller_id__in=user_ids),
+            historical_seller_id__in=user_ids,
+        ).order_by().values("historical_seller_id")
+        .annotate(orders=Count("order_id", distinct=True))
+        .values_list("historical_seller_id", "orders")
     )

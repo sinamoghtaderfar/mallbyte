@@ -1,4 +1,5 @@
 {
+  "unavailable": "Mevcut değil",
   "amount": "{amount} IRR",
   "status": {
     "pending": "İnceleme bekliyor",

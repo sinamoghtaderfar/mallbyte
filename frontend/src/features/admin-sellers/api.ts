@@ -27,9 +27,9 @@ export type AdminSeller = {
   phone?: string;
   status: AdminSellerStatus;
   commission_rate: string;
-  total_sales: string;
+  total_sales: string | null;
   total_orders: number;
-  balance: string;
+  balance: string | null;
   verified_at: string | null;
   rejected_at?: string | null;
   rejection_reason?: string;
