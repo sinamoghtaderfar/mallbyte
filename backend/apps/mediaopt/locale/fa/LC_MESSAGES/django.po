@@ -9,6 +9,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#: apps/mediaopt/limits.py
+#, python-format
+msgid "A product can have at most %(limit)d image."
+msgid_plural "A product can have at most %(limit)d images."
+msgstr[0] "هر محصول حداکثر می‌تواند %(limit)d تصویر داشته باشد."
+msgstr[1] "هر محصول حداکثر می‌تواند %(limit)d تصویر داشته باشد."
+
 #: apps/mediaopt/policy.py
 msgid "Invalid public raster image or image dimensions."
 msgstr "تصویر رستری عمومی یا ابعاد آن نامعتبر است."
@@ -16,3 +23,17 @@ msgstr "تصویر رستری عمومی یا ابعاد آن نامعتبر ا�
 #: apps/mediaopt/policy.py
 msgid "Maximum public image size is 8 MiB."
 msgstr "حداکثر حجم تصویر عمومی ۸ مگابایت است."
+
+#: apps/mediaopt/limits.py
+#, python-format
+msgid "One request can contain at most %(limit)d file."
+msgid_plural "One request can contain at most %(limit)d files."
+msgstr[0] "هر درخواست حداکثر می‌تواند %(limit)d فایل داشته باشد."
+msgstr[1] "هر درخواست حداکثر می‌تواند %(limit)d فایل داشته باشد."
+
+#: apps/mediaopt/limits.py
+#, python-format
+msgid "Upload limit reached. Try again in %(minutes)d minute."
+msgid_plural "Upload limit reached. Try again in %(minutes)d minutes."
+msgstr[0] "به سقف بارگذاری رسیده‌اید. %(minutes)d دقیقهٔ دیگر دوباره تلاش کنید."
+msgstr[1] "به سقف بارگذاری رسیده‌اید. %(minutes)d دقیقهٔ دیگر دوباره تلاش کنید."

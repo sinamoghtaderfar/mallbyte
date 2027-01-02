@@ -110,6 +110,9 @@
     "profile": "Profili görüntüle"
   },
   "session": {
+    "unavailable": "Oturumunuz kontrol edilemedi. Kısa bir süre sonra tekrar deneyin.",
+    "limited": "Çok fazla oturum kontrolü yapıldı. Tekrar denemeden önce bekleyin.",
+    "retrySession": "Oturumu tekrar kontrol et",
     "expired": "Oturumunuzun süresi doldu. Devam etmek için <link>yeniden giriş yapın</link>.",
     "signedOutLocally": "Bu tarayıcıda oturumunuz kapatıldı.",
     "confirming": "Sunucuda oturum kapatma onaylanıyor…",

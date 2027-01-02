@@ -12,12 +12,13 @@
     "editStore": "Shop-Einstellungen bearbeiten",
     "newProduct": "Neues Produkt",
     "stats": {
+      "unavailable": "Nicht verfügbar",
       "totalSales": "Gesamtumsatz",
-      "totalSalesHint": "Gesamter Zeitraum, laut Shop-Datensatz",
+      "totalSalesHint": "Warenwerte je Währung unter Analysen",
       "orders": "Bestellungen",
-      "ordersHint": "Alle Bestellungen mit Ihren Produkten",
+      "ordersHint": "Erfasste Bestellungen einschließlich Stornierungen",
       "balance": "Saldo",
-      "balanceHint": "Details zum Hauptbuch finden Sie unter Finanzen",
+      "balanceHint": "Salden je Währung unter Finanzen",
       "commission": "Provision",
       "commissionHint": "Provisionssatz der Plattform"
     },

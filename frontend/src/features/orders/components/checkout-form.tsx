@@ -25,11 +25,20 @@ import { useCartStore } from "@/features/cart/cart-store";
 import { validateDiscountCode } from "@/features/discounts/api";
 import type { DiscountValidationResult } from "@/features/discounts/types";
 import { useFormat } from "@/i18n/use-format";
+import { getSessionGeneration, isCurrentSession } from "@/lib/auth/session-storage";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import type { PaginatedResponse } from "@/types/api";
 
 import { checkout } from "../api";
 import type { CheckoutPayload } from "../types";
+
+type Purchase = {
+  session: number;
+  user: number;
+  cart: number;
+  lines: string;
+  payload: CheckoutPayload;
+};
 
 const initialForm: CheckoutPayload = {
   receiver_name: "",
@@ -63,6 +72,17 @@ function mapAddressToCheckoutForm(
   };
 }
 
+/** The places of the loaded checkout: heading, address and summary. */
+function CheckoutPlaceholder({ label }: { label: string }) {
+  return (
+    <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <span className="sr-only">{label}</span>
+      <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
+      <Skeleton className="h-80 rounded-2xl" />
+    </div>
+  );
+}
+
 export function CheckoutForm() {
   const t = useTranslations("checkout");
   const format = useFormat();
@@ -90,9 +110,14 @@ export function CheckoutForm() {
   const [discountResult, setDiscountResult] =
     useState<DiscountValidationResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [attempt, setAttempt] = useState<Purchase | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isValidatingDiscount, setIsValidatingDiscount] = useState(false);
   const [error, setError] = useState("");
+  const orderError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) orderError.current?.focus();
+  }, [error]);
   const [discountError, setDiscountError] = useState("");
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [addressesError, setAddressesError] = useState("");
@@ -289,46 +314,55 @@ export function CheckoutForm() {
     }));
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const currentCart = useCartStore.getState();
-    if (
-      isSubmitting ||
-      currentCart.pendingMutations > 0 ||
-      currentCart.needsReload ||
-      !currentCart.cart?.items.length
-    )
-      return;
+  async function submitPurchase(purchase: Purchase) {
     discountRequest.current += 1;
     setIsValidatingDiscount(false);
-
     setError("");
     setIsSubmitting(true);
-
+    setAttempt(purchase);
     try {
-      const order = await checkoutCart(() =>
-        checkout({
-          ...form,
-          discount_code: form.discount_code?.trim() || "",
-          shipping_cost: 0,
-        }),
-      );
+      const order = await checkoutCart(() => checkout(purchase.payload));
+      setAttempt(null);
       router.push(`/orders/${order.id}`);
     } catch (checkoutError) {
-      setError(getApiErrorMessage(checkoutError));
+      if (isCurrentSession(purchase.session)) setError(getApiErrorMessage(checkoutError));
     } finally {
       setIsSubmitting(false);
     }
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const current = useCartStore.getState();
+    const snapshot = current.cart;
+    if (isSubmitting || current.pendingMutations || current.needsReload || !snapshot?.items.length) return;
+
+    // Keep the address and random replay key only in this mounted checkout.
+    // Reconciliation can return new object identities for the same cart.
+    const lines = JSON.stringify(snapshot.items.map(item => [
+      item.id, item.product, item.quantity, item.unit_price, item.updated_at,
+    ]).sort(([a], [b]) => Number(a) - Number(b)));
+    const payload = { ...form, discount_code: form.discount_code?.trim() || "", shipping_cost: 0 };
+    const session = getSessionGeneration();
+    const same = attempt && attempt.session === session && attempt.user === snapshot.user &&
+      attempt.cart === snapshot.id && attempt.lines === lines &&
+      JSON.stringify({ ...attempt.payload, idempotency_key: undefined }) === JSON.stringify(payload);
+    void submitPurchase(same ? attempt : {
+      session, user: snapshot.user, cart: snapshot.id, lines,
+      payload: { ...payload, idempotency_key: crypto.randomUUID() },
+    });
+  }
+
+  function confirmPrevious() {
+    const current = useCartStore.getState();
+    if (!attempt || isSubmitting || current.pendingMutations || current.needsReload ||
+      !isCurrentSession(attempt.session) || current.cart?.user !== attempt.user ||
+      current.cart.id !== attempt.cart || current.cart.items.length) return;
+    void submitPurchase(attempt);
+  }
+
   if (isLoading) {
-    return (
-      <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <span className="sr-only">{t("loading")}</span>
-        <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
-        <Skeleton className="h-80 rounded-2xl" />
-      </div>
-    );
+    return <CheckoutPlaceholder label={t("loading")} />;
   }
 
   if (error && !cart) {
@@ -339,6 +373,20 @@ export function CheckoutForm() {
         </h1>
         <p role="alert" className="mt-2 text-sm text-danger">{error}</p>
       </div>
+    );
+  }
+
+  if (cart && !cart.items.length && attempt && cart.user === attempt.user &&
+      cart.id === attempt.cart && isCurrentSession(attempt.session)) {
+    return (
+      <section className="mx-auto max-w-lg space-y-4 p-8 text-center">
+        <h1 className="text-xl font-semibold">{t("uncertain")}</h1>
+        {error && <p role="alert" ref={orderError} tabIndex={-1}>{error}</p>}
+        <Button type="button" disabled={isSubmitting || pendingMutations > 0 || needsReload} onClick={confirmPrevious}>
+          {t("confirmPrevious")}
+        </Button>
+        <Link className="block underline" href="/orders">{t("viewOrders")}</Link>
+      </section>
     );
   }
 
@@ -385,7 +433,7 @@ export function CheckoutForm() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
         <div className="min-w-0 space-y-6">
           {error ? (
-            <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+            <div role="alert" ref={orderError} tabIndex={-1} className="scroll-mt-40 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           ) : null}
@@ -431,7 +479,7 @@ export function CheckoutForm() {
               </label>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <nav
+                {(addressPages > 1 || addressPage > 1 || addressPagination.next) && <nav
                   aria-label={t("address.pagesLabel")}
                   className="flex items-center gap-2 text-xs text-muted"
                 >
@@ -460,7 +508,7 @@ export function CheckoutForm() {
                   >
                     <ChevronRight size={14} aria-hidden="true" /><span className="sr-only">{t("address.next")}</span>
                   </button>
-                </nav>
+                </nav>}
                 <Link
                   href="/addresses"
                   className="text-sm font-medium text-slate-900 underline underline-offset-4"
@@ -598,33 +646,34 @@ export function CheckoutForm() {
           <section className={section} aria-labelledby="checkout-discount-heading">
             <div className="flex items-center gap-3">{step(2)}<h2 id="checkout-discount-heading" className="text-base font-semibold text-slate-950">{t("discount.title")}</h2></div>
             <div className="mt-5">
-              <label className="block">
-                <span className={`${label} flex items-center gap-1.5`}>
-                  <Tag size={15} aria-hidden="true" />{t("discount.code")}
-                </span>
-                <div className="mt-1.5 flex gap-2">
-                  <input
-                    name="discount_code"
-                    disabled={isSubmitting}
-                    value={form.discount_code}
-                    onChange={handleChange}
-                    data-ltr
-                    placeholder="SAVE10"
-                    className="w-full uppercase mb-control"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleValidateDiscount()}
-                    disabled={isValidatingDiscount || isSubmitting}
-                    className="mb-btn mb-btn-secondary shrink-0"
-                  >
-                    {isValidatingDiscount ? t("discount.checking") : t("discount.apply")}
-                  </button>
-                </div>
+              <label htmlFor="checkout-code" className={`${label} flex items-center gap-1.5`}>
+                <Tag size={15} aria-hidden="true" />{t("discount.code")}
               </label>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                <input
+                  id="checkout-code"
+                  aria-invalid={Boolean(discountError) || undefined}
+                  aria-describedby={discountError ? "checkout-code-error" : undefined}
+                  name="discount_code"
+                  disabled={isSubmitting}
+                  value={form.discount_code}
+                  onChange={handleChange}
+                  data-ltr
+                  placeholder="SAVE10"
+                  className="flex-[1_1_9rem] uppercase mb-control"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleValidateDiscount()}
+                  disabled={isValidatingDiscount || isSubmitting}
+                  className="mb-btn mb-btn-secondary shrink-0"
+                >
+                  {isValidatingDiscount ? t("discount.checking") : t("discount.apply")}
+                </button>
+              </div>
 
               {discountError ? (
-                <p className="mt-2 text-sm text-danger">{discountError}</p>
+                <p role="alert" id="checkout-code-error" className="mt-2 text-sm text-danger">{discountError}</p>
               ) : null}
 
               {discountResult ? (

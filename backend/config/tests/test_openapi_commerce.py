@@ -17,6 +17,14 @@ class CommerceOpenAPIContractTests(SimpleTestCase):
         super().setUpClass()
         cls.schema = SchemaGenerator().get_schema(request=None, public=True)
 
+    def test_order_status_filter_is_list_only(self):
+        params = self.schema["paths"]["/api/orders/orders/"]["get"]["parameters"]
+        status = next(param for param in params if param["name"] == "status")
+        self.assertIn("processing", status["schema"]["enum"])
+        self.assertFalse(status.get("required", False))
+        detail = self.schema["paths"]["/api/orders/orders/{id}/"]["get"]["parameters"]
+        self.assertNotIn("status", {param["name"] for param in detail})
+
     def response_schema(self, path, method="get", status="200", media="application/json"):
         return self.schema["paths"][path][method]["responses"][status]["content"][media]["schema"]
 
@@ -95,3 +103,30 @@ class CommerceOpenAPIContractTests(SimpleTestCase):
             self.assertEqual(result["properties"]["replayed"]["type"], "boolean")
             self.assertEqual(result["properties"]["remaining_quantity"]["minimum"], 0)
         self.assertIn("409", operation["responses"])
+
+    def test_staff_list_filters_are_optional_and_list_only(self):
+        from apps.shipping.models import Shipment
+
+        for endpoint, names in (
+            ("inventory/stocks", {"available", "summary"}),
+            ("shipping/shipments", {"order", "status", "summary", "tracking"}),
+            ("returns/requests", {"order"}),
+        ):
+            with self.subTest(endpoint=endpoint):
+                path = f"/api/{endpoint}/"
+                params = {p["name"]: p for p in self.schema["paths"][path]["get"]["parameters"]}
+                known = {"available", "summary", "order", "status", "tracking"}
+                self.assertEqual(params.keys() & known, names)
+                detail = self.schema["paths"][path + "{id}/"]["get"]["parameters"]
+                self.assertFalse(known.intersection(p["name"] for p in detail))
+                for name in names:
+                    param = params[name]
+                    self.assertFalse(param.get("required", False))
+                    self.assertEqual(param["in"], "query")
+                    schema = param["schema"]
+                    if name == "order":
+                        self.assertEqual((schema["type"], schema["minimum"], schema["maximum"]), ("integer", 1, 2**63 - 1))
+                    elif name == "status":
+                        self.assertEqual(set(schema["enum"]), set(Shipment.StatusChoices.values))
+                    else:
+                        self.assertEqual((schema["type"], schema["default"], set(schema["enum"])), ("integer", 0, {0, 1}))

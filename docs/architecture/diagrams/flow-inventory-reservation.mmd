@@ -1,7 +1,7 @@
 %% Inventory reservation lifecycle (implemented). Quantities refer to one Stock row
 %% (product, warehouse). Physical quantity changes only through StockMovement.save.
 flowchart TD
-    start(["Checkout item"]) --> pick["Lock active-warehouse Stock rows ordered by pk<br/>orders/serializers.py:808-818"]
+    start(["Checkout item"]) --> pick["Lock active-warehouse Stock rows ordered by pk<br/>CheckoutSerializer in orders/serializers.py"]
     pick --> enough{"quantity - reserved >= requested?"}
     enough -->|"no, try next warehouse"| pick
     enough -->|"none left"| fail(["400 Not enough stock"])

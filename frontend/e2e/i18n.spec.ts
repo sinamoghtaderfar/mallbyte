@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import de from "../messages/de/storefront.json";
+import en from "../messages/en/storefront.json";
+import fa from "../messages/fa/storefront.json";
+import tr from "../messages/tr/storefront.json";
 import { adminUser, fulfillJson, installApiMocks } from "./helpers/mock-api";
 
 type Captured = { url: string; language: string | undefined }[];
@@ -31,6 +35,19 @@ async function mockStorefront(page: Page, requests: Captured = []) {
     },
   });
 }
+
+test("a missing banner keeps featured products reachable on a narrow RTL home", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await mockStorefront(page);
+  await page.goto("/fa");
+  const hero = page.locator('[data-placement="home_hero"]');
+  const product = hero.getByRole("link", { name: /کتاب دست‌ساز/ });
+  await expect(product).toBeVisible();
+  await expect(product).toHaveAttribute("href", "/fa/products/7");
+  await expect(hero.locator('a[href$="#categories"]')).toHaveCount(0);
+  await product.focus();
+  await expect(product).toBeFocused();
+});
 
 test.describe("locale routing", () => {
   test("an unprefixed URL follows the browser language and keeps the query string", async ({ browser }) => {
@@ -153,4 +170,21 @@ test.describe("search engine metadata", () => {
     await page.goto("/fa/cart");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
+
+  /* The web server of this suite never reaches the API, as during an overload or a release. */
+  for (const [reader, userAgent] of [
+    ["a browser", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"],
+    ["a search engine", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"],
+  ]) {
+    test(`a product page tells ${reader} nothing wrong while the API fails`, async ({ request }) => {
+      for (const [locale, messages] of Object.entries({ en, de, fa, tr })) {
+        const response = await request.get(`/${locale}/products/7`, { headers: { "User-Agent": userAgent } });
+        const html = await response.text();
+        expect(response.status()).toBe(200);
+        expect(html).not.toMatch(/<meta name="(robots|googlebot)"/);
+        expect(html).toContain(`<title>${messages.meta.title}</title>`);
+        expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]*/${locale}/products/7"`));
+      }
+    });
+  }
 });

@@ -9,9 +9,11 @@ Architecture audit package for the Mallbyte monorepo. It describes the system as
 | Out of scope | `business-intelligence/`, Power BI and ERP material; the full security audit (Phase 4) |
 | Method and validation | [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md) |
 
-**Current status.** Start with [the merged implementation](CURRENT.md) at `a9bf7711`. The [register](FINDINGS_REGISTER.md#final-remediation-status) tracks remediation and the [roadmap](ARCHITECTURE_ROADMAP.md) distinguishes delivered work from proposals. ARCH-001 is intentionally deferred and ARCH-012 is accepted.
+**Implementation references.** Start with the [technical requirements](TRD.md) for `4cd0cfdc` and [revision notes](CURRENT.md). See the [domain model](DOMAIN_MODEL.md#ownership-and-evidence), [operational dictionary](DATA_DICTIONARY.md) and [traceability matrix](../engineering/TRACEABILITY.md) for connections to [product scope](../product/PRD.md) and [journeys](../product/APP_FLOW.md). The [register](FINDINGS_REGISTER.md#final-remediation-status) tracks remediation and the [roadmap](ARCHITECTURE_ROADMAP.md) distinguishes delivered work from proposals. ARCH-001 is intentionally deferred and ARCH-012 is accepted.
 
 Counts and line references are measured at the baseline commit. They drift as the code changes; [ARCHITECTURE_AUDIT.md](ARCHITECTURE_AUDIT.md#method) lists the commands that regenerate them.
+
+For daily work read the [backend guide](BACKEND_GUIDE.md) and the [frontend guide](FRONTEND_GUIDE.md). They describe the applications on `main` and with the reviewed pull requests, as of 1 January 2027. The [project status](../PROJECT_STATUS.md) covers the project as a whole.
 
 ## Reading order
 
@@ -24,6 +26,8 @@ Counts and line references are measured at the baseline commit. They drift as th
 
 | Document | Content | Status |
 | --- | --- | --- |
+| [BACKEND_GUIDE.md](BACKEND_GUIDE.md) | Applications, requests, transactions, background tasks and data rules | Implemented, pending changes marked |
+| [FRONTEND_GUIDE.md](FRONTEND_GUIDE.md) | Routes, components, loading rules, languages, accessibility and measured speed | Implemented, pending changes marked |
 | [ARCHITECTURE_AS_IS.md](ARCHITECTURE_AS_IS.md) | Style, layers, boundaries, cross-cutting concerns, quality attributes | Implemented |
 | [SYSTEM_CONTEXT.md](SYSTEM_CONTEXT.md) | C4 level 1 and 2, actors, external systems | Implemented |
 | [COMPONENT_ARCHITECTURE.md](COMPONENT_ARCHITECTURE.md) | C4 level 3 for backend, commerce, frontend and platform | Implemented |

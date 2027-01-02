@@ -1,6 +1,6 @@
 # Source data dictionary
 
-**Source contract at `4fe90a54`.** This is an analytical allowlist review of 260 fields across 30 Django models. It describes expected PostgreSQL storage from ORM metadata and the offline migration graph. Live catalog, row values, constraint installation and environment settings were not inspected. A field listed here may be required for a control yet forbidden in a report.
+**Source contract.** The allowlist from `4fe90a54` now includes a checkout identity addition in [orders 0006](../../../backend/apps/orders/migrations/0006_checkout_seller.py), bringing the inventory to 261 fields across 30 Django models. It describes expected PostgreSQL storage from ORM metadata and the offline migration graph. Live catalog, row values, constraint installation and environment settings were not inspected. A field listed here may be required for a control yet forbidden in a report.
 
 [Reading the entries](#reading-the-entries) · [Entity directory](#entity-directory) · [Derived fields](#proposed-reporting-fields) · [Dimensional model](../architecture/DATA_MODEL.md) · [Data lineage](../architecture/DATA_LINEAGE.md) · [KPI catalog](../power-bi/KPI_DEFINITIONS.md) · [Index and traceability](../../README.md)
 
@@ -16,6 +16,8 @@
 
 **Migration evidence.** Compared the selected fields, relation targets, defaults, choices, table names and declared constraints against local migration state. Constraint order differs for `orders.Order` while the definitions agree. These are the inspected application graph leaves, not claims about which migration originally introduced each field.
 
+**1 January 2027.** The 261 documented fields were compared with the models of the combined drafts at `f5994ce7`, and all of them match. Main has 260 of them, because `OrderItem.checkout_seller` belongs to [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36). The leaves below are those of the original comparison. In the combined drafts these have moved: accounts 0027, analytics 0005, discounts 0002, inventory 0007, orders 0006, payments 0004, products 0015, returns 0005 and shipping 0003. Six of the nine only remove duplicate indexes ([#59](https://github.com/sinamoghtaderfar/mallbyte/pull/59)). analytics 0005 adds a counter and products 0015 stored search text, and neither belongs to the allowlist. orders 0006 adds the field named above.
+
 [accounts 0026](../../../backend/apps/accounts/migrations/0026_otp_code_hash.py) · [analytics 0003](../../../backend/apps/analytics/migrations/0003_marketplacedemorun.py) · [discounts 0001](../../../backend/apps/discounts/migrations/0001_initial.py) · [inventory 0006](../../../backend/apps/inventory/migrations/0006_protect_product_history.py) · [orders 0005](../../../backend/apps/orders/migrations/0005_checkout_integrity.py) · [payments 0003](../../../backend/apps/payments/migrations/0003_verified_gateway_reference_unique.py) · [products 0014](../../../backend/apps/products/migrations/0014_catalog_search_indexes.py) · [rbac 0015](../../../backend/apps/rbac/migrations/0015_seller_exit_permissions.py) · [returns 0004](../../../backend/apps/returns/migrations/0004_return_inventory_restoration.py) · [settlements 0003](../../../backend/apps/settlements/migrations/0003_financial_audit_leases.py) · [shipping 0002](../../../backend/apps/shipping/migrations/0002_shipment_seller_fulfillment.py)
 
 ## Entity directory
@@ -28,7 +30,7 @@
 | [DD04](#dd04--category) | Category | `products_category` | 5 |
 | [DD05](#dd05--brand) | Brand | `products_brand` | 4 |
 | [DD06](#dd06--checkout-header) | Checkout header | `orders_order` | 17 |
-| [DD07](#dd07--checkout-line) | Checkout line | `orders_orderitem` | 10 |
+| [DD07](#dd07--checkout-line) | Checkout line | `orders_orderitem` | 11 |
 | [DD08](#dd08--payment-attempt) | Payment attempt | `payments_payment` | 13 |
 | [DD09](#dd09--confirmed-customer-refund) | Confirmed customer refund | `settlements_confirmedrefund` | 9 |
 | [DD10](#dd10--checkout-financial-snapshot) | Checkout financial snapshot | `settlements_itemallocation` | 15 |
@@ -159,6 +161,7 @@
 
 | Business field | Django → column | PostgreSQL | Null | Default | Keys and deletion | Domain or unit | Class | Meaning and analytical use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Historical seller | `checkout_seller` → `checkout_seller_id` | bigint | Yes | — | FK accounts_user.id PROTECT | user ID | K | Fixed at checkout. Compare with DD10 and linked DD12 seller before attribution. Never expose the raw key. |
 | Checkout line ID | `id` → `id` | bigint | No | identity | PK | identifier | K | Source row identity for uniqueness and lineage |
 | Order | `order` → `order_id` | bigint | No | — | FK orders_order.id CASCADE | identifier | K | Parent order for fulfilment and amount checks |
 | Product | `product` → `product_id` | bigint | No | — | FK products_product.id PROTECT | identifier | K | Protected catalog identity |
@@ -537,7 +540,7 @@ These are logical outputs only. No operational field or physical database object
 | EventDateKey | integer, required on recognized events | Gregorian YYYYMMDD derived after timezone conversion, matching the date dimension | Event filtering · I |
 | CurrencyKey | controlled text, required for amounts | Uppercase authoritative code with explicit agreement across related sources | Currency partition · F |
 | AccountKey | opaque text, nullable only outside cohort analysis | Approved identity mapping with a deletion policy, never a raw account identifier | Distinct customers · K |
-| SellerKey | surrogate, required on attributed rows | Resolve DD10 or DD12 seller account against DD02.user_id. Never substitute profile ID. | Checkout scope · K |
+| SellerKey | surrogate, required on attributed rows | Resolve the DD07 checkout or DD10 allocation account against DD02.user_id. Require agreement where both exist. Reconcile linked DD12 postings independently. Never substitute profile ID. | Checkout scope · K |
 | LedgerEnabled | Boolean, required | Effective Django configuration at the cut, recorded separately from history | Comparator selection · F |
 | RefundMode | controlled text, required | Confirmed, verified empty, legacy-only, mixed or incomplete from the [coverage gate](../architecture/TRD.md#refund-evidence-gate) | Observed evidence · F |
 | FinancialGate | controlled text, required | Pass only with complete compatible evidence and exact parity. Preserve both outcomes and reason counts. | Promotion guard · F |

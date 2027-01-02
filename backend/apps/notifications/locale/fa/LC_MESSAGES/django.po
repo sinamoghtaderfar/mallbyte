@@ -22,6 +22,10 @@ msgstr "حداکثر ۱۰۰۰ شناسه (ids) قابل ارسال است."
 msgid "Channels must be strings."
 msgstr "کانال‌ها باید رشته متنی باشند."
 
+#: apps/notifications/templates.py
+msgid "Check the signed capture receipts in the payment event history."
+msgstr "رسیدهای امضاشدهٔ پرداخت را در تاریخچهٔ رویدادهای پرداخت بررسی کنید."
+
 #: apps/notifications/views.py
 msgid "Creating notifications directly is not allowed."
 msgstr "ایجاد مستقیم اعلان مجاز نیست."
@@ -76,6 +80,10 @@ msgstr "پرداخت لغو شد"
 #: apps/notifications/templates.py
 msgid "Payment failed"
 msgstr "پرداخت ناموفق بود"
+
+#: apps/notifications/templates.py
+msgid "Payment review required"
+msgstr "پرداخت نیاز به بررسی دارد"
 
 #: apps/notifications/templates.py
 msgid "Payment successful"

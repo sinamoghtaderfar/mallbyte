@@ -103,8 +103,8 @@ describe("shipments api", () => {
 
     mockedGet.mockResolvedValue({ data: shipments });
 
-    await expect(getShipments()).resolves.toEqual(shipments);
-    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.shipments);
+    await expect(getShipments()).resolves.toMatchObject({results: shipments});
+    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.shipments, {params: {page: 1, page_size: 20}, signal: undefined});
   });
 
   it("unwraps paginated shipment responses", async () => {
@@ -119,7 +119,7 @@ describe("shipments api", () => {
       },
     });
 
-    await expect(getShipments()).resolves.toEqual(shipments);
+    await expect(getShipments()).resolves.toMatchObject({results: shipments});
   });
 
   it("gets eligible paid orders", async () => {
@@ -143,48 +143,12 @@ describe("shipments api", () => {
     expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.detail(12));
   });
   it("gets the latest shipment for an order", async () => {
-    const olderShipment = makeShipmentListItem({
-      id: 3,
-      order: 7,
-      created_at: "2026-09-16T18:00:00Z",
-    });
-
-    const latestShipment = makeShipmentListItem({
-      id: 8,
-      order: 7,
-      created_at: "2026-09-17T18:00:00Z",
-    });
-
-    const otherOrderShipment = makeShipmentListItem({
-      id: 9,
-      order: 99,
-      created_at: "2026-09-18T18:00:00Z",
-    });
-
-    const detail = makeShipmentDetail({
-      id: 8,
-      order: 7,
-    });
-
-    mockedGet
-      .mockResolvedValueOnce({
-        data: [olderShipment, otherOrderShipment, latestShipment],
-      })
-      .mockResolvedValueOnce({
-        data: detail,
-      });
-
+    const detail = makeShipmentDetail({id: 8, order: 7});
+    mockedGet.mockResolvedValueOnce({data: [makeShipmentListItem({order: 99}), detail]});
     await expect(getOrderShipment(7)).resolves.toEqual(detail);
-
-    expect(mockedGet).toHaveBeenNthCalledWith(
-      1,
-      API_ENDPOINTS.shipping.shipments,
-    );
-
-    expect(mockedGet).toHaveBeenNthCalledWith(
-      2,
-      API_ENDPOINTS.shipping.detail(8),
-    );
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+    expect(mockedGet).toHaveBeenCalledWith(API_ENDPOINTS.shipping.shipments,
+      {params: {page: 1, page_size: 20, order: 7, tracking: 1}, signal: undefined});
   });
 
   it("returns null when an order has no shipment", async () => {

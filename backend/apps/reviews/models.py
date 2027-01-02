@@ -77,7 +77,6 @@ class ProductReview(models.Model):
             models.Index(fields=["product", "status", "-created_at"]),
             models.Index(fields=["customer", "-created_at"]),
             models.Index(fields=["rating"]),
-            models.Index(fields=["is_verified_purchase"]),
         ]
         constraints = [
             models.UniqueConstraint(

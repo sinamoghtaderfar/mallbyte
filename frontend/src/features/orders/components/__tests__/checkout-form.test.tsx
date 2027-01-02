@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { clearSession } from "@/lib/auth/session-storage";
 import { getAddressesPage } from "@/features/addresses/api";
 import type { Address } from "@/features/addresses/types";
 import {
@@ -204,6 +205,32 @@ describe("CheckoutForm", () => {
     useCartStore.getState().clearCartState();
   });
 
+  it("reuses a lost request only within the same purchase and session", async () => {
+    const user = userEvent.setup();
+    await renderLoadedCheckout();
+    mockedCheckout.mockRejectedValue(new Error("Connection interrupted"));
+    async function submit() {
+      const button = screen.getByRole("button", { name: /place order/i });
+      await user.click(button);
+      await waitFor(() => expect(button).toBeEnabled());
+      return mockedCheckout.mock.calls.at(-1)?.[0].idempotency_key;
+    }
+    const key = await submit();
+    expect(key).toBeTruthy();
+    expect(await submit()).toBe(key);
+    await user.type(screen.getByLabelText(/^receiver name$/i), " Updated");
+    const changed = await submit();
+    expect(changed).not.toBe(key);
+    const cart = makeCart();
+    cart.items[0].quantity++;
+    act(() => useCartStore.getState().setCart(cart));
+    const newCart = await submit();
+    expect(newCart).not.toBe(changed);
+    clearSession();
+    expect(await submit()).not.toBe(newCart);
+    expect(routerMock.push).not.toHaveBeenCalled();
+  });
+
   it("loads cart, saved addresses, and order summary", async () => {
     await renderLoadedCheckout();
 
@@ -341,7 +368,19 @@ describe("CheckoutForm", () => {
     expect(
       await screen.findByText("Enter a discount code first."),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/discount code/i)).toHaveAccessibleDescription("Enter a discount code first.");
+    expect(screen.getByLabelText(/discount code/i)).toHaveAttribute("aria-invalid", "true");
     expect(mockedValidateDiscountCode).not.toHaveBeenCalled();
+  });
+
+  it("moves focus to the order error and keeps the address for another attempt", async () => {
+    mockedCheckout.mockRejectedValueOnce(new Error("Order could not be placed"));
+    await renderLoadedCheckout();
+    const name = screen.getByLabelText(/^receiver name$/i);
+    const previous = (name as HTMLInputElement).value;
+    await userEvent.click(screen.getByRole("button", { name: /place order/i }));
+    expect(await screen.findByText("Order could not be placed")).toHaveFocus();
+    expect(name).toHaveValue(previous);
   });
 
   it("shows discount validation errors", async () => {

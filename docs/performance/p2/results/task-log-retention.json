@@ -1,0 +1,17 @@
+{
+  "One synthetic year of task logs, 1,261,440 rows": [
+    {"step": "fill", "seconds": 141.8, "table_and_indexes_mb": 803.8, "table_mb": 246.0, "classes": {"failure": {"rows": 12614, "expired": 9504, "audit": 0}, "retry": {"rows": 1262, "expired": 0, "audit": 0}, "revoked": {"rows": 1262, "expired": 0, "audit": 0}, "started": {"rows": 1262, "expired": 0, "audit": 0}, "success": {"rows": 1244913, "expired": 1142263, "audit": 365}, "unknown": {"rows": 127, "expired": 0, "audit": 0}}},
+    {"step": "dry run before", "report_seconds": 1.47, "exit": 0},
+    {"step": "first cleanup of a year", "seconds": 55.2, "batches": 230, "largest_batch": 5000, "median_batch_ms": 215, "slowest_batch_ms": 591, "extra_memory_mib": 1.8, "wal_mb": 472.2, "other_process": {"tasks": 1549, "median_ms": 10.3, "p99_ms": 28.0, "slowest_ms": 47.3}, "delivered_again": 4647, "delivered_again_kept": 4647, "result": {"status": "completed", "success": 1139372, "failure": 9455}, "table_and_indexes_mb": 808.3, "table_mb": 246.8, "after": {"failure": {"rows": 3110, "expired": 0, "audit": 0}, "retry": {"rows": 1262, "expired": 0, "audit": 0}, "revoked": {"rows": 1262, "expired": 0, "audit": 0}, "started": {"rows": 5909, "expired": 0, "audit": 0}, "success": {"rows": 104181, "expired": 3, "audit": 365}, "unknown": {"rows": 127, "expired": 0, "audit": 0}}},
+    {"step": "vacuum", "table_and_indexes_mb": 808.3, "table_mb": 246.8},
+    {"step": "dry run after", "report_seconds": 0.69, "exit": 0},
+    {"step": "ordinary day", "seconds": 0.3, "batches": 2, "largest_batch": 3415, "median_batch_ms": 28, "slowest_batch_ms": 264, "extra_memory_mib": 1.0, "wal_mb": 1.1, "other_process": {"tasks": 112, "median_ms": 9.6, "p99_ms": 22.1, "slowest_ms": 24.3}, "delivered_again": 0, "delivered_again_kept": 0, "result": {"status": "completed", "success": 3415, "failure": 35}, "table_and_indexes_mb": 808.3, "table_mb": 246.8, "after": {"failure": {"rows": 3075, "expired": 0, "audit": 0}, "retry": {"rows": 1262, "expired": 0, "audit": 0}, "revoked": {"rows": 1262, "expired": 0, "audit": 0}, "started": {"rows": 5909, "expired": 0, "audit": 0}, "success": {"rows": 100878, "expired": 0, "audit": 365}, "unknown": {"rows": 127, "expired": 0, "audit": 0}}},
+    {"step": "killed", "exit": -9, "deleted_until_then": 205000, "whole_batches": true, "locks": 0},
+    {"step": "second run at the same time", "exit": 1, "message": "CommandError: Nothing was deleted: already running.", "first_still_running": true, "seconds_after_the_first_run_started": 11.9},
+    {"step": "continued", "seconds": 46.2, "exit": 0, "after": {"failure": {"rows": 3110, "expired": 0, "audit": 0}, "retry": {"rows": 1262, "expired": 0, "audit": 0}, "revoked": {"rows": 1262, "expired": 0, "audit": 0}, "started": {"rows": 1262, "expired": 0, "audit": 0}, "success": {"rows": 102626, "expired": 1, "audit": 365}, "unknown": {"rows": 127, "expired": 0, "audit": 0}}, "result": {"status": "completed", "success": 937287, "failure": 9504}}
+  ],
+  "Real Celery worker with production settings": [
+    {"switch": "off (default)", "deleted": 0, "seconds": 0.47},
+    {"switch": "on, 29 and 89 days so that one day is due", "deleted_successful": 3414, "deleted_failed": 35, "seconds": 1.07}
+  ]
+}

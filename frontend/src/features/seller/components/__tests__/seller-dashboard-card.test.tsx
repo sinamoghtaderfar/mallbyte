@@ -85,6 +85,14 @@ describe("SellerDashboardCard", () => {
     ).toHaveAttribute("href", "/seller/store");
   });
 
+  it("directs unknown amounts to the scoped reports without inventing a zero", async () => {
+    mockedGetSellerDashboard.mockResolvedValue(makeSeller({ total_sales: null, balance: null }));
+    render(<SellerDashboardCard />);
+    await screen.findByText("Sina Demo Store");
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Unavailable")).toHaveLength(2);
+  });
+
   it("shows an error when dashboard is not available", async () => {
     mockedGetSellerDashboard.mockRejectedValue(
       new Error("Seller is not approved."),

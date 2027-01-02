@@ -14,7 +14,7 @@ export type OrderItem = {
   id: number;
   product: number;
   product_id: number;
-  seller_id?: number;
+  seller_id?: number | null;
   warehouse: number;
   warehouse_name: string;
   product_name: string;
@@ -68,6 +68,7 @@ export type OrderDetail = {
 };
 
 export type CheckoutPayload = {
+  idempotency_key?: string;
   receiver_name: string;
   receiver_phone: string;
   province: string;

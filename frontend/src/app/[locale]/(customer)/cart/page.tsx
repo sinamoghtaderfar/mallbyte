@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { SiteShell } from "@/components/layout/site-shell";
+import { GlobalBanner } from "@/features/content/components/storefront-banners";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { CartPanel } from "@/features/cart/components/cart-panel";
 import { routing } from "@/i18n/routing";
@@ -19,7 +19,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default function CartPage() {
   return (
-    <SiteShell promotions>
+    <>
+      <GlobalBanner />
       <main className="px-4 py-12">
         <div className="mx-auto w-full max-w-6xl">
           <ProtectedRoute>
@@ -27,6 +28,6 @@ export default function CartPage() {
           </ProtectedRoute>
         </div>
       </main>
-    </SiteShell>
+    </>
   );
 }

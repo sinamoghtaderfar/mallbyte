@@ -1,4 +1,5 @@
 {
+  "unavailable": "در دسترس نیست",
   "amount": "{amount} IRR",
   "status": {
     "pending": "در انتظار بازبینی",
