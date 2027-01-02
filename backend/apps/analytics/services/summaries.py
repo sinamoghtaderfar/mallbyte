@@ -140,7 +140,7 @@ def get_product_inventory_summary(start_at, end_at):
             quantity_sold=Sum("quantity"),
             revenue=Sum("total_price"),
         )
-        .order_by("-quantity_sold")[:5]
+        .order_by("-quantity_sold", "product_id")[:5]
     )
 
     return {

@@ -24,6 +24,7 @@ from apps.analytics.models import AnalyticsGeneratedReport
 from apps.analytics.services import build_csv_export_data
 from apps.analytics.tasks import generate_analytics_report
 from apps.analytics.views import AnalyticsExportView
+from apps.common.exports import safe_spreadsheet_value
 from apps.inventory.models import Stock, Warehouse
 from apps.orders.models import Order
 from apps.payments.models import Payment
@@ -62,6 +63,12 @@ def open_cursors():
     with connection.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM pg_cursors WHERE name LIKE '\\_django%%'")
         return cursor.fetchone()[0]
+
+
+def fail_on_cell(value):
+    if value == "Product 5":
+        raise ValueError("Synthetic worksheet write failure")
+    return safe_spreadsheet_value(value)
 
 
 def breaking_rows(statement):
@@ -164,8 +171,22 @@ class ExportRowsTests(APITestCase):
             self.assertEqual(os.listdir(folder), [])
             self.assertEqual(open_cursors(), 0)
 
+    def test_xml_controls_are_removed_before_formula_detection(self):
+        source = "\x0b=Größe\tEnglish\nTürkçe فارسی\r\x01\x1f\ufffe\uffff"
+        product = Product.objects.filter(slug="export-5")
+        product.update(name=source)
+        response = self.client.get(reverse("product-export"), {"export_format": "excel"})
+        self.assertEqual(response.status_code, 200)
+        rows = list(load_workbook(io.BytesIO(response.content)).active.values)
+        self.assertEqual(len(rows), ROWS + 1)
+        expected = "'=Größe\tEnglish\nTürkçe فارسی\r"
+        self.assertEqual(safe_spreadsheet_value(source), expected)
+        # XML parsers can normalize CR to LF.
+        self.assertIn(expected.replace("\r", "\n"), [str(row[1]).replace("\r", "\n") for row in rows])
+        self.assertEqual(product.get().name, source)
+
+    @patch("apps.products.views.safe_spreadsheet_value", new=fail_on_cell)
     def test_an_excel_export_that_fails_closes_its_query(self):
-        Product.objects.filter(slug="export-5").update(name="Vertical\x0btab")
         self.client.raise_request_exception = False
         response = self.client.get(reverse("product-export"), {"export_format": "excel"})
         self.assertEqual(response.status_code, 500)
@@ -175,8 +196,8 @@ class ExportRowsTests(APITestCase):
         gc.collect()
         self.assertEqual(open_cursors(), 0)
 
+    @patch("apps.products.views.safe_spreadsheet_value", new=fail_on_cell)
     def test_an_excel_export_that_fails_leaves_no_file(self):
-        Product.objects.filter(slug="export-5").update(name="Vertical\x0btab")
         self.client.raise_request_exception = False
         with TemporaryDirectory() as folder, patch("tempfile.tempdir", folder):
             response = self.client.get(reverse("product-export"), {"export_format": "excel"})

@@ -73,3 +73,15 @@ The public `ProductReview.approved_by_display` string is read-only and nullable.
 An allocated seller report can have incomplete or unavailable refund evidence. A confirmation with a missing breakdown can change the evidence status even when every verified refund subtotal is zero. Only validated evidence with allocated coverage supports complete financial display. The v2 response shape and status values remain unchanged.
 
 On the [signed capture endpoint](HISTORICAL_SELLER_OWNERSHIP.md#pending-orders-and-capture-exceptions), HTTP 409 or 503 can accompany durable external evidence. Check the original processor transaction and reconciliation state before any retry. Payment event data remains restricted to authorized payment reviewers.
+
+### Candidate amendment, 2 January 2027
+
+Only the paginated GET lists accept these #52 additions. Each flag is an optional integer, off by default. Only the literal query value 1 enables it. The optional order ID is a positive signed 64-bit integer. Omission leaves the authorized scope unchanged.
+
+| Path under /api/ | Parameters |
+| --- | --- |
+| inventory/stocks/ | available filters by positive unreserved quantity. summary includes unfiltered scoped totals |
+| shipping/shipments/ | order, exact status from Shipment.StatusChoices, summary before filtering, tracking with order for current-page detail |
+| returns/requests/ | order, with availability only for the purchasing account |
+
+See [list behavior](STAFF_LIST_PAGINATION.md). Response shapes, authorization and pagination are unchanged.
