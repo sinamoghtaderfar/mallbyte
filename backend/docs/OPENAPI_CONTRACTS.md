@@ -76,7 +76,7 @@ On the [signed capture endpoint](HISTORICAL_SELLER_OWNERSHIP.md#pending-orders-a
 
 ### Candidate amendment, 2 January 2027
 
-Only the paginated GET lists accept these #52 additions. Each flag is an optional integer, off by default. Only the literal query value 1 enables it. The optional order ID is a positive signed 64-bit integer. Omission leaves the authorized scope unchanged.
+Only the paginated GET lists accept these #52 additions. Each flag is an optional integer with allowed values `0` and `1` and default `0`. Only the literal query value 1 enables it. The optional order ID is a positive signed 64-bit integer. Omission leaves the authorized scope unchanged.
 
 | Path under /api/ | Parameters |
 | --- | --- |
@@ -84,8 +84,12 @@ Only the paginated GET lists accept these #52 additions. Each flag is an optiona
 | shipping/shipments/ | order, exact status from Shipment.StatusChoices, summary before filtering, tracking with order for current-page detail |
 | returns/requests/ | order, with availability only for the purchasing account |
 
-See [list behavior](STAFF_LIST_PAGINATION.md). Response shapes, authorization and pagination are unchanged.
+The optional shipment status accepts `pending`, `ready_to_ship`, `shipped`, `in_transit`, `out_for_delivery`, `delivered`, `failed`, `returned` or `cancelled`. Omit it for all visible statuses. An accepted filter value grants no permission to set that status. See [list behavior](STAFF_LIST_PAGINATION.md). Response shapes, authorization and pagination are unchanged.
 
 ### Seller identity, 2 January 2027 candidate
 
 Seller status, dashboard, staff lists, detail and decision responses retain total_orders, total_sales and balance. The count uses distinct recorded orders. Both currency-free amount fields are nullable and unavailable on identity responses. Roll out the null-aware clients together. Existing financial report permissions and per-currency contracts remain authoritative. See [finance](../../docs/finance/README.md#candidate-amendment-2-january-2027).
+
+### Checkout replay, 2 January 2027 candidate
+
+`POST /api/orders/orders/checkout/` continues to accept the optional write-only `idempotency_key` body field or `Idempotency-Key` header, each 8–128 characters. If both are supplied they must match. A retained key for this buyer and the same validated request returns HTTP 201 and the original order. Conflicting details or inconsistent keys return HTTP 400. A new purchase requires a new key even with the same address. The browser now sends the body field. See [attempt lifetime](CHECKOUT_INTEGRITY.md#candidate-amendment-2-january-2027).

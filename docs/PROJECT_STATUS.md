@@ -1,12 +1,14 @@
 # Project status
 
+**2 January 2027 update.** The 66 application and review drafts below were followed by #102 and #103 for documentation. [Targeted remediation](TARGETED_REMEDIATION.md) adds #104–#108 and the combined review candidate. None is merged. Main remains at 4cd0cfdc. The gate is now required. Release remains blocked.
+
 Verified on 1 January 2027 against GitHub and the source of the revisions named below. This page is an overview. Details live in the linked documents, and every statement about an open pull request is listed in the [register](PR_INTEGRATION_REGISTER.md).
 
 **In short**
 
 - `main` holds a working marketplace that has never been deployed. It carries known dependency advisories.
-- 66 draft pull requests (#36 to #101) correct security, financial, performance and frontend findings. They are implemented, tested in combination and almost all independently reviewed. **Nothing of this is on `main`.**
-- **Release and merge are blocked.** Pillow 13.0.0 has a published advisory and no fixed release, so the required CI gate cannot pass.
+- The first 66 draft pull requests (#36 to #101) correct security, financial, performance and frontend findings. They are implemented, tested in combination and almost all independently reviewed. **Nothing of this is on `main`.**
+- **Release and merge are blocked.** The candidate still pins affected Pillow 13.0.0. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) now lists [Pillow 13.1.0](https://pypi.org/project/pillow/13.1.0/) as patched. The pin requires separate approval.
 - The backend and frontend engineering phases are closed. The next step is the authorized Pillow upgrade with the controlled integration, followed by the financial prerequisites for Power BI.
 
 ## Status terms
@@ -33,9 +35,11 @@ All central documents use these words in this sense.
 | --- | --- | --- |
 | `main` | [`4cd0cfdc`](https://github.com/sinamoghtaderfar/mallbyte/commit/4cd0cfdc0ad24e6bad92b383d18b398289ff1a13) | Merge of #35 on 22 December 2026 |
 | Backend integration candidate | [`740563d7`](https://github.com/sinamoghtaderfar/mallbyte/commit/740563d7cdb0395be669f1f973c6682b7e7ca48b) | #36 to #74 and #76 to #84 combined. Tested locally, published only as an ancestor of #88 to #101 |
-| Final combined frontend revision | [`3466d480`](https://github.com/sinamoghtaderfar/mallbyte/commit/3466d480ceb710c3b555cdb97ec8fe065c61d35d) | Head of #100: the backend candidate plus #88 to #100. The latest revision with a complete application CI run |
+| Final combined frontend revision | [`3466d480`](https://github.com/sinamoghtaderfar/mallbyte/commit/3466d480ceb710c3b555cdb97ec8fe065c61d35d) | Head of #100: the backend candidate plus #88 to #100. Application review baseline before the targeted corrections |
 | Latest reviewed stack | [`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55) | Head of #101: `3466d480` plus the frontend review document |
-| Not in the stack | [`e0f4e2bb`](https://github.com/sinamoghtaderfar/mallbyte/commit/e0f4e2bb20d10889bb25ee4eda08d9b58d7df927), [`23656968`](https://github.com/sinamoghtaderfar/mallbyte/commit/23656968cfffd9a1b81b01ef56384bd4937eb043) | #86 (30-minute backend job) and #87 (backend review and integration order) |
+| Outside #101 | [`e0f4e2bb`](https://github.com/sinamoghtaderfar/mallbyte/commit/e0f4e2bb20d10889bb25ee4eda08d9b58d7df927), [`23656968`](https://github.com/sinamoghtaderfar/mallbyte/commit/23656968cfffd9a1b81b01ef56384bd4937eb043) | #86 (30-minute backend job) and #87 (backend review and integration order) |
+| Documentation and targeted increments | [#103 through #108](TARGETED_REMEDIATION.md#revisions-and-scope) | #103 brings in #87 and #102. #104–#108 await independent review |
+| Combined validation | `a4e8b481f52f67b56b918948b457a3c93ce2b04a` | Local #108 plus #86. [Reproduction and checks](TARGETED_REMEDIATION.md#validation) |
 
 ## Capabilities
 
@@ -43,14 +47,14 @@ All central documents use these words in this sense.
 | --- | --- | --- | --- |
 | Accounts and access | Email code sign-in, MFA for privileged roles, role permissions, session revocation | Own limits for session renewal (#46) | - |
 | Catalog and search | Products, variants, moderation, translations, trigram search | Faster pages and stored search fields (#50, #51) | Deep pages, long pages, stock filter and newest-first order stay slightly above the 100 ms target |
-| Cart and checkout | Server-side prices, reservations, discounts, optional replay key in the API | Shared seller locks without deadlock (#53, #83), recovery after errors (#89) | The web client sends no replay key |
-| Payments | Mock gateway and a signed bridge for an external adapter | Durable receipt for signed captures (#36) | No payment provider is connected. This is a deliberate decision (ARCH-001) |
-| Orders, shipping, returns | Fulfilment per seller, return workflow, private evidence | Seller of each line fixed at checkout (#36), paged staff lists (#45, #52) | Lines from before #36 stay unresolved until they are decided |
-| Settlements | Allocations, seller ledger, refunds, payouts, reconciliation. The ledger is switched off by default | Common lock order, limits for eligibility and statements (#78, #79, #83) | Financial Snapshot Consistency, large sellers (PERF-02, PERF-03) |
-| Reporting | Dashboards, scheduled reports, exports | Deadlines and admission (#49, #82), exports with bounded memory (#60) | Payments export, one combined seller report (PERF-06) |
+| Cart and checkout | Server-side prices, reservations, discounts, optional replay key in the API | Shared seller locks without deadlock (#53, #83), recovery after errors (#89), replay of the same purchase (#106) | Closing or reloading checkout loses the in-memory attempt |
+| Payments | Mock gateway and a signed bridge for an external adapter | Durable receipt for signed captures (#36) and an authorized review notice after commit (#105) | No payment provider is connected. This is a deliberate decision (ARCH-001) |
+| Orders, shipping, returns | Fulfilment per seller, return workflow, private evidence | Seller of each line fixed at checkout (#36), paged staff lists (#45, #52), documented filters (#104) | Lines from before #36 stay unresolved until they are decided |
+| Settlements | Allocations, seller ledger, refunds, payouts, reconciliation. The ledger is switched off by default | Common lock order, limits for eligibility and statements (#78, #79, #83), bounded audit settings (#107) | Financial Snapshot Consistency, large sellers (PERF-02, PERF-03) |
+| Reporting | Dashboards, scheduled reports, exports | Deadlines and admission (#49, #82), exports with bounded memory (#60), safe cells and stable ties (#104), corrected seller identity figures (#105) | Payments export, one combined seller report (PERF-06) |
 | Uploads | Checks of type, size and dimensions | Validation, re-encoding, memory protection (#38), limits that are off (#65, #71) | No malware scan, no total storage quota |
 | Frontend | Storefront, seller and staff workspaces in English, Persian, German and Turkish | Fewer requests, stable layouts, keyboard access, smaller bundles (#48, #58, #61, #72, #88 to #100) | Mobile laboratory targets missed: blocking time and score, and the largest paint of the product list |
-| Operations | Local stack, staging, production files, manual deployment workflow, backup scripts | API rediscovery and compression at the gateway (#47, #55), task log retention that is off (#64, #77) | First deployment, operator prerequisites |
+| Operations | Local stack, staging, production files, manual deployment workflow, backup scripts | API rediscovery and compression at the gateway (#47, #55), task log retention that is off (#64, #77), isolated Redis stores (#107), restricted remote roles and pinned gateway (#108) | First deployment, operator prerequisites |
 | Power BI | Nothing. Specifications only | Updated definitions (#36) | See [readiness](#power-bi) |
 
 Guides with the details of both states: [backend](architecture/BACKEND_GUIDE.md), [frontend](architecture/FRONTEND_GUIDE.md), [security](security/README.md), [uploads](security/FILE_UPLOADS.md), [finance](finance/README.md), [performance](performance/STATUS.md), [testing](testing/README.md), [operations](operations/README.md).
@@ -59,14 +63,14 @@ Guides with the details of both states: [backend](architecture/BACKEND_GUIDE.md)
 
 **Not ready.** Every item must be closed before a first release.
 
-| Blocker | State on 1 January 2027 | Closed by |
+| Blocker | State with 2 January amendments | Closed by |
 | --- | --- | --- |
-| Pillow 13.0.0, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) | No fixed release on PyPI. The maintainers name 13.1.0 | The release, an authorized pin and validation with #38 |
+| Pillow 13.0.0, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) | 13.1.0 published on 2 January 2027, current pin still affected | Separate approval, validation with #38 and green audits |
 | sqlparse 0.6.0, [GHSA-xmww-55xg-h3vc](https://github.com/advisories/GHSA-xmww-55xg-h3vc) | Fixed in draft #37, present on `main` | Merge of #37 |
 | npm advisories on `main` | 3 in the runtime tree, 8 in the complete tree. Fixed in drafts #40, #95 and #98. CI on `main` does not run an npm audit | Merge of the three drafts in one step |
-| CI gate | Red on all 66 heads | The rows above, then a green run on every new head |
+| CI gate | Red on all 73 heads through #108 | The rows above, then a green run on every new head |
 | Controlled integration | Approved order. Merging was rehearsed in memory only, nothing was integrated | [Register](PR_INTEGRATION_REGISTER.md#dependency-order-and-merge-plan) |
-| Branch rule | The ruleset for `main` requires a pull request and forbids force pushes and deletion. It does **not** require the CI gate, so GitHub would allow a merge with a red gate | Owner decision, see [CI gate](ci-gate.md) |
+| Branch rule | Rechecked 2 January 2027. PR, resolved discussions, strict gate, no force push or deletion, no bypass actors | Configured. [Verify before integration](ci-gate.md#enable-branch-protection) |
 | Production environment | GitHub has no `production` environment yet, `deploy.yml` has never run, and the repository only specifies the host command that it calls | Operator steps in [deployment](deployment.md) |
 
 ## Work packages
@@ -100,12 +104,12 @@ The [roadmap](ROADMAP.md) classifies every open item.
 - One API instance: replacing it interrupts requests for about 7 to 11 seconds, also with #47.
 - Pages have no Content Security Policy, uploads are not scanned for malware, and the gateway limits neither request rate nor simultaneous uploads.
 - Laboratory measurements use synthetic data on one laptop. Field data, real devices and screen readers have not been tested, and no WCAG conformance is claimed.
-- [Possible defects](DOCUMENTATION_SYNC_REPORT.md#possible-defects) and [operational risks](DOCUMENTATION_SYNC_REPORT.md#operational-risks) that were noticed while this documentation was written. Nobody has decided about them yet.
+- [Possible defects](DOCUMENTATION_SYNC_REPORT.md#possible-defects) and [operational risks](DOCUMENTATION_SYNC_REPORT.md#operational-risks) that were noticed while this documentation was written. The [decision record](TARGETED_REMEDIATION.md#finding-decisions) distinguishes corrections, outstanding decisions and deferred work.
 
 ## Mandatory remaining work
 
 1. Pillow upgrade with #37, #40, #95 and #98 after authorization.
-2. Controlled integration in the approved order, with #86 before #36.
+2. Independent review of #104–#108 and [controlled integration](TARGETED_REMEDIATION.md#controlled-integration), with #86 before #36.
 3. PERF-02 and PERF-03, then PERF-06 as far as the remaining report times need it.
 4. Financial Snapshot Consistency, decision or quarantine for old order lines, signed reconciliation.
 5. Final audits and the operator prerequisites before the first deployment.

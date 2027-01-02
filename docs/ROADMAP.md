@@ -1,5 +1,7 @@
 # Roadmap
 
+**2 January 2027 update.** The [targeted corrections](TARGETED_REMEDIATION.md) await independent review and controlled integration after #103. Keep the approved dependencies below. No new optimization or BI phase has started.
+
 Verified on 1 January 2027. This page classifies the open and the finished work of all earlier plans. It replaces none of their evidence, and it sets no dates: the owner decides what starts and when.
 
 **The next mission is the authorized Pillow upgrade with the controlled integration. After that come the financial prerequisites for Power BI.** The backend and frontend engineering phases are closed. An optional improvement is no reason to reopen them, only a documented material blocker is.
@@ -23,9 +25,12 @@ Verified on 1 January 2027. This page classifies the open and the finished work 
 
 ```mermaid
 flowchart TD
-    P["Fixed Pillow release"] --> A["Step 1: authorized pin"]
+    P["Pillow 13.1.0 available"] --> A["Step 1 requires separate approval"]
     A --> B["Step 2: #37, #40, #95, #98<br/>first green gate"]
-    B --> C["Steps 3 to 16: controlled integration<br/>of the reviewed drafts"]
+    B --> S["#102 documentation"]
+    S --> T["Steps 3 to 16 including #86 before #36"]
+    T --> U["#103 combined documentation"]
+    U --> C["#104 to #108 in sequence and final report"]
     C --> D["PERF-02, then PERF-03"]
     D --> E["PERF-06 as far as report times need it<br/>payments part of PERF-12<br/>decision on the queue (PERF-13)"]
     C --> F["Historical order lines:<br/>measure, decide or quarantine"]
@@ -63,7 +68,7 @@ On `main` at [`4cd0cfdc`](https://github.com/sinamoghtaderfar/mallbyte/commit/4c
 | B3: transitions are checked for payment, shipment and return | Orders and seller fulfilments have no transition table |
 | C4: analytics is split by report family | The demo tooling is still part of the application |
 | D1, D2: measure before scaling | The [performance audit](performance/STATUS.md) measured a local stack. A staging load test was never run |
-| CI gate | It runs on every pull request, but the branch rule does not require it ([details](ci-gate.md)) |
+| CI gate | Verified on 2 January 2027. Strictly [required](ci-gate.md) on main. The Pillow failure still blocks integration |
 
 ## Awaiting integration
 
@@ -90,7 +95,7 @@ Nothing here is on `main`. The [register](PR_INTEGRATION_REGISTER.md) has the ex
 
 | Item | State | Next step |
 | --- | --- | --- |
-| Pillow, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) | No fixed release on 1 January 2027. The maintainers name 13.1.0, due on 2 January | Verify the published files, then follow the [upgrade checklist](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/final-review.md#upgrade-checklist) after authorization |
+| Pillow, [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) | [Pillow 13.1.0](https://pypi.org/project/pillow/13.1.0/) released on 2 January 2027. The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) lists it as patched | Obtain separate approval for a pin and follow the [upgrade checklist](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/final-review.md#upgrade-checklist) on an isolated revision |
 | sqlparse | Fixed in [#37](https://github.com/sinamoghtaderfar/mallbyte/pull/37) | Integration step 2 |
 | minimatch, js-yaml and the older npm findings | Fixed in [#95](https://github.com/sinamoghtaderfar/mallbyte/pull/95), [#98](https://github.com/sinamoghtaderfar/mallbyte/pull/98) and [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40) | Integration step 2, [all three together](PR_INTEGRATION_REGISTER.md#amendment-to-step-2) |
 
@@ -101,7 +106,8 @@ Details: [dependency security](security/README.md#dependency-security).
 | Decision | What is prepared |
 | --- | --- |
 | Start of the Pillow upgrade and of every integration step | Order, conflicts and checks |
-| CI gate as a required check of the branch rule | [CI gate](ci-gate.md) |
+| Targeted changes #104–#108 | [Review](TARGETED_REMEDIATION.md#targeted-handoff-for-claude), nullable clients, legacy holds, receipt review coverage, Redis drain and host permissions |
+| Access to schema and Swagger | [Keep public, restrict at the edge or require an authenticated grant](security/README.md#schema-access-decision) |
 | GitHub environment `production` with reviewers | [Deployment](deployment.md#release-workflow) |
 | Switching on upload limits | [Activation plan](https://github.com/sinamoghtaderfar/mallbyte/blob/4562daddb17a60235ec8a08a05cbd69f5afe7891/docs/performance/p2/PLAN_UPLOAD_LIMITS.md) |
 | Switching on task log retention | [Runbook](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb83383e61c39940e284111ade819e55/backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md) |

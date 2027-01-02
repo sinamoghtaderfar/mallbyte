@@ -1,5 +1,7 @@
 # Testing
 
+**2 January 2027 update.** See the [regression matrix and validation methods](../TARGETED_REMEDIATION.md#validation) for seller figures, dropped checkout responses, receipt alerts, list parameters, report ties, spreadsheet cells, isolated Redis, audit claims and remote role restrictions.
+
 Verified on 1 January 2027 against `main` ([`4cd0cfdc`](https://github.com/sinamoghtaderfar/mallbyte/commit/4cd0cfdc0ad24e6bad92b383d18b398289ff1a13)), the [candidate](../PROJECT_STATUS.md#revisions) ([`f5994ce7`](https://github.com/sinamoghtaderfar/mallbyte/commit/f5994ce7fb83383e61c39940e284111ade819e55)) and the GitHub runs at the exact heads. This page says which tests exist, how to run them safely and which results count for which revision.
 
 **In short**
@@ -23,7 +25,7 @@ Each row is one revision and one place. Do not add rows together: they repeat th
 
 Older totals, such as 1,476 and 1,585 backend tests in the P2 work, belong to earlier combinations. They stay in the [reports](../performance/STATUS.md#records) where they were recorded.
 
-A passing suite does not make a draft ready for release. The gate is red on every draft because of the open [Pillow advisory](../security/README.md#dependency-security).
+A passing suite does not make a draft ready for release. The latest gate for every reviewed draft through #108 failed. The current pin still has an open [Pillow advisory](../security/README.md#dependency-security).
 
 ## Frameworks
 
@@ -100,7 +102,7 @@ Every pull request to `main` runs these workflows. The last job, **Mallbyte CI G
 | `staging-recovery-ci` | Staging compose, syntax of the backup scripts, refusal to restore into production | 10 min |
 | `loadtest-static-ci` | The smoke script has valid syntax and keeps its safety guard. With [#67](https://github.com/sinamoghtaderfar/mallbyte/pull/67) k6 itself also loads it. No load is sent | 8 min |
 
-GitHub does **not** yet require the gate: the rule for `main` asks for a pull request and resolved discussions, but names no required check. See the [gate description](../ci-gate.md#enable-branch-protection).
+The active rule on 2 January 2027 requires the [gate](../ci-gate.md#enable-branch-protection), a current branch and resolved discussions. Verify exact heads before integration.
 
 **Backend limit.** With the additional tests the backend job needs 14 to 20 minutes. It was cancelled at 20 minutes on [#89](https://github.com/sinamoghtaderfar/mallbyte/pull/89), [#92](https://github.com/sinamoghtaderfar/mallbyte/pull/92), [#94](https://github.com/sinamoghtaderfar/mallbyte/pull/94) and [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101) without a failing test. The owner approved 30 minutes, which is the only change in [#86](https://github.com/sinamoghtaderfar/mallbyte/pull/86). It removes no test and no check.
 
