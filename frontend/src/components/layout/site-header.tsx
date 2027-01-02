@@ -16,14 +16,15 @@ import { NotificationBell } from "@/features/notifications/components/notificati
 import { CmsNavLinks } from "@/features/content/components/cms-nav-links";
 import { getMyPermissions } from "@/features/rbac/api";
 import { getApiErrorMessage } from "@/lib/api/errors";
+import { useFrameVersion, useOpenOnPage } from "./use-frame-state";
 
 const commonLinks = [
   { href: "/", labelKey: "home" },
   { href: "/products", labelKey: "products" },
-  { href: "/orders", labelKey: "orders" },
-  { href: "/support", labelKey: "support" },
+  { href: "/orders", prefetch: false, labelKey: "orders" },
+  { href: "/support", prefetch: false, labelKey: "support" },
   { href: "/faq", labelKey: "faq" },
-  { href: "/profile", labelKey: "profile" },
+  { href: "/profile", prefetch: false, labelKey: "profile" },
 ] as const;
 const workspaceIcons: Record<string, typeof Store> = {
   "/seller/dashboard": Store, "/admin": ShieldCheck, "/admin/financial": LineChart, "/admin/content": PenSquare,
@@ -58,7 +59,8 @@ export function SiteHeader() {
   const authenticated = useAuthStore((s) => s.isAuthenticated);
   const bootstrapped = useAuthStore((s) => s.isBootstrapped);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useOpenOnPage();
+  const frameVersion = useFrameVersion();
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState("");
   const [access, setAccess] = useState<Access | null>(null);
@@ -79,7 +81,7 @@ export function SiteHeader() {
       })
       .catch(() => { if (active) setAccess({ userId: current, finance: false, cms: false }); });
     return () => { active = false; };
-  }, [authenticated, bootstrapped, userId]);
+  }, [authenticated, bootstrapped, frameVersion, userId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -90,7 +92,7 @@ export function SiteHeader() {
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [mobileOpen]);
+  }, [mobileOpen, setMobileOpen]);
 
   const workspaceLinks = [
     ...(authenticated && isSellerUser(user) ? [{ href: "/seller/dashboard", label: t("workspaceLinks.seller") }] : []),
@@ -116,6 +118,7 @@ export function SiteHeader() {
     }
   }
   const firstName = user?.full_name?.trim().split(/\s+/)[0];
+  const signIn = <><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></>;
   return <header className="sticky top-0 z-50 border-b border-line bg-background/90 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/80">
     <div className="mx-auto grid w-full max-w-[88rem] grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 px-4 pb-3 pt-3 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-5 lg:px-8 lg:pb-2 xl:gap-x-10">
       <Brand />
@@ -127,22 +130,25 @@ export function SiteHeader() {
       </form>
       <div className="order-2 flex items-center justify-end gap-0.5 lg:order-3">
         <HeaderPreferences label={t("header.preferences")} className="me-2 hidden sm:inline-flex" />
-        <Link href="/wishlist" aria-label={t("header.wishlist")} className={buttonStyles({ variant: "quiet", size: "icon", className: "hidden rounded-full md:inline-flex" })}><Heart size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
+        <Link prefetch={false} href="/wishlist" aria-label={t("header.wishlist")} className={buttonStyles({ variant: "quiet", size: "icon", className: "hidden rounded-full md:inline-flex" })}><Heart size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
         {authenticated ? <NotificationBell /> : null}
         <CartLink />
         {authenticated && user ? <>
-          <Link href="/profile" className={buttonStyles({ variant: "quiet", className: "hidden rounded-full ps-1.5 sm:inline-flex" })}>
-            <span className="flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold uppercase text-slate-800" aria-hidden="true">{(firstName ?? user.email).slice(0, 1)}</span>
+          <Link prefetch={false} href="/profile" className={buttonStyles({ variant: "quiet", className: "hidden rounded-full ps-1.5 sm:inline-flex" })}>
+            {/* The negative margin keeps this link, and with it the whole header, as high as for a guest. */}
+            <span className="-my-1.5 flex size-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold uppercase text-slate-800" aria-hidden="true">{(firstName ?? user.email).slice(0, 1)}</span>
             <span className="max-w-28 truncate">{t("header.account")}</span>
           </Link>
           <Button variant="quiet" size="icon" onClick={() => void handleLogout()} loading={loggingOut} className="hidden rounded-full lg:inline-flex" aria-label={loggingOut ? t("header.signingOut") : t("header.signOut")}>{!loggingOut && <LogOut size={18} strokeWidth={1.8} aria-hidden="true" />}</Button>
-        </> : <Link href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}><UserRound size={17} aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("header.signIn")}</span></Link>}
-        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen((v) => !v)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
+        </> : bootstrapped ? <Link prefetch={false} href="/auth" className={buttonStyles({ variant: "primary", size: "small", className: "ms-1 rounded-full px-4" })}>{signIn}</Link>
+          // Nothing is known about the visitor yet: only keep the place, so the controls beside it stay where they are.
+          : <span aria-hidden="true" className={buttonStyles({ variant: "primary", size: "small", className: "invisible ms-1 rounded-full px-4" })}>{signIn}</span>}
+        <Button ref={menuTrigger} variant="quiet" size="icon" aria-label={mobileOpen ? t("header.closeMenu") : t("header.openMenu")} aria-expanded={mobileOpen} aria-controls="mobile-site-nav" onClick={() => setMobileOpen(!mobileOpen)} className="rounded-full lg:hidden">{mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</Button>
       </div>
     </div>
     <div className="hidden lg:block">
       <nav aria-label={t("header.mainNavigation")} className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-1 gap-y-1 px-5 pb-1 lg:px-6">
-        {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
+        {commonLinks.map((item) => <Link prefetch={"prefetch" in item ? item.prefetch : undefined} key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={linkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
         <CmsNavLinks />
         {workspaceLinks.length > 0 && <span className="ms-auto flex flex-wrap items-center gap-1.5 py-1">
           {workspaceLinks.map((item) => { const Icon = workspaceIcons[item.href]; return <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className={workspaceClass(isActive(item.href))}>{Icon && <Icon size={14} aria-hidden="true" />}{item.label}</Link>; })}
@@ -157,9 +163,9 @@ export function SiteHeader() {
           <HeaderPreferences label={t("header.preferences")} className="inline-flex" />
         </div>
         <p className="mb-eyebrow px-3 pb-1">{t("header.shop")}</p>
-        {commonLinks.map((item) => <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
-        <Link href="/wishlist" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/wishlist"))}>{t("header.wishlist")}</Link>
-        <Link href="/addresses" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/addresses"))}>{t("header.addresses")}</Link>
+        {commonLinks.map((item) => <Link prefetch={"prefetch" in item ? item.prefetch : undefined} key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive(item.href))}>{t(`links.${item.labelKey}`)}</Link>)}
+        <Link prefetch={false} href="/wishlist" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/wishlist"))}>{t("header.wishlist")}</Link>
+        <Link prefetch={false} href="/addresses" onClick={() => setMobileOpen(false)} className={mobileLinkClass(isActive("/addresses"))}>{t("header.addresses")}</Link>
         <CmsNavLinks mobile onNavigate={() => setMobileOpen(false)} />
         {workspaceLinks.length > 0 && <>
           <p className="mb-eyebrow mt-4 px-3 pb-1">{t("header.workspaces")}</p>

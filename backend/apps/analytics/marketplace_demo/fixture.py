@@ -3,9 +3,11 @@ from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 import qrcode
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import CommandError
+from django.db import connection
 from django.db.models import F
 from django.utils.text import slugify
 
@@ -355,6 +357,7 @@ class Fixture:
                     s.placed,
                     order=order,
                     product=product,
+                    checkout_seller=seller,
                     warehouse=self.warehouses[p % len(self.warehouses)],
                     quantity=1,
                     unit_price=product.price,
@@ -568,7 +571,20 @@ class Fixture:
         )
         self.reviewed.add(item.product)
 
+    def refresh_statistics(self):
+        """Let PostgreSQL plan for the rows of this open transaction.
+
+        An autovacuum worker that passes by sees none of them and records the
+        tables as empty. The payout checks then take minutes. ANALYZE counts the
+        rows of its own transaction, and its lock keeps such a worker away until
+        the end.
+        """
+        tables = [connection.ops.quote_name(apps.get_model(label)._meta.db_table) for label in self.inv.rows]
+        with connection.cursor() as cursor:
+            cursor.execute(f"ANALYZE {', '.join(tables)}")
+
     def finish(self, orders):
+        self.refresh_statistics()
         # Historical stock movements are replayed without calling the live low-stock notification hook.
         rows = StockMovement.objects.bulk_create([m for m, _ in self.movements], batch_size=500)
         for movement, (_, at) in zip(rows, self.movements, strict=True):

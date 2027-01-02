@@ -227,13 +227,13 @@ export function AdminSellerDetail() {
             <div>
               <dt className="text-muted">{t("detail.balance")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {t("amount", { amount: format.amount(seller.balance) })}
+                {seller.balance == null ? t("unavailable") : t("amount", { amount: format.amount(seller.balance) })}
               </dd>
             </div>
             <div>
               <dt className="text-muted">{t("detail.totalSales")}</dt>
               <dd className="mt-1 font-medium text-foreground">
-                {t("amount", { amount: format.amount(seller.total_sales) })}
+                {seller.total_sales == null ? t("unavailable") : t("amount", { amount: format.amount(seller.total_sales) })}
               </dd>
             </div>
             <div>

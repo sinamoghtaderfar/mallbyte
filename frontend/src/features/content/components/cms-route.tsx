@@ -75,7 +75,7 @@ export function CmsRoute({ children }: { children: ReactNode }) {
 function GateLoading({ label }: { label: string }) {
   return <div className="grid gap-6" aria-busy="true">
     <p role="status" className="text-sm text-muted">{label}</p>
-    <Skeleton className="h-20 max-w-xl" />
-    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]"><Skeleton className="h-64" /><Skeleton className="h-96" /></div>
+    <Skeleton still className="h-20 max-w-xl" />
+    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]"><Skeleton still className="h-64" /><Skeleton still className="h-96" /></div>
   </div>;
 }

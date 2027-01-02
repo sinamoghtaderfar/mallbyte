@@ -13,11 +13,11 @@ sequenceDiagram
     FE->>LM: request with Authorization Bearer
     LM->>RL: language resolved
     RL->>TX: start timer
-    alt OTP request, password reset request or email verification request
+    alt OTP request, password reset request, email verification request or signed capture
         TX->>V: dispatch without request-wide transaction
-        Note over V,DB: email change rechecks Bearer under a user lock
-        V->>DB: commit short write before SMTP
-        V-->>TX: delivery result
+        Note over V,DB: email change rechecks Bearer under a user lock, a capture is trusted by its signature only
+        V->>DB: commit a short write before SMTP or before the capture is posted
+        V-->>TX: result
     else other Bearer API routes using JWT authentication
         TX->>DB: BEGIN
         TX->>AU: dispatch

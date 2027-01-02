@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState, type RefObject } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { controlStyles } from "@/components/ui/input";
@@ -25,6 +25,7 @@ type Props = {
   categoryLabel?: string | null;
   brandLabel?: string | null;
   required?: boolean;
+  panel?: RefObject<HTMLElement | null>;
   disabled?: boolean;
   onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
   loadOptions: (
@@ -63,12 +64,14 @@ export function ProductReferenceFields({
   categoryLabel,
   brandLabel,
   required,
+  panel,
   disabled,
   onChange,
   loadOptions,
 }: Props) {
   const t = useTranslations("products.referenceFields");
   const format = useFormat();
+  const started = useRef(false);
   const [query, setQuery] = useState({ categoryPage: 1, brandPage: 1 });
   const [data, setData] = useState<ReferenceData>({
     categories: emptyPage,
@@ -85,6 +88,8 @@ export function ProductReferenceFields({
     let current = true;
     const controller = new AbortController();
     async function load() {
+      if (!current) return;
+      started.current = true;
       setLoading(true);
       setError("");
       try {
@@ -96,12 +101,25 @@ export function ProductReferenceFields({
         if (current) setLoading(false);
       }
     }
-    void load();
+    // Mobile hides the catalog panel. Leave seller editing eager and preserve
+    // selections and reference pages when a customer closes the panel again.
+    let observer: ResizeObserver | undefined;
+    if (panel?.current && !started.current && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(([entry]) => {
+        if (!entry?.contentRect.width || started.current) return;
+        observer?.disconnect();
+        void load();
+      });
+      observer.observe(panel.current);
+    } else {
+      void load();
+    }
     return () => {
       current = false;
+      observer?.disconnect();
       controller.abort();
     };
-  }, [query, retry, loadOptions]);
+  }, [query, retry, loadOptions, panel]);
 
   const fields = [
     {

@@ -12,12 +12,13 @@
     "editStore": "Mağaza ayarlarını düzenle",
     "newProduct": "Yeni ürün",
     "stats": {
+      "unavailable": "Mevcut değil",
       "totalSales": "Toplam satış",
-      "totalSalesHint": "Tüm zamanlar, mağaza kaydına göre",
+      "totalSalesHint": "Para birimine göre ürün tutarları için Analizler bölümüne bakın",
       "orders": "Siparişler",
-      "ordersHint": "Ürünlerinizi içeren toplam sipariş",
+      "ordersHint": "İptaller dahil kayıtlı siparişler",
       "balance": "Bakiye",
-      "balanceHint": "Defter ayrıntıları için Finans bölümüne bakın",
+      "balanceHint": "Para birimine göre bakiyeler için Finans bölümüne bakın",
       "commission": "Komisyon",
       "commissionHint": "Platform komisyon oranı"
     },

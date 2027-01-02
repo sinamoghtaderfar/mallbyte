@@ -19,9 +19,9 @@ export type Seller = {
   business_email: string;
   website: string;
   commission_rate: string;
-  total_sales: string;
+  total_sales: string | null;
   total_orders: number;
-  balance: string;
+  balance: string | null;
   applied_at: string;
   created_at: string;
 };

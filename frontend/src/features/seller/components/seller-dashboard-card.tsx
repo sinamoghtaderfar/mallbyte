@@ -27,6 +27,18 @@ const actions = [
   { key: "finance", href: "/seller/finance", icon: Wallet },
 ] as const;
 
+/** The places of the loaded dashboard: store, figures and actions. */
+function DashboardPlaceholder({ label }: { label: string }) {
+  return (
+    <div role="status" className="space-y-8">
+      <span className="sr-only">{label}</span>
+      <Skeleton className="h-42 rounded-2xl sm:h-27" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-38 rounded-2xl sm:h-40" />)}</div>
+      <Skeleton className="h-96 rounded-2xl" />
+    </div>
+  );
+}
+
 export function SellerDashboardCard() {
   const t = useTranslations("seller.dashboard");
   const format = useFormat();
@@ -67,14 +79,7 @@ export function SellerDashboardCard() {
   }, []);
 
   if (isLoading) {
-    return (
-      <div role="status" className="space-y-6">
-        <span className="sr-only">{t("loading")}</span>
-        <Skeleton className="h-12 w-72" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div>
-        <Skeleton className="h-56 rounded-2xl" />
-      </div>
-    );
+    return <DashboardPlaceholder label={t("loading")} />;
   }
 
   if (error) {
@@ -156,9 +161,9 @@ export function SellerDashboardCard() {
       </header>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard tone="ink" label={t("stats.totalSales")} value={format.amount(seller.total_sales ?? 0)} icon={<CircleDollarSign size={16} />} hint={t("stats.totalSalesHint")} />
+        <StatCard tone="ink" label={t("stats.totalSales")} value={seller.total_sales == null ? t("stats.unavailable") : format.amount(seller.total_sales)} icon={<CircleDollarSign size={16} />} hint={t("stats.totalSalesHint")} />
         <StatCard label={t("stats.orders")} value={format.number(seller.total_orders)} icon={<ShoppingCart size={16} />} hint={t("stats.ordersHint")} />
-        <StatCard label={t("stats.balance")} value={format.amount(seller.balance ?? 0)} icon={<Wallet size={16} />} hint={t("stats.balanceHint")} />
+        <StatCard label={t("stats.balance")} value={seller.balance == null ? t("stats.unavailable") : format.amount(seller.balance)} icon={<Wallet size={16} />} hint={t("stats.balanceHint")} />
         <StatCard label={t("stats.commission")} value={format.percentPoints(seller.commission_rate ?? 0, 2)} icon={<Percent size={16} />} hint={t("stats.commissionHint")} />
       </div>
 

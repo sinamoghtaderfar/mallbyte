@@ -153,17 +153,20 @@
       "title": "Meistverkaufte Produkte",
       "description": "Sortiert nach Bruttowarenwert.",
       "line": "<code>{sku}</code> · {count, plural, one {# Einheit} other {# Einheiten}}",
-      "emptyTitle": "Keine Verkäufe in diesem Zeitraum",
-      "emptyDescription": "Wählen Sie einen längeren Zeitraum oder prüfen Sie, ob Ihre Produkte veröffentlicht sind."
+      "emptyTitle": "Keine zuordenbaren Verkäufe",
+      "emptyDescription": "Versuchen Sie einen anderen Zeitraum."
     },
-    "partialRefunds": "Dieses Backend meldet bestätigte Teilerstattungen nicht in den Warenanalysen für Verkäufer. Die Zahlen können unvollständig sein, bis die Verbesserungen der Finanz-API zusammengeführt und bereitgestellt sind.",
     "howToRead": {
       "title": "So lesen Sie diese Zahlen",
-      "body": "Verkäuferkennzahlen verwenden, sofern vorhanden, Eigentums-Snapshots aus dem Bestellvorgang und für ältere Bestellungen eine bisherige Ersatzlogik. Der Nettowarenwert berücksichtigt Rabatte im Bestellvorgang und bestätigte Warenerstattungen, ist aber KEIN Gewinn und keine Verkäuferauszahlung. Bestätigte Hauptbuchsalden und die Auszahlungsberechtigung finden Sie auf der Finanzseite."
+      "body": "Dieser Bericht enthält nur Positionen mit eindeutiger historischer Verkäuferzuordnung. Ältere Transaktionen können fehlen. Die Beträge beziehen sich auf Waren. Kontostände finden Sie in Ihrer Abrechnung."
     },
     "links": {
       "statement": "Kontoauszug anzeigen",
       "manageProducts": "Produkte verwalten"
-    }
+    },
+    "evidenceUnavailable": "Für diesen Zeitraum sind keine verlässlichen Erstattungsnachweise verfügbar. Nettoumsatz, Erstattungssumme und Diagrammexport bleiben ausgeblendet.",
+    "evidenceIncomplete": "Die Erstattungsnachweise sind unvollständig. Bis zum Abschluss der Prüfung sind Nettoumsatz, Erstattungssumme und Diagrammexport nicht verfügbar.",
+    "limited": "Nur zuordenbare Verkäufe werden angezeigt. Bei einigen Positionen fehlen Angaben zu Rabatten und Erstattungen. Nettoverkauf, Erstattungssumme und Diagrammexport sind nicht verfügbar.",
+    "unavailable": "Für diesen Zeitraum sind keine zuordenbaren Verkäufe oder Erstattungen verfügbar. Fehlende Daten bedeuten nicht, dass es keine Verkäufe gab."
   }
 }

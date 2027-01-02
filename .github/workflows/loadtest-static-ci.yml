@@ -32,3 +32,10 @@ jobs:
           grep -q 'ALLOW_EXTERNAL_LOAD' ops/loadtest/catalog-smoke.js
           grep -q 'catalog_failures' ops/loadtest/catalog-smoke.js
           grep -q 'http_req_duration' ops/loadtest/catalog-smoke.js
+      - name: Load the catalog smoke script in k6 without sending requests
+        run: |
+          docker run --rm -i --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --cpus 1 --memory 256m --pids-limit 64 \
+            -e K6_AUTO_EXTENSION_RESOLUTION=false \
+            grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276 \
+            inspect - < ops/loadtest/catalog-smoke.js

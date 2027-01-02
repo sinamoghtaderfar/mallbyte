@@ -4,9 +4,15 @@ Mallbyte is a marketplace with a customer storefront, seller workspaces and an o
 
 ## Project status
 
-Mallbyte is a personal computer science and software engineering laboratory, not a commercial marketplace. The features described in this README and the component guides are implemented; CI runs the backend, frontend, browser and full-stack integration suites. Payments use an intentional mock gateway; production settings disable mock capture and no real payment provider is integrated (a deferred commercial requirement, not a defect). Production images, a gateway and a manual deployment workflow exist, but no production deployment has been run. Open findings, accepted decisions and proposed improvements are tracked in the [findings register](docs/architecture/FINDINGS_REGISTER.md) and the [architecture roadmap](docs/architecture/ARCHITECTURE_ROADMAP.md).
+Mallbyte is a personal computer science and software engineering laboratory, not a commercial marketplace. The features described in this README and the component guides are implemented; CI runs the backend, frontend, browser and full-stack integration suites. Payments use an intentional mock gateway; production settings disable mock capture and no real payment provider is integrated (a deferred commercial requirement, not a defect). Production images, a gateway and a manual deployment workflow exist, but no production deployment has been run. Architecture findings and accepted decisions are tracked in the [findings register](docs/architecture/FINDINGS_REGISTER.md), remaining work in the [roadmap](docs/ROADMAP.md).
 
-Start with [the current architecture](docs/architecture/CURRENT.md), [ports and origins](docs/ports-and-environments.md) and [role onboarding](docs/privileged-role-onboarding.md). For operations, see [server bootstrap](docs/server-bootstrap.md), [release verification](docs/deployment.md) and [recovery drills](backend/docs/STAGING_AND_RECOVERY.md). The [documentation audit](DOCUMENTATION_AUDIT_REPORT.md) separates historical evidence from current checks.
+**More work is finished than `main` contains.** Reviewed changes to the backend, the frontend and the dependencies wait in draft pull requests. This page describes `main`. The [project status](docs/PROJECT_STATUS.md) says what is on `main`, what waits and what blocks a release. The [pull request register](docs/PR_INTEGRATION_REGISTER.md) holds the order of integration.
+
+The [documentation index](docs/README.md) lists every guide. Start with [the current architecture](docs/architecture/CURRENT.md), [ports and origins](docs/ports-and-environments.md) and [role onboarding](docs/privileged-role-onboarding.md). For operations, see [server bootstrap](docs/server-bootstrap.md), [release verification](docs/deployment.md) and [recovery drills](backend/docs/STAGING_AND_RECOVERY.md). The [documentation audit](DOCUMENTATION_AUDIT_REPORT.md) separates historical evidence from current checks.
+
+## Product and engineering guides
+
+Start with the [product requirements and open decisions](docs/product/PRD.md), [customer, seller and system journeys](docs/product/APP_FLOW.md) and [design brief](docs/product/DESIGN_BRIEF.md). Follow a [requirement to its code and tests](docs/engineering/TRACEABILITY.md). The [technical requirements](docs/architecture/TRD.md) map the architecture, [operational data dictionary](docs/architecture/DATA_DICTIONARY.md) and [next engineering assessment](docs/architecture/ARCHITECTURE_ROADMAP.md#next-assessment). These guides distinguish the reviewed main revision from pending proposals.
 
 ## Start locally
 
@@ -58,8 +64,10 @@ The development project publishes only two loopback ports. The frontend shares a
 | `backend/` | Django apps and migrations, settings, Python requirements, production gateway, staging/recovery manifests and operator runbooks |
 | `.github/workflows/` | Ten migrated component workflows, full-stack CI, the pull-request CI gate and manual production delivery |
 | `compose.yaml`, `.env.example`, `scripts/` | Local project definition, environment template, credential generator and server/maintenance scripts |
-| `docs/` | Linux verification, deployment contract, migration report, [architecture documentation](docs/architecture/README.md), i18n guides and operational runbooks |
-| `CLAUDE.md`, `.claude/skills/` | Engineering rules and domain guidance for AI-assisted changes |
+| [docs/](docs/README.md) | Index of all documents, project status, requirements, [architecture](docs/architecture/README.md), security, finance, performance, testing, operations, i18n guides, runbooks and dated records |
+| [business-intelligence/](business-intelligence/) | Specifications for future reporting and Power BI work, without an implementation. The live reports are in `backend/apps/analytics/` |
+| `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | Shared engineering contract for AI agents, and the entry files of Claude Code and GitHub Copilot |
+| `.agents/skills/`, `.claude/skills/`, `.github/skills/` | Task guidance for Codex, Claude Code and Copilot. The [skills guide](docs/engineering/CODEX_SKILLS_GUIDE.md) maps every capability |
 
 Each application owns its dependencies and image build context. Run service-specific commands in the directory indicated by its guide. [Frontend guide](frontend/README.md) · [Backend guide](backend/README.md)
 
@@ -71,10 +79,12 @@ Each application owns its dependencies and image build context. Run service-spec
 | `FRONTEND_PORT`, `API_PORT` | Default to `3000` and `8000`. Compose derives published ports, browser URLs and the allowed CORS origin from these values. Match SSH forwarding to any overrides. |
 | `NEXT_PUBLIC_API_BASE_URL` | Browser-reachable Django origin. Compose sets this to `http://localhost:<API_PORT>`. Production images embed their public HTTPS origin at build time. |
 | `INTERNAL_API_BASE_URL` | Runtime origin for server-rendered CMS reads. Local containers use `http://web:8000`. Outside Compose it falls back to the public origin. |
+| `UPLOAD_LIMITS_ENABLED` | `false`. When it is on, one account can upload 20 images a minute, 200 images, 30 support attachments and 6 product imports an hour, and a product can have 12 images. Five more settings change these numbers. [Upload limits](docs/media-optimization.md#upload-limits) |
 | Mail and authentication | Root Compose uses the 120-second default. The separate backend Docker example sets 300 seconds. Local OTP mail goes to the Django console backend. Follow `docker compose logs -f web` privately while signing in. The API enforces roles and privileged MFA and issues an HttpOnly refresh cookie under `/api/auth/`. |
 | Redis | Database 0 carries the broker, 1 the Django cache and 2 task results. Services use Compose DNS; database and cache access are available through `docker compose exec`. |
+| `OBSERVABILITY_TASK_LOG_RETENTION_ENABLED` | `false`. When it is on, the daily cleanup also deletes successful tasks from the task log after `OBSERVABILITY_TASK_LOG_RETENTION_DAYS` (30) and failed ones after `OBSERVABILITY_FAILED_TASK_LOG_RETENTION_DAYS` (90). [Runbook](backend/docs/observability/RUNBOOK_TASK_LOG_RETENTION.md) |
 
-Local root credentials and machine-specific QA outputs are ignored. Production requires independent secrets, HTTPS, secure cookies, explicit origins and external PostgreSQL/Redis. Public frontend build arguments are visible to browsers. [Deployment configuration and secret names](docs/deployment.md)
+Local root credentials and machine-specific QA outputs are ignored. Production requires independent secrets, HTTPS, secure cookies, explicit origins and external PostgreSQL/Redis. Public frontend build arguments are visible to browsers. [Deployment configuration and secret names](docs/deployment.md) · [All environment variables](docs/operations/ENVIRONMENT.md) · [Security overview](docs/security/README.md)
 
 ## Development
 
@@ -105,7 +115,7 @@ docker compose exec -T web ruff check apps/content apps/observability config
 docker compose run --rm --no-deps frontend sh -ec 'npm run test:run && npm run lint && npm run build && npm run typecheck'
 ```
 
-Run the full Django suite in the isolated QA project below. Tests can clear the configured Redis cache and publish tasks. Isolate the database, Redis cache, broker and result backend from development and live workers. The guide also covers both production image builds, a real database-backed SSR check, task dispatch, gateway validation and browser tests. The migration report records the checks actually run on Windows and the outstanding release gates. [Linux commands](docs/linux-verification.md) · [Migration and readiness report](docs/migration-report.md)
+Run the full Django suite in the isolated QA project below. Tests can clear the configured Redis cache and publish tasks. Isolate the database, Redis cache, broker and result backend from development and live workers. The guide also covers both production image builds, a real database-backed SSR check, task dispatch, gateway validation and browser tests. The migration report records the checks actually run on Windows and the outstanding release gates. [Linux commands](docs/linux-verification.md) · [Testing guide](docs/testing/README.md) · [Migration and readiness report](docs/migration-report.md)
 
 ## Git history and releases
 

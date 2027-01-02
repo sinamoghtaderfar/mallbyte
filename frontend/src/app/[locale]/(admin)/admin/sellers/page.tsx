@@ -5,5 +5,5 @@ import { AdminSellersList } from "@/features/admin-sellers/components/admin-sell
 
 export default function AdminSellersPage() {
   const t = useTranslations("navigation.workspace.links");
-  return <><Link className="mb-4 inline-block underline" href="/admin/sellers/offboarding">{t("sellerOffboarding")}</Link><AdminSellersList /></>;
+  return <><nav aria-label={t("sellerOffboarding")}><Link className="mb-4 inline-block underline" href="/admin/sellers/offboarding">{t("sellerOffboarding")}</Link></nav><AdminSellersList /></>;
 }

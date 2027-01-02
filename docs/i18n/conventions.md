@@ -39,7 +39,15 @@ These rules apply to every component under `frontend/src`. The architecture, rou
 
 ## Message bundles per route
 
-Storefront, account and sign-in routes receive only the public namespaces (`common`, `navigation`, `errors`, `validation`, `authentication`, `storefront`, `products`, `reviews`, `cart`, `checkout`, `orders`, `payments`, `shipping`, `returns`, `account`, `notifications`, `support`, `sellerOnboarding`, `rbac`). Routes in the `(admin)`, `(seller)` and `(operations)` groups receive every namespace. A component that renders on a storefront or account route must use public namespaces only; `src/i18n/__tests__/route-namespaces.test.ts` fails otherwise.
+Each area receives one bundle. The lists live in [`src/i18n/namespaces.ts`](../../frontend/src/i18n/namespaces.ts).
+
+| Area | Bundle | Namespaces |
+| --- | --- | --- |
+| Home, products, content pages, FAQ, sign-in, email verification | `public` | `common`, `navigation`, `errors`, `validation`, `authentication`, `storefront`, `products`, `reviews`, `cart`, `rbac`, `account`, `notifications` |
+| `(customer)` | `customer` | The public ones and `checkout`, `orders`, `payments`, `shipping`, `returns`, `support`, `sellerOnboarding` |
+| `(admin)`, `(seller)`, `(operations)` | `workspace` | All |
+
+A component may use only namespaces that every area rendering it receives; `src/i18n/__tests__/route-namespaces.test.ts` fails otherwise. The customer bundle comes from [#91](https://github.com/sinamoghtaderfar/mallbyte/pull/91), which is not merged. On `main` the public bundle also holds the seven customer namespaces and account routes receive that bundle.
 
 ## Checks
 

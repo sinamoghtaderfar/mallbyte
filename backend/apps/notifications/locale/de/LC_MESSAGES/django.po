@@ -22,6 +22,10 @@ msgstr "Es dürfen höchstens 1000 IDs (ids) übermittelt werden."
 msgid "Channels must be strings."
 msgstr "Kanäle müssen Zeichenketten sein."
 
+#: apps/notifications/templates.py
+msgid "Check the signed capture receipts in the payment event history."
+msgstr "Prüfen Sie die signierten Zahlungsbestätigungen im Ereignisverlauf der Zahlungen."
+
 #: apps/notifications/views.py
 msgid "Creating notifications directly is not allowed."
 msgstr "Benachrichtigungen können nicht direkt erstellt werden."
@@ -76,6 +80,10 @@ msgstr "Zahlung abgebrochen"
 #: apps/notifications/templates.py
 msgid "Payment failed"
 msgstr "Zahlung fehlgeschlagen"
+
+#: apps/notifications/templates.py
+msgid "Payment review required"
+msgstr "Zahlungsprüfung erforderlich"
 
 #: apps/notifications/templates.py
 msgid "Payment successful"

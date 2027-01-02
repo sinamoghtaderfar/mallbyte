@@ -76,7 +76,7 @@ def get_revenue_by_category_breakdown(start_at, end_at, limit=10):
             quantity_sold=Sum("quantity"),
             orders_count=Count("order", distinct=True),
         )
-        .order_by("-revenue")[:limit]
+        .order_by("-revenue", "product__category_id")[:limit]
     )
 
     return [
@@ -115,7 +115,7 @@ def get_top_selling_products_breakdown(start_at, end_at, limit=10):
             revenue=Sum("total_price"),
             orders_count=Count("order", distinct=True),
         )
-        .order_by("-quantity_sold", "-revenue")[:limit]
+        .order_by("-quantity_sold", "-revenue", "product_id")[:limit]
     )
 
     return [

@@ -4,12 +4,13 @@ import hashlib
 from datetime import timedelta
 
 from django.conf import settings
-from django.db.models import Max, OuterRef, Q, Subquery
+from django.db.models import Exists, Max, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.inventory.models import Stock
 from apps.orders.models import Order, OrderItem, SellerOrderFulfillment, SellerOrderFulfillmentHistory
+from apps.orders.ownership import seller_items
 from apps.products.models import Product
 from apps.returns.models import ReturnRequest
 from apps.settlements.models import ItemAllocation, SellerLedgerEntry
@@ -19,26 +20,29 @@ from apps.support.models import SupportTicket
 
 
 def assess(seller):
+    from apps.payments.models import Payment
+
     uid = seller.user_id
-    items = OrderItem.objects.filter(
-        Q(financial_allocation__seller_id=uid) | Q(financial_allocation=None, product__seller_id=uid)
-    )
-    orders = Order.objects.filter(pk__in=items.values("order_id"))
+    items = seller_items(uid)
+    # Conditions on other tables use these ids directly. Through the orders,
+    # PostgreSQL compared every order of the platform with every line of the seller.
+    order_ids = items.values("order_id")
+    orders = Order.objects.filter(pk__in=order_ids)
     fulfillments = SellerOrderFulfillment.objects.filter(seller_id=uid)
     legacy = orders.exclude(pk__in=fulfillments.values("order_id"))
     closed = ["delivered", "refunded", "cancelled"]
     shipments = Shipment.objects.filter(
         Q(seller_fulfillment__seller_id=uid)
-        | Q(seller_fulfillment=None, order_id__in=orders.values("pk"))
+        | Q(seller_fulfillment=None, order_id__in=order_ids)
     )
     returns = ReturnRequest.objects.filter(
-        Q(items__order_item__in=items) | Q(items=None, order_id__in=orders.values("pk"))
+        Q(items__order_item__in=items) | Q(items=None, order_id__in=order_ids)
     ).distinct()
     tickets = SupportTicket.objects.filter(
         Q(customer_id=uid, category="account", order=None, product=None, return_request=None)
-        | Q(product__seller_id=uid)
+        | Q(product__seller_id=uid, order=None, return_request=None)
         | Q(return_request__in=returns)
-        | Q(product=None, return_request=None, order__in=orders)
+        | Q(return_request=None, order_id__in=order_ids)
     ).exclude(status__in=["resolved", "closed"])
     days = getattr(settings, "SELLER_OFFBOARDING_RETURN_HOLD_DAYS", None)
     delivered = orders.filter(
@@ -102,9 +106,9 @@ def assess(seller):
             )
         )
         .exclude(
-            pk__in=orders.filter(
-                payments__status__in=["success", "refunded"], payments__paid_at__isnull=False
-            ).values("pk")
+            Exists(Payment.objects.filter(
+                order_id=OuterRef("pk"), status__in=["success", "refunded"], paid_at__isnull=False
+            ))
         )
         .distinct()
         .count(),
@@ -123,40 +127,38 @@ def lock_final_evidence(seller):
     from apps.settlements.models import ConfirmedPayout, ConfirmedRefund
 
     uid = seller.user_id
-    items = OrderItem.objects.filter(
-        Q(financial_allocation__seller_id=uid) | Q(financial_allocation=None, product__seller_id=uid)
-    )
-    orders = Order.objects.filter(pk__in=items.values("order_id"))
+    items = seller_items(uid)
+    order_ids = items.values("order_id")
     returns = ReturnRequest.objects.filter(
-        Q(items__order_item__in=items) | Q(items=None, order__in=orders)
+        Q(items__order_item__in=items) | Q(items=None, order_id__in=order_ids)
     )
     tickets = SupportTicket.objects.filter(
         Q(customer_id=uid, category="account", order=None, product=None, return_request=None)
-        | Q(product__seller_id=uid)
+        | Q(product__seller_id=uid, order=None, return_request=None)
         | Q(return_request__in=returns)
-        | Q(order__in=orders, product=None, return_request=None)
+        | Q(order_id__in=order_ids, return_request=None)
     )
     for rows in (
         Product.objects.filter(seller_id=uid),
         Stock.objects.filter(product__seller_id=uid),
-        orders,
+        Order.objects.filter(pk__in=order_ids),
         OrderItem.objects.filter(pk__in=items.values("pk")),
         SellerOrderFulfillment.objects.filter(seller_id=uid),
         Shipment.objects.filter(
-            Q(seller_fulfillment__seller_id=uid) | Q(seller_fulfillment=None, order__in=orders)
+            Q(seller_fulfillment__seller_id=uid) | Q(seller_fulfillment=None, order_id__in=order_ids)
         ),
-        Payment.objects.filter(order__in=orders),
+        Payment.objects.filter(order_id__in=order_ids),
         ReturnRequest.objects.filter(pk__in=returns.values("pk")),
         SupportTicket.objects.filter(pk__in=tickets.values("pk")),
         ItemAllocation.objects.filter(seller_id=uid),
         SellerLedgerEntry.objects.filter(seller_id=uid),
         ConfirmedPayout.objects.filter(seller_id=uid),
-        ConfirmedRefund.objects.filter(payment__order__in=orders),
+        ConfirmedRefund.objects.filter(payment__order_id__in=order_ids),
     ):
-        for _ in (
+        # Fetch all keys at once. PostgreSQL plans a server-side cursor for its
+        # first rows, and the complete result then took four times as long.
+        list(
             rows.order_by("pk")
             .select_for_update(nowait=True, of=("self",))
             .values_list("pk", flat=True)
-            .iterator()
-        ):
-            pass
+        )

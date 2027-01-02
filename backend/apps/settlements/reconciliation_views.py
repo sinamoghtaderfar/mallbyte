@@ -10,6 +10,7 @@ from apps.analytics.permissions import (
     CanExportAnalytics,
     CanViewPlatformAnalytics,
 )
+from apps.common.report_deadlines import bounded_report
 from apps.settlements.reconciliation import (
     reconciliation_report,
     seller_balance_rows,
@@ -54,6 +55,7 @@ class ReconciliationView(APIView):
         CanViewPlatformAnalytics,
     ]
 
+    @bounded_report()
     def get(self, request):
         query = ReportQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
@@ -70,7 +72,10 @@ class BalanceView(APIView):
         IsAuthenticated,
         CanViewPlatformAnalytics,
     ]
+    # One short page that the finance page loads beside the reconciliation.
+    reserve_report_slot = False
 
+    @bounded_report()
     def get(self, request):
         query = BalanceQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
@@ -128,6 +133,7 @@ class ReconciliationExportView(APIView):
         CanExportAnalytics,
     ]
 
+    @bounded_report(export=True)
     def get(self, request):
         query = ReportQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
@@ -186,6 +192,7 @@ class BalanceExportView(APIView):
         CanExportAnalytics,
     ]
 
+    @bounded_report(export=True)
     def get(self, request):
         query = BalanceQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
