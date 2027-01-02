@@ -2,6 +2,16 @@
 
 > **15 December 2026.** This is the original branch repair record. Generate the current contract from `backend/` with `python manage.py spectacular --validate --fail-on-warn`. See [request and response rules](../../docs/architecture/API_ARCHITECTURE.md) and [email verification](../../docs/architecture/CURRENT.md#links-and-verification). The schema alone does not establish authorization or transaction behavior.
 
+## Image uploads
+
+Authenticated profile updates at `PATCH /api/auth/profile/` accept `avatar` for the current account. Catalog, seller and CMS image fields keep their existing routes and permissions. New public images must be static JPEG, PNG or WebP with a matching extension and media type. JPEG files must be Huffman-coded with at most 64 scans and 512 segments, which covers ordinary baseline and progressive files. An invalid image returns 400 against its field. Stored colours are sRGB. Returned URLs can change on each upload. See [limits and normalization](../../docs/media-optimization.md#admission-of-new-uploads).
+
+For `POST /api/support/tickets/{id}/attachments/` and `POST /api/returns/requests/{id}/attachments/`, submit multipart `file`. JPEG and PNG evidence uses the same size, dimension, single-frame and JPEG structure limits, and its original bytes are kept. PDF and plain UTF-8 text remain available. A successful upload returns 201 with an authorized download link. An invalid file returns 400 against the field. No public media URL is issued. Missing credentials and unrelated records retain the endpoint's existing denials.
+
+With the [upload limits](../../docs/media-optimization.md#upload-limits) on, every route that takes files can also return 429, with a translated `detail` and `Retry-After` in seconds. A request with more files than a limit allows returns 400 with `detail`. An image for a product that is full returns 400 with `images`. The text names the minutes. `CORS_EXPOSE_HEADERS` lists `Retry-After` since [#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46), so a browser on another origin can read it as well. (Corrected on 1 January 2027: [#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65) was written without [#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46) and said the opposite.) Return evidence has its own limit and returns 429 with the text of the framework.
+
+## Original schema repair
+
 The initial schema command on the quality branch reported 514 warnings (210
 unique) and 192 serializer-inference errors (45 unique). The custom JWT
 authenticator was undocumented; APIViews lost response schemas, computed arrays
@@ -53,3 +63,25 @@ generation warnings or errors.
 When merging additional API endpoints or role-dependent response fields,
 run schema validation on that complete tree and add their explicit metadata;
 zero generator warnings alone do not prove every conditional response branch.
+
+## Historical seller access
+
+See [ownership rules and API compatibility](HISTORICAL_SELLER_OWNERSHIP.md#endpoint-and-service-boundaries). Account and order item references on public reviews, and seller IDs on buyer order items, can be null. Seller order detail returns an empty global history and a blank order note. Finance schemas include seller coverage, generic HTTP 409 for unavailable ledger views, and the platform-only ownership finding. Personal exit summaries omit reviewer diagnostics.
+
+The public `ProductReview.approved_by_display` string is read-only and nullable. The three v2 seller analytics responses include [refund_evidence](HISTORICAL_SELLER_OWNERSHIP.md#seller-merchandise-evidence) in `accounting_notes`. Check it alongside `financial_coverage` before displaying refund or net totals. Treat an absent status as unavailable during rolling upgrades. A generic 409 also covers inconsistent financial postings and missing debits for statements, statement exports and eligibility.
+
+An allocated seller report can have incomplete or unavailable refund evidence. A confirmation with a missing breakdown can change the evidence status even when every verified refund subtotal is zero. Only validated evidence with allocated coverage supports complete financial display. The v2 response shape and status values remain unchanged.
+
+On the [signed capture endpoint](HISTORICAL_SELLER_OWNERSHIP.md#pending-orders-and-capture-exceptions), HTTP 409 or 503 can accompany durable external evidence. Check the original processor transaction and reconciliation state before any retry. Payment event data remains restricted to authorized payment reviewers.
+
+### Candidate amendment, 2 January 2027
+
+Only the paginated GET lists accept these #52 additions. Each flag is an optional integer, off by default. Only the literal query value 1 enables it. The optional order ID is a positive signed 64-bit integer. Omission leaves the authorized scope unchanged.
+
+| Path under /api/ | Parameters |
+| --- | --- |
+| inventory/stocks/ | available filters by positive unreserved quantity. summary includes unfiltered scoped totals |
+| shipping/shipments/ | order, exact status from Shipment.StatusChoices, summary before filtering, tracking with order for current-page detail |
+| returns/requests/ | order, with availability only for the purchasing account |
+
+See [list behavior](STAFF_LIST_PAGINATION.md). Response shapes, authorization and pagination are unchanged.

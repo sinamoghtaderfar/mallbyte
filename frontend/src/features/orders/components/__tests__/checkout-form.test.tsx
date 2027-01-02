@@ -341,7 +341,19 @@ describe("CheckoutForm", () => {
     expect(
       await screen.findByText("Enter a discount code first."),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/discount code/i)).toHaveAccessibleDescription("Enter a discount code first.");
+    expect(screen.getByLabelText(/discount code/i)).toHaveAttribute("aria-invalid", "true");
     expect(mockedValidateDiscountCode).not.toHaveBeenCalled();
+  });
+
+  it("moves focus to the order error and keeps the address for another attempt", async () => {
+    mockedCheckout.mockRejectedValueOnce(new Error("Order could not be placed"));
+    await renderLoadedCheckout();
+    const name = screen.getByLabelText(/^receiver name$/i);
+    const previous = (name as HTMLInputElement).value;
+    await userEvent.click(screen.getByRole("button", { name: /place order/i }));
+    expect(await screen.findByText("Order could not be placed")).toHaveFocus();
+    expect(name).toHaveValue(previous);
   });
 
   it("shows discount validation errors", async () => {

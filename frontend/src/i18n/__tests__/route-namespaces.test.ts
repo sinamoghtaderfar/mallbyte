@@ -26,6 +26,7 @@ function walk(directory: string): string[] {
 
 function bundleFor(file: string): MessageBundle {
   const segments = path.relative(APP, file).split(path.sep);
+  if (segments.includes("(customer)")) return "customer";
   return segments.some((segment) => WORKSPACE_GROUPS.includes(segment)) ? "workspace" : "public";
 }
 

@@ -63,6 +63,17 @@ function mapAddressToCheckoutForm(
   };
 }
 
+/** The places of the loaded checkout: heading, address and summary. */
+function CheckoutPlaceholder({ label }: { label: string }) {
+  return (
+    <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <span className="sr-only">{label}</span>
+      <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
+      <Skeleton className="h-80 rounded-2xl" />
+    </div>
+  );
+}
+
 export function CheckoutForm() {
   const t = useTranslations("checkout");
   const format = useFormat();
@@ -93,6 +104,10 @@ export function CheckoutForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isValidatingDiscount, setIsValidatingDiscount] = useState(false);
   const [error, setError] = useState("");
+  const orderError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) orderError.current?.focus();
+  }, [error]);
   const [discountError, setDiscountError] = useState("");
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [addressesError, setAddressesError] = useState("");
@@ -322,13 +337,7 @@ export function CheckoutForm() {
   }
 
   if (isLoading) {
-    return (
-      <div role="status" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <span className="sr-only">{t("loading")}</span>
-        <div className="space-y-4"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
-        <Skeleton className="h-80 rounded-2xl" />
-      </div>
-    );
+    return <CheckoutPlaceholder label={t("loading")} />;
   }
 
   if (error && !cart) {
@@ -385,7 +394,7 @@ export function CheckoutForm() {
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
         <div className="min-w-0 space-y-6">
           {error ? (
-            <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+            <div role="alert" ref={orderError} tabIndex={-1} className="scroll-mt-40 rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
               {error}
             </div>
           ) : null}
@@ -431,7 +440,7 @@ export function CheckoutForm() {
               </label>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <nav
+                {(addressPages > 1 || addressPage > 1 || addressPagination.next) && <nav
                   aria-label={t("address.pagesLabel")}
                   className="flex items-center gap-2 text-xs text-muted"
                 >
@@ -460,7 +469,7 @@ export function CheckoutForm() {
                   >
                     <ChevronRight size={14} aria-hidden="true" /><span className="sr-only">{t("address.next")}</span>
                   </button>
-                </nav>
+                </nav>}
                 <Link
                   href="/addresses"
                   className="text-sm font-medium text-slate-900 underline underline-offset-4"
@@ -598,33 +607,34 @@ export function CheckoutForm() {
           <section className={section} aria-labelledby="checkout-discount-heading">
             <div className="flex items-center gap-3">{step(2)}<h2 id="checkout-discount-heading" className="text-base font-semibold text-slate-950">{t("discount.title")}</h2></div>
             <div className="mt-5">
-              <label className="block">
-                <span className={`${label} flex items-center gap-1.5`}>
-                  <Tag size={15} aria-hidden="true" />{t("discount.code")}
-                </span>
-                <div className="mt-1.5 flex gap-2">
-                  <input
-                    name="discount_code"
-                    disabled={isSubmitting}
-                    value={form.discount_code}
-                    onChange={handleChange}
-                    data-ltr
-                    placeholder="SAVE10"
-                    className="w-full uppercase mb-control"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleValidateDiscount()}
-                    disabled={isValidatingDiscount || isSubmitting}
-                    className="mb-btn mb-btn-secondary shrink-0"
-                  >
-                    {isValidatingDiscount ? t("discount.checking") : t("discount.apply")}
-                  </button>
-                </div>
+              <label htmlFor="checkout-code" className={`${label} flex items-center gap-1.5`}>
+                <Tag size={15} aria-hidden="true" />{t("discount.code")}
               </label>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                <input
+                  id="checkout-code"
+                  aria-invalid={Boolean(discountError) || undefined}
+                  aria-describedby={discountError ? "checkout-code-error" : undefined}
+                  name="discount_code"
+                  disabled={isSubmitting}
+                  value={form.discount_code}
+                  onChange={handleChange}
+                  data-ltr
+                  placeholder="SAVE10"
+                  className="flex-[1_1_9rem] uppercase mb-control"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleValidateDiscount()}
+                  disabled={isValidatingDiscount || isSubmitting}
+                  className="mb-btn mb-btn-secondary shrink-0"
+                >
+                  {isValidatingDiscount ? t("discount.checking") : t("discount.apply")}
+                </button>
+              </div>
 
               {discountError ? (
-                <p className="mt-2 text-sm text-danger">{discountError}</p>
+                <p role="alert" id="checkout-code-error" className="mt-2 text-sm text-danger">{discountError}</p>
               ) : null}
 
               {discountResult ? (

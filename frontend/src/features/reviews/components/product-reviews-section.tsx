@@ -480,7 +480,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                         <Rating value={review.rating} />
                         <span className="sr-only">{t("review.ratingBy", { rating: format.number(review.rating), name: author })}</span>
                       </div>
-                      <h3 dir="auto" className="mt-2 text-base font-semibold text-slate-950">
+                      <h3 id={`review-${review.id}`} dir="auto" className="mt-2 [overflow-wrap:anywhere] text-base font-semibold text-slate-950">
                         {review.title}
                       </h3>
                       <p dir="auto" className="mt-1.5 max-w-prose text-[0.9375rem] leading-7 text-slate-600">
@@ -498,6 +498,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                         <button
                           type="button"
                           onClick={() => void handleVote(review.id, "helpful")}
+                          aria-describedby={`review-${review.id}`}
                           disabled={votingReviewId === review.id}
                           className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
                         >
@@ -509,6 +510,7 @@ function ProductReviews({ productId }: ProductReviewsSectionProps) {
                           onClick={() =>
                             void handleVote(review.id, "not_helpful")
                           }
+                          aria-describedby={`review-${review.id}`}
                           disabled={votingReviewId === review.id}
                           className="mb-btn mb-btn-secondary mb-btn-sm rounded-full"
                         >

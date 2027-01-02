@@ -65,6 +65,11 @@ msgid "Payment is already cancelled."
 msgstr "این پرداخت قبلاً لغو شده است."
 
 #: apps/payments/models.py
+#: apps/payments/serializers.py
+msgid "Payment requires reconciliation."
+msgstr "پرداخت نیاز به مغایرت‌گیری دارد."
+
+#: apps/payments/models.py
 msgid "Pending"
 msgstr "در انتظار"
 

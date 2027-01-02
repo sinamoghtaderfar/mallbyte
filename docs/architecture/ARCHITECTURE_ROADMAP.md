@@ -2,6 +2,49 @@
 
 > **Status: proposed.** Sequenced work packages for [ARCHITECTURE_TO_BE.md](ARCHITECTURE_TO_BE.md). Complexity uses the scale in [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md): S up to 2 days, M 3 to 10 days, L more than 10 days (estimates for one engineer familiar with the code). Each package ships as its own reviewed change with tests and documentation.
 
+## Next assessment
+
+**Carried out.** The audit of 25 December 2026 ([#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43)) measured most of these questions, and the drafts [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) to [#101](https://github.com/sinamoghtaderfar/mallbyte/pull/101) implement corrections. The table below keeps its text of 24 December 2026. This is where each item stands on 1 January 2027:
+
+| Item | Result |
+| --- | --- |
+| Financial report snapshots | **Open.** Waits for [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36): [mandatory before Power BI](../ROADMAP.md#mandatory-before-power-bi) |
+| PostgreSQL access paths | Measured and corrected: [PERF-04](../performance/STATUS.md#perf-04), [PERF-05](../performance/STATUS.md#perf-05), [PERF-16](../performance/STATUS.md#perf-16) |
+| Request-wide locks | Kept. Checkout and money operations hold seller accounts shared: [PERF-11](../performance/STATUS.md#perf-11) |
+| Dependency exceptions | Unchanged: 20 known exceptions |
+| Local worker topology | Measured. One queue is kept until PERF-02 and PERF-03 are done: [PERF-13](../performance/STATUS.md#perf-13) |
+| Request instrumentation | Measured. Cleanup of the task log is built and off: [PERF-17](../performance/STATUS.md#perf-17). Request logging is unchanged |
+| Public raster processing | [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38), awaiting merge: [file uploads](../security/FILE_UPLOADS.md) |
+| Throttle configuration | Session renewal has its own limits ([#46](https://github.com/sinamoghtaderfar/mallbyte/pull/46)). Upload limits are built and off ([#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65), [#71](https://github.com/sinamoghtaderfar/mallbyte/pull/71)) |
+| Product image writes | At most 12 pictures per product, off together with the upload limits ([#65](https://github.com/sinamoghtaderfar/mallbyte/pull/65)) |
+| Checkout caller | **Open and optional.** The browser still sends no replay key |
+| Provider port | **Deferred** on purpose (ARCH-001) |
+| Capture bridge | [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) stores every receipt and marks what needs a review. The review itself is manual |
+| Smoke profile | Local load and endurance measured once. Nothing was measured on a staging system |
+| Recovery procedure | Backup and restore timed once on synthetic data. Recovery objectives are **undecided** |
+
+
+**PLANNED** for a measured Performance and Architecture Audit, based on [main at 4cd0cfdc](TRD.md). These are questions and validation proposals. A risk does not establish an incident. The delivery history below retains the original package IDs, estimates and scope. Use [the current controls](TRD.md#trd-perf-001) when interpreting older observations.
+
+Use synthetic data and isolated services. Record revision, configuration, workload distribution, correctness checks and uncertainty before comparing results. The approval column identifies the decision that requires the owner. An assessment authorizes no release, external traffic or change to shared systems.
+
+| Item and source evidence | Current status and risk | Dependency and proposed validation | Owner approval |
+| --- | --- | --- | --- |
+| [Financial report snapshots](../../backend/apps/analytics/financial_reporting.py) use several reads | PLANNED · READ COMMITTED permits different cuts during concurrent posting | **Only after [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) merges.** Rebaseline attribution, then interleave controlled postings with reports and compare currency totals, counts and diagnostics against one consistent cut. | Yes for isolation or reporting contract changes |
+| [PostgreSQL access paths](DATABASE_ARCHITECTURE.md) include conditional search indexes | PLANNED · selectivity and write costs vary with data | Populate representative catalogs and order histories. Inspect actual indexes, plans, buffers and write cost before proposing changes. | Yes for schema or extension changes |
+| [Request-wide locks](adr/0003-request-scoped-transaction.md) still serialize same-user writes | PLANNED · long transactions may delay other actions | Compare same and different users, reads and writes. Measure connection occupancy, lock waits and revocation ordering. | Yes for changing the security boundary |
+| [Dependency exceptions](../../backend/config/tests/test_module_dependencies.py) include cross-layer imports | PLANNED · cycles complicate isolated changes | Refresh the import graph including local imports. Trace an affected workflow and validate any proposed split against boundary tests. | Yes for ownership changes |
+| [Local worker topology](../../compose.yaml) shares worker capacity | PLANNED · reports and media may delay expiry or security mail | Verify effective routing first. Mix task types on isolated queues and measure wait, retries and age of the oldest job. | Yes for queue topology and resource allocation |
+| [Request instrumentation](../../backend/apps/observability/middleware.py) generates operational records | PLANNED · storage writes may dominate short requests | Measure rows, bytes and latency by path on a disposable workload. Separate essential evidence from optional telemetry. | Yes for sampling or retention changes |
+| [Public raster processing](../../backend/apps/mediaopt/policy.py) bounds size and dimensions | PENDING PR [#38](https://github.com/sinamoghtaderfar/mallbyte/pull/38) · PNG decoding and re-encoding may remain costly | Pin the candidate revision. Use bounded synthetic examples and measure time and peak memory per pass for public and private paths separately. | Yes for format restrictions and resource budgets |
+| [Throttle configuration](../../backend/config/settings/base.py) contains targeted limits | UNDECIDED · effective protection across upload routes needs confirmation | Map application and ingress controls by actor. Test small controlled bursts, proxy attribution and client recovery. | Yes for quotas or rate changes |
+| [Product image writes](../../backend/apps/products/serializers.py) include a list and a separate resource | UNDECIDED · per-file checks alone cannot bound the collection | Agree a gallery policy first. Compare nested and individual uploads, replacement and concurrent additions. | Yes for count limits and handling existing galleries |
+| [Checkout caller](../../frontend/src/features/orders/api.ts) omits the optional replay key | PLANNED · an ambiguous response is harder to recover | Define the lifetime of one intent. Exercise a lost response, repeat click, changed address and fresh basket against the keyed API. | Yes for retry semantics |
+| [Provider port](adr/0103-payment-gateway-port.md) remains proposed | UNDECIDED · mock and signed evidence alone cannot collect funds | Select provider and commercial controls first. Require sandbox proof of authentication, reconciliation, duplicate handling and reversal. | Yes before provider or contract work |
+| [Capture bridge](../../backend/apps/settlements/gateway_bridge.py) can reject an external fact | UNDECIDED · late capture or a conflicting reference may need intervention | Define exception ownership. Rehearse expiry, lost acknowledgement and mismatched amounts without transferring funds. Trace investigation and authorized resolution. | Yes for remediation or compensation policy |
+| [Existing smoke profile](../../backend/docs/LOAD_AND_LAUNCH.md) covers public reads | PLANNED · peak demand and endurance remain unknown | Agree traffic mix and stop criteria. Separate baseline load, stress, spike and soak runs. Track tail latency, errors, saturation and recovery. | Yes for environment, cost and targets |
+| [Recovery procedure](../../backend/docs/STAGING_AND_RECOVERY.md) covers backups and restore | PLANNED · representative restoration time and loss tolerance remain unknown | Restore realistic synthetic volumes into isolated services. Check file references, ledger control totals, outstanding jobs and one Beat. Record elapsed time and data gap. | Yes for rehearsal resources and recovery objectives |
+
 ## Delivery status (after the final remediation)
 
 | Items | Status |
@@ -22,7 +65,7 @@
 | C4 | Partly done: [analytics service package](../../backend/apps/analytics/services/) split by report family; demo tooling not moved |
 | C5 | Done for guards; one-way feature type imports not done |
 | C6 | Done (Phase 4 skills, Phase 6 `backend/README.md`; ARCH-012 accepted) |
-| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks; staging load tests not run |
+| D1, D2 | Partly done: Phase 5 in-process micro-benchmarks and the local load tests of [#43](https://github.com/sinamoghtaderfar/mallbyte/pull/43); staging load tests not run |
 
 Security items outside the roadmap (final remediation): OTP codes stored as keyed hashes, host runner and LLM egress reviewed and fixed, SEC-003 resolved. See [FINDINGS_REGISTER.md](FINDINGS_REGISTER.md#final-remediation-status).
 

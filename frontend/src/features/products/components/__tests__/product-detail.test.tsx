@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getProduct, trackProductView } from "../../api";
@@ -147,6 +147,30 @@ describe("ProductDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockedTrackProductView.mockResolvedValue({ views_count: 13 });
+  });
+
+  it("cancels the detail read and ignores late view tracking after leaving", async () => {
+    let finish!: (data: ProductDetailType) => void;
+    const pending = new Promise<ProductDetailType>((resolve) => { finish = resolve; });
+    mockedGetProduct.mockReturnValueOnce(pending);
+    const { unmount } = render(<ProductDetail />);
+    unmount();
+    finish(makeProduct());
+    await pending;
+    expect(mockedTrackProductView).not.toHaveBeenCalled();
+    expect(mockedGetProduct.mock.calls[0][1]?.aborted).toBe(true);
+  });
+
+  it("exposes every published gallery image to keyboard users", async () => {
+    const images = Array.from({ length: 8 }, (_, order) => ({
+      ...makeProduct().images[0], id: order + 1, order, is_main: !order, alt_text: `View ${order + 1}`,
+    }));
+    mockedGetProduct.mockResolvedValue(makeProduct({ images }));
+    render(<ProductDetail />);
+    const last = await screen.findByRole("button", { name: "Show image 8 of 8" });
+    fireEvent.click(last);
+    expect(last).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByAltText("View 8")).toBeVisible();
   });
 
   it("renders product detail and tracks product view", async () => {

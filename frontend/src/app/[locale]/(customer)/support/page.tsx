@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { SiteShell } from "@/components/layout/site-shell";
 import { SupportCenter } from "@/features/support/components/support-center";
 import { routing } from "@/i18n/routing";
 
@@ -17,9 +16,5 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default function SupportPage() {
-  return (
-    <SiteShell>
-      <SupportCenter />
-    </SiteShell>
-  );
+  return <SupportCenter />;
 }

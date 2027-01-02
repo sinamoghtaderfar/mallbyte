@@ -1,5 +1,9 @@
 # Runtime security maintenance
 
+**1 January 2027.** The advisories and releases were read again. [Pillow 13.0.0](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) still has no fixed release, and its maintainers name 13.1.0. sqlparse 0.6.1 is in [#37](https://github.com/sinamoghtaderfar/mallbyte/pull/37) and not on `main`. The gate also audits the npm lockfile since [#40](https://github.com/sinamoghtaderfar/mallbyte/pull/40), once for the runtime packages and once for the complete tree. Four later npm advisories are corrected: three of minimatch in [#95](https://github.com/sinamoghtaderfar/mallbyte/pull/95) (11.0.25) and one of js-yaml in [#98](https://github.com/sinamoghtaderfar/mallbyte/pull/98) (4.3.3). The combined lockfile has no finding. All of this waits for merge. The [security overview](../../docs/security/README.md#dependency-security) lists every advisory with its state.
+
+**23 December 2026.** The backend pins [sqlparse 0.6.1](https://pypi.org/project/sqlparse/0.6.1/), the final upstream release. It fixes [GHSA-xmww-55xg-h3vc](https://github.com/advisories/GHSA-xmww-55xg-h3vc) in PHP snippet generation. Django 5.2.20 requires sqlparse 0.3.1 or later. No PHP generation path was found in the application. Track Django compatibility and any future advisories given the end of upstream maintenance. The strict production audit still flags [Pillow 13.0.0](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). Keep that remediation separate.
+
 **15 December 2026.** The [backend pins](../requirements/base.txt) now specify Django 5.2.20 and DRF 3.18.3. The [frontend lockfile](../../frontend/package-lock.json) resolves the TypeScript ESLint parser to 8.76.0 and the nested `typescript-estree` minimatch dependency to 11.0.13. The earlier override is absent. These are resolved versions, not a new advisory scan. See [audit evidence](../../DOCUMENTATION_AUDIT_REPORT.md).
 
 ## Historical backend maintenance
