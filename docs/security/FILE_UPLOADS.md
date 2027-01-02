@@ -134,7 +134,7 @@ These limits remain with all three drafts merged and switched on. None of the po
 
 | Limit | Size | Possible answer |
 | --- | --- | --- |
-| Pillow 13.0.0 has an open advisory | See [dependency security](README.md#dependency-security) | Fixed release. **Blocks every release** |
+| Pillow 13.0.0 has an open advisory | See [dependency security](README.md#dependency-security) | 13.1.0 is published. Separate approval and regression tests with #38 are required. **Blocks every release** |
 | One account can hold all workers for a short time | 20 of the most expensive pictures need 41 to 44 s of work | Limit for simultaneous uploads at the gateway |
 | Several accounts decode at once | About 250 MiB in each worker | One large decoder at a time for all workers |
 | A refused request was already received | Up to 15 MiB each | Request limit at the gateway |

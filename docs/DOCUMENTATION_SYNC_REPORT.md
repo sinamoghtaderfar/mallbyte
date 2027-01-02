@@ -1,5 +1,7 @@
 # Documentation synchronization report
 
+**2 January 2027 amendment.** The [targeted engineering report](TARGETED_REMEDIATION.md) updates findings 1–4, 6, 8–12 and 14–16. The original 332-document record and findings below are preserved as of the inspection date.
+
 1 January 2027. This report records what was checked and corrected. For the state of the project, read the [project status](PROJECT_STATUS.md). For a document, use the [index](README.md).
 
 **In short**

@@ -125,7 +125,7 @@ What happens when a signed capture arrives but cannot be completed:
 | Amount, currency, provider or reference differ | 409 | 409 and a `capture_discrepancy` event |
 | Order with a receipt under review | - | Cannot be cancelled, expire or be paid again until someone decides |
 
-The receipt is committed on its own before stock and ledger are touched, so a real payment cannot disappear because a later step fails. What an operator does then: [capture exceptions](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb83383e61c39940e284111ade819e55/backend/docs/HISTORICAL_SELLER_OWNERSHIP.md#operational-review-of-capture-exceptions).
+The receipt is committed on its own before stock and ledger are touched, so a real payment cannot disappear because a later step fails. For #105 see [notice delivery limits](#candidate-amendment-2-january-2027). Operators must still review [capture exceptions](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb83383e61c39940e284111ade819e55/backend/docs/HISTORICAL_SELLER_OWNERSHIP.md#operational-review-of-capture-exceptions).
 
 ## Signed messages
 
@@ -161,7 +161,7 @@ A refund made outside this path, such as a payment that only carries the status 
 | `refund` | − | Confirmed refund, one per refunded line with a seller share | `refund:<refund>:<allocation>` |
 | `payout` | − | Confirmed payout | `payout:<payout>` |
 
-The balance of a seller is the sum of their entries in one currency. There is no stored running total. The fields `total_sales`, `total_orders` and `balance` of the store profile are **not** this balance. Only the demo generator fills them ([observation](../DOCUMENTATION_SYNC_REPORT.md#possible-defects)).
+The balance of a seller is the sum of their entries in one currency. There is no stored running total. The fields `total_sales`, `total_orders` and `balance` of the store profile are **not** this balance. Only the demo generator fills the stored values ([observation](../DOCUMENTATION_SYNC_REPORT.md#possible-defects)). See the [replacement profile contract](#candidate-amendment-2-january-2027).
 
 **How much can be paid out** ([settlement_policy.py](../../backend/apps/settlements/settlement_policy.py)):
 
@@ -184,7 +184,7 @@ Undecided and therefore not implemented: a payout calendar, minimum amounts, ban
 | Payout | `idempotency_key` and external reference, both unique | Returns the same payout | 409 |
 | Automatic audit | `daily:<date>` or `manual:<id>` | Returns the finished run | Refused |
 
-The checkout key is optional, and the web client **does not send one yet**. What protects a double click today is the cart lock: the second request finds an empty cart.
+The key is optional. On main the web client omits it and a second request can find an empty cart. The #106 client reuses a key for the same purchase while the form remains mounted. See [checkout replay](../../backend/docs/CHECKOUT_INTEGRITY.md#candidate-amendment-2-january-2027).
 
 ## Locks and concurrency
 
@@ -253,7 +253,7 @@ The [reconciliation report](../../backend/apps/settlements/reconciliation.py) re
 | Payouts and balances | `payout_missing_or_incorrect_seller_debit`, `negative_seller_balance` |
 | Payments | `captured_payment_order_amount_mismatch` |
 
-A daily job can store the result as an audit run with alerts. It is installed with `install_financial_audit_schedule`, retries at most four times and can be started by hand by staff with `manage_analytics_reports`. See [recoverable audit jobs](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md).
+A daily job can store the result as an audit run with alerts. It is installed with `install_financial_audit_schedule`, allows four total attempts by default including the initial claim and can be started by hand by staff with `manage_analytics_reports`. See [recoverable audit jobs](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md).
 
 Other evidence that is kept: payment events, order, fulfillment, shipment and return histories, stock movements, and the staff audit log. The database refuses to delete a product or account that an order, payment or ledger entry refers to.
 
@@ -312,4 +312,4 @@ The proposed seller profile counts distinct orders containing at least one attri
 
 The existing finance clearance already rechecks each currency, missing allocations for captured sales, payment evidence and reconciliation under final locks. A nonzero legacy figure is a conservative veto only. A zero legacy figure cannot authorize closure. Payouts use checked entries and eligibility independently. Review unknown ownership platform-wide before closing accounts. Never assign unknown lines from catalog ownership.
 
-Each new signed capture review event schedules one in-app alert after commit. Recipients are active, undeleted staff with live payment management rights or active superusers. The alert contains no transaction identifiers or payment data. Muting, delivery failure or no qualified staff can leave a receipt without a notice. Inspect the event history directly, including receipts from before this change. Check for subsequent capture success before acting. Delivery errors log a generic warning signal. No automatic decision or movement of funds follows a notice.
+Each new signed capture review event schedules one in-app alert after commit. Recipients are active, undeleted staff with live payment management rights or active superusers. The alert contains no transaction identifiers or payment data. The in-app channel and payment preferences can suppress delivery. Missing qualified staff, callback interruption or a delivery failure can also leave a receipt without a notice. Inspect the event history directly, including receipts from before this change. Check for subsequent capture success before acting. Delivery errors log a generic warning signal. No automatic decision or movement of funds follows a notice.

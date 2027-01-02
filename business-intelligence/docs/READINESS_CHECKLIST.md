@@ -1,12 +1,14 @@
 # Power BI readiness checklist
 
+**2 January 2027 amendment.** The proposed [seller profile corrections](../../docs/finance/README.md#candidate-amendment-2-january-2027) change no BI gate. Currency-free identity amounts are unavailable and must never feed extraction or be filled with zero. Use reconciled per-currency sources only after approval. No BI implementation is authorized.
+
 Verified on 1 January 2027. This page is the one place that answers whether Power BI work may start.
 
 **Answer: no.** Neither the implementation nor an extraction from a production database is approved.
 
 - What exists is a set of specifications. There is no reporting schema, view, database role, extraction command, semantic model, report or test.
 - 15 conditions must be true first. None is closed.
-- The next step toward Power BI is not in this folder. It is the fixed Pillow release, the controlled integration of the reviewed drafts and then PERF-02 and PERF-03.
+- The next step toward Power BI is not in this folder. It is the authorized Pillow correction, the controlled integration of the reviewed drafts and then PERF-02 and PERF-03.
 
 ## Specified, built, approved
 
@@ -31,7 +33,7 @@ All must be closed before implementation starts. This includes the first exercis
 
 | ID | Condition | State | Closed by |
 | --- | --- | --- | --- |
-| BI-RC-01 | A fixed Pillow release is pinned and the whole CI gate is green | **Open.** No fixed release exists. 13.1.0 is announced | Steps 1 and 2 of the [register](../../docs/PR_INTEGRATION_REGISTER.md#dependency-order-and-merge-plan) |
+| BI-RC-01 | A fixed Pillow release is pinned and the whole CI gate is green | **Open.** [Pillow 13.1.0](https://pypi.org/project/pillow/13.1.0/) is available. The project still requires approval, a pin and verification | Steps 1 and 2 of the [register](../../docs/PR_INTEGRATION_REGISTER.md#dependency-order-and-merge-plan) |
 | BI-RC-02 | [#86](https://github.com/sinamoghtaderfar/mallbyte/pull/86) is merged before [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36), and [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) together with [#84](https://github.com/sinamoghtaderfar/mallbyte/pull/84), [#83](https://github.com/sinamoghtaderfar/mallbyte/pull/83), [#78](https://github.com/sinamoghtaderfar/mallbyte/pull/78) and [#79](https://github.com/sinamoghtaderfar/mallbyte/pull/79) in the controlled release | **Open.** All are reviewed drafts | Steps 3 to 6 of the register |
 | BI-RC-03 | PERF-01, 07, 08, 09 and 10 are on `main` and meet their targets there | **Open.** Built and reviewed. PERF-10 has limits | [Performance status](../../docs/performance/STATUS.md) |
 | BI-RC-04 | PERF-02 and PERF-03 are built, reviewed and merged | **Open.** Not started. They need [#36](https://github.com/sinamoghtaderfar/mallbyte/pull/36) on `main` | New drafts after the integration |

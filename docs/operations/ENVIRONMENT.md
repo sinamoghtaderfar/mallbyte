@@ -57,13 +57,13 @@ Three logical databases are used locally: 0 for the job queue, 1 for the cache a
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `REDIS_URL` | `redis://127.0.0.1:6379/0` for the queue | Common fallback for the queue and the cache. |
+| `REDIS_URL` | `redis://127.0.0.1:6379/0` for the queue | Shared fallback. When both use Redis, set distinct endpoints or database numbers explicitly. A shared logical store fails validation. |
 | `CACHE_BACKEND` | `redis` if a Redis address is set or `DEBUG` is off | `redis` or `locmem`. Process-local memory is refused unless `DEBUG` is on. |
 | `CACHE_REDIS_URL` | value of `REDIS_URL` | Address of the cache. Throttles, upload quotas and pending e-mail changes live here. |
 | `CELERY_BROKER_URL` | value of `REDIS_URL` | Address of the job queue. |
 | `FINANCIAL_AUDIT_MAX_ATTEMPTS` | 4 | 1–10 total executions per audit key, including the first. |
 | `FINANCIAL_AUDIT_LEASE_SECONDS` | 1800 | 60–86400 seconds before another worker can reclaim a run. See [recovery](../../backend/docs/FINANCIAL_AUDIT_RECOVERY.md). |
-| `CELERY_RESULT_BACKEND` | value of `REDIS_RESULT_URL` | Address of the job results. |
+| `CELERY_RESULT_BACKEND` | value of `REDIS_RESULT_URL` | Address of the job results. The 2 January templates use database 2 alongside broker 0 and cache 1. Drain before any separately approved migration. |
 | `REDIS_RESULT_URL` | `redis://127.0.0.1:6379/2` | Fallback for the job results. |
 
 ## Browser access, cookies and TLS

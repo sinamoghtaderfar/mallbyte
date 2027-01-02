@@ -6,7 +6,7 @@ Verified on 1 January 2027 against the source of `main` ([`4cd0cfdc`](https://gi
 
 - The API is the only authority. Every check in the browser only decides what is shown.
 - The controls below are implemented and tested. They have never been exercised in production, and no external penetration test has been made.
-- `main` carries known dependency advisories. **The Pillow advisory has no fix yet and blocks every release.**
+- `main` carries known dependency advisories. **The deployed dependency set must exclude affected Pillow 13.0.0. The pending pin still blocks release.**
 - There is no Content Security Policy for pages, no malware scan and no request limit at the gateway.
 
 The repository has no security policy for outside reporters (`SECURITY.md`). Who receives reports is the owner's decision and is not invented here.
@@ -173,11 +173,11 @@ Production images run as an ordinary user, not as root. The [host deployment fil
 
 ## Dependency security
 
-Advisories and lockfiles were read again on 1 January 2027. "Fixed in a draft" means that `main` is still affected.
+The 1 January inventory includes a 2 January update for Pillow. "Fixed in a draft" means that `main` is still affected.
 
 | Package | Advisory | Severity | On `main` | Fixed by | State |
 | --- | --- | --- | --- | --- | --- |
-| **Pillow** | [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9), CVE-2026-137940 | Medium | 13.0.0, affected | **No fixed release.** The maintainers name 13.1.0 | **Open. Blocks release and merge** |
+| **Pillow** | [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9), CVE-2026-137940 | Medium | 13.0.0, affected | [Pillow 13.1.0](https://pypi.org/project/pillow/13.1.0/) per the [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) on 2 January. Separate approval pending | **Open. Blocks release and merge** |
 | sqlparse | [GHSA-xmww-55xg-h3vc](https://github.com/advisories/GHSA-xmww-55xg-h3vc), CVE-2026-112307 | Medium | 0.6.0, affected | 0.6.1 in [#37](https://github.com/sinamoghtaderfar/mallbyte/pull/37) | Fixed in a draft |
 | minimatch | [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr), [GHSA-69rp-mmxg-f33g](https://github.com/advisories/GHSA-69rp-mmxg-f33g), [GHSA-x3pc-7mcg-p4r2](https://github.com/advisories/GHSA-x3pc-7mcg-p4r2) | Medium | 11.0.13, affected, development only | 11.0.25 in [#95](https://github.com/sinamoghtaderfar/mallbyte/pull/95) | Fixed in a draft |
 | js-yaml | [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j), CVE-2026-162278 | High | 4.3.2, affected, development only | 4.3.3 in [#98](https://github.com/sinamoghtaderfar/mallbyte/pull/98) | Fixed in a draft |
@@ -204,7 +204,7 @@ History: [dependency record](../../backend/docs/DEPENDENCY_SECURITY.md). Next st
 
 | Gap | Effect | Decision |
 | --- | --- | --- |
-| Fixed Pillow release | Known advisory in the image library | Blocks the release |
+| Approved pin and validation of Pillow 13.1.0 | Known advisory in the current pin | Blocks the release |
 | Content Security Policy for pages | No second barrier if a script injection is ever found | Optional, no approval |
 | Malware scan | A harmful PDF can be stored and downloaded as an attachment | Optional, no approval |
 | Request or connection limit at the gateway | Floods reach the API workers | Optional, no approval. The operator's proxy can limit |
@@ -215,3 +215,9 @@ History: [dependency record](../../backend/docs/DEPENDENCY_SECURITY.md). Next st
 ## Changing a control
 
 Security rules for contributors and agents are in the security skill ([Claude](../../.claude/skills/mallbyte-security/SKILL.md), [Codex](../../.agents/skills/mallbyte-security/SKILL.md), [Copilot](../../.github/skills/security-authorization/SKILL.md)). Each change needs a test of the refused path: anonymous, wrong owner, missing permission, privileged without MFA.
+
+## Schema access decision
+
+On the 2 January candidate the schema and Swagger UI remain public at /api/schema/ and /swagger/ through the API and gateway. They describe routes and fields. API permissions still apply to actual business objects. The owner can retain public discovery, restrict both paths at a trusted edge with direct API ingress closed, or require an authenticated permission for both views and adapt documentation clients. No access policy changed.
+
+Only a signed review event can initiate the new operational alert. See [receipt and financial boundaries](../finance/README.md#candidate-amendment-2-january-2027). The [checkout retry](../../backend/docs/CHECKOUT_INTEGRITY.md#candidate-amendment-2-january-2027) uses the existing user-scoped replay contract.

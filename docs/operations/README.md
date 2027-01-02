@@ -237,8 +237,8 @@ Follow the [backup and restore runbook](../../backend/docs/STAGING_AND_RECOVERY.
 Every pull request to `main` runs eleven workflows, and a last job collects them. The list and the time limits are in [testing](../testing/README.md#github-actions); the rules of the gate are in [CI gate](../ci-gate.md).
 
 - A workflow that was cancelled or skipped counts as failed.
-- The gate is red on every open draft because of the [Pillow advisory](../security/README.md#dependency-security). This is correct and must not be bypassed.
-- GitHub does not yet require the gate for a merge. Until the rule is changed, the person who merges has to check it.
+- The gate failed on all 73 reviewed heads through #108. The candidate still carries the [Pillow advisory](../security/README.md#dependency-security). Stop integration until all required checks pass..
+- On 2 January 2027 the active main rule requires the complete gate and a current branch. Verify again before integration.
 
 ## Resources
 

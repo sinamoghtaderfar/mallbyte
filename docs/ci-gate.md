@@ -33,3 +33,7 @@ Existing PRs may need to update their branch or receive a new commit before the 
 Inspect failed reusable jobs in the PR Actions run. The final gate prints each dependency result and never treats skipped or cancelled jobs as success. Fix the cause and rerun failed jobs or push a new commit. A superseded run is cancelled by the concurrency policy. Keep the gate dependency list and expected job count synchronized when adding or removing verification workflows.
 
 This workflow validates pull requests only. It creates disposable integration data, including the `ci-integration` CMS page for localized SSR checks. It does not deploy or seed a persistent environment. Existing main-branch push and release verification workflows remain available.
+
+## Verification on 2 January 2027
+
+Read-only inspection of [Protect Main Branch](https://github.com/sinamoghtaderfar/mallbyte/rules/28203588) supersedes the 1 January note. The active default-branch ruleset forbids force pushes and deletion. It requires a pull request, resolved conversations, the exact GitHub Actions check **Mallbyte CI Gate** (integration 15368) and a branch up to date with main. The bypass actor list is empty. The minimum approval count is zero. No requested status-check setting is missing. To verify after any future drift, open Settings → Rules → Rulesets → Protect Main Branch, check the default branch target and strict required check from step 3 above, verify that no bypass actors are listed and inspect the latest PR run. A failed gate always stops integration.

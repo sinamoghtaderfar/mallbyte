@@ -1,8 +1,10 @@
 # Register of open pull requests
 
+**2 January 2027 amendment.** The 66-head snapshot below predates the two synchronization drafts and the targeted work. The [engineering record](TARGETED_REMEDIATION.md#controlled-integration) gives exact heads, replay evidence and the continuation. Keep #102 between steps 2 and 3. After #101 and step 16 including #87, integrate #103, then #104 → #105 → #106 → #107 → #108 and the final documentation increment. The candidate carries the already approved #86 line for validation. Apply that change once before #36. Never replay a stacked branch wholesale.
+
 Verified on 1 January 2027 against GitHub, `main` at [`4cd0cfdc`](https://github.com/sinamoghtaderfar/mallbyte/commit/4cd0cfdc0ad24e6bad92b383d18b398289ff1a13) and every head listed below. The meaning of the state words is defined in the [project status](PROJECT_STATUS.md#status-terms).
 
-**66 pull requests are open, #36 to #101. All are drafts, all target `main`, none is merged and none may be merged today.** The [CI gate](ci-gate.md) of every head is red because Pillow 13.0.0 has a published advisory and no fixed release. A green implementation job is not a release decision.
+**The 1 January inventory covers 66 drafts, #36 to #101, all targeting `main`.** All failed the [CI gate](ci-gate.md). The [maintainer advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) now lists [Pillow 13.1.0](https://pypi.org/project/pillow/13.1.0/) as patched. Every reviewed head still carries the affected pin. A green implementation job is not a release decision.
 
 | Group | Pull requests | State |
 | --- | --- | --- |
@@ -16,7 +18,7 @@ Verified on 1 January 2027 against GitHub, `main` at [`4cd0cfdc`](https://github
 These are two different things.
 
 - The **dependency order** below says which change needs which other change. It is the sequence approved in [#87](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/integration.md), continued for the frontend in [#101](https://github.com/sinamoghtaderfar/mallbyte/blob/f5994ce7fb83383e61c39940e284111ade819e55/frontend/docs/frontend-independent-review-2026-12.md#integration-order). It stays in force.
-- A **merge plan** that can be executed does not exist yet. It needs the fixed Pillow release, the owner's authorization, a rehearsal on an isolated branch, the resolution of six known conflicts and a green gate on every new head.
+- A **merge plan** that can be executed does not exist yet. It needs approval of the new Pillow pin, a fresh rehearsal including that pin, review of the six conflict resolutions and a green gate on every new head.
 
 Rules for the controlled integration, from #87:
 
@@ -245,7 +247,7 @@ After step 15, in the order [#88](https://github.com/sinamoghtaderfar/mallbyte/p
 
 | Step | Work | State |
 | --- | --- | --- |
-| 1 | Pillow pin in `backend/requirements/base.txt`, following the [upgrade checklist](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/final-review.md#upgrade-checklist) | Blocked: no fixed release |
+| 1 | Pillow pin in `backend/requirements/base.txt`, following the [upgrade checklist](https://github.com/sinamoghtaderfar/mallbyte/blob/23656968cfffd9a1b81b01ef56384bd4937eb043/docs/performance/pre-pillow/remediation/final-review.md#upgrade-checklist) | 13.1.0 available on 2 January. Await separate approval |
 | 17 | PERF-02, then PERF-03 | Planned, blocked until #36 is on `main` |
 | 18 | PERF-06, payments part of PERF-12, queue decision of PERF-13 | Planned, after step 17 |
 | 19 | Historical ownership decision, Financial Snapshot Consistency, reconciliation sign-off | Planned, separate deliverables |
@@ -286,7 +288,7 @@ The frontend stack already contains one resolution of each conflict. Reuse it, o
 | Duplicate indexes, #59 | Nine migrations that build and drop indexes concurrently. Check index validity after an interruption | Needs a quiet period |
 | Report restarts, #62 | Migrate before new workers start, drain old workers | Needs a rollout order |
 | Report admission, #82 | Frontend and backend in one release | Needs a joint release |
-| Gateway, #47 and #55 | nginx 1.27.3 or newer. Check the operator's TLS proxy separately | Needs an image check |
+| Gateway, #47 and #55 | Requires nginx 1.27.3 or newer. Check the operator's TLS proxy separately | #108 pins 1.30.9-alpine with the approved index digest |
 | Image processing, #38 | 1.5 GiB for an API service with three workers | Needs a memory setting |
 
 ## Integration of the documentation drafts
@@ -294,9 +296,22 @@ The frontend stack already contains one resolution of each conflict. Reuse it, o
 | Draft | Base | Contents | Integration point |
 | --- | --- | --- | --- |
 | [#102](https://github.com/sinamoghtaderfar/mallbyte/pull/102), `docs/project-documentation-sync` | `main` at `4cd0cfdc` | This register, the project status, the topic guides, the inventory and corrections of documents that are wrong on `main` | After step 2, before step 3, so that the register is on `main` while the integration runs. Update the register after every merge |
-| [#103](https://github.com/sinamoghtaderfar/mallbyte/pull/103), `docs/candidate-documentation-sync` | #101 at `f5994ce7`, with #87 and #102 merged in | Corrections of documents that exist only in open drafts or describe their behavior | Last, after #101 and #87 |
+| [#103](https://github.com/sinamoghtaderfar/mallbyte/pull/103), `docs/candidate-documentation-sync` | #101 at `f5994ce7`, with #87 and #102 merged in | Corrections of documents that exist only in open drafts or describe their behavior | After #101 and #87, before #104 |
 
-Both contain documents only. In the rehearsal in memory both merge at these points without a conflict, and no later merge conflicts because of them. The final tree is then the one of [#103](https://github.com/sinamoghtaderfar/mallbyte/pull/103) plus the one-line change of #86. Their incremental ranges, heads and checks are in their descriptions, because a commit cannot name its own hash.
+Both synchronization increments contain documents only. They applied without a conflict in the rehearsal. Before #104 the resulting tree was that of [#103](https://github.com/sinamoghtaderfar/mallbyte/pull/103) plus the one-line change of #86. Their incremental ranges, heads and checks are in their descriptions, because a commit cannot name its own hash.
+
+### Targeted increments after #103
+
+Each draft inherits the complete previous stack. Review just the increment over its named parent. The [exact head inventory and runs](TARGETED_REMEDIATION.md#github-evidence) supersede earlier counts for current status. All five await review and a green gate.
+
+| Draft | Incremental parent | Integration requirement |
+| --- | --- | --- |
+| #104 | #103 | Preserve #52 filters, bounded exports and cleanup |
+| #105 | #104 | Keep #36 evidence, nullable consumers and payment notice handling together |
+| #106 | #105 | Retain #66 cart ordering and session checks |
+| #107 | #106 | Validate isolated Redis stores and consistent audit settings before rollout |
+| #108 | #107 | Apply after #47, #55 and #69. Verify the approved digest and target UID mappings |
+| Final engineering report | #108 | Documentation only. Retain the #86 timeout applied before #36 in the rehearsal |
 
 ## Closed and superseded
 
