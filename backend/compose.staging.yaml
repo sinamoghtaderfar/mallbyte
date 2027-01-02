@@ -1,6 +1,15 @@
 # Isolated staging stack using an external PostgreSQL and Redis.
 # Never connect this environment to production databases, secrets or payment accounts.
+x-app-security: &app-security
+  user: "1000:1000"
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,mode=1777
+
 x-app-env: &app-env
+  <<: *app-security
   env_file:
     - .env.staging
   environment:
@@ -51,7 +60,15 @@ services:
     # Singleton scheduler; never scale.
 
   gateway:
-    image: nginx:stable-alpine
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    user: "101:101"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+      - /run:rw,noexec,nosuid,nodev,uid=101,gid=101,mode=0750
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,uid=101,gid=101,mode=0750
     restart: unless-stopped
     depends_on:
       - web

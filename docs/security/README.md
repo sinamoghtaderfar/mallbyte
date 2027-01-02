@@ -167,7 +167,7 @@ The retention of request logs runs from a schedule. Logs and evidence live in th
 
 ## Secure deployment
 
-Production images run as an ordinary user, not as root. The [host deployment file](../../deploy/compose.remote.yaml) also drops all Linux capabilities of the **frontend** container and forbids privilege escalation in it. The backend, worker and gateway containers have no such setting. Staging and production files publish no port of PostgreSQL or Redis. Actions are pinned to full commits, and workflows have read-only permissions by default. PostgreSQL requires TLS (`DB_SSLMODE`). The manual release workflow deploys images by digest after all checks and an approval.
+Production images run as an ordinary user, not as root. The [host deployment file](../../deploy/compose.remote.yaml) also drops all Linux capabilities of the **frontend** container and forbids privilege escalation in it. On main the other services still use Docker defaults for these restrictions. The 2 January candidate drops all capabilities, blocks new privileges and uses read-only roots for the remote API, initialization, worker, Beat and gateway. See [runtime paths](../operations/README.md#gateway). Staging and production files publish no port of PostgreSQL or Redis. Actions are pinned to full commits, and workflows have read-only permissions by default. PostgreSQL requires TLS (`DB_SSLMODE`). The manual release workflow deploys images by digest after all checks and an approval.
 
 **No production deployment has ever been run.** The operator's part is listed in [deployment](../deployment.md#runtime-prerequisites).
 

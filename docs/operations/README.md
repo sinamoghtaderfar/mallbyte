@@ -48,7 +48,7 @@ flowchart LR
 | Node.js | 22 | [`frontend/Dockerfile.production`](../../frontend/Dockerfile.production) and the workflows |
 | PostgreSQL | 16 | Compose files. Backup tools must have the same major version |
 | Redis | 7 | Compose files |
-| Nginx | The moving tag `nginx:stable-alpine` | Production and staging Compose. With [#47](https://github.com/sinamoghtaderfar/mallbyte/pull/47) it must be 1.27.3 or later |
+| Nginx | Candidate pin `nginx:1.30.9-alpine` by OCI index digest | Production and staging Compose. With [#47](https://github.com/sinamoghtaderfar/mallbyte/pull/47) it must be 1.27.3 or later |
 | Python and npm packages | Pinned | [`backend/requirements/`](../../backend/requirements/), [`frontend/package-lock.json`](../../frontend/package-lock.json). Gunicorn and Celery are limited to a range only |
 | Host tools for `mallbyte-server.py` | Docker Compose 2.24 or later, Python 3.10 or later, systemd | [Server bootstrap](../server-bootstrap.md) |
 
@@ -155,6 +155,12 @@ The [registry](../../backend/apps/observability/schedules.py) is the source of t
 Staff may ask for a restart of the worker or the scheduler in the operations console. A second administrator must approve it, and a timer on the host carries it out. See [restart runbook](../../backend/docs/observability/RUNBOOK_CELERY_RESTART.md) and [operation recovery](../../backend/docs/observability/RUNBOOK_OPERATION_RECOVERY.md).
 
 ## Gateway
+
+**Candidate amendment of 2 January 2027.** Staging, production and gateway tests use Docker Official Images nginx 1.30.9-alpine, index `sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce`. The [upstream advisory list](https://nginx.org/en/security_advisories.html) includes request-body fixes in this release. Review that list and the official registry again before deployment. Renew version and digest together with approval. Run the syntax, replacement and compression tests. Do not rely on an old cached stable tag.
+
+The web service also runs initialization and static collection. Prepare writable media, private and static volumes for UID 1000. Only web needs static write access. Verify public and static read access for gateway UID 101 without granting access to private storage. The application root is read-only. Temporary exports and buffered uploads consume memory in tmpfs. Size the host for concurrent temporary workloads and monitor pressure before rollout. The gateway also needs ephemeral /run and /var/cache/nginx. The stock image warns that its user directive is ignored because the master already runs as the nginx user.
+
+On incompatible hosts stop before rollout and obtain a storage or UID mapping decision. Keep the prior verified secure image and manifests available together. Roll back only to a compatible reviewed pair with functioning DNS recovery. Never change live volume ownership as a diagnostic.
 
 [`mallbyte-api.conf`](../../backend/deploy/nginx/mallbyte-api.conf) serves public media and static files and passes the rest to Django.
 

@@ -2,7 +2,7 @@
 # Run from backend/. One disposable HTTP fixture takes the place of the API.
 set -euo pipefail
 
-image=nginx:stable-alpine
+image=nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
 network=$(docker network create --internal "gateway-gzip-$$-$RANDOM")
 fixture=$(mktemp -d)
 containers=()
@@ -50,6 +50,9 @@ chmod -R a+rX "$fixture"
 containers+=("$(docker run --rm -d --network "$network" --network-alias web \
   -v "$fixture/api.conf:/etc/nginx/conf.d/default.conf:ro" -v "$fixture/files:/srv/files:ro" "$image")")
 gateway=$(docker run --rm -d --network "$network" \
+  --user 101:101 --cap-drop ALL --security-opt no-new-privileges:true --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,mode=1777 --tmpfs /run:uid=101,gid=101,mode=0750 \
+  --tmpfs /var/cache/nginx:uid=101,gid=101,mode=0750 \
   -v "$PWD/deploy/nginx/mallbyte-api.conf:/etc/nginx/conf.d/default.conf:ro" -v "$fixture/files:/expected:ro" "$image")
 containers+=("$gateway")
 request() { docker exec "$gateway" curl -s --path-as-is -o /tmp/body -D /tmp/headers "$@"; }

@@ -2,7 +2,7 @@
 # Run from backend/. Only the two disposable HTTP fixtures share the web alias.
 set -euo pipefail
 
-image=nginx:stable-alpine
+image=nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
 network=$(docker network create --internal "gateway-check-$$-$RANDOM")
 containers=()
 cleanup() {
@@ -37,6 +37,9 @@ await_response() {
 start_web initial
 old=$web
 gateway=$(docker run --rm -d --network "$network" \
+  --user 101:101 --cap-drop ALL --security-opt no-new-privileges:true --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,nodev,mode=1777 --tmpfs /run:uid=101,gid=101,mode=0750 \
+  --tmpfs /var/cache/nginx:uid=101,gid=101,mode=0750 \
   -v "$PWD/deploy/nginx/mallbyte-api.conf:/etc/nginx/conf.d/default.conf:ro" "$image")
 containers+=("$gateway")
 await_response initial
